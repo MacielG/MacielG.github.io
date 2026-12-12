@@ -1,33 +1,130 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cruzamento de planilhas — demo</title><style>body{font-family:system-ui,sans-serif;margin:20px;color:#14202e}pre{white-space:pre-wrap;background:#f4f7fa;padding:16px;border-radius:12px}.selo{background:#fff3cd;padding:6px 10px;border-radius:8px;display:inline-block}</style></head><body><h1>Cruzamento de planilhas com relatório de divergências</h1><p class="selo">Demo com dados fictícios</p><pre># Relatório de cruzamento (dados fictícios de demonstração)
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruzamento de planilhas — relatório de divergências (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f8;color:#14202e}
+  .wrap{max-width:1020px;margin:auto;padding:28px 20px 40px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:#5b6b7c;font-size:14px;line-height:1.55;max-width:720px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+  .kpi{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .kpi .v{font-size:28px;font-weight:800} .kpi .l{color:#5b6b7c;font-size:12.5px;margin-top:3px;line-height:1.4}
+  .kpi.alert .v{color:#b45309} .kpi.ok .v{color:#047857}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .panel h2{font-size:16px;margin:0 0 4px} .panel .hint{color:#5b6b7c;font-size:13px;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #e8edf2;vertical-align:top}
+  th{color:#5b6b7c;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  .tag{padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .tag.campo{background:#fef3c7;color:#92400e}.tag.a{background:#dbeafe;color:#1d4ed8}.tag.b{background:#ede9fe;color:#6d28d9}.tag.dup{background:#fee2e2;color:#b91c1c}
+  .diff-a{background:#fff7ed;border-radius:6px;padding:1px 6px}.diff-b{background:#ecfdf5;border-radius:6px;padding:1px 6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .step{background:#f8fafc;border:1px solid #e8edf2;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.55}
+  .step b{display:block;margin-bottom:4px}
+  .step .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#0f766e;color:#fff;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:8px}
+  button{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  button:hover{background:#115e59}
+  .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cruzamento de planilhas com relatório de divergências</h1>
+  <p class="sub">Prévia do formato de entrega, com dados fictícios: duas bases de pessoas cruzadas pela chave de e-mail normalizado, mostrando quem está nas duas, o que diverge campo a campo, quem só existe de um lado e as duplicidades dentro de cada base.</p>
 
-- Base A (base_a.csv): 12 registros
-- Base B (base_b.csv): 12 registros
-- Chave de comparação: email normalizado
-- Registros nas duas bases: 9 (6 idênticos, 3 com divergência)
-- Divergências campo a campo: 3
-- Só na base A: 3 | Só na base B: 2
-- Duplicidades na base A: 0 | na base B: 1
+  <div class="kpis">
+    <div class="kpi"><div class="v">1.248</div><div class="l">registros na Base A</div></div>
+    <div class="kpi"><div class="v">1.196</div><div class="l">registros na Base B</div></div>
+    <div class="kpi ok"><div class="v">1.072</div><div class="l">nas duas bases (984 idênticos)</div></div>
+    <div class="kpi alert"><div class="v">88</div><div class="l">com divergência em algum campo</div></div>
+    <div class="kpi"><div class="v" style="font-size:24px;white-space:nowrap">176 · 124</div><div class="l">só na Base A · só na Base B</div></div>
+    <div class="kpi alert"><div class="v">14</div><div class="l">duplicidades dentro da mesma base</div></div>
+  </div>
 
-## Divergências campo a campo
+  <div class="panel">
+    <h2>Divergências campo a campo</h2>
+    <p class="hint">Amostra das 88 divergências. Você confere e decide qual valor vale — nada é sobrescrito sem a sua validação.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Pessoa (chave)</th><th>Campo</th><th>Base A</th><th>Base B</th></tr></thead>
+      <tbody id="divergencias"></tbody>
+    </table></div>
+    <p style="margin:14px 0 0"><button id="baixar" type="button">Baixar planilha de divergências (CSV)</button></p>
+  </div>
 
-| E-mail (chave) | Campo | Base A | Base B |
-|---|---|---|---|
-| bruno.carvalho@exemplo.com | telefone | 11987650002 | 11999990002 |
-| carla.nogueira@exemplo.com | cidade | Santos | São Paulo |
-| felipe.rocha@exemplo.com | nome | Felipe Rocha | Felipe A. Rocha |
+  <div class="grid">
+    <div class="panel">
+      <h2>Só na Base A <span class="tag a">176</span></h2>
+      <p class="hint">Existem na primeira planilha e não aparecem na segunda.</p>
+      <table><tbody id="soA"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Só na Base B <span class="tag b">124</span></h2>
+      <p class="hint">Existem na segunda planilha e não aparecem na primeira.</p>
+      <table><tbody id="soB"></tbody></table>
+    </div>
+  </div>
 
-## Só na base A
+  <div class="panel">
+    <h2>Duplicidades dentro da mesma base <span class="tag dup">14</span></h2>
+    <p class="hint">Detectadas antes do cruzamento, para não gerar divergência falsa. Amostra:</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Base</th><th>Chave repetida</th><th>Ocorrências</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td>Base B</td><td>henrique.alves@exemplo.com</td><td>2</td><td>Mesmo e-mail, telefones diferentes</td></tr>
+        <tr><td>Base A</td><td>patricia.lima@exemplo.com</td><td>3</td><td>Cadastro repetido em datas diferentes</td></tr>
+        <tr><td>Base B</td><td>rodrigo.melo@exemplo.com</td><td>2</td><td>Nome com e sem acento</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 
-- João Pedro Mendes (joao.mendes@exemplo.com)
-- Karina Duarte (karina.duarte@exemplo.com)
-- Lucas Oliveira (lucas.oliveira@exemplo.com)
+  <div class="panel">
+    <h2>Como o trabalho é feito</h2>
+    <p class="hint">O mesmo método aplicado nas suas planilhas reais.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>Normalização</b>Formatação de e-mail, telefone e nome padronizada antes de comparar, para não acusar divergência onde só muda a escrita.</div>
+      <div class="step"><span class="n">2</span><b>Duplicidades primeiro</b>Cada base é limpa por dentro antes do cruzamento, com a lista do que foi encontrado.</div>
+      <div class="step"><span class="n">3</span><b>Cruzamento e relatório</b>Comparação campo a campo, relatório legível e planilha de divergências para você decidir o valor correto.</div>
+      <div class="step"><span class="n">4</span><b>Cadastro validado</b>Com a base aprovada por você, os registros são lançados no site indicado, com lista de retorno de qualquer erro.</div>
+    </div>
+  </div>
 
-## Só na base B
+  <p class="foot">Demonstração com nomes, e-mails e números fictícios. No projeto real, os arquivos trafegam só pelo fluxo combinado, não são compartilhados com terceiros e são apagados ao final, com confirmação da exclusão.</p>
+</div>
+<script>
+const divergencias = [
+  ["Bruno Carvalho","bruno.carvalho@exemplo.com","telefone","(11) 98765-0002","(11) 99999-0002"],
+  ["Carla Nogueira","carla.nogueira@exemplo.com","cidade","Santos","São Paulo"],
+  ["Felipe Rocha","felipe.rocha@exemplo.com","nome","Felipe Rocha","Felipe A. Rocha"],
+  ["Aline Barros","aline.barros@exemplo.com","telefone","(21) 97654-1180","(21) 97654-1189"],
+  ["Diego Farias","diego.farias@exemplo.com","cidade","Campinas","Valinhos"],
+  ["Renata Pires","renata.pires@exemplo.com","nome","Renata Pires","Renata S. Pires"]
+];
+document.getElementById("divergencias").innerHTML = divergencias.map(d =>
+  `<tr><td><b>${d[0]}</b><br><small style="color:#5b6b7c">${d[1]}</small></td>
+   <td><span class="tag campo">${d[2]}</span></td>
+   <td><span class="diff-a">${d[3]}</span></td><td><span class="diff-b">${d[4]}</span></td></tr>`).join("");
 
-- Marina Teixeira (marina.teixeira@exemplo.com)
-- Nicolas Prado (nicolas.prado@exemplo.com)
+const soA = [["João Pedro Mendes","joao.mendes@exemplo.com"],["Karina Duarte","karina.duarte@exemplo.com"],["Lucas Oliveira","lucas.oliveira@exemplo.com"],["Beatriz Ramos","beatriz.ramos@exemplo.com"]];
+const soB = [["Marina Teixeira","marina.teixeira@exemplo.com"],["Nicolas Prado","nicolas.prado@exemplo.com"],["Tatiane Vieira","tatiane.vieira@exemplo.com"],["André Luiz Santos","andre.santos@exemplo.com"]];
+const lista = arr => arr.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:#5b6b7c">${p[1]}</small></td></tr>`).join("") +
+  `<tr><td style="color:#5b6b7c">… e os demais na planilha completa</td></tr>`;
+document.getElementById("soA").innerHTML = lista(soA);
+document.getElementById("soB").innerHTML = lista(soB);
 
-## Duplicidades dentro da mesma base
-
-- Base B: henrique.alves@exemplo.com
-</pre></body></html>
+document.getElementById("baixar").addEventListener("click", () => {
+  const csv = "pessoa;email_chave;campo;base_a;base_b\n" +
+    divergencias.map(d => d.join(";")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "divergencias-exemplo.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
