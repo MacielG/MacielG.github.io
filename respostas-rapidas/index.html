@@ -3,71 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo — Kit de respostas rápidas de atendimento (exemplos fictícios)</title>
+<title>Kit de respostas rápidas de atendimento (demo)</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f7f9;color:#1f2937}
-  .wrap{max-width:760px;margin:auto;padding:20px}
-  h1{font-size:20px} .sub{color:#6b7280;font-size:13px;margin-bottom:16px}
-  .item{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px}
-  .item h2{font-size:14px;margin:0 0 6px;color:#047857}
-  .item p{margin:0 0 10px;font-size:14px;line-height:1.5;white-space:pre-line}
-  button{background:#059669;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
-  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
-  th,td{padding:8px;text-align:left;border-bottom:1px solid #e5e7eb} th{color:#6b7280;font-size:11px;text-transform:uppercase}
-  .tag{padding:2px 8px;border-radius:99px;font-size:11px;background:#ecfdf5;color:#047857}
-  .tag.pend{background:#fef3c7;color:#92400e}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f8;color:#1f2937}
+  .wrap{max-width:860px;margin:auto;padding:28px 20px 40px}
+  h1{font-size:25px;margin:0 0 6px;letter-spacing:-.01em}
+  h2.sec{font-size:20px;margin:34px 0 6px}
+  .sub{color:#5b6b7c;font-size:14px;line-height:1.55}
+  .busca{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:15px;margin:16px 0 10px;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.on{background:#047857;color:#fff;border-color:#047857}
+  .item{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .item .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .item h3{font-size:14.5px;margin:0;color:#065f46}
+  .cat{font-size:11px;font-weight:700;color:#047857;background:#ecfdf5;border-radius:99px;padding:2px 9px;white-space:nowrap}
+  .item p{margin:0 0 12px;font-size:14.5px;line-height:1.6;background:#f0fdf4;border:1px solid #dcfce7;border-radius:10px 10px 10px 2px;padding:11px 13px;max-width:92%}
+  button.copy{background:#059669;color:#fff;border:0;border-radius:9px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer}
+  button.copy:hover{background:#047857}
+  .empty{color:#5b6b7c;padding:20px 4px;font-size:14px}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #e8edf2;vertical-align:top}
+  th{color:#5b6b7c;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right}
+  .tag{padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .tag.prod{background:#dbeafe;color:#1d4ed8}.tag.pend{background:#fef3c7;color:#92400e}
+  .tag.post{background:#ede9fe;color:#6d28d9}.tag.ok{background:#dcfce7;color:#166534}
+  .rotina{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .rotina .passo{background:#f8fafc;border:1px solid #e8edf2;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.55}
+  .rotina .passo b{display:block;margin-bottom:4px}
+  .rotina .hora{font-size:12px;font-weight:800;color:#047857;letter-spacing:.03em}
+  .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Kit de respostas rápidas — atendimento e operações</h1>
-  <div class="sub">Prévia com textos de exemplo. Na entrega, cada resposta é adaptada aos produtos, prazos e políticas reais da sua loja.</div>
-  <div id="lista"></div>
+  <p class="sub">Prévia com 10 das 15 respostas do pacote, em textos de exemplo. Na entrega, cada resposta é adaptada aos seus produtos, prazos e políticas reais — e vem acompanhada da planilha de pedidos e do roteiro de rotina abaixo.</p>
 
-  <h1 style="margin-top:28px">Controle de pedidos (amostra)</h1>
-  <div class="sub">A planilha completa acompanha esta prévia em arquivo separado, pronta para preencher.</div>
-  <table>
-    <thead><tr><th>Pedido</th><th>Cliente</th><th>Status</th><th>Pagamento</th><th>Próximo contato</th></tr></thead>
-    <tbody>
-      <tr><td>#1041</td><td>Mariana S.</td><td><span class="tag">Em produção</span></td><td>Pago</td><td>Avisar na postagem</td></tr>
-      <tr><td>#1042</td><td>Carlos E.</td><td><span class="tag pend">Aguardando pagamento</span></td><td>Pendente</td><td>Lembrete amanhã 10h</td></tr>
-      <tr><td>#1043</td><td>Juliana R.</td><td><span class="tag">Postado</span></td><td>Pago</td><td>Enviar rastreio hoje</td></tr>
-      <tr><td>#1044</td><td>Felipe M.</td><td><span class="tag">Entregue</span></td><td>Pago</td><td>Pós-venda em 3 dias</td></tr>
-    </tbody>
-  </table>
+  <input class="busca" id="busca" type="search" placeholder="Buscar resposta… (ex.: atraso, pagamento, troca)">
+  <div class="chips" id="cats"></div>
+  <div id="lista"></div>
+  <div class="empty" id="vazio" hidden>Nenhuma resposta encontrada para essa busca.</div>
+
+  <h2 class="sec">Controle de pedidos (amostra)</h2>
+  <p class="sub">A planilha completa acompanha o pacote em arquivo separado, pronta para preencher: cliente, produto, valor, status, pagamento, data e próximo contato — para nenhum cliente ficar sem retorno.</p>
+  <div class="panel scroll" style="margin-top:14px">
+    <table>
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Produto</th><th class="num">Valor</th><th>Status</th><th>Pagamento</th><th>Data</th><th>Próximo contato</th></tr></thead>
+      <tbody id="pedidos"></tbody>
+    </table>
+  </div>
+
+  <h2 class="sec">Roteiro de rotina diária</h2>
+  <p class="sub">A ordem de trabalho que acompanha o kit, para responder, cobrar e fazer pós-venda sem deixar nada para trás.</p>
+  <div class="rotina" style="margin-top:14px">
+    <div class="passo"><span class="hora">ABERTURA</span><b>Responder quem esperou</b>Conversas novas e dúvidas de orçamento primeiro, usando as respostas de saudação e orçamento.</div>
+    <div class="passo"><span class="hora">MEIO DA MANHÃ</span><b>Cobrar pendências</b>Lembrete gentil para pedidos aguardando pagamento, sem pressionar quem já pagou.</div>
+    <div class="passo"><span class="hora">TARDE</span><b>Atualizar e postar</b>Confirmar pedidos prontos, avisar postagem com rastreio e registrar tudo na planilha.</div>
+    <div class="passo"><span class="hora">FECHAMENTO</span><b>Pós-venda</b>Confirmar entregas do dia, pedir avaliação e anotar o próximo contato de cada cliente.</div>
+  </div>
+
+  <p class="foot">Textos, nomes e pedidos de exemplo. O pacote é de estruturação, entregue uma única vez: kit de respostas, planilha de controle e roteiro de rotina. Atendimento contínuo aos clientes não está incluído e pode ser combinado à parte.</p>
 </div>
 <script>
 const respostas = [
-  ["1. Saudação e primeiro atendimento",
-   "Olá! Tudo bem? Obrigado por chamar. Me conta o que você procura que eu já te passo as opções, valores e prazo de produção."],
-  ["2. Pedido de orçamento",
-   "Consigo sim! Para montar seu orçamento certinho, me passa: o item que você quer, a quantidade e a cidade de entrega. Com isso te respondo com valor total e prazo."],
-  ["3. Prazo de produção",
-   "Nosso prazo de produção é de 3 a 5 dias úteis após a confirmação do pagamento. Se precisar para uma data específica, me avisa que verifico a possibilidade de prioridade."],
-  ["4. Formas de pagamento",
-   "Aceitamos Pix e cartão. No Pix, a produção começa assim que o pagamento é confirmado. Quer que eu gere o código para você?"],
-  ["5. Confirmação de pedido recebido",
-   "Pedido recebido e registrado! Você vai receber as atualizações por aqui: início da produção, postagem e código de rastreio. Qualquer dúvida, é só chamar."],
-  ["6. Lembrete de pagamento pendente",
-   "Oi! Passando só para lembrar que seu pedido está reservado aguardando o pagamento. Assim que confirmar, ele entra na fila de produção. Se já pagou, me manda o comprovante que eu confirmo aqui."],
-  ["7. Aviso de postagem com rastreio",
-   "Boa notícia: seu pedido foi postado! O código de rastreio é o que segue nesta mensagem. O prazo dos Correios/transportadora começa a contar a partir de hoje."],
-  ["8. Atraso na entrega",
-   "Sinto muito pela espera. Já verifiquei seu pedido e ele está a caminho, com nova previsão para os próximos dias. Vou acompanhar e te aviso qualquer novidade, sem você precisar cobrar."],
-  ["9. Troca ou problema com o produto",
-   "Poxa, sinto muito por isso. Me manda uma foto do problema que eu resolvo para você: dependendo do caso, fazemos a troca ou o reenvio sem custo."],
-  ["10. Pós-venda e pedido de avaliação",
-   "Oi! Seu pedido chegou certinho? Espero que tenha gostado. Se puder deixar uma avaliação, ajuda muito nosso trabalho. E quando precisar de novo, já sabe onde chamar!"]
+  ["Saudação e primeiro atendimento","Vendas","Olá! Tudo bem? Obrigado por chamar. Me conta o que você procura que eu já te passo as opções, valores e prazo de produção."],
+  ["Pedido de orçamento","Vendas","Consigo sim! Para montar seu orçamento certinho, me passa: o item que você quer, a quantidade e a cidade de entrega. Com isso te respondo com valor total e prazo."],
+  ["Prazo de produção","Vendas","Nosso prazo de produção é de 3 a 5 dias úteis após a confirmação do pagamento. Se precisar para uma data específica, me avisa que verifico a possibilidade de prioridade."],
+  ["Formas de pagamento","Pagamento","Aceitamos Pix e cartão. No Pix, a produção começa assim que o pagamento é confirmado. Quer que eu gere o código para você?"],
+  ["Confirmação de pedido recebido","Pedidos","Pedido recebido e registrado! Você vai receber as atualizações por aqui: início da produção, postagem e código de rastreio. Qualquer dúvida, é só chamar."],
+  ["Lembrete de pagamento pendente","Pagamento","Oi! Passando só para lembrar que seu pedido está reservado aguardando o pagamento. Assim que confirmar, ele entra na fila de produção. Se já pagou, me manda o comprovante que eu confirmo aqui."],
+  ["Aviso de postagem com rastreio","Pedidos","Boa notícia: seu pedido foi postado! O código de rastreio é o que segue nesta mensagem. O prazo dos Correios/transportadora começa a contar a partir de hoje."],
+  ["Atraso na entrega","Problemas","Sinto muito pela espera. Já verifiquei seu pedido e ele está a caminho, com nova previsão para os próximos dias. Vou acompanhar e te aviso qualquer novidade, sem você precisar cobrar."],
+  ["Troca ou problema com o produto","Problemas","Poxa, sinto muito por isso. Me manda uma foto do problema que eu resolvo para você: dependendo do caso, fazemos a troca ou o reenvio sem custo."],
+  ["Pós-venda e pedido de avaliação","Pós-venda","Oi! Seu pedido chegou certinho? Espero que tenha gostado. Se puder deixar uma avaliação, ajuda muito nosso trabalho. E quando precisar de novo, já sabe onde chamar!"]
 ];
-document.getElementById("lista").innerHTML = respostas.map((r,i) =>
-  `<div class="item"><h2>${r[0]}</h2><p id="txt${i}">${r[1]}</p><button onclick="copiar(${i},this)">Copiar resposta</button></div>`
-).join("");
-function copiar(i, btn){
-  navigator.clipboard.writeText(document.getElementById("txt"+i).textContent).then(() => {
-    btn.textContent = "Copiado!";
-    setTimeout(() => btn.textContent = "Copiar resposta", 1500);
-  });
+const cats = ["Todas", ...new Set(respostas.map(r => r[1]))];
+let catAtual = "Todas";
+document.getElementById("cats").innerHTML = cats.map(c =>
+  `<button class="chip ${c==="Todas"?"on":""}" data-cat="${c}" type="button">${c}</button>`).join("");
+
+function render(){
+  const q = document.getElementById("busca").value.trim().toLowerCase();
+  const lista = respostas.filter(r =>
+    (catAtual === "Todas" || r[1] === catAtual) &&
+    (!q || (r[0] + " " + r[2]).toLowerCase().includes(q)));
+  document.getElementById("lista").innerHTML = lista.map(r => {
+    const i = respostas.indexOf(r);
+    return `<div class="item"><div class="top"><h3>${i+1}. ${r[0]}</h3><span class="cat">${r[1]}</span></div>
+      <p id="txt${i}">${r[2]}</p>
+      <button class="copy" type="button" onclick="copiar(${i},this)">Copiar resposta</button></div>`;
+  }).join("");
+  document.getElementById("vazio").hidden = lista.length > 0;
 }
+document.getElementById("cats").addEventListener("click", ev => {
+  const btn = ev.target.closest(".chip"); if(!btn) return;
+  catAtual = btn.dataset.cat;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn));
+  render();
+});
+document.getElementById("busca").addEventListener("input", render);
+function copiar(i, btn){
+  const feito = () => { btn.textContent = "Copiado ✓"; setTimeout(() => btn.textContent = "Copiar resposta", 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("txt"+i).textContent).then(feito).catch(feito);
+  else feito();
+}
+render();
+
+const pedidos = [
+  ["#1041","Mariana S.","Letreiro com nome",89.9,"Em produção","prod","Pago","10/12","Avisar na postagem"],
+  ["#1042","Carlos E.","Suporte de headset",99.9,"Aguardando pagamento","pend","Pendente","11/12","Lembrete amanhã, 10h"],
+  ["#1043","Juliana R.","Vaso geométrico",94.9,"Postado","post","Pago","09/12","Enviar rastreio hoje"],
+  ["#1044","Felipe M.","Chaveiro personalizado",39.9,"Entregue","ok","Pago","06/12","Pós-venda em 3 dias"],
+  ["#1045","Aline T.","Miniatura dragão",139.9,"Em produção","prod","Pago","11/12","Foto do processo amanhã"],
+  ["#1046","Roberto L.","Organizador de mesa",79.9,"Aguardando pagamento","pend","Pendente","12/12","Lembrete em 2 dias"],
+  ["#1047","Camila D.","Luminária lua",129.9,"Postado","post","Pago","10/12","Confirmar entrega"],
+  ["#1048","Thiago P.","Suporte de celular",64.9,"Entregue","ok","Pago","05/12","Pedir avaliação hoje"]
+];
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+document.getElementById("pedidos").innerHTML = pedidos.map(p =>
+  `<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td class="num">${brl(p[3])}</td>
+   <td><span class="tag ${p[5]}">${p[4]}</span></td><td>${p[6]}</td><td>${p[7]}</td><td>${p[8]}</td></tr>`).join("");
 </script>
 </body>
 </html>
