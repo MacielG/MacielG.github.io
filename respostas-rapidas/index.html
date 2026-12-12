@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — Kit de respostas rápidas de atendimento (exemplos fictícios)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f7f9;color:#1f2937}
+  .wrap{max-width:760px;margin:auto;padding:20px}
+  h1{font-size:20px} .sub{color:#6b7280;font-size:13px;margin-bottom:16px}
+  .item{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px}
+  .item h2{font-size:14px;margin:0 0 6px;color:#047857}
+  .item p{margin:0 0 10px;font-size:14px;line-height:1.5;white-space:pre-line}
+  button{background:#059669;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid #e5e7eb} th{color:#6b7280;font-size:11px;text-transform:uppercase}
+  .tag{padding:2px 8px;border-radius:99px;font-size:11px;background:#ecfdf5;color:#047857}
+  .tag.pend{background:#fef3c7;color:#92400e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kit de respostas rápidas — atendimento e operações</h1>
+  <div class="sub">Prévia com textos de exemplo. Na entrega, cada resposta é adaptada aos produtos, prazos e políticas reais da sua loja.</div>
+  <div id="lista"></div>
+
+  <h1 style="margin-top:28px">Controle de pedidos (amostra)</h1>
+  <div class="sub">A planilha completa acompanha esta prévia em arquivo separado, pronta para preencher.</div>
+  <table>
+    <thead><tr><th>Pedido</th><th>Cliente</th><th>Status</th><th>Pagamento</th><th>Próximo contato</th></tr></thead>
+    <tbody>
+      <tr><td>#1041</td><td>Mariana S.</td><td><span class="tag">Em produção</span></td><td>Pago</td><td>Avisar na postagem</td></tr>
+      <tr><td>#1042</td><td>Carlos E.</td><td><span class="tag pend">Aguardando pagamento</span></td><td>Pendente</td><td>Lembrete amanhã 10h</td></tr>
+      <tr><td>#1043</td><td>Juliana R.</td><td><span class="tag">Postado</span></td><td>Pago</td><td>Enviar rastreio hoje</td></tr>
+      <tr><td>#1044</td><td>Felipe M.</td><td><span class="tag">Entregue</span></td><td>Pago</td><td>Pós-venda em 3 dias</td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+const respostas = [
+  ["1. Saudação e primeiro atendimento",
+   "Olá! Tudo bem? Obrigado por chamar. Me conta o que você procura que eu já te passo as opções, valores e prazo de produção."],
+  ["2. Pedido de orçamento",
+   "Consigo sim! Para montar seu orçamento certinho, me passa: o item que você quer, a quantidade e a cidade de entrega. Com isso te respondo com valor total e prazo."],
+  ["3. Prazo de produção",
+   "Nosso prazo de produção é de 3 a 5 dias úteis após a confirmação do pagamento. Se precisar para uma data específica, me avisa que verifico a possibilidade de prioridade."],
+  ["4. Formas de pagamento",
+   "Aceitamos Pix e cartão. No Pix, a produção começa assim que o pagamento é confirmado. Quer que eu gere o código para você?"],
+  ["5. Confirmação de pedido recebido",
+   "Pedido recebido e registrado! Você vai receber as atualizações por aqui: início da produção, postagem e código de rastreio. Qualquer dúvida, é só chamar."],
+  ["6. Lembrete de pagamento pendente",
+   "Oi! Passando só para lembrar que seu pedido está reservado aguardando o pagamento. Assim que confirmar, ele entra na fila de produção. Se já pagou, me manda o comprovante que eu confirmo aqui."],
+  ["7. Aviso de postagem com rastreio",
+   "Boa notícia: seu pedido foi postado! O código de rastreio é o que segue nesta mensagem. O prazo dos Correios/transportadora começa a contar a partir de hoje."],
+  ["8. Atraso na entrega",
+   "Sinto muito pela espera. Já verifiquei seu pedido e ele está a caminho, com nova previsão para os próximos dias. Vou acompanhar e te aviso qualquer novidade, sem você precisar cobrar."],
+  ["9. Troca ou problema com o produto",
+   "Poxa, sinto muito por isso. Me manda uma foto do problema que eu resolvo para você: dependendo do caso, fazemos a troca ou o reenvio sem custo."],
+  ["10. Pós-venda e pedido de avaliação",
+   "Oi! Seu pedido chegou certinho? Espero que tenha gostado. Se puder deixar uma avaliação, ajuda muito nosso trabalho. E quando precisar de novo, já sabe onde chamar!"]
+];
+document.getElementById("lista").innerHTML = respostas.map((r,i) =>
+  `<div class="item"><h2>${r[0]}</h2><p id="txt${i}">${r[1]}</p><button onclick="copiar(${i},this)">Copiar resposta</button></div>`
+).join("");
+function copiar(i, btn){
+  navigator.clipboard.writeText(document.getElementById("txt"+i).textContent).then(() => {
+    btn.textContent = "Copiado!";
+    setTimeout(() => btn.textContent = "Copiar resposta", 1500);
+  });
+}
+</script>
+</body>
+</html>
