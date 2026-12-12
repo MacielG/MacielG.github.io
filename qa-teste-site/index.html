@@ -1,1 +1,149 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelo de registro de erros — demo</title><style>body{font-family:system-ui,sans-serif;margin:20px;color:#14202e}table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #ccd6e0;padding:6px;text-align:left;vertical-align:top}.selo{background:#fff3cd;padding:6px 10px;border-radius:8px;display:inline-block}</style></head><body><h1>Modelo de registro de erros de site</h1><p class="selo">Demo com exemplos fictícios</p><p>Planilha de QA com severidade, dispositivo, passos para reproduzir e evidência.</p><div style="overflow:auto"><table><tr><th>id</th><th>data</th><th>dispositivo</th><th>navegador</th><th>pagina_fluxo</th><th>descricao_do_erro</th><th>passos_para_reproduzir</th><th>resultado_esperado</th><th>resultado_obtido</th><th>severidade</th><th>evidencia</th><th>status</th></tr><tr><td>QA-001</td><td>2026-12-12</td><td>Celular Android</td><td>Chrome</td><td>Formulário de contato</td><td>Botão Enviar não responde após preencher todos os campos (exemplo fictício)</td><td>1. Abrir a página de contato no celular; 2. Preencher nome, e-mail e mensagem; 3. Tocar em Enviar</td><td>Mensagem de confirmação de envio</td><td>Nada acontece e nenhuma mensagem aparece</td><td>Alta</td><td>Vídeo de tela de 15s + captura da tela (exemplo)</td><td>Aberto</td></tr><tr><td>QA-002</td><td>2026-12-12</td><td>Computador Windows</td><td>Edge</td><td>Página inicial</td><td>Menu sobrepõe o título principal em janela estreita (exemplo fictício)</td><td>1. Abrir a página inicial; 2. Reduzir a largura da janela até cerca de 800px; 3. Observar o topo da página</td><td>Menu recolhe ou fica acima sem cobrir o título</td><td>Título fica parcialmente escondido atrás do menu</td><td>Baixa</td><td>Captura de tela antes/depois (exemplo)</td><td>Aberto</td></tr></table></div></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de site com registro de erros — modelo de entrega (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f8;color:#14202e}
+  .wrap{max-width:1080px;margin:auto;padding:28px 20px 40px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:#5b6b7c;font-size:14px;line-height:1.55;max-width:760px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+  .kpi{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .kpi .v{font-size:28px;font-weight:800}.kpi .l{color:#5b6b7c;font-size:12.5px;margin-top:3px;line-height:1.4}
+  .kpi.crit .v{color:#b91c1c}.kpi.alta .v{color:#c2410c}.kpi.media .v{color:#b45309}.kpi.baixa .v{color:#047857}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+  .panel h2{font-size:16px;margin:0 0 4px}.panel .hint{color:#5b6b7c;font-size:13px;margin:0 0 12px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.on{background:#14202e;color:#fff;border-color:#14202e}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #e8edf2;vertical-align:top}
+  th{color:#5b6b7c;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  .sev{padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .sev.Crítica{background:#fee2e2;color:#b91c1c}.sev.Alta{background:#ffedd5;color:#c2410c}
+  .sev.Média{background:#fef3c7;color:#92400e}.sev.Baixa{background:#dcfce7;color:#166534}
+  details{font-size:13px;color:#334155;line-height:1.6}
+  details summary{cursor:pointer;color:#0f766e;font-weight:700;font-size:12.5px}
+  details p{margin:6px 0} details b{color:#14202e}
+  .top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .top3 .card{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.55}
+  .top3 .card b{display:block;margin-bottom:4px}
+  .roteiro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .roteiro .item{background:#f8fafc;border:1px solid #e8edf2;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.55}
+  .roteiro .item b{display:block;margin-bottom:4px}
+  .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
+  .scroll{overflow-x:auto}
+  .empty{color:#5b6b7c;padding:18px 8px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Teste de site com registro de erros</h1>
+  <p class="sub">Prévia do modelo de entrega, com erros fictícios de exemplo. Na entrega real, cada erro vai registrado assim na sua planilha — dispositivo, navegador, página, passos para reproduzir, resultado esperado e obtido, severidade e evidência — acompanhado de um resumo com os prioritários.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="k-total">–</div><div class="l">erros registrados no exemplo</div></div>
+    <div class="kpi crit"><div class="v" id="k-crit">–</div><div class="l">críticos — impedem o uso</div></div>
+    <div class="kpi alta"><div class="v" id="k-alta">–</div><div class="l">altos — quebram um fluxo</div></div>
+    <div class="kpi media"><div class="v" id="k-media">–</div><div class="l">médios — atrapalham, têm contorno</div></div>
+    <div class="kpi baixa"><div class="v" id="k-baixa">–</div><div class="l">baixos — visual e acabamento</div></div>
+    <div class="kpi"><div class="v">2</div><div class="l">dispositivos em cada fluxo: celular e computador</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Corrigir primeiro</h2>
+    <p class="hint">Os três erros que mais custam cliente, na ordem sugerida de correção.</p>
+    <div class="top3">
+      <div class="card"><b>1 · QA-001 — Finalizar compra trava no celular</b>Quem tenta comprar pelo telefone não conclui. É o erro que mais derruba venda.</div>
+      <div class="card"><b>2 · QA-002 — Formulário de contato sem resposta</b>O visitante envia, nada acontece e ele desiste achando que a empresa não responde.</div>
+      <div class="card"><b>3 · QA-003 — Preço some na tela estreita</b>Sem preço visível no celular, a decisão de compra fica para depois — e depois não volta.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Registro de erros</h2>
+    <p class="hint">Filtre por severidade e abra “detalhes” para ver passos de reprodução, resultado esperado e obtido e a evidência de cada erro.</p>
+    <div class="chips" id="filtros">
+      <button class="chip on" data-sev="todas" type="button">Todas</button>
+      <button class="chip" data-sev="Crítica" type="button">Crítica</button>
+      <button class="chip" data-sev="Alta" type="button">Alta</button>
+      <button class="chip" data-sev="Média" type="button">Média</button>
+      <button class="chip" data-sev="Baixa" type="button">Baixa</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>ID</th><th>Dispositivo</th><th>Página / fluxo</th><th>Erro encontrado</th><th>Severidade</th><th>Evidência</th></tr></thead>
+      <tbody id="erros"></tbody>
+    </table></div>
+    <div class="empty" id="vazio" hidden>Nenhum erro nesta severidade no exemplo.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Roteiro de teste aplicado</h2>
+    <p class="hint">O mesmo roteiro percorre o seu site inteiro, em celular e computador.</p>
+    <div class="roteiro">
+      <div class="item"><b>Páginas e navegação</b>Páginas principais, menu, links internos e externos, botões de ação.</div>
+      <div class="item"><b>Formulários</b>Envio correto, vazio e com dados inválidos; mensagens de erro e de confirmação.</div>
+      <div class="item"><b>Fluxo principal</b>O caminho completo do cliente até concluir a ação do site: compra, cadastro ou contato.</div>
+      <div class="item"><b>Telas estreitas</b>Exibição no celular: textos cortados, botões sobrepostos, rolagem lateral.</div>
+    </div>
+  </div>
+
+  <p class="foot">Exemplos fictícios, criados só para mostrar o padrão do registro. O site real é testado após a contratação, e cada erro encontrado entra na planilha neste mesmo formato.</p>
+</div>
+<script>
+const erros = [
+  ["QA-001","Celular Android · Chrome","Compra · finalizar pedido","Botão “Finalizar compra” fica carregando e nunca conclui","Crítica","Vídeo de tela de 20s",
+   "1. Adicionar um item ao carrinho no celular; 2. Preencher os dados de entrega; 3. Tocar em Finalizar compra",
+   "Pedido confirmado com número e resumo","O botão gira por mais de 1 minuto e volta sem confirmar"],
+  ["QA-002","Celular Android · Chrome","Formulário de contato","Botão Enviar não responde após preencher todos os campos","Alta","Vídeo de tela + captura",
+   "1. Abrir a página de contato no celular; 2. Preencher nome, e-mail e mensagem; 3. Tocar em Enviar",
+   "Mensagem de confirmação de envio","Nada acontece e nenhuma mensagem aparece"],
+  ["QA-003","Celular Android · Chrome","Página do produto","Preço e botão de comprar somem em telas de até 360px","Alta","Captura da tela estreita",
+   "1. Abrir a página de um produto; 2. Reduzir a largura para 360px; 3. Procurar preço e botão",
+   "Preço e botão visíveis sem rolar a página","Ambos ficam fora da área visível e só aparecem após muita rolagem"],
+  ["QA-004","Computador Windows · Edge","Cadastro","Aceita e-mail inválido sem avisar e cria a conta","Média","Captura do cadastro aceito",
+   "1. Abrir o cadastro; 2. Digitar “teste@” no e-mail; 3. Enviar",
+   "Aviso de e-mail inválido antes de criar a conta","Conta criada com e-mail que nunca receberá mensagens"],
+  ["QA-005","Computador Windows · Edge","Busca interna","Busca com acento não encontra produto que existe","Média","Captura da busca vazia",
+   "1. Buscar “órgão” ou outro termo com acento; 2. Repetir sem acento",
+   "Mesmo resultado com e sem acento","Com acento, “nenhum resultado”; sem acento, encontra"],
+  ["QA-006","Celular Android · Chrome","Página inicial","Banner principal corta o título em telas estreitas","Média","Captura antes/depois",
+   "1. Abrir a página inicial no celular; 2. Observar o banner do topo",
+   "Título inteiro e legível","Última palavra do título fica cortada na lateral"],
+  ["QA-007","Computador Windows · Edge","Página inicial","Menu sobrepõe o título em janela estreita","Baixa","Captura antes/depois",
+   "1. Abrir a página inicial; 2. Reduzir a janela para cerca de 800px; 3. Observar o topo",
+   "Menu recolhe sem cobrir o título","Título fica parcialmente escondido atrás do menu"],
+  ["QA-008","Celular Android · Chrome","Rodapé","Links do rodapé muito próximos, toque acerta o vizinho","Baixa","Captura do rodapé",
+   "1. Rolar até o rodapé no celular; 2. Tentar tocar em “Trocas e devoluções”",
+   "Cada link tocável sem erro","O toque abre “Privacidade” com frequência"],
+  ["QA-009","Computador Windows · Edge","Página de erro 404","Link antigo leva a página em branco, sem aviso","Baixa","Captura da página em branco",
+   "1. Acessar um endereço que não existe mais; 2. Observar o retorno",
+   "Página de erro com caminho de volta ao site","Tela branca, sem texto nem link"]
+];
+const conta = sev => erros.filter(e => e[4] === sev).length;
+document.getElementById("k-total").textContent = erros.length;
+document.getElementById("k-crit").textContent = conta("Crítica");
+document.getElementById("k-alta").textContent = conta("Alta");
+document.getElementById("k-media").textContent = conta("Média");
+document.getElementById("k-baixa").textContent = conta("Baixa");
+
+function render(sev){
+  const lista = erros.filter(e => sev === "todas" || e[4] === sev);
+  document.getElementById("erros").innerHTML = lista.map(e =>
+    `<tr><td><b>${e[0]}</b></td><td>${e[1]}</td><td>${e[2]}</td>
+     <td>${e[3]}<details><summary>detalhes e reprodução</summary>
+       <p><b>Passos:</b> ${e[6]}</p><p><b>Esperado:</b> ${e[7]}</p><p><b>Obtido:</b> ${e[8]}</p></details></td>
+     <td><span class="sev ${e[4]}">${e[4]}</span></td><td>${e[5]}</td></tr>`).join("");
+  document.getElementById("vazio").hidden = lista.length > 0;
+}
+document.getElementById("filtros").addEventListener("click", ev => {
+  const btn = ev.target.closest(".chip"); if(!btn) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn));
+  render(btn.dataset.sev);
+});
+render("todas");
+</script>
+</body>
+</html>
