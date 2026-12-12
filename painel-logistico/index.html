@@ -10,7 +10,7 @@
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:16px;max-width:1080px;margin:0 auto}
   header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
   h1{font-size:22px}
-  .badge{background:#7c2d12;color:#fed7aa;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .badge{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
   .sub{color:var(--mut);font-size:14px;margin-bottom:16px}
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   select,input[type=search]{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
@@ -41,8 +41,8 @@
 </head>
 <body>
 <header>
-  <h1>📦 Painel de Produção Logística</h1>
-  <span class="badge">DEMONSTRAÇÃO · DADOS FICTÍCIOS</span>
+  <h1>Painel de Produção Logística</h1>
+  <span class="badge">demonstração · dados fictícios</span>
 </header>
 <p class="sub">Produção por colaborador, divergências e gargalos a partir de relatório em planilha. Filtre por turno ou setor, busque um nome, ou importe seu próprio CSV.</p>
 
@@ -67,7 +67,9 @@
 </section>
 
 <div class="grid">
-  <section class="panel"><h2>Produção por setor</h2><div id="grafico"></div></section>
+  <section class="panel"><h2>Produção por setor</h2><div id="grafico"></div>
+    <h2 style="margin-top:22px">Divergências por setor</h2><div id="grafico-div"></div>
+    <h2 style="margin-top:22px">Produção por turno</h2><div id="grafico-turno"></div></section>
   <section class="panel"><h2>Ranking de colaboradores</h2>
     <table><thead><tr><th>#</th><th>Colaborador</th><th>Setor</th><th class="num">Peças</th><th class="num">Diverg.</th><th>Status</th></tr></thead>
     <tbody id="tabela"></tbody></table>
@@ -114,6 +116,16 @@ function render(){
   $("grafico").innerHTML = Object.entries(porSetor).sort((a,b)=>b[1]-a[1]).map(([s,v])=>
     `<div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar" style="width:${Math.round(100*v/max)}%"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join("")
     || '<p style="color:var(--mut)">Nenhum dado para esse filtro.</p>';
+  const divSetor = {}, prodTurno = {};
+  rows.forEach(d=>{ divSetor[d.setor]=(divSetor[d.setor]||0)+d.div; prodTurno[d.turno]=(prodTurno[d.turno]||0)+d.pecas; });
+  const barras = (obj, cor) => {
+    const m = Math.max(1, ...Object.values(obj));
+    return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+      `<div class="bar-row"><span>${k}</span><div class="bar-track"><div class="bar" style="width:${Math.round(100*v/m)}%;background:${cor}"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join("")
+      || '<p style="color:var(--mut)">Nenhum dado para esse filtro.</p>';
+  };
+  $("grafico-div").innerHTML = barras(divSetor, "linear-gradient(90deg,#b45309,#fbbf24)");
+  $("grafico-turno").innerHTML = barras(prodTurno, "linear-gradient(90deg,#047857,#34d399)");
   $("tabela").innerHTML = rows.map((d,i)=>
     `<tr><td>${i+1}</td><td>${d.nome}<br><small style="color:var(--mut)">${d.turno}</small></td><td>${d.setor}</td><td class="num"><b>${fmt(d.pecas)}</b></td><td class="num">${d.div}</td><td>${status(d)}</td></tr>`).join("")
     || '<tr><td colspan="6" style="color:var(--mut)">Nenhum colaborador encontrado.</td></tr>';
