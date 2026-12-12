@@ -1,10 +1,96 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guilherme Maciel — automação, painéis HTML e atendimento</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#0f1b29;color:#eef4fa}main{max-width:860px;margin:auto;padding:36px 20px}h1{font-size:30px}.sub{color:#b9c9da}a.card{display:block;background:#18293d;border:1px solid #2a425e;border-radius:16px;padding:18px;margin:14px 0;color:inherit;text-decoration:none}a.card:hover{border-color:#4da3ff}b{font-size:18px}span{display:block;color:#b9c9da;margin-top:6px}.selo{color:#ffd97a;font-size:13px}</style></head><body><main>
-<h1>Guilherme Maciel</h1><p class="sub">Automação, painéis HTML e organização de atendimento. Demos funcionais com dados fictícios — clique e teste.</p>
-<a class="card" href="painel-logistico/"><b>Painel de métricas logísticas</b><span>Produção por colaborador, filtros por turno e setor, indicadores e importação de CSV.</span></a>
-<a class="card" href="catalogo-whatsapp/"><b>Catálogo com pedido no WhatsApp</b><span>Cardápio leve com carrinho e pedido formatado para o WhatsApp da loja.</span></a>
-<a class="card" href="dashboard-vendas/"><b>Dashboard de vendas</b><span>Faturamento, lucro, margem, ticket médio, evolução mensal e ranking a partir de planilha.</span></a>
-<a class="card" href="respostas-rapidas/"><b>Kit de respostas rápidas de atendimento</b><span>10 respostas prontas, da saudação ao pós-venda, com botão de copiar.</span></a>
-<a class="card" href="qa-teste-site/"><b>Modelo de registro de erros de site</b><span>Planilha de QA com severidade, dispositivo, passos para reproduzir e evidência.</span></a>
-<a class="card" href="cruzamento-dados/"><b>Cruzamento de planilhas</b><span>Relatório de correspondências, divergências e duplicidades entre duas bases.</span></a>
-<a class="card" href="arquitetura-portfolio/"><b>Portfólio interativo de arquitetura</b><span>Galeria de projetos, antes e depois arrastável e mesa de referências com envio por WhatsApp.</span></a>
-<p class="selo">Todas as demos usam dados fictícios.</p></main></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilherme Maciel | GC Solutions — automações, painéis e ferramentas digitais</title>
+<meta name="description" content="Portfólio de Guilherme Maciel: automações, painéis, cardápios digitais, atendimento e projetos reais com Python, JavaScript e IA aplicada.">
+<style>
+:root{color-scheme:dark;--bg:#0b1622;--panel:#132337;--panel2:#182c43;--line:#29445f;--text:#eef5fb;--muted:#b8cadb;--accent:#55c7ff;--green:#48d597;--yellow:#ffd97a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top right,#173653 0,#0b1622 42rem);color:var(--text);line-height:1.55}
+main{max-width:980px;margin:auto;padding:44px 20px 56px}.eyebrow{color:var(--green);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 14px}.lead{font-size:clamp(17px,2.6vw,21px);color:var(--muted);max-width:760px;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}.btn{display:inline-block;padding:11px 16px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:650;background:rgba(19,35,55,.72)}.btn.primary{background:var(--green);border-color:var(--green);color:#062016}.btn:hover{border-color:var(--accent)}
+section{margin-top:42px}h2{font-size:26px;margin:0 0 8px}.section-sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card{display:block;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;min-height:168px}.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tag{display:inline-block;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--green);margin-bottom:10px}.tag.demo{color:var(--yellow)}.tag.dev{color:var(--accent)}
+.card b{display:block;font-size:20px;line-height:1.25;margin-bottom:8px}.card span{color:var(--muted);display:block}.card .go{color:var(--accent);font-weight:700;margin-top:14px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.service{background:rgba(19,35,55,.72);border:1px solid var(--line);border-radius:16px;padding:17px}.service b{display:block;margin-bottom:6px}.service span{color:var(--muted)}
+.note{border-left:4px solid var(--yellow);background:rgba(255,217,122,.08);padding:14px 16px;border-radius:0 14px 14px 0;color:var(--muted)}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);display:flex;flex-wrap:wrap;gap:10px 22px}footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Guilherme Maciel · GC Solutions · Francisco Morato/SP</div>
+  <h1>Automações, painéis e ferramentas digitais para rotinas reais.</h1>
+  <p class="lead">Transformo atendimento bagunçado, planilhas espalhadas e tarefas repetitivas em processos simples de usar — com Python, JavaScript, HTML/CSS, GitHub Actions e IA aplicada.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://www.instagram.com/macielgcsolutions/">Chamar no Instagram</a>
+    <a class="btn" href="https://github.com/MacielG">Ver GitHub</a>
+    <a class="btn" href="#demos">Testar demos</a>
+  </div>
+
+  <section aria-labelledby="reais">
+    <h2 id="reais">Projetos reais e em evolução</h2>
+    <p class="section-sub">Aqui entra o que está em operação ou sendo construído como produto. O estado de cada projeto é dito sem maquiagem.</p>
+    <div class="grid">
+      <a class="card" href="https://github.com/MacielG/de-olho-no-texto">
+        <span class="tag">Projeto real · automação</span>
+        <b>De Olho no Texto</b>
+        <span>Monitora Câmara e Senado a partir de fontes oficiais e publica alertas quando há mudança real no que o Congresso vota.</span>
+        <span class="go">Ver código e motor →</span>
+      </a>
+      <a class="card" href="https://github.com/MacielG/aws-cost-guardian">
+        <span class="tag dev">Em evolução · cloud</span>
+        <b>AWS Cost Guardian</b>
+        <span>Monitoramento e otimização de custos AWS com arquitetura serverless, sendo reforçado com guardrails e controle de gasto.</span>
+        <span class="go">Ver repositório →</span>
+      </a>
+      <a class="card" href="https://github.com/MacielG/Otimizador">
+        <span class="tag dev">Projeto · logística</span>
+        <b>Otimizador de rotas</b>
+        <span>Rotas de entrega otimizadas com Python e OR-Tools, com visualização em mapa para conferir o trajeto.</span>
+        <span class="go">Ver repositório →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="demos" aria-labelledby="demos-title">
+    <h2 id="demos-title">Demos funcionais</h2>
+    <p class="section-sub">Clique e teste no navegador. Todas usam dados fictícios, identificados como demonstração — nenhum cliente ou resultado inventado.</p>
+    <div class="grid">
+      <a class="card" href="catalogo-whatsapp/"><span class="tag demo">Demo · comércios</span><b>Catálogo com pedido no WhatsApp</b><span>Cardápio leve com categorias, carrinho, entrega ou retirada e pedido formatado para o WhatsApp da loja.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="painel-logistico/"><span class="tag demo">Demo · operação</span><b>Painel de métricas logísticas</b><span>Produção por colaborador, filtros por turno e setor, indicadores e importação de CSV.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="dashboard-vendas/"><span class="tag demo">Demo · dados</span><b>Dashboard de vendas</b><span>Faturamento, lucro, margem, ticket médio, evolução mensal e rankings a partir de planilha.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="respostas-rapidas/"><span class="tag demo">Demo · atendimento</span><b>Respostas rápidas de atendimento</b><span>Respostas prontas da saudação ao pós-venda, organizadas por situação e com botão de copiar.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="cruzamento-dados/"><span class="tag demo">Demo · planilhas</span><b>Cruzamento de planilhas</b><span>Correspondências, divergências e duplicidades entre duas bases, em relatório visual exportável.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="arquitetura-portfolio/"><span class="tag demo">Demo · portfólio</span><b>Portfólio interativo de arquitetura</b><span>Galeria por ambiente, antes e depois arrastável e mesa de referências com envio por WhatsApp.</span><span class="go">Abrir demo →</span></a>
+      <a class="card" href="qa-teste-site/"><span class="tag demo">Demo · qualidade</span><b>Registro de erros de site</b><span>Erros por severidade, dispositivo, passos para reproduzir e evidência, prontos para a correção.</span><span class="go">Abrir demo →</span></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="servicos">
+    <h2 id="servicos">O que eu construo</h2>
+    <p class="section-sub">Começo pelo problema e pela rotina de quem vai usar. A ferramenta vem depois — simples, testável e sem custo desnecessário.</p>
+    <div class="services">
+      <div class="service"><b>Comércios e atendimento</b><span>Cardápios, catálogos, pedidos no WhatsApp e respostas rápidas.</span></div>
+      <div class="service"><b>Dados e painéis</b><span>Dashboards, relatórios e cruzamento de planilhas e CSVs.</span></div>
+      <div class="service"><b>Automação e monitoramento</b><span>Rotinas programadas, coleta de fontes públicas e alertas.</span></div>
+      <div class="service"><b>Protótipos rápidos</b><span>Uma versão funcional para validar a ideia antes de investir pesado.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="note"><strong>Como ler este portfólio:</strong> “projeto real” significa em operação; “em evolução” significa sendo construído; “demo” significa demonstração funcional com dados fictícios. Sem clientes, métricas ou formação inventados.</p>
+  </section>
+
+  <footer>
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://www.instagram.com/macielgcsolutions/">Instagram</a>
+    <a href="https://github.com/MacielG">GitHub</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+</body>
+</html>
