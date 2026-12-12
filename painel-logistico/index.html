@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Produção Logística — Demonstração</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--card2:#16213a;--txt:#f1f5f9;--mut:#94a3b8;--acc:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--line:#334155}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:16px;max-width:1080px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+  h1{font-size:22px}
+  .badge{background:#7c2d12;color:#fed7aa;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:16px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  select,input[type=search]{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+  input[type=search]{flex:1;min-width:160px}
+  button{background:var(--acc);color:#082f49;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  button.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi .v{font-size:28px;font-weight:800}
+  .kpi .l{color:var(--mut);font-size:13px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:820px){.grid{grid-template-columns:1.15fr .85fr}}
+  .panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h2{font-size:16px;margin-bottom:12px}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin-bottom:9px;font-size:14px}
+  .bar-track{background:#0b1224;border-radius:6px;height:16px;overflow:hidden}
+  .bar{height:100%;background:linear-gradient(90deg,#0284c7,var(--acc));border-radius:6px;transition:width .35s}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600}
+  td.num,th.num{text-align:right}
+  .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .pill.ok{background:#064e3b;color:#a7f3d0}.pill.warn{background:#713f12;color:#fde68a}.pill.bad{background:#7f1d1d;color:#fecaca}
+  .note{color:var(--mut);font-size:13px;margin-top:14px;line-height:1.5}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ok);color:#052e22;font-weight:700;padding:11px 18px;border-radius:12px;transition:transform .3s;z-index:9}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📦 Painel de Produção Logística</h1>
+  <span class="badge">DEMONSTRAÇÃO · DADOS FICTÍCIOS</span>
+</header>
+<p class="sub">Produção por colaborador, divergências e gargalos a partir de relatório em planilha. Filtre por turno ou setor, busque um nome, ou importe seu próprio CSV.</p>
+
+<div class="controls">
+  <select id="turno" aria-label="Turno">
+    <option value="">Todos os turnos</option><option>1º turno</option><option>2º turno</option><option>3º turno</option>
+  </select>
+  <select id="setor" aria-label="Setor">
+    <option value="">Todos os setores</option><option>Separação</option><option>Conferência</option><option>Expedição</option><option>Recebimento</option>
+  </select>
+  <input type="search" id="busca" placeholder="Buscar colaborador…">
+  <button class="ghost" id="importar" type="button">Importar CSV</button>
+  <input type="file" id="arquivo" accept=".csv,text/csv" hidden>
+  <button id="resumo" type="button">Copiar resumo</button>
+</div>
+
+<section class="kpis">
+  <div class="kpi"><div class="v" id="k-pecas">–</div><div class="l">Peças processadas</div></div>
+  <div class="kpi"><div class="v" id="k-media">–</div><div class="l">Média por colaborador</div></div>
+  <div class="kpi"><div class="v" id="k-div">–</div><div class="l">Divergências</div></div>
+  <div class="kpi"><div class="v" id="k-qual">–</div><div class="l">Qualidade (sem divergência)</div></div>
+</section>
+
+<div class="grid">
+  <section class="panel"><h2>Produção por setor</h2><div id="grafico"></div></section>
+  <section class="panel"><h2>Ranking de colaboradores</h2>
+    <table><thead><tr><th>#</th><th>Colaborador</th><th>Setor</th><th class="num">Peças</th><th class="num">Diverg.</th><th>Status</th></tr></thead>
+    <tbody id="tabela"></tbody></table>
+  </section>
+</div>
+
+<p class="note">Como funciona: o painel lê o relatório que a operação já exporta (CSV/Excel) e transforma em indicadores na hora — sem sistema novo, sem mensalidade, roda no navegador do celular ou do computador. CSV de importação: colunas <b>nome,turno,setor,pecas,divergencias</b>. Nomes e números desta tela são fictícios, só para demonstração.</p>
+<div id="toast">Resumo copiado ✓</div>
+
+<script>
+const DEMO = [
+  ["Ana Ribeiro","1º turno","Separação",412,3],["Bruno Sales","1º turno","Separação",388,5],
+  ["Carla Nunes","1º turno","Conferência",356,1],["Diego Prado","1º turno","Expedição",401,4],
+  ["Elisa Moura","1º turno","Recebimento",298,2],["Fábio Teles","2º turno","Separação",445,6],
+  ["Gisele Ramos","2º turno","Separação",430,2],["Heitor Lima","2º turno","Conferência",372,8],
+  ["Igor Farias","2º turno","Expedição",419,3],["Júlia Costa","2º turno","Recebimento",315,1],
+  ["Kaique Melo","3º turno","Separação",366,9],["Larissa Dias","3º turno","Conferência",341,4],
+  ["Marcos Vieira","3º turno","Expedição",358,12],["Nina Duarte","3º turno","Recebimento",274,3]
+].map(r=>({nome:r[0],turno:r[1],setor:r[2],pecas:r[3],div:r[4]}));
+let dados = DEMO.slice();
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("pt-BR");
+
+function filtrados(){
+  const t=$("turno").value, s=$("setor").value, q=$("busca").value.trim().toLowerCase();
+  return dados.filter(d=>(!t||d.turno===t)&&(!s||d.setor===s)&&(!q||d.nome.toLowerCase().includes(q)));
+}
+function status(d){
+  const taxa = d.pecas ? d.div/d.pecas : 0;
+  if(taxa<=0.01) return '<span class="pill ok">Ótimo</span>';
+  if(taxa<=0.02) return '<span class="pill warn">Atenção</span>';
+  return '<span class="pill bad">Revisar</span>';
+}
+function render(){
+  const rows = filtrados().sort((a,b)=>b.pecas-a.pecas);
+  const pecas = rows.reduce((a,d)=>a+d.pecas,0), div = rows.reduce((a,d)=>a+d.div,0);
+  $("k-pecas").textContent = fmt(pecas);
+  $("k-media").textContent = rows.length ? fmt(Math.round(pecas/rows.length)) : "–";
+  $("k-div").textContent = fmt(div);
+  $("k-qual").textContent = pecas ? (100*(1-div/pecas)).toFixed(1).replace(".",",")+"%" : "–";
+  const porSetor = {};
+  rows.forEach(d=>porSetor[d.setor]=(porSetor[d.setor]||0)+d.pecas);
+  const max = Math.max(1,...Object.values(porSetor));
+  $("grafico").innerHTML = Object.entries(porSetor).sort((a,b)=>b[1]-a[1]).map(([s,v])=>
+    `<div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar" style="width:${Math.round(100*v/max)}%"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join("")
+    || '<p style="color:var(--mut)">Nenhum dado para esse filtro.</p>';
+  $("tabela").innerHTML = rows.map((d,i)=>
+    `<tr><td>${i+1}</td><td>${d.nome}<br><small style="color:var(--mut)">${d.turno}</small></td><td>${d.setor}</td><td class="num"><b>${fmt(d.pecas)}</b></td><td class="num">${d.div}</td><td>${status(d)}</td></tr>`).join("")
+    || '<tr><td colspan="6" style="color:var(--mut)">Nenhum colaborador encontrado.</td></tr>';
+  return rows;
+}
+["turno","setor"].forEach(id=>$(id).addEventListener("change",render));
+$("busca").addEventListener("input",render);
+
+$("resumo").addEventListener("click", async ()=>{
+  const rows = filtrados();
+  const pecas = rows.reduce((a,d)=>a+d.pecas,0), div = rows.reduce((a,d)=>a+d.div,0);
+  const top = rows.slice().sort((a,b)=>b.pecas-a.pecas)[0];
+  const texto = `📦 Resumo de produção\nPeças: ${fmt(pecas)} · Colaboradores: ${rows.length} · Divergências: ${div}` +
+    (top?`\nDestaque: ${top.nome} (${top.setor}) — ${fmt(top.pecas)} peças`:"");
+  try{ await navigator.clipboard.writeText(texto); }catch(e){}
+  const toast=$("toast"); toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),2200);
+});
+
+$("importar").addEventListener("click",()=>$("arquivo").click());
+$("arquivo").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(txt=>{
+    const linhas=txt.trim().split(/\r?\n/); linhas.shift();
+    const novos=linhas.map(l=>{
+      const c=l.split(/[;,]/).map(x=>x.trim());
+      return {nome:c[0],turno:c[1],setor:c[2],pecas:+c[3]||0,div:+c[4]||0};
+    }).filter(d=>d.nome&&d.pecas>0);
+    if(novos.length){ dados=novos; render(); }
+  });
+});
+render();
+</script>
+</body>
+</html>
