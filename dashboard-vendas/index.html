@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — Dashboard de vendas impressão 3D (dados fictícios)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+  header{padding:20px} h1{font-size:20px;margin:0 0 4px} .sub{color:#94a3b8;font-size:13px}
+  .wrap{padding:0 20px 24px;max-width:1000px;margin:auto}
+  select{padding:8px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px}
+  .card .label{font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+  .card .value{font-size:26px;font-weight:700;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  .bar-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+  .bar-row .mes{width:44px;color:#94a3b8}
+  .bar{height:18px;background:#38bdf8;border-radius:4px;min-width:2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid #334155} th{color:#94a3b8;font-size:12px;text-transform:uppercase}
+  td.num,th.num{text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard de vendas — impressão 3D</h1>
+  <div class="sub">Prévia com dados 100% fictícios. Na entrega, os indicadores são ligados à sua planilha de pedidos.</div>
+</header>
+<div class="wrap">
+  <label>Canal de venda:
+    <select id="canal">
+      <option value="todos">Todos os canais</option>
+      <option value="Loja própria">Loja própria</option>
+      <option value="Marketplace">Marketplace</option>
+      <option value="Instagram">Instagram</option>
+    </select>
+  </label>
+
+  <div class="kpis">
+    <div class="card"><div class="label">Faturamento</div><div class="value" id="kpiFat">–</div></div>
+    <div class="card"><div class="label">Lucro</div><div class="value" id="kpiLucro">–</div></div>
+    <div class="card"><div class="label">Margem</div><div class="value" id="kpiMargem">–</div></div>
+    <div class="card"><div class="label">Ticket médio</div><div class="value" id="kpiTicket">–</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Faturamento por mês</div>
+      <div id="grafico" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="label">Ranking de produtos</div>
+      <table>
+        <thead><tr><th>Produto</th><th class="num">Pedidos</th><th class="num">Faturamento</th></tr></thead>
+        <tbody id="ranking"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:16px">Versão completa: conexão com a planilha real, filtros por período e categoria, status dos pedidos e evolução mensal automática.</p>
+</div>
+<script>
+// Pedidos fictícios: mês, produto, canal, valor de venda, custo
+const pedidos = [
+  ["Jul","Suporte de celular","Loja própria",59.9,18],["Jul","Vaso decorativo","Instagram",89.9,30],
+  ["Jul","Miniatura dragão","Marketplace",119.9,42],["Jul","Organizador de mesa","Loja própria",74.9,25],
+  ["Ago","Suporte de celular","Marketplace",59.9,18],["Ago","Chaveiro personalizado","Instagram",34.9,9],
+  ["Ago","Vaso decorativo","Loja própria",89.9,30],["Ago","Miniatura dragão","Instagram",129.9,42],
+  ["Ago","Organizador de mesa","Marketplace",74.9,25],["Set","Suporte de celular","Instagram",64.9,18],
+  ["Set","Miniatura dragão","Loja própria",129.9,42],["Set","Vaso decorativo","Marketplace",94.9,30],
+  ["Set","Chaveiro personalizado","Loja própria",34.9,9],["Set","Organizador de mesa","Instagram",79.9,25],
+  ["Out","Miniatura dragão","Marketplace",139.9,42],["Out","Suporte de celular","Loja própria",64.9,18],
+  ["Out","Vaso decorativo","Instagram",94.9,30],["Out","Organizador de mesa","Loja própria",79.9,25],
+  ["Nov","Miniatura dragão","Instagram",139.9,42],["Nov","Chaveiro personalizado","Marketplace",39.9,9],
+  ["Nov","Suporte de celular","Marketplace",64.9,18],["Nov","Vaso decorativo","Loja própria",99.9,30],
+  ["Dez","Miniatura dragão","Loja própria",149.9,42],["Dez","Organizador de mesa","Instagram",84.9,25],
+  ["Dez","Vaso decorativo","Marketplace",99.9,30],["Dez","Suporte de celular","Instagram",69.9,18]
+].map(p => ({mes:p[0], produto:p[1], canal:p[2], valor:p[3], custo:p[4]}));
+
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const meses = ["Jul","Ago","Set","Out","Nov","Dez"];
+
+function render(){
+  const canal = document.getElementById("canal").value;
+  const lista = pedidos.filter(p => canal === "todos" || p.canal === canal);
+  const fat = lista.reduce((s,p)=>s+p.valor,0);
+  const lucro = lista.reduce((s,p)=>s+(p.valor-p.custo),0);
+  document.getElementById("kpiFat").textContent = brl(fat);
+  document.getElementById("kpiLucro").textContent = brl(lucro);
+  document.getElementById("kpiMargem").textContent = fat ? (lucro/fat*100).toFixed(1).replace(".",",")+"%" : "–";
+  document.getElementById("kpiTicket").textContent = lista.length ? brl(fat/lista.length) : "–";
+
+  const porMes = meses.map(m => ({mes:m, total: lista.filter(p=>p.mes===m).reduce((s,p)=>s+p.valor,0)}));
+  const max = Math.max(...porMes.map(m=>m.total), 1);
+  document.getElementById("grafico").innerHTML = porMes.map(m =>
+    `<div class="bar-row"><span class="mes">${m.mes}</span><div class="bar" style="width:${(m.total/max*65).toFixed(1)}%"></div><span>${brl(m.total)}</span></div>`
+  ).join("");
+
+  const porProduto = {};
+  lista.forEach(p => {
+    porProduto[p.produto] = porProduto[p.produto] || {n:0, total:0};
+    porProduto[p.produto].n++; porProduto[p.produto].total += p.valor;
+  });
+  document.getElementById("ranking").innerHTML = Object.entries(porProduto)
+    .sort((a,b)=>b[1].total-a[1].total)
+    .map(([nome,d])=>`<tr><td>${nome}</td><td class="num">${d.n}</td><td class="num">${brl(d.total)}</td></tr>`)
+    .join("");
+}
+document.getElementById("canal").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
