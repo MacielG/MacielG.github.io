@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cruzamento de planilhas — demo</title><style>body{font-family:system-ui,sans-serif;margin:20px;color:#14202e}pre{white-space:pre-wrap;background:#f4f7fa;padding:16px;border-radius:12px}.selo{background:#fff3cd;padding:6px 10px;border-radius:8px;display:inline-block}</style></head><body><h1>Cruzamento de planilhas com relatório de divergências</h1><p class="selo">Demo com dados fictícios</p><pre># Relatório de cruzamento (dados fictícios de demonstração)
+
+- Base A (base_a.csv): 12 registros
+- Base B (base_b.csv): 12 registros
+- Chave de comparação: email normalizado
+- Registros nas duas bases: 9 (6 idênticos, 3 com divergência)
+- Divergências campo a campo: 3
+- Só na base A: 3 | Só na base B: 2
+- Duplicidades na base A: 0 | na base B: 1
+
+## Divergências campo a campo
+
+| E-mail (chave) | Campo | Base A | Base B |
+|---|---|---|---|
+| bruno.carvalho@exemplo.com | telefone | 11987650002 | 11999990002 |
+| carla.nogueira@exemplo.com | cidade | Santos | São Paulo |
+| felipe.rocha@exemplo.com | nome | Felipe Rocha | Felipe A. Rocha |
+
+## Só na base A
+
+- João Pedro Mendes (joao.mendes@exemplo.com)
+- Karina Duarte (karina.duarte@exemplo.com)
+- Lucas Oliveira (lucas.oliveira@exemplo.com)
+
+## Só na base B
+
+- Marina Teixeira (marina.teixeira@exemplo.com)
+- Nicolas Prado (nicolas.prado@exemplo.com)
+
+## Duplicidades dentro da mesma base
+
+- Base B: henrique.alves@exemplo.com
+</pre></body></html>
