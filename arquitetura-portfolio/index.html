@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ateliê Casa Amostra — portfólio de arquitetura de interiores</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ink:#33302a; --muted:#7d7466; --line:#e3dacb; --bg:#f7f3ec; --card:#fffdf8;
+    --terra:#a9714b; --sage:#7c8b74; --sand:#e8dcc6;
+  }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}
+  h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:.01em}
+  header{max-width:620px;margin:auto;padding:56px 24px 8px}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);margin:0 0 14px}
+  h1{font-size:38px;line-height:1.12;margin:0 0 14px}
+  .sub{color:var(--muted);margin:0;max-width:44ch}
+  main{max-width:620px;margin:auto;padding:8px 24px 150px}
+  section{margin-top:52px}
+  h2{font-size:24px;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 20px}
+  /* filtros */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);
+    padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;transition:all .2s}
+  .chip.ativo{border-color:var(--ink);color:var(--ink);background:var(--card)}
+  /* galeria */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;position:relative}
+  .card svg{display:block;width:100%;height:auto}
+  .card .info{padding:14px 16px 16px}
+  .card b{display:block;font-family:Georgia,serif;font-weight:500;font-size:17px}
+  .card span{color:var(--muted);font-size:13px}
+  .card .tag{position:absolute;top:10px;right:10px;background:rgba(51,48,42,.85);color:#f7f3ec;
+    font-size:11px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .2s}
+  .card.sel .tag{opacity:1}
+  .oculto{display:none}
+  /* antes e depois */
+  .ba{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+    touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+  .ba svg{display:block;width:100%;height:auto}
+  .ba .camada{position:absolute;inset:0}
+  .ba .depois{clip-path:inset(0 0 0 50%)}
+  .ba .rotulo{position:absolute;top:14px;font-size:11px;letter-spacing:.2em;padding:5px 12px;
+    border-radius:999px;background:rgba(247,243,236,.88);color:var(--ink)}
+  .ba .rotulo.antes{left:14px}
+  .ba .rotulo.depois-r{right:14px}
+  .ba .divisor{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#f7f3ec;
+    box-shadow:0 0 0 1px rgba(51,48,42,.25);transform:translateX(-1px)}
+  .ba .alca{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:44px;height:44px;border-radius:50%;background:#f7f3ec;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    box-shadow:0 4px 14px rgba(51,48,42,.25);color:var(--ink);font-size:14px}
+  /* mesa */
+  .mesa{border:1px dashed #cbbfa5;border-radius:14px;padding:22px;color:var(--muted);background:var(--card)}
+  .mesa ul{margin:10px 0 0;padding:0;list-style:none;color:var(--ink)}
+  .mesa li{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+  .mesa li:first-child{border-top:0}
+  .mesa li small{color:var(--muted)}
+  footer{max-width:620px;margin:auto;padding:0 24px 40px;color:var(--muted);font-size:12px;text-align:center}
+  /* barra de resumo */
+  .barra{position:fixed;left:0;right:0;bottom:0;transform:translateY(110%);transition:transform .35s ease;
+    background:rgba(255,253,248,.96);border-top:1px solid var(--line);padding:16px 24px calc(16px + env(safe-area-inset-bottom))}
+  .barra.visivel{transform:translateY(0)}
+  .barra .inner{max-width:620px;margin:auto;display:flex;gap:16px;align-items:center}
+  .barra p{margin:0;flex:1;font-size:14px;color:var(--muted)}
+  .barra p b{color:var(--ink);font-weight:600}
+  .zap{background:#2e7d52;color:#fff;border:0;border-radius:999px;padding:14px 22px;
+    font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+  /* bottom sheet */
+  .veu{position:fixed;inset:0;background:rgba(51,48,42,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+  .veu.aberto{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);
+    border-radius:20px 20px 0 0;padding:14px 24px calc(28px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .35s ease;max-width:620px;margin:auto}
+  .sheet.aberto{transform:translateY(0)}
+  .sheet .puxador{width:44px;height:4px;border-radius:999px;background:var(--line);margin:0 auto 18px}
+  .sheet svg{display:block;width:100%;height:auto;border-radius:12px}
+  .sheet h3{font-size:24px;margin:18px 0 4px}
+  .sheet .meta{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .ficha{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:0 0 22px}
+  .ficha div{border-top:1px solid var(--line);padding-top:10px}
+  .ficha dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .ficha dd{margin:3px 0 0;font-size:15px}
+  .sheet .acao{width:100%;padding:15px;border-radius:999px;border:1px solid var(--ink);
+    background:var(--ink);color:#f7f3ec;font-size:15px;font-weight:600;cursor:pointer}
+  .sheet .acao.remover{background:transparent;color:var(--ink)}
+  .sheet .fechar{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Arquitetura de interiores</p>
+  <h1>Ateliê Casa Amostra</h1>
+  <p class="sub">Projetos residenciais pensados para a luz, a rotina e o jeito de morar de cada família. Explore, compare o antes e depois e monte sua mesa de referências.</p>
+</header>
+<main>
+  <section>
+    <h2>Projetos</h2>
+    <p class="hint">Filtre por ambiente e toque em um projeto para ver a ficha e adicionar à sua mesa.</p>
+    <div class="chips" id="filtros">
+      <button class="chip ativo" data-filtro="todos">Todos</button>
+      <button class="chip" data-filtro="sala">Sala</button>
+      <button class="chip" data-filtro="cozinha">Cozinha</button>
+      <button class="chip" data-filtro="dormitorio">Dormitório / Office</button>
+    </div>
+    <div class="grid" id="galeria"></div>
+  </section>
+
+  <section>
+    <h2>Antes e depois</h2>
+    <p class="hint">Arraste o divisor para comparar o espaço original com o projeto entregue.</p>
+    <div class="ba" id="ba">
+      <!-- ANTES: esquema cru, cinza-quente, sem luz -->
+      <svg viewBox="0 0 600 400" role="img" aria-label="Esquema do ambiente antes da reforma">
+        <defs>
+          <linearGradient id="antesParede" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b8b2a6"/><stop offset="1" stop-color="#98917f"/>
+          </linearGradient>
+          <linearGradient id="antesPiso" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8d8676"/><stop offset="1" stop-color="#6f695c"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="290" fill="url(#antesParede)"/>
+        <rect y="290" width="600" height="110" fill="url(#antesPiso)"/>
+        <g stroke="#7c7668" stroke-width="2" fill="none" opacity=".7">
+          <rect x="70" y="60" width="130" height="180"/>
+          <path d="M70 150h130M135 60v180"/>
+          <path d="M300 290l60-110M420 290l-20-110M120 290l40-40M520 290l-60-40"/>
+        </g>
+        <g fill="#847d6e">
+          <rect x="300" y="215" width="200" height="18"/>
+          <rect x="312" y="233" width="14" height="57"/><rect x="474" y="233" width="14" height="57"/>
+          <rect x="240" y="255" width="60" height="35"/>
+        </g>
+        <path d="M450 40v60M432 100h36l-8 26h-20z" stroke="#7c7668" stroke-width="3" fill="none"/>
+        <text x="300" y="370" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#d8d2c4" letter-spacing="3">ESQUEMA ORIGINAL</text>
+      </svg>
+      <!-- DEPOIS: mesmo ângulo, iluminado -->
+      <div class="camada depois" id="depois">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Esquema do ambiente depois da reforma">
+          <defs>
+            <linearGradient id="depParede" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f2e7d3"/><stop offset="1" stop-color="#e0cdaa"/>
+            </linearGradient>
+            <linearGradient id="depPiso" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c49a6b"/><stop offset="1" stop-color="#9c7448"/>
+            </linearGradient>
+            <linearGradient id="depLuz" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff6df" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#fff6df" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="depGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe9b8" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="600" height="290" fill="url(#depParede)"/>
+          <rect y="290" width="600" height="110" fill="url(#depPiso)"/>
+          <g stroke="#a97f52" stroke-width="1.5" opacity=".55">
+            <path d="M0 318h600M0 348h600M0 378h600M150 290l-40 110M320 290l-10 110M470 290l30 110"/>
+          </g>
+          <!-- vão de janela com luz -->
+          <rect x="70" y="60" width="130" height="180" fill="#fdf3da"/>
+          <path d="M70 60h130v180H70zM135 60v180M70 150h130" stroke="#8a6a45" stroke-width="5" fill="none"/>
+          <polygon points="200,80 470,290 300,290 200,190" fill="url(#depLuz)"/>
+          <!-- marcenaria / ilha -->
+          <rect x="300" y="205" width="210" height="16" rx="3" fill="#7c5a3a"/>
+          <rect x="308" y="221" width="194" height="69" fill="#a9714b"/>
+          <g stroke="#8a5a38" stroke-width="2"><path d="M356 221v69M405 221v69M453 221v69"/></g>
+          <rect x="330" y="176" width="150" height="10" rx="3" fill="#8a6a45"/>
+          <g fill="#7c8b74"><circle cx="360" cy="164" r="13"/><circle cx="450" cy="164" r="13"/></g>
+          <rect x="352" y="172" width="16" height="8" fill="#b08968"/><rect x="442" y="172" width="16" height="8" fill="#b08968"/>
+          <!-- tapete e estar -->
+          <polygon points="90,330 300,330 340,385 60,385" fill="#d9c6a5"/>
+          <polygon points="110,340 290,340 318,378 88,378" fill="none" stroke="#b89a6e" stroke-width="2"/>
+          <rect x="120" y="262" width="150" height="42" rx="10" fill="#7c8b74"/>
+          <rect x="112" y="238" width="166" height="36" rx="12" fill="#8b9a82"/>
+          <rect x="150" y="248" width="34" height="26" rx="6" fill="#e8dcc6"/>
+          <rect x="205" y="248" width="34" height="26" rx="6" fill="#c98a5e"/>
+          <!-- iluminação indireta -->
+          <ellipse cx="450" cy="120" rx="110" ry="80" fill="url(#depGlow)"/>
+          <path d="M450 0v74" stroke="#8a6a45" stroke-width="3"/>
+          <path d="M424 74h52l-10 34h-32z" fill="#a9714b"/>
+          <circle cx="450" cy="116" r="7" fill="#ffe9b8"/>
+          <rect x="0" y="0" width="600" height="10" fill="#fff3d6" opacity=".8"/>
+        </svg>
+      </div>
+      <span class="rotulo antes">ANTES</span>
+      <span class="rotulo depois-r">DEPOIS</span>
+      <div class="divisor" id="divisor"></div>
+      <div class="alca" id="alca" aria-hidden="true">‹ ›</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sua mesa de referências</h2>
+    <p class="hint">Os projetos marcados aparecem aqui e vão juntos, formatados, na mensagem.</p>
+    <div class="mesa" id="mesa">Nenhum projeto marcado ainda. Toque em um card da galeria e adicione à mesa os ambientes que combinam com você.</div>
+  </section>
+</main>
+<footer>Ateliê Casa Amostra é um nome fictício. Página de demonstração com projetos e esquemas ilustrativos, sem clientes reais.</footer>
+
+<div class="barra" id="barra"><div class="inner">
+  <p id="contador"></p>
+  <button class="zap" id="enviar">Enviar pelo WhatsApp</button>
+</div></div>
+
+<div class="veu" id="veu"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitulo">
+  <div class="puxador"></div>
+  <button class="fechar" id="fecharSheet" aria-label="Fechar">✕</button>
+  <div id="sheetArte"></div>
+  <h3 id="sheetTitulo"></h3>
+  <p class="meta" id="sheetMeta"></p>
+  <dl class="ficha" id="sheetFicha"></dl>
+  <button class="acao" id="sheetAcao"></button>
+</div>
+
+<script>
+// Esquemas arquitetônicos em SVG (sem fotos): janela, marcenaria, tapete, luz indireta.
+function cena(tipo, p){
+  const ceu = `<rect x="36" y="30" width="86" height="120" fill="#fdf3da"/>
+    <path d="M36 30h86v120H36zM79 30v120M36 90h86" stroke="#8a6a45" stroke-width="4" fill="none"/>
+    <polygon points="122,44 250,190 170,190 122,120" fill="#fff6df" opacity=".55"/>`;
+  const base = `<rect width="320" height="190" fill="${p.parede}"/>
+    <rect y="190" width="320" height="60" fill="${p.piso}"/>
+    <g stroke="#00000022" stroke-width="1.5"><path d="M0 208h320M0 228h320M90 190l-24 60M210 190l8 60"/></g>
+    <rect width="320" height="7" fill="#fff3d6" opacity=".85"/>`;
+  const pendente = `<ellipse cx="248" cy="66" rx="62" ry="44" fill="#ffe9b8" opacity=".5"/>
+    <path d="M248 0v42" stroke="#8a6a45" stroke-width="2.5"/>
+    <path d="M232 42h32l-6 20h-20z" fill="#a9714b"/><circle cx="248" cy="68" r="4.5" fill="#ffe9b8"/>`;
+  let meio = "";
+  if(tipo==="sala"){
+    meio = ceu + `<polygon points="52,214 210,214 234,244 34,244" fill="#d9c6a5"/>
+      <polygon points="66,220 200,220 218,240 54,240" fill="none" stroke="#b89a6e" stroke-width="1.5"/>
+      <rect x="70" y="168" width="130" height="34" rx="9" fill="${p.tecido}"/>
+      <rect x="62" y="146" width="146" height="32" rx="11" fill="${p.tecidoClaro}"/>
+      <rect x="92" y="154" width="28" height="22" rx="5" fill="#e8dcc6"/>
+      <rect x="140" y="154" width="28" height="22" rx="5" fill="#c98a5e"/>
+      <rect x="228" y="120" width="70" height="82" fill="#a9714b"/>
+      <g stroke="#8a5a38" stroke-width="2"><path d="M228 148h70M228 176h70"/></g>
+      <rect x="240" y="128" width="20" height="14" fill="#e8dcc6"/><rect x="266" y="156" width="20" height="14" fill="#7c8b74"/>`;
+  } else if(tipo==="cozinha"){
+    meio = ceu + `<rect x="150" y="128" width="150" height="12" rx="3" fill="#7c5a3a"/>
+      <rect x="156" y="140" width="138" height="62" fill="${p.marcenaria}"/>
+      <g stroke="#0000002b" stroke-width="2"><path d="M202 140v62M248 140v62"/></g>
+      <rect x="168" y="98" width="120" height="8" rx="3" fill="#8a6a45"/>
+      <g fill="#7c8b74"><circle cx="192" cy="86" r="11"/><circle cx="262" cy="86" r="11"/></g>
+      <rect x="186" y="94" width="13" height="7" fill="#b08968"/><rect x="256" y="94" width="13" height="7" fill="#b08968"/>
+      <g fill="#5c4a36"><rect x="176" y="202" width="34" height="8" rx="4"/><rect x="238" y="202" width="34" height="8" rx="4"/>
+      <path d="M186 210v26M200 210v26M248 210v26M262 210v26" stroke="#5c4a36" stroke-width="3"/></g>`;
+  } else if(tipo==="quarto"){
+    meio = ceu + `<polygon points="60,216 250,216 272,244 42,244" fill="#e3d3b8"/>
+      <rect x="96" y="118" width="170" height="58" rx="8" fill="#b08968"/>
+      <g stroke="#96755a" stroke-width="2"><path d="M130 118v58M164 118v58M198 118v58M232 118v58"/></g>
+      <rect x="88" y="168" width="186" height="34" rx="8" fill="${p.tecidoClaro}"/>
+      <path d="M88 186h186v16H88z" fill="${p.tecido}"/>
+      <rect x="104" y="156" width="52" height="24" rx="8" fill="#fdf8ee"/>
+      <rect x="204" y="156" width="52" height="24" rx="8" fill="#fdf8ee"/>
+      <rect x="282" y="168" width="30" height="34" fill="#a9714b"/>
+      <ellipse cx="297" cy="140" rx="26" ry="20" fill="#ffe9b8" opacity=".55"/>
+      <path d="M286 150h22l-4-16h-14z" fill="#c98a5e"/>`;
+  } else { // office
+    meio = ceu + `<rect x="150" y="150" width="150" height="10" rx="3" fill="#7c5a3a"/>
+      <path d="M160 160v42M290 160v42" stroke="#7c5a3a" stroke-width="5"/>
+      <rect x="196" y="104" width="64" height="42" rx="4" fill="#33302a"/>
+      <rect x="201" y="109" width="54" height="32" fill="#cfe0d8"/>
+      <path d="M228 146v8M210 158h36" stroke="#33302a" stroke-width="4"/>
+      <rect x="216" y="172" width="40" height="34" rx="10" fill="${p.tecido}"/>
+      <path d="M236 206v18M216 232h40" stroke="#5c4a36" stroke-width="4"/>
+      <rect x="150" y="76" width="150" height="7" rx="3" fill="#8a6a45"/>
+      <g><rect x="162" y="52" width="10" height="24" fill="#a9714b"/><rect x="175" y="56" width="10" height="20" fill="#7c8b74"/>
+      <rect x="188" y="50" width="10" height="26" fill="#c98a5e"/><circle cx="282" cy="64" r="10" fill="#7c8b74"/></g>`;
+  }
+  return `<svg viewBox="0 0 320 250" role="img" aria-label="Esquema ilustrativo do ambiente">${base}${meio}${pendente}</svg>`;
+}
+
+const projetos=[
+ {nome:"Sala Terra", ambiente:"sala", rotulo:"Sala", detalhe:"Apartamento · 68 m²", tipo:"sala",
+  paleta:{parede:"#efe3cd",piso:"#b98a5e",tecido:"#7c8b74",tecidoClaro:"#93a48b",marcenaria:"#a9714b"},
+  ficha:[["Área","68 m²"],["Escopo","Sala e varanda integradas"],["Materiais","Carvalho, linho e pedra sabão"],["Prazo de obra","10 semanas"]]},
+ {nome:"Cozinha Sálvia", ambiente:"cozinha", rotulo:"Cozinha", detalhe:"Casa · reforma completa", tipo:"cozinha",
+  paleta:{parede:"#e9ecdf",piso:"#c49a6b",tecido:"#7c8b74",tecidoClaro:"#a7b8a0",marcenaria:"#7c8b74"},
+  ficha:[["Área","24 m²"],["Escopo","Cozinha e copa"],["Materiais","Marcenaria verde-sálvia e quartzo"],["Prazo de obra","8 semanas"]]},
+ {nome:"Suíte Areia", ambiente:"dormitorio", rotulo:"Dormitório", detalhe:"Suíte · marcenaria sob medida", tipo:"quarto",
+  paleta:{parede:"#f2e8d8",piso:"#c49a6b",tecido:"#c9a87c",tecidoClaro:"#e8dcc6",marcenaria:"#b08968"},
+  ficha:[["Área","31 m²"],["Escopo","Suíte e closet"],["Materiais","Freijó, boucle e latão escovado"],["Prazo de obra","9 semanas"]]},
+ {nome:"Estúdio Lume", ambiente:"dormitorio", rotulo:"Office", detalhe:"Estúdio · 32 m²", tipo:"office",
+  paleta:{parede:"#ece5d8",piso:"#a97f52",tecido:"#8b9a82",tecidoClaro:"#cdd6c6",marcenaria:"#8a6a45"},
+  ficha:[["Área","32 m²"],["Escopo","Home office e estar"],["Materiais","Carvalho e tecido acústico"],["Prazo de obra","6 semanas"]]}
+];
+
+const selecionados=new Set();
+const galeria=document.getElementById("galeria");
+const cards=[];
+projetos.forEach((p,i)=>{
+  const card=document.createElement("button");
+  card.className="card"; card.dataset.ambiente=p.ambiente;
+  card.innerHTML=`<span class="tag">NA MESA</span>${cena(p.tipo,p.paleta)}
+    <span class="info"><b>${p.nome}</b><span>${p.rotulo} · ${p.detalhe}</span></span>`;
+  card.onclick=()=>abrirSheet(i);
+  galeria.appendChild(card); cards.push(card);
+});
+
+// Filtros por ambiente
+document.getElementById("filtros").addEventListener("click",e=>{
+  const chip=e.target.closest(".chip"); if(!chip) return;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("ativo",c===chip));
+  const f=chip.dataset.filtro;
+  cards.forEach(c=>c.classList.toggle("oculto", f!=="todos" && c.dataset.ambiente!==f));
+});
+
+// Bottom sheet com ficha técnica
+let sheetIndice=null;
+const veu=document.getElementById("veu"), sheet=document.getElementById("sheet");
+function abrirSheet(i){
+  sheetIndice=i; const p=projetos[i];
+  document.getElementById("sheetArte").innerHTML=cena(p.tipo,p.paleta);
+  document.getElementById("sheetTitulo").textContent=p.nome;
+  document.getElementById("sheetMeta").textContent=p.rotulo+" · "+p.detalhe;
+  document.getElementById("sheetFicha").innerHTML=
+    p.ficha.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  atualizarBotaoSheet();
+  veu.classList.add("aberto"); sheet.classList.add("aberto");
+}
+function fecharSheet(){ veu.classList.remove("aberto"); sheet.classList.remove("aberto"); sheetIndice=null; }
+function atualizarBotaoSheet(){
+  const btn=document.getElementById("sheetAcao");
+  const dentro=selecionados.has(sheetIndice);
+  btn.textContent=dentro?"Remover da mesa de referências":"Adicionar à mesa de referências";
+  btn.classList.toggle("remover",dentro);
+}
+document.getElementById("sheetAcao").onclick=()=>{
+  if(sheetIndice===null) return;
+  selecionados.has(sheetIndice)?selecionados.delete(sheetIndice):selecionados.add(sheetIndice);
+  atualizarBotaoSheet(); atualizar();
+};
+document.getElementById("fecharSheet").onclick=fecharSheet;
+veu.onclick=fecharSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") fecharSheet(); });
+
+function atualizar(){
+  cards.forEach((c,i)=>c.classList.toggle("sel",selecionados.has(i)));
+  const mesa=document.getElementById("mesa");
+  const barra=document.getElementById("barra");
+  const contador=document.getElementById("contador");
+  if(!selecionados.size){
+    mesa.textContent="Nenhum projeto marcado ainda. Toque em um card da galeria e adicione à mesa os ambientes que combinam com você.";
+    barra.classList.remove("visivel");
+    return;
+  }
+  const itens=[...selecionados].map(i=>projetos[i]);
+  mesa.innerHTML="Referências escolhidas:<ul>"+
+    itens.map(p=>`<li><span>${p.nome}</span><small>${p.rotulo}</small></li>`).join("")+"</ul>";
+  contador.innerHTML=`<b>${itens.length}</b> ${itens.length===1?"referência selecionada":"referências selecionadas"}`;
+  barra.classList.add("visivel");
+}
+
+// Antes/depois arrastável (pointer events + clip-path)
+const ba=document.getElementById("ba");
+function moverDivisor(clientX){
+  const r=ba.getBoundingClientRect();
+  const pct=Math.min(96,Math.max(4,(clientX-r.left)/r.width*100));
+  document.getElementById("depois").style.clipPath=`inset(0 0 0 ${pct}%)`;
+  document.getElementById("divisor").style.left=pct+"%";
+  document.getElementById("alca").style.left=pct+"%";
+}
+let arrastando=false;
+ba.addEventListener("pointerdown",e=>{arrastando=true;ba.setPointerCapture(e.pointerId);moverDivisor(e.clientX);});
+ba.addEventListener("pointermove",e=>{if(arrastando)moverDivisor(e.clientX);});
+["pointerup","pointercancel"].forEach(ev=>ba.addEventListener(ev,()=>arrastando=false));
+
+document.getElementById("enviar").onclick=()=>{
+  const itens=[...selecionados].map(i=>"- "+projetos[i].nome+" ("+projetos[i].rotulo+")").join("\n");
+  const texto="Olá! Vi o portfólio e montei minha mesa de referências:\n"+(itens||"(nenhum item selecionado)")+"\nQuero conversar sobre um projeto parecido.";
+  // Número fictício de demonstração; em produção entra o número real do escritório.
+  window.open("https://wa.me/5511999999999?text="+encodeURIComponent(texto),"_blank");
+};
+</script>
+</body>
+</html>
