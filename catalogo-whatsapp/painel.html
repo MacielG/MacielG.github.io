@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-13">
+<meta name="gc-versao" content="2026.12.13-14">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -216,7 +216,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-13</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-14</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -240,6 +240,8 @@
   <button data-aba="configuracoes">⚙️ Configurações</button>
   <button data-aba="integracoes">🔌 Integrações</button>
   <button data-aba="backup">💾 Backup</button>
+  <button data-aba="equipe">👥 Equipe e auditoria</button>
+  <span id="quemEstaNoPainel" class="conexao"></span>
   <span id="indicadorConexao" class="conexao" title="Estado do servidor da loja"></span>
   <button id="btnAtivarSom" title="Ativar o alerta sonoro de pedido novo">🔔 Ativar som dos pedidos</button>
   <button id="btnBloquear" title="Bloquear o painel agora">🔒 Bloquear</button>
@@ -253,6 +255,7 @@
   <span id="barraConflitoTexto"></span>
   <button class="btn suave" id="btnConflitoBaixar">Baixar minha edição</button>
   <button class="btn suave" id="btnConflitoServidor">Usar versão do servidor</button>
+  <button class="btn suave" id="btnConflitoComparar">Comparar e mesclar</button>
   <button class="btn suave" id="btnConflitoSobrescrever">Salvar a minha por cima</button>
 </div>
 <div id="avisoRascunho" class="barra-aviso" role="status" hidden>
@@ -422,9 +425,8 @@ function errosConfigCompleta(nova){
         && !(Number.isFinite(Number(promo.pedidoMinimo)) && Number(promo.pedidoMinimo) >= 0))
       erros.push("frete grátis sem pedido mínimo válido");
     if (tipo === "happy_hour"){
-      if (!RE_HORA_PAINEL.test(promo.inicio || "") || !RE_HORA_PAINEL.test(promo.fim || "")
-          || promo.fim <= promo.inicio)
-        erros.push("happy hour precisa de início/fim HH:MM com fim depois do início");
+      if (!RE_HORA_PAINEL.test(promo.inicio || "") || !RE_HORA_PAINEL.test(promo.fim || ""))
+        erros.push("happy hour precisa de início/fim HH:MM (fim antes do início = vira a meia-noite)");
       if (promo.dias != null && (!Array.isArray(promo.dias)
           || promo.dias.some(d => !Number.isInteger(d) || d < 0 || d > 6)))
         erros.push("happy hour com dias fora de 0–6");
@@ -458,7 +460,55 @@ function errosConfigCompleta(nova){
     if (cupom.vigenciaInicio && cupom.validade
         && Date.parse(cupom.validade) <= Date.parse(cupom.vigenciaInicio))
       erros.push("cupom " + codigo + " com validade antes do começo");
+    if (cupom.ativo != null && typeof cupom.ativo !== "boolean")
+      erros.push("cupom " + codigo + " com ativo inválido (true/false)");
   }
+  for (const pag of loja.pagamentos || []){
+    if (!pag || typeof pag !== "object") { erros.push("pagamento inválido"); continue; }
+    if (pag.tipo === "pix_proprio" && pag.ativo !== false){
+      if (!String(pag.chavePix || "").trim())
+        erros.push("pagamento Pix ligado exige chavePix");
+      if (!String(pag.nomeRecebedor || "").trim())
+        erros.push("pagamento Pix ligado exige nomeRecebedor");
+      if (!String(pag.cidade || "").trim())
+        erros.push("pagamento Pix ligado exige cidade");
+    }
+    if (pag.linkPagamento && !/^https:\/\//.test(pag.linkPagamento))
+      erros.push("linkPagamento deve ser https");
+    if (pag.tipo === "link_pagamento" && pag.ativo !== false
+        && !pag.linkPagamento && pag.enviarNaConversa !== true)
+      erros.push("link de pagamento ligado exige link https ou enviarNaConversa");
+  }
+  for (const op of (loja.entrega || {}).opcoes || []){
+    if (!op || typeof op !== "object") { erros.push("opção de entrega inválida"); continue; }
+    if (op.quemPaga != null && !["cliente","loja","dividido"].includes(op.quemPaga))
+      erros.push("entrega " + (op.id || op.tipo) + ": quemPaga inválido");
+    if (op.taxaFixa != null && !(Number.isFinite(Number(op.taxaFixa)) && Number(op.taxaFixa) >= 0))
+      erros.push("entrega " + (op.id || op.tipo) + ": taxaFixa inválida");
+    const taxasOp = op.taxasPorBairro || {};
+    for (const [apelido, canonico] of Object.entries(op.aliasesBairro || {}))
+      if (!(canonico in taxasOp))
+        erros.push("alias " + apelido + " aponta para bairro sem taxa: " + canonico);
+    for (const faixa of op.faixasCep || []){
+      const ini = String(faixa?.inicio || "").replace(/\D/g, "");
+      const fim = String(faixa?.fim || "").replace(/\D/g, "");
+      if (ini.length !== 8 || fim.length !== 8 || ini > fim)
+        erros.push("faixa de CEP inválida: " + ini + "-" + fim);
+      if (!(faixa?.bairro in taxasOp))
+        erros.push("faixa de CEP aponta para bairro sem taxa: " + faixa?.bairro);
+    }
+  }
+  for (const cat of nova?.categorias || [])
+    for (const item of cat?.itens || [])
+      for (const lista of [item.variacoes, item.adicionais,
+          ...(item.grupos || []).map(g => g.opcoes)])
+        for (const opcao of lista || []){
+          if (opcao?.estoque != null
+              && !(Number.isFinite(Number(opcao.estoque)) && Number(opcao.estoque) >= 0))
+            erros.push("estoque inválido em opção de " + (item.nome || item.id));
+          if (opcao?.ativo != null && typeof opcao.ativo !== "boolean")
+            erros.push("opção de " + (item.nome || item.id) + " com ativo inválido");
+        }
   const turnosRuins = turnos => (turnos || []).some(t =>
     !RE_HORA_PAINEL.test(t?.abre || "") || !RE_HORA_PAINEL.test(t?.fecha || ""));
   if (loja.horariosSemana != null){
@@ -558,15 +608,20 @@ function abrirSessao(pin){
   /* o PIN que destrava o painel é o mesmo do servidor: sem guardar aqui,
      salvar horário/preço ficava só neste aparelho e o cliente nunca via */
   if (pin) try { sessionStorage.setItem(CHAVE + "-backend-pin", pin); } catch {}
+  if (pin && typeof definirPessoaFB === "function")
+    definirPessoaFB({nome:"Dono", papel:"dono"});
   $("#travaPin").innerHTML = "";
   trocarAba(abaAtual || "resumo");
   if (typeof sincronizarPedidosAgora === "function") sincronizarPedidosAgora();
+  if (typeof iniciarPresenca === "function") iniciarPresenca();
 }
 function bloquearPainel(){
   if (typeof snapshotRascunho === "function") snapshotRascunho();
   desbloqueado = false;
   try { sessionStorage.removeItem(CHAVE_SESSAO);
-        sessionStorage.removeItem(CHAVE + "-backend-pin"); } catch {}
+        sessionStorage.removeItem(CHAVE + "-backend-pin");
+        sessionStorage.removeItem(CHAVE + "-atendente-token");
+        sessionStorage.removeItem(CHAVE + "-pessoa"); } catch {}
   $("#conteudo").innerHTML = "";
   mostrarTrava();
 }
@@ -787,8 +842,8 @@ function mostrarTrava(modo){
            loja:</strong> use o PIN combinado na implantação. Se definir aqui um PIN
            diferente do servidor, o painel abre, mas a sincronização é recusada
            (pedidos e edições não sobem) até os dois PINs voltarem a ser o mesmo.</p>` : ""}`
-        : `<p class="muted">Digite o PIN do dono para abrir o painel.
-           Ele bloqueia sozinho após 10 minutos sem uso.</p>`}
+        : `<p class="muted">Digite o seu PIN para abrir o painel (dono ou
+           pessoa da equipe cadastrada). Ele bloqueia sozinho após 10 minutos sem uso.</p>`}
       ${demoPin && !definir ? `<div class="demo-pin">Demonstração: PIN de teste
         ${esc(demoPin)} — só nesta demo, não é padrão de cliente.</div>` : ""}
       ${demoPin && definir ? `<div class="demo-pin">Demonstração: defina qualquer PIN
@@ -825,6 +880,29 @@ function mostrarTrava(modo){
     if (await conferirPin(pin)){
       try { localStorage.removeItem(CHAVE_TENTATIVAS); } catch {}
       return abrirSessao(pin);
+    }
+    /* D-12: PIN de pessoa da equipe (atendente/entregador) — sem PIN do
+       servidor: opera local, permissões pela tela */
+    if (typeof identificarPessoaPorPinFB === "function"){
+      const pessoa = await identificarPessoaPorPinFB(pin);
+      if (pessoa){
+        try { localStorage.removeItem(CHAVE_TENTATIVAS); } catch {}
+        definirPessoaFB(pessoa);
+        desbloqueado = true;
+        try { sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
+        $("#travaPin").innerHTML = "";
+        trocarAba(pessoa.papel === "entregador" ? "pedidos" : (abaAtual || "resumo"));
+        /* token próprio no servidor: atendente sincroniza sem o PIN do dono */
+        if (typeof loginAtendenteServidor === "function")
+          loginAtendenteServidor(pin).then(() => {
+            if (typeof sincronizarPedidosAgora === "function")
+              sincronizarPedidosAgora();
+            if (typeof iniciarPresenca === "function") iniciarPresenca();
+          });
+        else if (typeof sincronizarPedidosAgora === "function")
+          sincronizarPedidosAgora();
+        return;
+      }
     }
     const depois = registrarErroPin(Date.now());
     erro(depois.bloqueadoAte > Date.now()
@@ -1032,11 +1110,12 @@ function validarDestinoGps(latTexto, lngTexto){
     return {erro: "Longitude fora da faixa (-180 a 180): confira o valor."};
   return {destino: {lat, lng}};
 }
-function linksGps(base, codigo, destino){
+function linksGps(base, codigo, destino, token){
   const destinoTxt = destino && Number.isFinite(destino.lat)
     ? "&destinoLat=" + destino.lat + "&destinoLng=" + destino.lng : "";
   return {
-    entregador: base + "entregador.html?codigo=" + encodeURIComponent(codigo),
+    entregador: base + "entregador.html?codigo=" + encodeURIComponent(codigo)
+      + (token ? "&t=" + encodeURIComponent(token) : ""),
     cliente: base + "acompanhar.html?codigo=" + encodeURIComponent(codigo) + destinoTxt,
   };
 }
@@ -1081,6 +1160,12 @@ aplicarRetencao(); // LGPD: anonimiza concluídos antigos ao abrir o painel
 
 let abaAtual = "resumo";
 function trocarAba(aba){
+  if (desbloqueado && typeof podeAbaFB === "function" && !podeAbaFB(aba)){
+    alert("Essa parte é do dono (configuração/preço). Você entrou como "
+      + PAPEIS_FB[papelAtualFB()] + " — operação liberada em Pedidos/Estoque.");
+    aba = "pedidos";
+  }
+  if (typeof aplicarPermissoesFB === "function") aplicarPermissoesFB();
   if (desbloqueado && aba !== abaAtual
       && typeof snapshotRascunho === "function") snapshotRascunho();
   abaAtual = aba;
@@ -1089,7 +1174,7 @@ function trocarAba(aba){
     promocoes:renderPromocoes, cardapio:renderCardapio, entrega:renderEntrega,
     otimizador:renderOtimizador, clientes:renderClientes, avaliacoes:renderAvaliacoes,
     configuracoes:renderConfiguracoes, integracoes:renderIntegracoes,
-    gps:renderGPS, backup:renderBackup})[aba]();
+    gps:renderGPS, backup:renderBackup, equipe:renderEquipeFrenteB})[aba]();
   if (typeof coletarCamposFormulario === "function"){
     _valoresIniciaisForm = coletarCamposFormulario();
     restaurarRascunhoNaTela({avisar: true});
@@ -1141,7 +1226,7 @@ function renderResumo(){ atualizarIndicadorConexao();
   const faturamento = hoje.reduce((s,p)=>s+p.total,0);
   const porPagamento = resumoRecebidoHoje();
   const baixos = itensTodos().filter(estoqueBaixo);
-  $("#conteudo").innerHTML = `
+  $("#conteudo").innerHTML = `${onboardingHTMLFB()}
     <div class="cards">
       <div class="kpi"><small>Pedidos hoje</small><strong>${hoje.length}</strong></div>
       <div class="kpi"><small>Faturamento hoje</small><strong>${moeda(faturamento)}</strong></div>
@@ -1165,6 +1250,7 @@ function renderResumo(){ atualizarIndicadorConexao();
       <table>${baixos.map(i=>`<tr><td>${esc(i.emoji||"")} ${esc(i.nome)}</td><td>${esc(i.categoria)}</td>
         <td><span class="tag ${i.estoque===0?"zero":"baixo"}">${i.estoque===0?"esgotado":i.estoque+" un."}</span></td></tr>`).join("")}</table></div>`:""}
     ${planoHTML()}`;
+  ligarOnboardingFB();
 }
 
 const STATUS = {aguardando_whatsapp:"Aguardando WhatsApp",novo:"Novo confirmado",
@@ -1185,9 +1271,14 @@ function detalhesEstoqueLinha(item, linha){
     const v = (item.variacoes || []).find(x => x.nome === linha.variacao);
     if (v && typeof v.estoque === "number") alvos.push({alvo: v, qtd: linha.qtd});
   }
-  for (const nome of linha.adicionais || []){
-    const a = (item.adicionais || []).find(x => x.nome === nome);
-    if (a && typeof a.estoque === "number") alvos.push({alvo: a, qtd: linha.qtd});
+  const detalheAdicionais = Array.isArray(linha.adicionaisDetalhe)
+    && linha.adicionaisDetalhe.length
+    ? linha.adicionaisDetalhe
+    : (linha.adicionais || []).map(nome => ({nome, qtd: 1}));
+  for (const entrada of detalheAdicionais){
+    const a = (item.adicionais || []).find(x => x.nome === entrada.nome);
+    if (a && typeof a.estoque === "number")
+      alvos.push({alvo: a, qtd: linha.qtd * Math.max(1, Math.floor(Number(entrada.qtd)) || 1)});
   }
   for (const grupoLinha of linha.grupos || []){
     const grupo = (item.grupos || []).find(g => g.nome === grupoLinha.nome);
@@ -1255,8 +1346,11 @@ function expirarPedidosAguardando(agora=new Date()){
   let expirados=0;
   for (const p of estado.pedidos){
     if (p.status !== "aguardando_whatsapp") continue;
-    const criado = new Date(p.criadoEm);
-    if (Number.isFinite(+criado) && agora-criado >= EXPIRA_AGUARDANDO_MS){
+    // Agendado não expira 30 min após criado: só 30 min após o horário
+    // agendado sem confirmação (mesma regra do servidor).
+    const referencia = p.agendadoPara ? new Date(p.agendadoPara)
+      : new Date(p.criadoEm);
+    if (Number.isFinite(+referencia) && agora-referencia >= EXPIRA_AGUARDANDO_MS){
       p.status = "expirado"; expirados++;
     }
   }
@@ -1322,6 +1416,7 @@ function normalizarPedidoBackend(bruto){
     qtd:Math.max(1,Math.floor(Number(i.qtd)||1)),
     variacao:i.variacao||null,
     adicionais:Array.isArray(i.adicionais)?i.adicionais:[],
+    adicionaisDetalhe:Array.isArray(i.adicionaisDetalhe)?i.adicionaisDetalhe:[],
     grupos:Array.isArray(i.grupos)?i.grupos:[],
     obs:i.obs||"",
     preco:Number(i.unitario??i.preco)||0}));
@@ -1338,13 +1433,18 @@ function normalizarPedidoBackend(bruto){
     subtotal:bruto.subtotal??null,desconto:bruto.desconto??null,
     taxa:bruto.taxa??null,
     pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null,
+    agendadoPara:bruto.agendadoPara||bruto.agendamento?.paraISO||null,
+    trocoPara:bruto.trocoPara??bruto.troco?.para??null,
+    cupom:bruto.cupom||null,
+    fidelidade:bruto.fidelidade||null,
+    fidelidadeServidor:bruto.fidelidadeServidor||null,
     estoqueBaixado:false};
 }
 async function buscarPedidosBackend(buscar=fetch, opcoes={}){
   const backend=backendLoja();
   if(!backend){ marcarConexao("sem-servidor"); return{ok:false,motivo:"sem-backend",novos:0,mudancas:0}; }
   const pin=pinBackend();
-  if(!pin){ marcarConexao("sem-pin"); return{ok:false,motivo:"sem-pin",novos:0,mudancas:0}; }
+  if(!temCredencialOperacao()){ marcarConexao("sem-pin"); return{ok:false,motivo:"sem-pin",novos:0,mudancas:0}; }
   /* cursor: só pede o que chegou depois do último id visto (?desde=<id>);
      sincronização completa (abrir, reconectar, botão, a cada 3 min) traz
      também mudanças de status de pedidos antigos */
@@ -1353,7 +1453,7 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
     (!opcoes.completa && cursor!=null && cursor!==""
       ? "?desde="+encodeURIComponent(cursor) : "");
   let resp;
-  try{ resp=await buscar(url,{headers:{"X-Dono-Pin":pin,"Accept":"application/json"}}); }
+  try{ resp=await buscar(url,{headers:cabecalhosOperacao({"Accept":"application/json"})}); }
   catch{ marcarConexao("perdido","offline"); return{ok:false,motivo:"offline",novos:0,mudancas:0}; }
   if(resp.status===401){ marcarConexao("perdido","pin-errado");
     return{ok:false,motivo:"pin-errado",novos:0,mudancas:0}; }
@@ -1369,6 +1469,11 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
     if(existente){
       if(pedido.idBackend!=null) existente.idBackend=pedido.idBackend;
       existente.pagamentoStatus=pedido.pagamentoStatus;
+      if (pedido.agendadoPara) existente.agendadoPara=pedido.agendadoPara;
+      if (pedido.trocoPara!=null) existente.trocoPara=pedido.trocoPara;
+      if (pedido.cupom) existente.cupom=pedido.cupom;
+      if (pedido.fidelidadeServidor)
+        existente.fidelidadeServidor=pedido.fidelidadeServidor;
       if(existente.statusPendenteServidor&&existente.status!==pedido.status){
         /* mudança local ainda não aceita pelo servidor: não reverte em
            silêncio — reenvia e mantém o que o dono fez */
@@ -1433,10 +1538,10 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
 async function enviarStatusBackend(pedido,buscar=fetch){
   const backend=backendLoja(), pin=pinBackend();
   if(!backend||!pedido.codigoBackend)return true; // sem servidor: local manda
-  if(!pin){ pedido.statusPendenteServidor=true; return false; }
+  if(!temCredencialOperacao()){ pedido.statusPendenteServidor=true; return false; }
   try{ const resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos/"+
       encodeURIComponent(pedido.codigoBackend),
-    {method:"PATCH",headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
+    {method:"PATCH",headers:cabecalhosOperacao({"Content-Type":"application/json"}),
      body:JSON.stringify({status:pedido.status})});
     pedido.statusPendenteServidor=!resp.ok;
     return resp.ok; }
@@ -1562,6 +1667,7 @@ async function sincronizarConfigPainel(buscar=fetch){
       // D-135: a edição local fica guardada e NÃO é descartada ao recarregar
       estado.configConflitoLocal=JSON.parse(JSON.stringify(estado.config));
       estado.configConflitoVersaoServidor=dados?.versao_atual||null;
+      if (dados?.config) estado.configConflitoServidorConfig=dados.config;
       try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
       atualizarIndicadorConexao();
       alert("A configuração foi alterada em outro aparelho (versão "+
@@ -1734,7 +1840,10 @@ function textoComanda(p){
   if (Number(p.desconto)>0) linhas.push("Desconto: -"+moeda(p.desconto));
   if (p.taxa!=null) linhas.push("Taxa de entrega: "+moeda(p.taxa));
   linhas.push("Pagamento: "+p.pagamento);
-  const troco=p.troco
+  if (p.agendadoPara) linhas.push("AGENDADO para "
+    + new Date(p.agendadoPara).toLocaleString("pt-BR"));
+  const troco=(typeof p.troco === "string" ? p.troco : "")
+    || (p.trocoPara?`Troco para ${moeda(p.trocoPara)} (troco de ${moeda(Math.max(0,Math.round((p.trocoPara-p.total)*100)/100))}).`:"")
     || (String(p.mensagem||"").match(/Troco para[^\n]*/i)||[])[0]
     || (String(p.mensagem||"").match(/Sem troco[^\n]*/i)||[])[0];
   if (troco) linhas.push(String(troco).trim());
@@ -1767,7 +1876,7 @@ function atualizarIndicadorConexao(){
   if(!backend) texto="○ sem servidor\npedidos pelo WhatsApp/registro manual";
   else if(estado.configConflitoServidor)
     texto="⚠ conflito de configuração — resolva na barra no topo\núltima sincronização: "+horaUltima;
-  else if(!pin) texto="◐ sessão sem o PIN do servidor (nova aba/janela): "
+  else if(!pin&&!tokenAtendenteBackend()) texto="◐ sessão sem o PIN do servidor (nova aba/janela): "
     +"informe o PIN em Pedidos p/ sincronizar";
   else if(_conexao.estado==="perdido"&&_conexao.motivo==="pin-errado"){
     perdido=true; classe="perdido";
@@ -1792,7 +1901,7 @@ function atualizarIndicadorConexao(){
     texto+="\n◐ há configuração nova de outro aparelho; entra quando você salvar/fechar o formulário";
   const barraPin=$("#avisoSessaoPin");
   if(barraPin){
-    const semPin=!!(backend&&desbloqueado&&!pin);
+    const semPin=!!(backend&&desbloqueado&&!pin&&!tokenAtendenteBackend());
     const pinErrado=!!(backend&&desbloqueado&&pin
       &&_conexao.estado==="perdido"&&_conexao.motivo==="pin-errado");
     barraPin.hidden=!(semPin||pinErrado);
@@ -1814,6 +1923,10 @@ function atualizarIndicadorConexao(){
         +"ao recarregar. Escolha o que fazer:";
     }
   }
+  if(window._presencaOutroEditando)
+    texto+="\n👥 outro aparelho está editando agora — cuidado p/ não sobrescrever";
+  else if(window._presencaOutros)
+    texto+="\n👥 "+window._presencaOutros+" outro(s) aparelho(s) com o painel aberto";
   texto+="\n⏳ "+cont.aguardando+" aguardando WhatsApp · 🧾 "
     +cont.emAndamento+" em andamento";
   const el=$("#indicadorConexao");
@@ -1885,15 +1998,22 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       <br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}
       <br>${new Date(p.criadoEm).toLocaleString("pt-BR")} · ${esc(p.pagamento)}</span>
       <br><strong>${moeda(p.total)}</strong>
-      ${aguardando?`<div class="aviso-aguardando">⚠️ Não prepare ainda: só prepare depois que a mensagem chegar no WhatsApp e você confirmar aqui. Sem confirmação em 30 min, este pedido expira.</div>`:""}
+      ${aguardando?`<div class="aviso-aguardando">⚠️ Não prepare ainda: só prepare depois que a mensagem chegar no WhatsApp e você confirmar aqui. ${p.agendadoPara?"Pedido agendado: não expira antes do horário marcado.":"Sem confirmação em 30 min, este pedido expira."}</div>`:""}
       ${p.statusPendenteServidor?`<div class="aviso-aguardando">⏳ Status mudou aqui, mas ainda não chegou ao servidor — o painel reenvia ao sincronizar; outro aparelho pode mostrar o status antigo até lá.</div>`:""}
       ${p.semEstoqueLocal?`<div class="aviso-aguardando">⚠️ Confirmado pelo servidor, mas o estoque deste aparelho não cobria o pedido — confira/reponha o estoque.</div>`:""}
+      ${p.manual?`<br><span class="tag novo">manual (balcão/telefone)</span>`:""}
+      ${p.entrega?`<br><span class="muted">${esc(p.entrega.label||p.entrega.tipo||"")}${p.entrega.bairro?" · "+esc(p.entrega.bairro):""}${p.entrega.endereco?" · "+esc(p.entrega.endereco):""}</span>`:""}
+      ${p.agendadoPara?`<br><span class="tag novo">🗓️ agendado para ${esc(new Date(p.agendadoPara).toLocaleString("pt-BR"))}</span>`:""}
+      ${p.fidelidadeServidor?`<br><span class="muted">🎁 fidelidade (servidor): ${p.fidelidadeServidor.pedidosAnterioresConfirmados} pedido(s) anterior(es) confirmado(s) deste telefone</span>`:""}
+      ${p.trocoPara?`<br><span class="muted">Troco para ${moeda(p.trocoPara)} (troco ${moeda(Math.max(0,Math.round((p.trocoPara-p.total)*100)/100))})</span>`:""}
+      ${p.pendenteManualServidor?`<div class="aviso-aguardando">⏳ Pedido manual ainda NÃO subiu ao servidor${p.motivoPendenteManual?" ("+esc(p.motivoPendenteManual)+")":""} — outro aparelho não vê este pedido até reenviar.</div>`:""}
       <div class="acoes">
         ${aguardando?`<button class="btn btn-confirmar" data-mover="${p.id}|1">✓ Confirmar — chegou no WhatsApp</button>`:""}
         ${ORDEM_STATUS.indexOf(p.status)>0?`<button class="btn suave" data-mover="${p.id}|-1">◀ Voltar</button>`:""}
         ${!aguardando&&p.status!=="concluido"&&p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn" data-mover="${p.id}|1">Avançar ▶</button>`:""}
         ${p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn suave" data-cancelar="${p.id}">Cancelar</button>`
           :p.status==="cancelado"?`<button class="btn suave" data-reativar="${p.id}">Reativar</button>`:""}
+        ${p.pendenteManualServidor?`<button class="btn" data-reenviar-manual="${p.id}">Reenviar ao servidor</button>`:""}
         <button class="btn suave" data-comanda="${p.id}">🖨️ Comanda</button>
       </div></div>`; };
   $("#conteudo").innerHTML = `
@@ -1922,24 +2042,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       :`<p class="muted"><strong>Servidor da loja ainda não configurado:</strong> por enquanto o
         pedido chega pelo WhatsApp e o dono registra aqui. Com o backend no ar e o endereço dele
         na configuração da loja, o pedido da página cai neste quadro sozinho, com alerta sonoro.</p>`}
-      <p class="muted">Registro manual continua valendo para pedido de balcão/telefone.
-      Ao registrar, o estoque baixa e o alerta sonoro toca (se ligado).
-      <strong>Pedido manual fica neste aparelho</strong> (não sobe ao servidor):
-      outro aparelho do dono não vê este registro.</p>
-      ${estado.somPedidos&&!_somAtivado?`<p class="muted">🔔 O som está ligado, mas o navegador exige um toque a cada abertura do painel: toque em “Ativar som dos pedidos” para ouvir o bip de teste.</p>`:""}
-      <div class="linha-form" style="margin-top:.7rem">
-        <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
-        <div class="campo"><label>Telefone (p/ clientes)</label><input id="pTelefone" placeholder="(11) 99999-9999"></div>
-        <div class="campo"><label>Item</label><select id="pItem">${itens.flatMap(i=>(i.variacoes||[]).length
-          ? i.variacoes.map((v,vi)=>`<option value="${esc(i.id)}|${vi}">${esc(i.nome)} — ${esc(v.nome)} — ${moeda(v.preco)}</option>`)
-          : [`<option value="${esc(i.id)}">${esc(i.nome)} — ${moeda(i.preco ?? 0)}</option>`]).join("")}</select></div>
-        <div class="campo"><label>Qtd.</label><input id="pQtd" type="number" value="1" min="1"></div>
-        <div class="campo"><label>Pagamento</label><select id="pPag">
-          ${(cfg().loja.pagamentos||[]).filter(p=>p.ativo!==false).map(p=>`<option>${esc(p.label||p)}</option>`).join("")}</select></div>
-        <button class="btn" id="pAdd">Registrar pedido</button>
-        <button class="btn suave" id="btnAtivarSomPedidos">🔔 Ativar som dos pedidos</button>
-        <label><input type="checkbox" id="somPedidos" ${estado.somPedidos?"checked":""}> Alerta sonoro ligado</label>
-      </div>
+      ${htmlManualFB()}
     </div>
     <div class="bloco"><h2>Quadro de pedidos</h2>
       <div class="kanban">
@@ -2012,6 +2115,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
     const p=estado.pedidos.find(x=>x.id===id);
     if (!p || !mudarStatusPedido(p,novo))
       return alert("Não dá para confirmar/reativar: o estoque atual não cobre este pedido. Repor o estoque antes.");
+    registrarAuditoriaFB("pedido-status", "#"+p.id+" "+p.nome+" -> "+novo);
     salvar(); renderPedidos();
     enviarStatusBackend(p).then(ok=>{ salvar();
       if(!ok) alert("Status mudou aqui, mas NÃO chegou ao servidor. "+
@@ -2036,40 +2140,10 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
   document.querySelectorAll("[data-comanda]").forEach(b=>b.onclick=()=>{
     const p=estado.pedidos.find(x=>x.id===+b.dataset.comanda);
     if (p) imprimirComanda(p); });
-  $("#pAdd").onclick = () => {
-    const [itemIdSel,varSel] = $("#pItem").value.split("|");
-    const item = acharItem(itemIdSel);
-    const qtd = Math.max(1, Math.floor(+$("#pQtd").value || 1));
-    const variacao = varSel!==undefined ? (item.variacoes||[])[+varSel] : null;
-    const preco = variacao ? variacao.preco : item.preco;
-    if (!(Number.isFinite(preco)&&preco>0))
-      return alert("“"+item.nome+"” é combo montado por escolhas e não tem preço único: "+
-        "registre pelo pedido da página/WhatsApp ou ajuste o total no balcão — "+
-        "não vou registrar total R$ 0.");
-    const nome = $("#pNome").value.trim(), pagamento = $("#pPag").value;
-    const telefone = $("#pTelefone").value.trim();
-    if (nome.length<2)
-      return alert("Informe o nome do cliente para registrar o pedido manual.");
-    const erroTel=erroTelefonePainel(telefone);
-    if (erroTel)
-      return alert("Confira o telefone: "+erroTel+". Sem telefone válido o cliente não entra na base nem dá para chamar no WhatsApp.");
-    if (item.controleEstoque!==false && typeof item.estoque === "number" && qtd > item.estoque)
-      return alert(`Estoque insuficiente de ${item.nome}: há ${item.estoque} un. e o pedido pede ${qtd}. Confira antes de registrar para não vender o que não tem.`);
-    const agora = Date.now();
-    const assinatura = [nome.toLowerCase(), item.id, qtd, pagamento, preco*qtd].join("|");
-    if (window._ultimoRegistro && window._ultimoRegistro.assinatura === assinatura
-        && agora - window._ultimoRegistro.quando < 15000
-        && !confirm("Parece o mesmo pedido registrado agora há pouco. Registrar de novo mesmo assim?"))
-      return;
-    window._ultimoRegistro = {assinatura, quando: agora};
-    estado.pedidos.push({id:estado.seqPedido++, nome, telefone,
-      itens:[{itemId:item.id,nome:item.nome+(variacao?" — "+variacao.nome:""),qtd,preco}], pagamento,
-      status:"novo", estoqueBaixado:true, criadoEm:new Date().toISOString(), total:preco*qtd});
-    const baixa=ajustarEstoque(item,-qtd);
-    salvar(); tocarAlertaPedido(); renderPedidos();
-    if (baixa?.zerou) alert(`Estoque de “${item.nome}” zerou com este pedido — ele aparece esgotado.`);
-    else if (baixa?.cruzouBaixo) alert(`Estoque baixo: “${item.nome}” ficou com ${baixa.depois} un. (limite ${limiteEstoqueBaixo(item)}).`);
-  };
+  ligarManualFB();
+  document.querySelectorAll("[data-reenviar-manual]").forEach(b=>b.onclick=()=>{
+    const p=estado.pedidos.find(x=>x.id===+b.dataset.reenviarManual);
+    if (p) reenviarManualFB(p); });
   restaurarRascunhoNaTela();
 }
 
@@ -2101,17 +2175,7 @@ function renderEstoque(aviso=""){
            : estoqueBaixo(i)?`<span class="tag baixo">estoque baixo (limite ${limiteEstoqueBaixo(i)})</span>`
            : '<span class="tag ok">ok</span>'}</td></tr>`).join("")}
     </table>
-    ${opcoesComEstoque().length?`<h3 style="margin:1.1rem 0 .4rem">Opções com estoque próprio</h3>
-    <p class="muted">Variação, adicional e opção de grupo com quantidade: baixa sozinha ao vender e zerada some da escolha do cliente.</p>
-    <table class="tabela-cards"><tr><th>Opção</th><th>Item / grupo</th><th>Estoque</th><th>Situação</th></tr>
-    ${opcoesComEstoque().map(x=>`<tr>
-      <td><strong>${esc(x.opcao.nome)}</strong></td>
-      <td>${esc(x.item.nome)} · ${esc(x.grupo)}</td>
-      <td><span class="qtd"><button data-est-op-menos="${esc(x.caminho)}" aria-label="Diminuir estoque de ${esc(x.opcao.nome)}">−</button><input data-est-op-qtd="${esc(x.caminho)}" type="number" min="0" value="${x.opcao.estoque}" style="width:76px;min-height:40px" aria-label="Quantidade de ${esc(x.opcao.nome)}"><button data-est-op-mais="${esc(x.caminho)}" aria-label="Aumentar estoque de ${esc(x.opcao.nome)}">+</button></span></td>
-      <td>${x.opcao.estoque===0?'<span class="tag zero">esgotada</span>'
-        :x.opcao.estoque<=5?'<span class="tag baixo">estoque baixo</span>'
-        :'<span class="tag ok">ok</span>'}</td></tr>`).join("")}
-    </table>`:""}
+    ${htmlEstoqueOpcoesFB()}
     </div>`;
   const ajustar=(id,delta)=>{ const i=acharItem(id); const r=ajustarEstoque(i,delta);
     if(!r)return; salvar();
@@ -2156,6 +2220,7 @@ function renderEstoque(aviso=""){
     const i=acharItem(b.dataset.estDesligar);
     if(!confirm(`Parar de controlar o estoque de “${i.nome}”? Ele passa a vender sem limite de quantidade.`))return;
     desligarControleEstoque(i); salvar(); renderEstoque(); });
+  ligarEstoqueOpcoesFB(renderEstoque);
 }
 
 /* estado da promoção/cupom derivado só da vigência (+ ligado/desligado) */
@@ -2187,7 +2252,8 @@ function quandoPromoTexto(p){
   const partes=[];
   if (p.tipo==="happy_hour")
     partes.push(((p.dias&&p.dias.length?p.dias:[0,1,2,3,4,5,6])
-      .map(d=>DIAS_CURTOS[d]).join(", "))+" "+(p.inicio||"")+"–"+(p.fim||""));
+      .map(d=>DIAS_CURTOS[d]).join(", "))+" "+(p.inicio||"")+"–"+(p.fim||"")
+      +(p.fim&&p.inicio&&p.fim<=p.inicio?" (vira a meia-noite)":""));
   if (p.vigenciaInicio||p.vigenciaFim)
     partes.push("vigência: "+(p.vigenciaInicio?new Date(p.vigenciaInicio).toLocaleString("pt-BR"):"agora")+
       " até "+(p.vigenciaFim?new Date(p.vigenciaFim).toLocaleString("pt-BR"):"sem fim"));
@@ -2223,8 +2289,8 @@ function construirPromocao(d){
       return {erro:"O desconto precisa ser de 1% a 100%."};
     promo.percentual=pct;
     if (tipo==="happy_hour"){
-      if (!d.inicio||!d.fim||d.fim<=d.inicio)
-        return {erro:"Happy hour precisa de hora de início e fim, com o fim depois do início."};
+      if (!d.inicio||!d.fim)
+        return {erro:"Happy hour precisa de hora de início e fim (fim antes do início = vira a meia-noite, ex.: 22:00–01:00)."};
       promo.inicio=d.inicio; promo.fim=d.fim;
       if (Array.isArray(d.dias)&&d.dias.length) promo.dias=d.dias;
       if (!promo.label) promo.label="Happy hour "+pct+"%";
@@ -2246,7 +2312,7 @@ function construirCupom(d, existentes=[]){
   if (!(Number.isFinite(valor)&&valor>0))
     return {erro:tipo==="valor"?"Informe o desconto em R$ (ex.: 15,00).":"Informe o desconto em %."};
   if (tipo==="percentual"&&valor>100) return {erro:"Cupom em % vai até 100%."};
-  const cupom={codigo,tipo,valor};
+  const cupom={codigo,tipo,valor,ativo:true};
   const minimo=parsePrecoBR(d.pedidoMinimo);
   if (Number.isFinite(minimo)&&minimo>0) cupom.pedidoMinimo=minimo;
   if (d.vigenciaInicio) cupom.vigenciaInicio=d.vigenciaInicio;
@@ -2271,7 +2337,8 @@ function renderPromocoes(){
         <br><span class="muted">${esc(alvoPromoTexto(p))}</span></td>
         <td>${esc(descontoPromoTexto(p))}</td>
         <td>${esc(quandoPromoTexto(p))}</td>
-        <td><button class="btn suave" data-promo="${i}">${p.ativo===false?"Ligar":"Desligar"}</button>
+        <td><button class="btn suave" data-promo-editar="${i}">Editar</button>
+        <button class="btn suave" data-promo="${i}">${p.ativo===false?"Ligar":"Desligar"}</button>
         <button class="btn suave" data-promo-excluir="${i}">Excluir</button></td></tr>`).join("")}</table>`
       :'<p class="muted">Nenhuma promoção cadastrada.</p>'}
       <div class="linha-form" style="margin-top:1rem">
@@ -2310,8 +2377,11 @@ function renderPromocoes(){
         <td>${c.tipo==="percentual"?c.valor+"%":moeda(c.valor)}${
           c.pedidoMinimo?`<br><span class="muted">a partir de ${moeda(c.pedidoMinimo)}</span>`:""}${
           c.vigenciaInicio?`<br><span class="muted">começa em ${new Date(c.vigenciaInicio).toLocaleString("pt-BR")}</span>`:""}${
-          c.validade?`<br><span class="muted">válido até ${new Date(c.validade).toLocaleString("pt-BR")}</span>`:""}</td>
-        <td><button class="btn suave" data-cupom="${i}">Remover</button></td></tr>`).join("")}</table>`
+          c.validade?`<br><span class="muted">válido até ${new Date(c.validade).toLocaleString("pt-BR")}</span>`:""}
+          <br><span class="muted">${esc(textoUsosCupomFB(c))}</span></td>
+        <td><button class="btn suave" data-cupom-editar="${i}">Editar</button>
+        <button class="btn suave" data-cupom-toggle="${i}">${c.ativo===false?"Ligar":"Desligar"}</button>
+        <button class="btn suave" data-cupom="${i}">Remover</button></td></tr>`).join("")}</table>`
       :'<p class="muted">Nenhum cupom cadastrado.</p>'}
       <div class="linha-form" style="margin-top:1rem">
         <div class="campo"><label>Código</label><input id="cpCodigo" placeholder="Ex.: VOLTA10" style="text-transform:uppercase"></div>
@@ -2371,7 +2441,17 @@ function renderPromocoes(){
       dias:[...document.querySelectorAll("[data-pr-dia]:checked")].map(c=>+c.dataset.prDia),
       vigenciaInicio:$("#prVigInicio").value, vigenciaFim:$("#prVigFim").value});
     if (r.erro){ $("#prErro").textContent=r.erro; return; }
-    promos.push(r.promo); salvar(); renderPromocoes(); };
+    if (window._editPromoFB!=null && promos[window._editPromoFB]){
+      const antiga=promos[window._editPromoFB];
+      r.promo.id=antiga.id; r.promo.ativo=antiga.ativo;
+      promos[window._editPromoFB]=r.promo;
+      registrarAuditoriaFB("promocao-editar", r.promo.label||r.promo.tipo);
+      window._editPromoFB=null;
+    } else {
+      promos.push(r.promo);
+      registrarAuditoriaFB("promocao-criar", r.promo.label||r.promo.tipo);
+    }
+    salvar(); renderPromocoes(); };
   document.querySelectorAll("[data-cupom]").forEach(b=>b.onclick=()=>{
     const cupom=cupons[+b.dataset.cupom];
     if(!confirm("Remover o cupom "+cupom.codigo+"? Quem tiver o código não consegue mais usar. Dá para desfazer logo depois."))return;
@@ -2381,9 +2461,39 @@ function renderPromocoes(){
   $("#cpAdd").onclick=()=>{
     const r=construirCupom({codigo:$("#cpCodigo").value, tipo:$("#cpTipo").value,
       valor:$("#cpValor").value, pedidoMinimo:$("#cpMinimo").value,
-      vigenciaInicio:$("#cpVigInicio").value, validade:$("#cpValidade").value}, cupons);
+      vigenciaInicio:$("#cpVigInicio").value, validade:$("#cpValidade").value},
+      cupons.filter((c,i)=>i!==window._editCupomFB));
     if (r.erro){ $("#cpErro").textContent=r.erro; return; }
-    cupons.push(r.cupom); salvar(); renderPromocoes(); };
+    if (window._editCupomFB!=null && cupons[window._editCupomFB]){
+      const antigo=cupons[window._editCupomFB];
+      r.cupom.ativo=antigo.ativo!==false;
+      cupons[window._editCupomFB]=r.cupom;
+      registrarAuditoriaFB("cupom-editar", r.cupom.codigo);
+      window._editCupomFB=null;
+    } else {
+      cupons.push(r.cupom);
+      registrarAuditoriaFB("cupom-criar", r.cupom.codigo);
+    }
+    salvar(); renderPromocoes(); };
+  document.querySelectorAll("[data-promo-editar]").forEach(b=>b.onclick=()=>
+    preencherFormPromoFB(+b.dataset.promoEditar));
+  document.querySelectorAll("[data-cupom-editar]").forEach(b=>b.onclick=()=>
+    preencherFormCupomFB(+b.dataset.cupomEditar));
+  document.querySelectorAll("[data-cupom-toggle]").forEach(b=>b.onclick=()=>{
+    const c=cupons[+b.dataset.cupomToggle];
+    c.ativo=c.ativo===false;
+    registrarAuditoriaFB(c.ativo?"cupom-ligar":"cupom-desligar", c.codigo);
+    salvar(); renderPromocoes(); });
+  if (backendLoja()&&pinBackend()&&!window._buscandoUsosCuponsFB){
+    const buscadoEm=estado.cuponsUsosServidor?.buscadoEm;
+    if (!buscadoEm||Date.now()-new Date(buscadoEm)>5*60*1000){
+      window._buscandoUsosCuponsFB=true;
+      buscarUsosCuponsFB().then(usos=>{
+        window._buscandoUsosCuponsFB=false;
+        if (usos&&abaAtual==="promocoes"&&desbloqueado)renderPromocoes();
+      });
+    }
+  }
   restaurarRascunhoNaTela();
 }
 
@@ -2407,6 +2517,8 @@ const linhasOpcoes = texto => String(texto||"").split("\n").map(l=>l.trim()).fil
     ? Math.floor(Number(partes[3])) : NaN;
   if (/^(sim|pausada|pausado)$/i.test(partes[4]||"")) opcao.ativo=false;
   if (partes[5]) opcao.foto=partes[5];
+  if (partes[6]) opcao.qtdMax=/^\d+$/.test(partes[6])
+    ? Math.floor(Number(partes[6])) : NaN;
   return opcao; });
 function errosLinhasOpcoes(texto, rotulo){
   const erros=[];
@@ -2426,13 +2538,16 @@ function errosLinhasOpcoes(texto, rotulo){
       erros.push(rotulo+" \""+nome+"\": no campo pausada use \"pausada\" ou deixe vazio");
     if(partes[5]&&!/^https:\/\//.test(partes[5]))
       erros.push(rotulo+" \""+nome+"\": foto deve ser URL https");
+    if(partes[6]&&!(/^\d+$/.test(partes[6])
+        &&Number(partes[6])>=1&&Number(partes[6])<=99))
+      erros.push(rotulo+" \""+nome+"\": qtd máxima por item deve ser de 1 a 99");
   });
   return erros;
 }
 const textoOpcoes = lista => (lista||[]).map(o=>{
   const partes=[o.nome,String(o.preco??0).replace(".",",")];
-  if (o.descricao||o.estoque!=null||o.ativo===false||o.foto)
-    partes.push(o.descricao||"",o.estoque??"",o.ativo===false?"pausada":"",o.foto||"");
+  if (o.descricao||o.estoque!=null||o.ativo===false||o.foto||o.qtdMax!=null)
+    partes.push(o.descricao||"",o.estoque??"",o.ativo===false?"pausada":"",o.foto||"",o.qtdMax??"");
   return partes.join(" | ").replace(/( \| )+$/,""); }).join("\n");
 function validarItemEditado(item){
   const erros=[];
@@ -2464,6 +2579,9 @@ function validarItemEditado(item){
         erros.push(rotulo+" “"+op.nome+"” sem preço válido (preço vazio não vira R$ 0)");
       if (op.estoque!=null && !(Number.isFinite(op.estoque)&&op.estoque>=0))
         erros.push(rotulo+" “"+op.nome+"” com estoque inválido");
+      if (op.qtdMax!=null && !(Number.isInteger(op.qtdMax)
+          &&op.qtdMax>=1&&op.qtdMax<=99))
+        erros.push(rotulo+" “"+op.nome+"” com qtd máxima inválida (1 a 99)");
     }
   for (const g of item.grupos||[]){
     if (!String(g.nome||"").trim()) erros.push("grupo sem nome");
@@ -2896,7 +3014,7 @@ function grupoFormHTML(g,gi){
       <button class="btn suave" data-g-remover="${gi}">Remover grupo</button>
     </div>
     <div class="campo" style="margin-top:.6rem">
-      <label>Opções — uma por linha: Nome | preço | descrição | estoque | pausada | foto https
+      <label>Opções — uma por linha: Nome | preço | descrição | estoque | pausada | foto https | qtd máx. por item
       <span class="muted">(só nome e preço são obrigatórios; estoque vazio = sem controle)</span></label>
       <textarea data-g-opcoes rows="3" placeholder="Coca-Cola lata | 0&#10;Suco natural | 4,00 | 500ml | 12">${esc(textoOpcoes(g.opcoes))}</textarea></div>
   </div>`;
@@ -3247,15 +3365,23 @@ function renderConfiguracoes(){
     <h3 style="margin:.9rem 0 .4rem">Pagamento</h3>
     ${(loja.pagamentos||[]).map((p,i)=>`<label class="linha-check">
       <input type="checkbox" data-cfg-pag="${i}" ${p.ativo!==false?"checked":""}>
-      <span><strong>${esc(p.label||p.tipo)}</strong> <span class="muted">(${esc(p.tipo)})</span></span></label>`).join("")}
+      <span><strong>${esc(p.label||p.tipo)}</strong> <span class="muted">(${esc(p.tipo)})</span></span></label>
+      ${p.tipo==="pix_proprio"?`<label class="linha-check" style="margin-left:1.6rem">
+        <input type="checkbox" data-cfg-pag-conf="${i}" ${p.confirmacaoAutomatica?"checked":""}>
+        <span>Confirmação automática do Pix pelo servidor/provedor
+        <span class="muted">(só confirma de verdade com provedor configurado no servidor; sem provedor, continua manual)</span></span></label>`:""}`).join("")}
     <h3 style="margin:.9rem 0 .4rem">Entrega</h3>
     ${((loja.entrega||{}).opcoes||[]).map((o,i)=>`<label class="linha-check">
       <input type="checkbox" data-cfg-ent="${i}" ${o.ativo!==false?"checked":""}>
       <span><strong>${esc(o.label||o.tipo)}</strong> <span class="muted">(${esc(o.tipo)})</span></span></label>`).join("")}
     <p class="erro-form" id="cfgErro"></p>
     <div class="acoes"><button class="btn" id="salvarFormas">Salvar formas ligadas</button></div>
-  </div>`;
+  </div>
+  ${htmlAgendamentoFidelidade()}
+  ${htmlCadastroPagamentoFB()}`;
   ligarExportarImportar();
+  ligarCadastroPagamentoFB();
+  ligarAgendamentoFidelidade();
   $("#salvarPerfil").onclick=()=>{
     const r=validarPerfilLoja({nome:$("#perfilNome").value,
       slogan:$("#perfilSlogan").value, whatsapp:$("#perfilWhatsapp").value,
@@ -3346,7 +3472,9 @@ function renderConfiguracoes(){
     const ents=((loja.entrega||{}).opcoes||[]).map((o,i)=>document.querySelector(`[data-cfg-ent="${i}"]`).checked);
     if(!pags.some(Boolean)){$("#cfgErro").textContent="Ligue pelo menos um meio de pagamento.";return;}
     if(!ents.some(Boolean)){$("#cfgErro").textContent="Ligue pelo menos uma forma de receber.";return;}
-    (loja.pagamentos||[]).forEach((p,i)=>p.ativo=pags[i]);
+    (loja.pagamentos||[]).forEach((p,i)=>{ p.ativo=pags[i];
+      const conf=document.querySelector(`[data-cfg-pag-conf="${i}"]`);
+      if (conf) p.confirmacaoAutomatica=conf.checked; });
     ((loja.entrega||{}).opcoes||[]).forEach((o,i)=>o.ativo=ents[i]);
     salvar(); renderConfiguracoes(); alert("Formas ligadas salvas ✓");
   };
@@ -3430,7 +3558,8 @@ function renderIntegracoes(){
     “Simulação” só mostra o fluxo com valores fictícios; “Não configurada” está ligada mas ainda não funciona;
     “Configurada (backend)” precisa do teste responder e da primeira operação real para confiar;
     “Offline/Erro” pede conferir o backend e vender pelas outras opções enquanto isso.</p>
-  </div>`;
+  </div>
+  ${htmlPushPainel()}`;
   document.querySelectorAll("[data-testar-integracao]").forEach(b=>b.onclick=async()=>{
     const op=lista[+b.dataset.testarIntegracao];
     b.disabled=true; b.textContent="Testando...";
@@ -3438,6 +3567,7 @@ function renderIntegracoes(){
     checks[op.id]={...resultado,quando:new Date().toISOString()};
     salvar(); renderIntegracoes();
   });
+  ligarPushPainel();
 }
 
 function renderEntrega(){
@@ -3483,9 +3613,12 @@ function renderEntrega(){
         ${plataforma&&op.ativo!==false?`<button class="btn suave" data-entrega-testar="${i}">Testar conexão</button>`:""}</td></tr>`;}).join("")}
     </table>
     <p class="muted" style="margin-top:.8rem">Credenciais de iFood/99 ficam só no backend da loja —
-    nunca nesta página nem no painel. O GPS do motoboy próprio fica na aba “📍 GPS motoboy”.</p></div>`;
+    nunca nesta página nem no painel. O GPS do motoboy próprio fica na aba “📍 GPS motoboy”.</p></div>
+    ${htmlCadastroEntregaFB()}`;
   $("#distSim").oninput=e=>{window._distSim=+e.target.value;renderEntrega();};
+  ligarCadastroEntregaFB();
   document.querySelectorAll("[data-entrega-toggle]").forEach(b=>b.onclick=()=>{
+    if (!podeFB("config")) return alert("Ligar/desligar entrega é do dono.");
     const op=opcoes[+b.dataset.entregaToggle];
     if(op.ativo!==false&&opcoes.filter(o=>o.ativo!==false).length<=1)
       return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra opção antes de desligar esta.");
@@ -3547,6 +3680,7 @@ function renderGPS(){
           ? `&destinoLat=${destino.lat}&destinoLng=${destino.lng}` : ""}">Abrir acompanhamento do cliente</a>
       <button class="btn suave" id="gpsCopiar">Copiar links</button>
     </div>
+    ${htmlBuscaDestinoGpsFB()}
     <div class="linha-form" style="margin-top:1.1rem">
       <div class="campo"><label>Latitude do destino (opcional)</label>
         <input id="gpsDestLat" inputmode="decimal" placeholder="-23.3500"
@@ -3563,11 +3697,12 @@ function renderGPS(){
         (dist !== null ? ` · <strong>${dist < 1 ? Math.round(dist*1000) + " m" :
           dist.toFixed(1).replace(".", ",") + " km"} do destino (aprox.)</strong>` : "")
       : "Nenhuma posição recebida ainda para este código neste aparelho."}</p>
-    <p class="muted"><strong>Limite desta fase:</strong> sem servidor de rastreio, a posição
-    circula neste aparelho/navegador; para o cliente acompanhar em tempo real de outro
-    aparelho, liga-se o backend de rastreio (o entregador envia a posição, o link do
-    cliente lê) — os links e o código continuam os mesmos. Nada fica gravado em servidor
-    nesta fase e, ao parar, a última posição é apagada do aparelho do entregador.</p>
+    <p class="muted"><strong>Como funciona:</strong> com o servidor da loja ligado,
+    "Copiar links" emite um token só desta entrega e o link do entregador vai com
+    <code>?codigo=…&amp;t=…</code> — o motoboy publica a posição de outro aparelho e o
+    cliente acompanha pelo link dele, sem conta. A posição expira sozinha e o
+    entregador pode parar quando quiser. Sem servidor/PIN nesta sessão, os links vão
+    sem token e a posição circula só neste aparelho/navegador.</p>
   </div>`;
   $("#gpsNovoCodigo").onclick = () => {
     const gerado = gerarCodigoEntrega();
@@ -3584,11 +3719,15 @@ function renderGPS(){
   };
   $("#gpsCopiar").onclick = async () => {
     const base = location.href.replace(/painel\.html.*$/, "");
-    const links = linksGps(base, codigo, destino);
+    const token = await emitirTokenEntregaPainel(codigo);
+    const links = linksGps(base, codigo, destino, token);
     const texto = "Entregador: " + links.entregador + "\nCliente: " + links.cliente;
-    try { await navigator.clipboard.writeText(texto); alert("Links copiados ✓"); }
+    try { await navigator.clipboard.writeText(texto);
+      alert(token ? "Links copiados ✓ (entregador com token: funciona de outro aparelho)"
+        : "Links copiados sem token (sem servidor/PIN nesta sessão): posição só neste aparelho."); }
     catch { prompt("Copie os links:", texto); }
   };
+  ligarBuscaDestinoGpsFB();
   restaurarRascunhoNaTela();
 }
 
@@ -3696,7 +3835,14 @@ function clientesDePedidos(pedidos){
     if (p.telefone) c.telefone=p.telefone;
     mapa.set(chave,c);
   }
-  return [...mapa.values()].sort((a,b)=>b.ultimaCompra.localeCompare(a.ultimaCompra));
+  for (const imp of (typeof estado!=="undefined"&&estado.clientesImportados)||[]){
+    const chave=String(imp.telefone||"").replace(/\D/g,"");
+    if (!chave||mapa.has(chave)) continue;
+    mapa.set(chave,{nome:imp.nome||"—",telefone:imp.telefone||"",pedidos:0,
+      total:0,ultimaCompra:imp.importadoEm||"",importado:true});
+  }
+  return [...mapa.values()].sort((a,b)=>
+    String(b.ultimaCompra).localeCompare(String(a.ultimaCompra)));
 }
 function desempenhoItens(pedidos){
   const mapa=new Map();
@@ -3725,7 +3871,7 @@ function gerarCupomReativacao(cliente){
   // D-94: clicar de novo reusa o cupom ativo do cliente, não acumula
   const chaveCliente=checksum(String(cliente.telefone||cliente.nome||"")
     .replace(/\D/g,"")||String(cliente.nome||"").toLowerCase());
-  const existente=cupons.find(c=>estadoVigencia(c).estado==="ativa"
+  const existente=cupons.find(c=>c.ativo!==false&&estadoVigencia(c).estado==="ativa"
     && (c.reativacaoHash===chaveCliente || c.codigo===base));
   const primeiro=(cliente.nome||"").trim().split(/\s+/)[0]||"";
   const montarTexto=codigo=>`Oi${primeiro?" "+primeiro:""}! Aqui é da ${cfg().loja.nome}. `+
@@ -3768,6 +3914,7 @@ function horariosPico(pedidos){
 }
 function renderClientes(){
   const dias=window._periodoClientes||30;
+  setTimeout(() => { if (abaAtual === "clientes") ligarClientesServidor(); }, 0);
   const pedidos=pedidosNoPeriodo(dias);
   const clientes=clientesNoPeriodo(estado.pedidos,dias);
   const recebido={};
@@ -3826,7 +3973,8 @@ function renderClientes(){
     ${desempenho.map(d=>`<tr><td><strong>${esc(d.nome)}</strong></td><td>${d.qtd}</td>
       <td>${moeda(d.receita)}</td></tr>`).join("")}</table>`
     :'<p class="muted">Sem vendas no período.</p>'}
-  </div>`;
+  </div>
+  ${htmlClientesExportImportFB()}`;
   $("#periodoClientes").onchange=e=>{ window._periodoClientes=+e.target.value; renderClientes(); };
   document.querySelectorAll("[data-reativar]").forEach(b=>b.onclick=()=>{
     const cliente=clientes[+b.dataset.reativar];
@@ -3845,7 +3993,8 @@ function renderClientes(){
         ${link?`<a class="btn" href="${link}" target="_blank" rel="noopener"
           style="text-decoration:none">Abrir WhatsApp do cliente</a>`:""}
       </div>
-      <p class="muted" style="margin-top:.5rem">Nada foi enviado. Você lê, aprova e manda.</p></div>`;
+      <p class="muted" style="margin-top:.5rem">Nada foi enviado. Você lê, aprova e manda.</p>  </div>
+  ${htmlClientesServidor()}`;
     $("#copiarReativacao").onclick=async()=>{
       try { await navigator.clipboard.writeText($("#textoReativacao").value);
         alert("Texto copiado ✓"); }
@@ -3868,6 +4017,7 @@ function renderClientes(){
     });
     salvar(); renderClientes(); alert("Conferência salva neste aparelho ✓");
   };
+  ligarClientesExportImportFB();
   restaurarRascunhoNaTela();
 }
 
@@ -4209,6 +4359,2192 @@ function renderBackup(){
   };
 }
 
+
+/* ================= Integração A+B+C (13/12/2026) =================
+   Fecha os contratos com o backend: token por atendente, presença,
+   push, GPS com token de entrega, clientes do servidor e editores dos
+   campos novos. Sem backend/PIN, tudo degrada honesto p/ o local. */
+const CHAVE_TOKEN_ATENDENTE = () => CHAVE + "-atendente-token";
+const tokenAtendenteBackend = () => {
+  try { return sessionStorage.getItem(CHAVE_TOKEN_ATENDENTE()) || ""; }
+  catch { return ""; }
+};
+/* Cabeçalhos de OPERAÇÃO: dono usa o PIN; atendente usa o token próprio
+   emitido pelo servidor (nunca o PIN do dono). */
+function cabecalhosOperacao(extra = {}){
+  const token = tokenAtendenteBackend();
+  if (token) return {...extra, "Authorization": "Bearer " + token};
+  return {...extra, "X-Dono-Pin": pinBackend()};
+}
+const temCredencialOperacao = () => !!(pinBackend() || tokenAtendenteBackend());
+
+async function loginAtendenteServidor(pin, buscar = fetch){
+  const backend = backendLoja();
+  if (!backend || !pin) return {ok:false, motivo:"sem-backend"};
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "") + "/atendentes/login",
+      {method:"POST", headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({pin})});
+  } catch { return {ok:false, motivo:"offline"}; }
+  if (!resp.ok) return {ok:false, motivo:"erro-" + resp.status};
+  const dados = await resp.json().catch(() => null);
+  if (!dados?.token) return {ok:false, motivo:"invalida"};
+  try { sessionStorage.setItem(CHAVE_TOKEN_ATENDENTE(), dados.token); } catch {}
+  return {ok:true, papel:dados.papel, nome:dados.nome};
+}
+
+/* ---------- presença: outro aparelho no painel/editando ---------- */
+function aparelhoIdPresenca(){
+  try {
+    let id = localStorage.getItem(CHAVE + "-aparelho-id");
+    if (!id){
+      id = "ap-" + [...crypto.getRandomValues(new Uint8Array(8))]
+        .map(b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(CHAVE + "-aparelho-id", id);
+    }
+    return id;
+  } catch { return "ap-sem-armazenamento"; }
+}
+let _timerPresenca = null;
+async function enviarPresenca(buscar = fetch){
+  const backend = backendLoja();
+  if (!backend || !temCredencialOperacao() || !desbloqueado) return null;
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "") + "/presenca",
+      {method:"POST",
+       headers:cabecalhosOperacao({"Content-Type":"application/json"}),
+       body:JSON.stringify({aparelho_id:aparelhoIdPresenca(),
+         rotulo:(typeof pessoaAtualFB === "function"
+           ? pessoaAtualFB()?.nome : "") || "Painel",
+         editando:typeof digitandoNoPainel === "function"
+           ? digitandoNoPainel() : false})});
+  } catch { return null; }
+  if (!resp.ok) return null;
+  const dados = await resp.json().catch(() => null);
+  if (dados){
+    window._presencaOutros = dados.outros || 0;
+    window._presencaOutroEditando = !!dados.outro_editando;
+    atualizarIndicadorConexao();
+  }
+  return dados;
+}
+function iniciarPresenca(){
+  if (_timerPresenca) return;
+  enviarPresenca();
+  _timerPresenca = setInterval(() => {
+    if (desbloqueado && !document.hidden) enviarPresenca();
+  }, 30000);
+}
+
+/* ---------- push: pedido novo com painel fechado ---------- */
+function chavePublicaPushParaBytes(base64url){
+  const base64 = String(base64url).replace(/-/g, "+").replace(/_/g, "/")
+    + "=".repeat((4 - String(base64url).length % 4) % 4);
+  const bruto = atob(base64);
+  return Uint8Array.from(bruto, c => c.charCodeAt(0));
+}
+async function ativarPushPainel(buscar = fetch){
+  const backend = backendLoja(), pin = pinBackend();
+  if (!backend) return {ok:false, motivo:"sem-backend",
+    texto:"Servidor da loja não configurado: push precisa do backend."};
+  if (!pin) return {ok:false, motivo:"sem-pin",
+    texto:"Informe o PIN do dono nesta sessão para ativar o push."};
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)
+      || !("Notification" in window))
+    return {ok:false, motivo:"sem-suporte",
+      texto:"Este navegador não suporta Web Push. No iPhone, instale o painel como app (Adicionar à Tela de Início) e tente de novo."};
+  let integracoes = null;
+  try {
+    const r = await buscar(backend.url.replace(/\/$/, "") + "/integracoes",
+      {headers:{"Accept":"application/json"}});
+    if (r.ok) integracoes = await r.json().catch(() => null);
+  } catch {}
+  const chavePublica = integracoes?.push?.chave_publica;
+  if (!integracoes?.push?.configurado || !chavePublica)
+    return {ok:false, motivo:"push-nao-configurado",
+      texto:"Push ainda não configurado no servidor (chaves VAPID). O painel continua avisando com a aba aberta."};
+  const permissao = await Notification.requestPermission();
+  if (permissao !== "granted")
+    return {ok:false, motivo:"permissao-negada",
+      texto:"Permissão de notificação negada neste aparelho. Libere nas configurações do navegador para receber pedido com o painel fechado."};
+  let registro;
+  try { registro = await navigator.serviceWorker.register("./sw.js"); }
+  catch { return {ok:false, motivo:"sem-sw",
+    texto:"Não consegui registrar o sw.js ao lado do painel. Confira se ele foi publicado junto."}; }
+  const inscricao = await registro.pushManager.subscribe(
+    {userVisibleOnly:true,
+     applicationServerKey:chavePublicaPushParaBytes(chavePublica)});
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "") + "/push/inscricao",
+      {method:"POST",
+       headers:{"X-Dono-Pin":pin, "Content-Type":"application/json"},
+       body:JSON.stringify(inscricao.toJSON())});
+  } catch { return {ok:false, motivo:"offline",
+    texto:"Servidor sem resposta ao salvar a inscrição do push."}; }
+  if (!resp.ok) return {ok:false, motivo:"erro-" + resp.status,
+    texto:"Servidor recusou a inscrição do push (" + resp.status + ")."};
+  return {ok:true, texto:"Push ativado neste aparelho ✓ Pedido novo avisa mesmo com o painel fechado."};
+}
+async function testarPushPainel(buscar = fetch){
+  const backend = backendLoja(), pin = pinBackend();
+  if (!backend || !pin) return {ok:false,
+    texto:"Informe o PIN do dono e confira o servidor para testar o push."};
+  try {
+    const resp = await buscar(backend.url.replace(/\/$/, "") + "/push/teste",
+      {method:"POST", headers:{"X-Dono-Pin":pin}});
+    const dados = await resp.json().catch(() => null);
+    if (resp.ok && dados?.enviados > 0)
+      return {ok:true, texto:"Push de teste enviado para "
+        + dados.enviados + " aparelho(s) ✓"};
+    return {ok:false, texto:"Nenhum aparelho recebeu o teste. Ative o push neste aparelho antes."};
+  } catch { return {ok:false, texto:"Servidor sem resposta no teste de push."}; }
+}
+function htmlPushPainel(){
+  return `<div class="bloco"><h2>🔔 Aviso de pedido com painel fechado (push)</h2>
+    <p class="muted">Com o push ativado, pedido novo chega como notificação
+    neste aparelho mesmo com o painel fechado — sem depender de aba aberta
+    nem de som. Precisa do servidor da loja com push configurado e da sua
+    permissão neste aparelho. No iPhone, o painel precisa estar instalado
+    como app (Adicionar à Tela de Início).</p>
+    <div class="acoes">
+      <button class="btn" id="btnAtivarPush">Ativar push neste aparelho</button>
+      <button class="btn suave" id="btnTestarPush">Enviar push de teste</button>
+    </div>
+    <p class="muted" id="pushStatus" style="margin-top:.6rem"></p>
+  </div>`;
+}
+function ligarPushPainel(){
+  const btn = $("#btnAtivarPush"), btnTeste = $("#btnTestarPush");
+  if (!btn) return;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const r = await ativarPushPainel();
+    btn.disabled = false;
+    $("#pushStatus").textContent = r.texto;
+    if (r.ok) alert(r.texto);
+  };
+  if (btnTeste) btnTeste.onclick = async () => {
+    btnTeste.disabled = true;
+    const r = await testarPushPainel();
+    btnTeste.disabled = false;
+    $("#pushStatus").textContent = r.texto;
+  };
+}
+
+/* ---------- GPS: token da entrega emitido pelo servidor ---------- */
+async function emitirTokenEntregaPainel(codigo, buscar = fetch){
+  const backend = backendLoja();
+  if (!backend || !temCredencialOperacao()) return null;
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "")
+      + "/entregas/" + encodeURIComponent(codigo) + "/token",
+      {method:"POST", headers:cabecalhosOperacao()});
+  } catch { return null; }
+  if (!resp.ok) return null;
+  const dados = await resp.json().catch(() => null);
+  return dados?.token || null;
+}
+
+/* ---------- clientes do servidor (base completa, não só este aparelho) ---------- */
+async function buscarClientesServidor(buscar = fetch){
+  const backend = backendLoja();
+  if (!backend || !temCredencialOperacao()) return null;
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "") + "/clientes",
+      {headers:cabecalhosOperacao({"Accept":"application/json"})});
+  } catch { return null; }
+  if (!resp.ok) return null;
+  const dados = await resp.json().catch(() => null);
+  if (!dados || !Array.isArray(dados.clientes)) return null;
+  estado.clientesServidor = dados.clientes;
+  estado.clientesServidorEm = new Date().toISOString();
+  salvar();
+  return dados.clientes;
+}
+function htmlClientesServidor(){
+  const lista = estado.clientesServidor;
+  if (!backendLoja()) return "";
+  if (!Array.isArray(lista))
+    return `<div class="bloco"><h2>👥 Clientes no servidor</h2>
+      <p class="muted">Buscando a base completa de clientes do servidor
+      (todos os aparelhos, não só este)…</p></div>`;
+  return `<div class="bloco"><h2>👥 Clientes no servidor (${lista.length})</h2>
+    <p class="muted">Base completa derivada dos pedidos no servidor da loja,
+    atualizada em ${new Date(estado.clientesServidorEm).toLocaleString("pt-BR")}.
+    A lista por período acima continua sendo a deste aparelho.</p>
+    ${lista.length ? `<table class="tabela-cards"><tr><th>Cliente</th>
+      <th>Pedidos</th><th>Concluídos</th><th>Total</th><th>Última compra</th></tr>
+      ${lista.slice(0, 100).map(c => `<tr><td><strong>${esc(c.nome)}</strong>
+        <br><span class="muted">${esc(c.telefone)}</span></td>
+        <td>${c.pedidos}</td><td>${c.concluidos}</td>
+        <td>${moeda((c.total_centavos || 0) / 100)}</td>
+        <td>${new Date(c.ultima_compra).toLocaleDateString("pt-BR")}</td></tr>`).join("")}
+      </table>` : '<p class="muted">Nenhum cliente no servidor ainda.</p>'}
+    <div class="acoes"><button class="btn suave" id="btnClientesCsvServidor">
+      Baixar clientes do servidor (CSV)</button></div>
+  </div>`;
+}
+function ligarClientesServidor(){
+  const btn = $("#btnClientesCsvServidor");
+  if (btn) btn.onclick = async () => {
+    const backend = backendLoja();
+    try {
+      const resp = await fetch(backend.url.replace(/\/$/, "")
+        + "/clientes?formato=csv", {headers:cabecalhosOperacao()});
+      if (!resp.ok) throw new Error("erro " + resp.status);
+      baixar("clientes-servidor.csv", await resp.text(), "text/csv");
+    } catch { alert("Não consegui baixar o CSV do servidor agora."); }
+  };
+  if (backendLoja() && temCredencialOperacao() && !window._buscandoClientesServidor){
+    window._buscandoClientesServidor = true;
+    buscarClientesServidor().then(clientes => {
+      window._buscandoClientesServidor = false;
+      if (clientes && abaAtual === "clientes" && !digitandoNoPainel())
+        renderClientes();
+    });
+  }
+}
+
+/* ---------- editores: agendamento/fidelidade/sem-horário (C-96) ---------- */
+function htmlAgendamentoFidelidade(){
+  const loja = cfg().loja;
+  const ag = loja.agendamento || {};
+  const fid = loja.fidelidade || {};
+  const pc = fid.primeiraCompra || {};
+  return `<div class="bloco"><h2>🗓️ Agendamento, fidelidade e horário sem cadastro</h2>
+    <p class="muted">Agendamento deixa o cliente escolher um horário de
+    funcionamento para receber; o pedido agendado não expira antes da hora
+    e você confirma no WhatsApp como sempre. Fidelidade conta pedidos por
+    telefone (contador do aparelho do cliente + conferência no servidor)
+    e o benefício entra como cupom da loja.</p>
+    <div class="grade-form" style="margin-top:.8rem">
+      <label class="linha-check"><input type="checkbox" id="cfgAgendamentoAtivo"
+        ${ag.ativo !== false ? "checked" : ""}> Aceitar pedidos agendados</label>
+      <div class="campo"><label>Antecedência mínima (minutos)</label>
+        <input id="cfgAgendamentoAntecedencia" type="number" min="0" max="1440"
+          value="${ag.antecedenciaMinMinutos ?? 30}"></div>
+      <div class="campo"><label>Agendar com até quantos dias</label>
+        <input id="cfgAgendamentoDias" type="number" min="1" max="30"
+          value="${ag.diasMax ?? 7}"></div>
+      <div class="campo"><label>Grade de horários (minutos)</label>
+        <input id="cfgAgendamentoIntervalo" type="number" min="5" max="120"
+          value="${ag.intervaloMinutos ?? 15}"></div>
+    </div>
+    <div class="grade-form" style="margin-top:.8rem">
+      <label class="linha-check"><input type="checkbox" id="cfgFidelidadeAtiva"
+        ${fid.ativo === true ? "checked" : ""}> Fidelidade ligada</label>
+      <div class="campo"><label>Pedidos para o benefício</label>
+        <input id="cfgFidelidadePedidos" type="number" min="1" max="100"
+          value="${fid.pedidosParaBeneficio ?? 5}"></div>
+      <div class="campo"><label>Cupom do benefício (já cadastrado)</label>
+        <input id="cfgFidelidadeCupom" value="${esc(fid.cupomBeneficio || "")}"
+          placeholder="Ex.: FIDELIDADE15" style="text-transform:uppercase"></div>
+      <div class="campo"><label>Rótulo do benefício</label>
+        <input id="cfgFidelidadeRotulo" value="${esc(fid.beneficioRotulo || "")}"
+          placeholder="Ex.: 15% de desconto"></div>
+      <label class="linha-check"><input type="checkbox" id="cfgPrimeiraCompraAtiva"
+        ${pc.ativo === true ? "checked" : ""}> Cupom de primeira compra</label>
+      <div class="campo"><label>Cupom de primeira compra (já cadastrado)</label>
+        <input id="cfgPrimeiraCompraCupom" value="${esc(pc.cupom || "")}"
+          placeholder="Ex.: PRIMEIRO10" style="text-transform:uppercase"></div>
+    </div>
+    <label class="linha-check" style="margin-top:.8rem">
+      <input type="checkbox" id="cfgSemHorarioSempreAberta"
+        ${loja.semHorarioSempreAberta !== false ? "checked" : ""}>
+      Sem horário cadastrado, a página aceita pedidos a qualquer hora
+      (a loja confirma no WhatsApp). Desmarque para fechar sem horário.</label>
+    <p class="erro-form" id="agendamentoFidelidadeErro"></p>
+    <div class="acoes"><button class="btn" id="salvarAgendamentoFidelidade">
+      Salvar agendamento e fidelidade</button></div>
+  </div>`;
+}
+function ligarAgendamentoFidelidade(){
+  const btn = $("#salvarAgendamentoFidelidade");
+  if (!btn) return;
+  btn.onclick = () => {
+    const loja = cfg().loja;
+    const inteiro = (id, min, max) => {
+      const n = Math.floor(Number($(id).value));
+      return Number.isFinite(n) && n >= min && n <= max ? n : null;
+    };
+    const antecedencia = inteiro("#cfgAgendamentoAntecedencia", 0, 1440);
+    const dias = inteiro("#cfgAgendamentoDias", 1, 30);
+    const intervalo = inteiro("#cfgAgendamentoIntervalo", 5, 120);
+    const pedidosBeneficio = inteiro("#cfgFidelidadePedidos", 1, 100);
+    const erro = msg => { $("#agendamentoFidelidadeErro").textContent = msg; };
+    if (antecedencia === null || dias === null || intervalo === null
+        || pedidosBeneficio === null)
+      return erro("Confira os números: antecedência 0–1440 min, dias 1–30, grade 5–120 min, pedidos do benefício 1–100. Nada foi salvo.");
+    const codigos = new Set((cfg().cupons || [])
+      .map(c => String(c.codigo || "").trim().toUpperCase()));
+    const cupomBeneficio = $("#cfgFidelidadeCupom").value.trim().toUpperCase();
+    const cupomPrimeira = $("#cfgPrimeiraCompraCupom").value.trim().toUpperCase();
+    if ($("#cfgFidelidadeAtiva").checked && cupomBeneficio
+        && !codigos.has(cupomBeneficio))
+      return erro("Cupom do benefício " + cupomBeneficio
+        + " não existe: cadastre o cupom em Promoções antes. Nada foi salvo.");
+    if ($("#cfgPrimeiraCompraAtiva").checked && cupomPrimeira
+        && !codigos.has(cupomPrimeira))
+      return erro("Cupom de primeira compra " + cupomPrimeira
+        + " não existe: cadastre o cupom em Promoções antes. Nada foi salvo.");
+    loja.agendamento = {ativo:$("#cfgAgendamentoAtivo").checked,
+      antecedenciaMinMinutos:antecedencia, diasMax:dias,
+      intervaloMinutos:intervalo};
+    loja.fidelidade = {ativo:$("#cfgFidelidadeAtiva").checked,
+      pedidosParaBeneficio:pedidosBeneficio,
+      cupomBeneficio, beneficioRotulo:$("#cfgFidelidadeRotulo").value.trim(),
+      primeiraCompra:{ativo:$("#cfgPrimeiraCompraAtiva").checked,
+        cupom:cupomPrimeira}};
+    loja.semHorarioSempreAberta = $("#cfgSemHorarioSempreAberta").checked;
+    salvar();
+    renderConfiguracoes();
+    alert("Agendamento, fidelidade e regra sem-horário salvos ✓");
+  };
+}
+
+
+/* ================= Frente B: painel do dono (D-12/D-28/D-44/D-48/D-49/
+   D-54/D-84/D-87/D-96/D-112/D-135/D-144/D-145) =================
+   Contratos assumidos com o backend (outra frente):
+   - Pedido manual sobe pela MESMA rota do cliente: POST {backend}/pedidos
+     (total recalculado no servidor) + PATCH /pedidos/:codigo {status:"novo"}
+     com X-Dono-Pin para confirmar (manual não espera WhatsApp).
+   - Contador de usos: GET {backend}/cupons/usos (alias de
+     /descontos/usos) -> {cupons:[{codigo,usos}],promocoes:[{id,usos}]}.
+   - Cupom com ativo:false NÃO desconta no servidor (fechado na
+     integração: descontoCupomCentavos respeita ativo:false).
+   - Troco estruturado: trocoPara no payload, servidor confere e guarda
+     troco {para,valor}; a mensagem continua levando o texto p/ WhatsApp.
+   - Atendentes: PIN/papel locais (hash) + cadastro espelhado no servidor
+     (POST /atendentes, dono) e login com token próprio de 12h
+     (POST /atendentes/login) p/ operar sem o PIN do dono. */
+estado.auditoria = Array.isArray(estado.auditoria) ? estado.auditoria : [];
+estado.clientesImportados = Array.isArray(estado.clientesImportados)
+  ? estado.clientesImportados : [];
+
+/* ---------- D-12: atendentes, papéis e auditoria ---------- */
+const CHAVE_EQUIPE_FB = () => CHAVE + "-equipe";
+const CHAVE_PESSOA_FB = () => CHAVE + "-pessoa";
+const PAPEIS_FB = {dono:"Dono", atendente:"Atendente", entregador:"Entregador"};
+const ABAS_POR_PAPEL_FB = {
+  dono:null, // tudo
+  atendente:["resumo","pedidos","estoque","entrega","gps","clientes","avaliacoes"],
+  entregador:["resumo","pedidos","entrega","gps"],
+};
+function lerEquipeFB(){
+  try { const l = JSON.parse(localStorage.getItem(CHAVE_EQUIPE_FB()));
+    return Array.isArray(l) ? l : []; } catch { return []; }
+}
+function salvarEquipeFB(lista){
+  try { localStorage.setItem(CHAVE_EQUIPE_FB(), JSON.stringify(lista)); }
+  catch { alert("Não consegui guardar a equipe neste aparelho (armazenamento cheio/bloqueado)."); }
+}
+function pessoaAtualFB(){
+  try { const p = JSON.parse(sessionStorage.getItem(CHAVE_PESSOA_FB()));
+    if (p && PAPEIS_FB[p.papel]) return p; } catch {}
+  return {nome:"Dono", papel:"dono"};
+}
+function definirPessoaFB(pessoa){
+  try { sessionStorage.setItem(CHAVE_PESSOA_FB(), JSON.stringify(pessoa)); } catch {}
+}
+function papelAtualFB(){ return pessoaAtualFB().papel; }
+function podeAbaFB(aba, papel = papelAtualFB()){
+  const permitidas = ABAS_POR_PAPEL_FB[papel];
+  return !permitidas || permitidas.includes(aba);
+}
+/* config/preço/promoção/equipe/backup: só dono. Operação: atendente também. */
+function podeFB(acao, papel = papelAtualFB()){
+  if (papel === "dono") return true;
+  if (papel === "atendente")
+    return ["pedidos","estoque","clientes","avaliacoes","gps"].includes(acao);
+  return ["pedidos","gps"].includes(acao); // entregador
+}
+function aplicarPermissoesFB(){
+  const papel = papelAtualFB();
+  document.querySelectorAll("#abas button[data-aba]").forEach(b => {
+    b.hidden = !podeAbaFB(b.dataset.aba, papel);
+  });
+  const quem = $("#quemEstaNoPainel");
+  if (quem) quem.textContent = "👤 " + pessoaAtualFB().nome
+    + " (" + PAPEIS_FB[papel] + ")";
+}
+function registrarAuditoriaFB(acao, detalhe = ""){
+  const p = pessoaAtualFB();
+  estado.auditoria = Array.isArray(estado.auditoria) ? estado.auditoria : [];
+  estado.auditoria.unshift({quando:new Date().toISOString(), quem:p.nome,
+    papel:p.papel, acao, detalhe:String(detalhe || "").slice(0, 300)});
+  estado.auditoria = estado.auditoria.slice(0, 200);
+}
+async function identificarPessoaPorPinFB(pin){
+  for (const pessoa of lerEquipeFB()){
+    if (pessoa.ativo === false || !pessoa.salt || !pessoa.hash) continue;
+    if ((await hashPin(pin, pessoa.salt)) === pessoa.hash)
+      return {id:pessoa.id, nome:pessoa.nome, papel:pessoa.papel};
+  }
+  return null;
+}
+async function sincronizarPessoaServidorFB(pessoa, pin){
+  const backend = backendLoja(), pinDono = pinBackend();
+  if (!backend || !pinDono) return {ok:false, motivo:"sem-servidor-ou-pin"};
+  try {
+    const resp = await fetch(backend.url.replace(/\/$/, "") + "/atendentes",
+      {method:"POST", headers:{"X-Dono-Pin":pinDono,
+        "Content-Type":"application/json"},
+       body:JSON.stringify({nome:pessoa.nome, papel:pessoa.papel, pin})});
+    if (!resp.ok) return {ok:false, motivo:"erro-" + resp.status};
+    const dados = await resp.json().catch(() => null);
+    if (dados?.id){
+      const equipe = lerEquipeFB();
+      const alvo = equipe.find(x => x.id === pessoa.id);
+      if (alvo){ alvo.servidorId = dados.id; salvarEquipeFB(equipe); }
+    }
+    return {ok:true};
+  } catch { return {ok:false, motivo:"offline"}; }
+}
+async function revogarPessoaServidorFB(pessoa){
+  const backend = backendLoja(), pinDono = pinBackend();
+  if (!backend || !pinDono || !pessoa.servidorId) return {ok:false};
+  try {
+    const resp = await fetch(backend.url.replace(/\/$/, "")
+      + "/atendentes/" + encodeURIComponent(pessoa.servidorId),
+      {method:"DELETE", headers:{"X-Dono-Pin":pinDono}});
+    return {ok:resp.ok};
+  } catch { return {ok:false}; }
+}
+async function criarPessoaEquipeFB({nome, papel, pin}){
+  nome = String(nome || "").trim();
+  if (nome.length < 2) return {erro:"Informe o nome da pessoa."};
+  if (!["atendente","entregador"].includes(papel))
+    return {erro:"Papel deve ser atendente ou entregador (dono é o PIN principal)."};
+  if (!pinValido(pin)) return {erro:"PIN da pessoa deve ter 4 a 6 dígitos."};
+  if (await conferirPin(pin))
+    return {erro:"Esse PIN é o do dono. Escolha outro, senão a pessoa entra como dono."};
+  const equipe = lerEquipeFB();
+  if (equipe.some(p => p.nome.toLowerCase() === nome.toLowerCase() && p.ativo !== false))
+    return {erro:"Já existe uma pessoa ativa com esse nome."};
+  if (await identificarPessoaPorPinFB(pin))
+    return {erro:"Esse PIN já é de outra pessoa da equipe. Cada um com o seu."};
+  const salt = bytesHex(crypto.getRandomValues(new Uint8Array(16)));
+  const pessoa = {id:"pessoa-" + Date.now(), nome, papel, salt,
+    hash:await hashPin(pin, salt), ativo:true,
+    criadoEm:new Date().toISOString()};
+  equipe.push(pessoa); salvarEquipeFB(equipe);
+  registrarAuditoriaFB("equipe-criar", nome + " (" + papel + ")");
+  const servidor = await sincronizarPessoaServidorFB(pessoa, pin);
+  return {pessoa:{id:pessoa.id, nome, papel}, servidor};
+}
+function renderEquipeFrenteB(){
+  if (!podeFB("equipe")){
+    $("#conteudo").innerHTML = `<div class="bloco"><h2>👥 Equipe</h2>
+      <p class="muted">Só o dono cadastra atendentes e vê a auditoria.
+      Você entrou como ${esc(PAPEIS_FB[papelAtualFB()])}.</p></div>`;
+    return;
+  }
+  const equipe = lerEquipeFB();
+  $("#conteudo").innerHTML = `
+  <div class="bloco"><h2>👥 Equipe — PIN por pessoa e papéis</h2>
+    <p class="muted">Cada pessoa entra com o <strong>próprio PIN</strong> neste aparelho.
+    <strong>Atendente</strong> opera pedidos, estoque, clientes e avaliações — não mexe em
+    cardápio/preço, promoções, configurações, integrações nem backup.
+    <strong>Entregador</strong> vê pedidos, entrega e GPS. Só o dono (PIN principal) faz tudo.
+    Os PINs ficam guardados como hash <strong>neste aparelho</strong>: não vão para a página
+    pública nem para a configuração exportada.</p>
+    <p class="muted"><strong>Recuperação honesta:</strong> não existe recuperação por e-mail
+    inventado. Atendente que esqueceu o PIN: o dono redefine aqui. Dono que esqueceu o PIN
+    principal: recuperação pelo backup exportado (tela de bloqueio) ou regeneração com a
+    GC Solutions — sem backup, os dados locais do painel se perdem.</p>
+    <p class="muted"><strong>No servidor:</strong> cadastrar aqui também cadastra a pessoa
+    no servidor da loja (quando há servidor e o PIN do dono nesta sessão): ela entra com o
+    PIN dela, recebe um token próprio de 12h e sincroniza pedidos sem o PIN do dono.
+    Desligar/excluir/redefinir PIN revoga o acesso no servidor na hora. Sem servidor,
+    a equipe continua local neste aparelho e o painel avisa.</p>
+    ${equipe.length ? `<table class="tabela-cards" style="margin-top:.8rem">
+      <tr><th>Pessoa</th><th>Papel</th><th>Situação</th><th></th></tr>
+      ${equipe.map(p => `<tr><td><strong>${esc(p.nome)}</strong></td>
+        <td>${esc(PAPEIS_FB[p.papel] || p.papel)}</td>
+        <td>${p.ativo === false ? '<span class="tag zero">desligada</span>'
+          : '<span class="tag ok">ativa</span>'}</td>
+        <td><button class="btn suave" data-equipe-toggle="${esc(p.id)}">${p.ativo === false ? "Religar" : "Desligar"}</button>
+        <button class="btn suave" data-equipe-pin="${esc(p.id)}">Redefinir PIN</button>
+        <button class="btn suave" data-equipe-excluir="${esc(p.id)}">Excluir</button></td></tr>`).join("")}
+      </table>` : '<p class="muted" style="margin-top:.8rem">Nenhum atendente cadastrado ainda — hoje só o PIN do dono abre o painel.</p>'}
+    <div class="linha-form" style="margin-top:1rem">
+      <div class="campo"><label>Nome da pessoa</label><input id="eqNome" placeholder="Ex.: Maria do balcão"></div>
+      <div class="campo"><label>Papel</label><select id="eqPapel">
+        <option value="atendente">Atendente</option>
+        <option value="entregador">Entregador</option></select></div>
+      <div class="campo"><label>PIN da pessoa (4–6 dígitos)</label>
+        <input id="eqPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+      <button class="btn" id="eqAdd">Cadastrar pessoa</button>
+    </div>
+    <p class="erro-form" id="eqErro"></p>
+  </div>
+  <div class="bloco"><h2>🧾 Auditoria — quem mexeu (neste aparelho)</h2>
+    ${estado.auditoria.length ? `<table class="tabela-cards">
+      <tr><th>Quando</th><th>Quem</th><th>O quê</th></tr>
+      ${estado.auditoria.slice(0, 50).map(a => `<tr>
+        <td>${new Date(a.quando).toLocaleString("pt-BR")}</td>
+        <td><strong>${esc(a.quem)}</strong> <span class="muted">(${esc(PAPEIS_FB[a.papel] || a.papel)})</span></td>
+        <td>${esc(a.acao)}${a.detalhe ? " — " + esc(a.detalhe) : ""}</td></tr>`).join("")}
+      </table>`
+      : '<p class="muted">Nada registrado ainda. Pedido manual, mudança de status, promoção/cupom, entrega, pagamento, estoque e equipe entram aqui com nome e hora.</p>'}
+  </div>`;
+  $("#eqAdd").onclick = async () => {
+    const r = await criarPessoaEquipeFB({nome:$("#eqNome").value,
+      papel:$("#eqPapel").value, pin:$("#eqPin").value.trim()});
+    if (r.erro){ $("#eqErro").textContent = r.erro; return; }
+    salvar(); renderEquipeFrenteB();
+    alert(r.pessoa.nome + " cadastrado(a) ✓ A pessoa entra com o PIN dela na tela de bloqueio."
+      + (r.servidor?.ok ? " Acesso ao servidor criado: ela sincroniza sem o PIN do dono."
+        : " Atenção: ficou só neste aparelho (sem servidor/PIN do dono nesta sessão) — cadastre de novo com o dono logado para liberar o servidor."));
+  };
+  document.querySelectorAll("[data-equipe-toggle]").forEach(b => b.onclick = async () => {
+    const equipe2 = lerEquipeFB();
+    const p = equipe2.find(x => x.id === b.dataset.equipeToggle);
+    if (!p) return;
+    p.ativo = p.ativo === false;
+    if (!p.ativo) await revogarPessoaServidorFB(p);
+    else if (!p.servidorId)
+      alert("Religado só neste aparelho: para voltar ao servidor, redefina o PIN da pessoa com o dono logado.");
+    salvarEquipeFB(equipe2);
+    registrarAuditoriaFB(p.ativo ? "equipe-religar" : "equipe-desligar", p.nome);
+    salvar(); renderEquipeFrenteB();
+  });
+  document.querySelectorAll("[data-equipe-pin]").forEach(b => b.onclick = async () => {
+    const equipe2 = lerEquipeFB();
+    const p = equipe2.find(x => x.id === b.dataset.equipePin);
+    if (!p) return;
+    const novo = prompt("Novo PIN de " + p.nome + " (4 a 6 dígitos):");
+    if (novo === null) return;
+    if (!pinValido(novo.trim())) return alert("PIN deve ter 4 a 6 dígitos.");
+    if (await conferirPin(novo.trim()))
+      return alert("Esse é o PIN do dono. Escolha outro.");
+    p.salt = bytesHex(crypto.getRandomValues(new Uint8Array(16)));
+    p.hash = await hashPin(novo.trim(), p.salt);
+    salvarEquipeFB(equipe2);
+    await revogarPessoaServidorFB(p);
+    const sync = await sincronizarPessoaServidorFB(p, novo.trim());
+    if (!sync.ok) alert("PIN redefinido neste aparelho, mas o servidor não foi atualizado (sem servidor/PIN do dono nesta sessão).");
+    registrarAuditoriaFB("equipe-redefinir-pin", p.nome);
+    salvar(); alert("PIN de " + p.nome + " redefinido ✓ Passe o PIN novo para a pessoa.");
+  });
+  document.querySelectorAll("[data-equipe-excluir]").forEach(b => b.onclick = async () => {
+    const equipe2 = lerEquipeFB();
+    const p = equipe2.find(x => x.id === b.dataset.equipeExcluir);
+    if (!p || !confirm("Excluir " + p.nome + " da equipe? O PIN dela para de abrir o painel.")) return;
+    await revogarPessoaServidorFB(p);
+    salvarEquipeFB(equipe2.filter(x => x.id !== p.id));
+    registrarAuditoriaFB("equipe-excluir", p.nome);
+    salvar(); renderEquipeFrenteB();
+  });
+}
+
+/* ---------- D-144: onboarding guiado da primeira configuração ---------- */
+function passosOnboardingFB(config = cfg()){
+  const loja = config.loja || {};
+  const temItem = (config.categorias || []).some(c => (c.itens || []).length);
+  const pagamentosAtivos = (loja.pagamentos || []).filter(p => p.ativo !== false);
+  const pixOk = pagamentosAtivos.some(p => p.tipo !== "pix_proprio"
+    || (String(p.chavePix || "").trim() && String(p.nomeRecebedor || "").trim()));
+  const entregaAtiva = ((loja.entrega || {}).opcoes || []).some(o => o.ativo !== false);
+  const horarioOk = (loja.horariosSemana || []).some(h => h.ativo !== false
+    && (h.turnos || []).length) || !!(loja.horario && loja.horario.abre);
+  return [
+    {id:"perfil", rotulo:"Nome e WhatsApp da loja",
+     ok:!!(String(loja.nome || "").trim()
+       && String(loja.whatsapp || "").replace(/\D/g, "").length >= 12),
+     aba:"configuracoes", dica:"É para onde o pedido do cliente vai."},
+    {id:"cardapio", rotulo:"Primeira categoria com item e preço", ok:temItem,
+     aba:"cardapio", dica:"Sem item não há o que vender."},
+    {id:"horario", rotulo:"Horário de funcionamento", ok:horarioOk,
+     aba:"configuracoes", dica:"Evita pedido com a loja fechada."},
+    {id:"pagamento", rotulo:"Pagamento ligado (Pix com chave e recebedor)",
+     ok:pagamentosAtivos.length > 0 && pixOk, aba:"configuracoes",
+     dica:"Cadastre a chave Pix ou ligue cartão/dinheiro."},
+    {id:"entrega", rotulo:"Entrega ou retirada ligada", ok:entregaAtiva,
+     aba:"entrega", dica:"Motoboy próprio, retirada ou plataforma."},
+    {id:"promo", rotulo:"Promoção ou cupom de primeira compra (opcional)",
+     ok:(config.promocoes || []).some(p => p.ativo !== false)
+       || (config.cupons || []).some(c => c.ativo !== false),
+     aba:"promocoes", dica:"Ajuda a primeira venda, mas não trava a abertura."},
+  ];
+}
+function onboardingHTMLFB(){
+  const passos = passosOnboardingFB();
+  const essenciais = passos.filter(p => p.id !== "promo");
+  const feitos = passos.filter(p => p.ok).length;
+  const completa = essenciais.every(p => p.ok);
+  if (completa && estado.onboardingDispensado) return "";
+  if (completa && feitos === passos.length) return "";
+  if (!completa && estado.onboardingDispensado && !cardapioVazio()) return "";
+  const proximo = passos.find(p => !p.ok);
+  return `<div class="bloco" id="onboardingFB"><h2>👋 Primeira configuração da loja
+    (${feitos} de ${passos.length})</h2>
+    <p class="muted">Passo a passo para a loja vender: faça na ordem, cada botão leva
+    direto à tela certa. ${proximo ? "Próximo passo: <strong>" + esc(proximo.rotulo)
+      + "</strong>." : "Tudo pronto para vender 🎉"}</p>
+    <ul class="checklist" style="margin-top:.7rem">
+    ${passos.map(p => `<li><span>${p.ok ? "✅" : "⬜"}</span>
+      <span><strong>${esc(p.rotulo)}</strong> <span class="muted">— ${esc(p.dica)}</span>
+      ${p.ok ? "" : `<button class="btn suave" data-onb-aba="${esc(p.aba)}">Fazer agora</button>`}
+      </span></li>`).join("")}
+    </ul>
+    <div class="acoes">
+      ${proximo ? `<button class="btn" data-onb-aba="${esc(proximo.aba)}">Continuar: ${esc(proximo.rotulo)}</button>` : ""}
+      <button class="btn suave" id="onbDispensar">Continuar depois (não mostrar por enquanto)</button>
+    </div></div>`;
+}
+function ligarOnboardingFB(){
+  document.querySelectorAll("[data-onb-aba]").forEach(b => b.onclick = () => {
+    if (!podeAbaFB(b.dataset.onbAba))
+      return alert("Essa parte é do dono. Peça para o dono concluir a configuração.");
+    trocarAba(b.dataset.onbAba);
+  });
+  const btn = $("#onbDispensar");
+  if (btn) btn.onclick = () => {
+    estado.onboardingDispensado = true; salvar(); renderResumo();
+  };
+}
+
+/* ---------- D-28/D-145: pedido manual completo ---------- */
+const centavosFB = v => Math.round((Number(v) || 0) * 100);
+const reaisFB = c => Math.round(c) / 100;
+function opcaoDisponivelFB(o){
+  return !!o && o.ativo !== false
+    && !(typeof o.estoque === "number" && o.estoque <= 0);
+}
+function categoriaDoItemFB(itemId){
+  for (const c of cfg().categorias || [])
+    if ((c.itens || []).some(i => i.id === itemId)) return c.id;
+  return null;
+}
+function precoGrupoCentavosFB(grupo, escolhas){
+  const precos = [];
+  for (const e of escolhas) for (let i = 0; i < (e.qtd || 1); i++)
+    precos.push(centavosFB(e.opcao.preco));
+  if (!precos.length) return 0;
+  if (grupo.precoRegra === "maior") return Math.max(...precos);
+  if (grupo.precoRegra === "media")
+    return Math.floor(precos.reduce((a, b) => a + b, 0) / precos.length + 0.5);
+  return precos.reduce((a, b) => a + b, 0);
+}
+/* linha: {itemId,qtd,variacao,adicionais:[nomes],grupos:[{nome,opcoes:[{nome,qtd}]}],obs} */
+function unitarioLinhaManualFB(linha){
+  const item = acharItem(linha.itemId);
+  if (!item) return null;
+  let gruposCent = 0;
+  for (const gl of linha.grupos || []){
+    const grupo = (item.grupos || []).find(g => g.nome === gl.nome);
+    if (!grupo) return null;
+    const escolhas = [];
+    for (const ol of gl.opcoes || []){
+      const opcao = (grupo.opcoes || []).find(o => o.nome === ol.nome);
+      if (!opcao) return null;
+      escolhas.push({opcao, qtd:ol.qtd || 1});
+    }
+    gruposCent += precoGrupoCentavosFB(grupo, escolhas);
+  }
+  const adicionaisCent = (linha.adicionais || []).reduce((s, nome) => {
+    const a = (item.adicionais || []).find(x => x.nome === nome);
+    return s + (a ? centavosFB(a.preco) : 0);
+  }, 0);
+  if (item.comboPreco === "soma") return gruposCent + adicionaisCent;
+  const variacao = linha.variacao
+    ? (item.variacoes || []).find(v => v.nome === linha.variacao) : null;
+  const base = variacao ? centavosFB(variacao.preco) : centavosFB(item.preco);
+  return base + gruposCent + adicionaisCent;
+}
+function partesBrasiliaFB(agora){
+  const partes = new Intl.DateTimeFormat("en-US", {timeZone:"America/Sao_Paulo",
+    weekday:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"})
+    .formatToParts(agora);
+  const pegar = t => partes.find(p => p.type === t)?.value;
+  const dias = {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6};
+  return {dia:dias[pegar("weekday")],
+    minutos:Number(pegar("hour")) * 60 + Number(pegar("minute"))};
+}
+function promoAtivaFB(promo, agora = new Date()){
+  if (!promo || promo.ativo === false) return false;
+  if (estadoVigencia(promo, agora).estado !== "ativa") return false;
+  if (promo.tipo !== "happy_hour") return true;
+  const b = partesBrasiliaFB(agora);
+  const [ih, im] = String(promo.inicio || "00:00").split(":").map(Number);
+  const [fh, fm] = String(promo.fim || "23:59").split(":").map(Number);
+  const inicio = ih * 60 + im, fim = fh * 60 + fm;
+  // Virada de meia-noite igual cliente/servidor: dias = dia que começa.
+  let diaInicio;
+  if (inicio === fim) diaInicio = b.dia;
+  else if (fim > inicio){
+    if (b.minutos < inicio || b.minutos >= fim) return false;
+    diaInicio = b.dia;
+  } else if (b.minutos >= inicio) diaInicio = b.dia;
+  else if (b.minutos < fim) diaInicio = (b.dia + 6) % 7;
+  else return false;
+  if (Array.isArray(promo.dias) && promo.dias.length
+      && !promo.dias.includes(diaInicio)) return false;
+  return true;
+}
+/* mesmo cálculo do servidor (dominio.js): % maior por linha, leve2pague1
+   pelo menor unitário quando ganha do %, sem empilhar */
+function descontoPromocoesManualFB(linhasCalc, subtotalCent, agora = new Date()){
+  const ativas = (cfg().promocoes || []).filter(p => promoAtivaFB(p, agora));
+  const pctLinha = linha => {
+    let pct = 0;
+    for (const promo of ativas){
+      if (promo.tipo === "leve2pague1" || promo.tipo === "frete_gratis") continue;
+      if (promo.itemId === linha.itemId || promo.categoriaId === linha.categoriaId)
+        pct = Math.max(pct, Math.min(100, Math.max(0, Number(promo.percentual) || 0)));
+    }
+    return pct;
+  };
+  const arredonda = v => Math.round(Math.round(v * 100) / 100 * 100);
+  const candidatos = ativas
+    .filter(p => p.tipo === "leve2pague1" && (p.itemId || p.categoriaId))
+    .map(promo => {
+      const elegiveis = linhasCalc.map((linha, i) => ({linha, i}))
+        .filter(({linha}) => (promo.itemId && promo.itemId === linha.itemId)
+          || (promo.categoriaId && promo.categoriaId === linha.categoriaId));
+      const qtd = elegiveis.reduce((s, {linha}) => s + linha.qtd, 0);
+      const menor = elegiveis.length
+        ? Math.min(...elegiveis.map(({linha}) => linha.unitarioCent)) : 0;
+      const desconto = Math.floor(qtd / 2) * menor;
+      const alternativa = arredonda(elegiveis.reduce((s, {linha}) =>
+        s + (linha.unitarioCent / 100) * linha.qtd * pctLinha(linha) / 100, 0));
+      return {indices:elegiveis.map(({i}) => i), desconto, alternativa};
+    })
+    .filter(c => c.desconto > 0 && c.desconto >= c.alternativa)
+    .sort((a, b) => b.desconto - a.desconto);
+  const cobertas = new Set(); let leve2 = 0;
+  for (const c of candidatos){
+    if (c.indices.some(i => cobertas.has(i))) continue;
+    c.indices.forEach(i => cobertas.add(i)); leve2 += c.desconto;
+  }
+  let percentualReais = 0;
+  linhasCalc.forEach((linha, i) => {
+    if (!cobertas.has(i))
+      percentualReais += (linha.unitarioCent / 100) * linha.qtd * pctLinha(linha) / 100;
+  });
+  return Math.min(subtotalCent,
+    Math.min(subtotalCent, leve2) + Math.min(subtotalCent, arredonda(percentualReais)));
+}
+function normalizarBairroFB(texto){
+  return String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/\s+/g, " ").trim();
+}
+function taxaEntregaManualFB(opcao, bairro, cep){
+  if (!opcao || opcao.tipo === "retirada") return {taxaCent:0};
+  if (opcao.tipo !== "proprio") return {taxaCent:null}; // plataforma: manual
+  if ((opcao.quemPaga || "cliente") === "loja") return {taxaCent:0};
+  const taxas = opcao.taxasPorBairro;
+  let custoCent;
+  if (taxas && Object.keys(taxas).length){
+    let valor;
+    const alvo = normalizarBairroFB(bairro);
+    for (const [nome, taxa] of Object.entries(taxas))
+      if (normalizarBairroFB(nome) === alvo){ valor = taxa; break; }
+    if (valor === undefined)
+      for (const [apelido, canonico] of Object.entries(opcao.aliasesBairro || {}))
+        if (normalizarBairroFB(apelido) === alvo && canonico in taxas){
+          valor = taxas[canonico]; break; }
+    if (valor === undefined && cep){
+      const digitos = String(cep).replace(/\D/g, "");
+      const faixa = (opcao.faixasCep || []).find(f =>
+        digitos >= String(f.inicio).replace(/\D/g, "")
+        && digitos <= String(f.fim).replace(/\D/g, ""));
+      if (faixa && faixa.bairro in taxas) valor = taxas[faixa.bairro];
+    }
+    if (valor === undefined)
+      return {erro:"Bairro fora da área de entrega do motoboy próprio: "
+        + (bairro || "(vazio)") + ". Confira o bairro/CEP ou escolha retirada."};
+    custoCent = centavosFB(valor);
+  } else {
+    custoCent = centavosFB(opcao.taxaFixa ?? cfg().loja.taxaEntrega ?? 0);
+  }
+  if (opcao.quemPaga === "dividido")
+    return {taxaCent:Math.floor(custoCent / 2 + 0.5)};
+  return {taxaCent:custoCent};
+}
+function calcularManualFB(linhas, {entregaOp = null, bairro = "", cep = "",
+    cupomCodigo = "", taxaManual = null, agora = new Date()} = {}){
+  if (!linhas || !linhas.length) return {erro:"Adicione pelo menos um item ao pedido."};
+  const linhasCalc = [];
+  let subtotalCent = 0;
+  for (const linha of linhas){
+    const unitarioCent = unitarioLinhaManualFB(linha);
+    if (unitarioCent === null)
+      return {erro:"Item/variação/opção não existe mais no cardápio. Monte a linha de novo."};
+    linhasCalc.push({itemId:linha.itemId,
+      categoriaId:categoriaDoItemFB(linha.itemId), unitarioCent, qtd:linha.qtd});
+    subtotalCent += unitarioCent * linha.qtd;
+  }
+  let descontoCent = descontoPromocoesManualFB(linhasCalc, subtotalCent, agora);
+  const codigo = String(cupomCodigo || "").trim().toUpperCase();
+  if (codigo){
+    const cupom = (cfg().cupons || []).find(c =>
+      String(c.codigo || "").trim().toUpperCase() === codigo);
+    if (!cupom || cupom.ativo === false
+        || estadoVigencia(cupom, agora).estado !== "ativa")
+      return {erro:"Cupom " + codigo + " inválido, desligado ou fora da vigência."};
+    const base = Math.max(0, subtotalCent - descontoCent);
+    const minimo = centavosFB(cupom.pedidoMinimo || 0);
+    if (minimo > 0 && base < minimo)
+      return {erro:"Cupom " + codigo + " vale a partir de " + moeda(reaisFB(minimo)) + "."};
+    const valorCupom = cupom.tipo === "percentual"
+      ? Math.min(base, Math.round(Math.round((base / 100)
+          * Math.min(100, Number(cupom.valor) || 0) / 100 * 100) / 100 * 100))
+      : Math.min(base, centavosFB(cupom.valor));
+    descontoCent = Math.min(subtotalCent, descontoCent + valorCupom);
+  }
+  const taxaInfo = taxaEntregaManualFB(entregaOp, bairro, cep);
+  if (taxaInfo.erro) return taxaInfo;
+  let taxaCent = taxaInfo.taxaCent;
+  if (taxaCent === null){
+    if (!(Number.isFinite(taxaManual) && taxaManual >= 0))
+      return {erro:"Informe a taxa cotada da plataforma (R$) para esta entrega."};
+    taxaCent = centavosFB(taxaManual);
+  }
+  const freteGratis = (cfg().promocoes || []).some(p => p.tipo === "frete_gratis"
+    && promoAtivaFB(p, agora)
+    && subtotalCent - descontoCent >= centavosFB(p.pedidoMinimo || 0));
+  if (freteGratis && entregaOp && entregaOp.tipo === "proprio" && taxaCent > 0)
+    taxaCent = 0;
+  return {subtotal:reaisFB(subtotalCent), desconto:reaisFB(descontoCent),
+    taxa:reaisFB(taxaCent), total:reaisFB(subtotalCent - descontoCent + taxaCent),
+    linhasCalc};
+}
+function montarPayloadManualFB(d){
+  const codigo = d.codigo || ("MANUAL-" + Date.now().toString(36).toUpperCase()
+    + "-" + Math.random().toString(36).slice(2, 7).toUpperCase());
+  const partesMsg = ["Pedido manual registrado no painel (balcão/telefone)."];
+  if (d.trocoPara) partesMsg.push("Troco para " + moeda(d.trocoPara) + ".");
+  if (d.obsGeral) partesMsg.push(d.obsGeral);
+  return {codigo, chaveIdempotencia:"manual:" + codigo,
+    cliente:{nome:d.nome, telefone:d.telefone},
+    itens:d.linhas.map(l => ({id:l.itemId, qtd:l.qtd,
+      variacao:l.variacao || null, adicionais:l.adicionais || [],
+      adicionaisDetalhe:(l.adicionais || []).map(nome => ({nome, qtd:1})),
+      grupos:(l.grupos || []).map(g => ({nome:g.nome,
+        opcoes:g.opcoes.map(o => ({nome:o.nome, qtd:o.qtd || 1}))})),
+      obs:l.obs || ""})),
+    entrega:{tipo:d.entregaOp.id || d.entregaOp.tipo,
+      bairro:d.bairro || "", endereco:d.endereco || ""},
+    pagamento:{tipo:d.pagamentoOp.id || d.pagamentoOp.tipo},
+    cupom:d.cupomCodigo ? String(d.cupomCodigo).trim().toUpperCase() : "",
+    trocoPara:d.trocoPara || null,
+    mensagem:partesMsg.join(" "),
+    subtotal:d.calculo.subtotal, desconto:d.calculo.desconto,
+    taxa:d.calculo.taxa, total:d.calculo.total};
+}
+/* POST na mesma rota do cliente + PATCH confirma (manual não espera WhatsApp) */
+async function enviarPedidoManualFB(payload, buscar = fetch){
+  const backend = backendLoja();
+  if (!backend) return {ok:false, motivo:"sem-backend"};
+  const pin = pinBackend();
+  if (!temCredencialOperacao()) return {ok:false, motivo:"sem-pin"};
+  const base = backend.url.replace(/\/$/, "");
+  let resp;
+  try {
+    resp = await buscar(base + "/pedidos", {method:"POST",
+      headers:{"Content-Type":"application/json",
+        "Idempotency-Key":payload.chaveIdempotencia},
+      body:JSON.stringify(payload)});
+  } catch { return {ok:false, motivo:"offline"}; }
+  const dados = await resp.json().catch(() => null);
+  if (!resp.ok)
+    return {ok:false, motivo:"erro-" + resp.status,
+      erro:dados?.erro || dados?.mensagem || ("servidor respondeu " + resp.status)};
+  const codigo = dados?.codigo || payload.codigo;
+  let confirmado = dados?.status === "novo";
+  if (!confirmado){
+    try {
+      const r2 = await buscar(base + "/pedidos/" + encodeURIComponent(codigo),
+        {method:"PATCH", headers:cabecalhosOperacao(
+          {"Content-Type":"application/json"}),
+         body:JSON.stringify({status:"novo"})});
+      confirmado = r2.ok;
+      if (!r2.ok) return {ok:true, confirmado:false, pedidoServidor:dados,
+        motivo:"confirmacao-pendente"};
+    } catch {
+      return {ok:true, confirmado:false, pedidoServidor:dados,
+        motivo:"confirmacao-pendente"};
+    }
+  }
+  return {ok:true, confirmado:true, pedidoServidor:dados};
+}
+
+/* UI do pedido manual: montar linhas com variação/adicionais/grupos */
+function htmlManualFB(){
+  const itens = itensTodos().filter(i => i.ativo !== false && !i.esgotado
+    && !(i.controleEstoque !== false && i.estoque === 0));
+  const entregas = ((cfg().loja.entrega || {}).opcoes || [])
+    .filter(o => o.ativo !== false);
+  const pagamentos = (cfg().loja.pagamentos || []).filter(p => p.ativo !== false);
+  return `<div class="grupo-form" id="manualFB" style="margin-top:.8rem">
+    <strong>➕ Pedido manual completo (balcão/telefone)</strong>
+    <p class="muted">Monte quantas linhas precisar, com variação, adicionais e
+    escolhas dos grupos. Com servidor e PIN, o pedido <strong>sobe pela mesma rota
+    do pedido do cliente</strong> (total recalculado no servidor) e entra confirmado
+    no quadro; sem servidor/PIN, fica neste aparelho marcado como pendente de envio.</p>
+    <div class="linha-form" style="margin-top:.6rem">
+      <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
+      <div class="campo"><label>Telefone (p/ clientes)</label><input id="pTelefone" placeholder="(11) 99999-9999"></div>
+    </div>
+    <div class="linha-form" style="margin-top:.6rem">
+      <div class="campo" style="flex:2 1 220px"><label>Item</label>
+        <select id="pItem">${itens.map(i =>
+          `<option value="${esc(i.id)}">${esc(i.nome)} (${esc(i.categoria)})</option>`).join("")}</select></div>
+      <div class="campo"><label>Qtd. da linha</label><input id="pQtd" type="number" value="1" min="1"></div>
+      <div class="campo" style="flex:2 1 200px"><label>Observação da linha (opcional)</label>
+        <input id="pObsLinha" placeholder="Ex.: sem cebola"></div>
+    </div>
+    <div id="pOpcoesFB" style="margin-top:.6rem"></div>
+    <p class="erro-form" id="pErroLinha"></p>
+    <div class="acoes"><button class="btn suave" id="pAddLinha">Adicionar item ao pedido</button></div>
+    <div id="pLinhasFB" style="margin-top:.6rem"></div>
+    <div class="linha-form" style="margin-top:.8rem">
+      <div class="campo"><label>Entrega / retirada</label><select id="pEntrega">
+        ${entregas.map(o => `<option value="${esc(o.id || o.tipo)}">${esc(o.label || o.tipo)}${o.tempo ? " · " + esc(o.tempo) : ""}</option>`).join("")}
+      </select></div>
+      <div class="campo"><label>Bairro (entrega)</label><input id="pBairro" list="pBairrosLista" placeholder="Ex.: Centro">
+        <datalist id="pBairrosLista">${[...new Set(entregas.flatMap(o =>
+          Object.keys(o.taxasPorBairro || {})))].map(b =>
+          `<option value="${esc(b)}">`).join("")}</datalist></div>
+      <div class="campo"><label>CEP (opcional, ajuda na taxa)</label><input id="pCep" inputmode="numeric" placeholder="07910-000"></div>
+      <div class="campo" style="flex:2 1 220px"><label>Endereço (entrega)</label>
+        <input id="pEndereco" placeholder="Rua, número, complemento"></div>
+      <div class="campo"><label>Taxa cotada plataforma (R$, se iFood/99)</label>
+        <input id="pTaxaManual" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="linha-form" style="margin-top:.6rem">
+      <div class="campo"><label>Pagamento</label><select id="pPag">
+        ${pagamentos.map(p => `<option value="${esc(p.id || p.tipo)}">${esc(p.label || p.tipo)}</option>`).join("")}
+      </select></div>
+      <div class="campo"><label>Troco para (R$, dinheiro)</label>
+        <input id="pTroco" inputmode="decimal" placeholder="Ex.: 50,00"></div>
+      <div class="campo"><label>Cupom (opcional)</label><input id="pCupom" placeholder="Ex.: PRIMEIRO10" style="text-transform:uppercase"></div>
+      <div class="campo" style="flex:2 1 200px"><label>Observação geral (opcional)</label>
+        <input id="pObsGeral" placeholder="Ex.: cliente busca às 20h"></div>
+    </div>
+    <p id="pTotaisFB" class="muted" style="margin-top:.7rem;font-weight:700"></p>
+    <p class="erro-form" id="pErroManual"></p>
+    <div class="acoes">
+      <button class="btn" id="pAdd">Registrar pedido manual</button>
+      <button class="btn suave" id="btnAtivarSomPedidos">🔔 Ativar som dos pedidos</button>
+      <label><input type="checkbox" id="somPedidos" ${estado.somPedidos ? "checked" : ""}> Alerta sonoro ligado</label>
+    </div>
+  </div>`;
+}
+function linhasManualFB(){
+  if (!Array.isArray(window._manualLinhasFB)) window._manualLinhasFB = [];
+  return window._manualLinhasFB;
+}
+function opcoesItemManualHTMLFB(item){
+  if (!item) return "";
+  const variacoes = (item.variacoes || []).filter(opcaoDisponivelFB);
+  const adicionais = (item.adicionais || []).filter(opcaoDisponivelFB);
+  const grupos = (item.grupos || []).filter(g => g.ativo !== false
+    && (g.opcoes || []).some(opcaoDisponivelFB));
+  return `
+  ${variacoes.length ? `<div class="campo"><label>Variação</label>
+    <select id="pVariacao">${variacoes.map(v =>
+      `<option value="${esc(v.nome)}">${esc(v.nome)} — ${moeda(v.preco)}${typeof v.estoque === "number" ? " · estoque " + v.estoque : ""}</option>`).join("")}
+    </select></div>` : ""}
+  ${adicionais.length ? `<div style="margin-top:.5rem"><span class="muted"><strong>Adicionais</strong></span>
+    <div class="linha-form">${adicionais.map(a =>
+      `<label><input type="checkbox" data-manual-adicional="${esc(a.nome)}">
+       ${esc(a.nome)} +${moeda(a.preco)}${typeof a.estoque === "number" ? " (estoque " + a.estoque + ")" : ""}</label>`).join("")}
+    </div></div>` : ""}
+  ${grupos.map((g, gi) => `<div style="margin-top:.5rem">
+    <span class="muted"><strong>${esc(g.nome)}</strong>
+    (${(g.min ?? (g.obrigatorio ? 1 : 0)) > 0 ? "escolha pelo menos " + (g.min ?? 1) : "opcional"}${g.max ? ", até " + g.max : ""})</span>
+    <div class="linha-form">${(g.opcoes || []).filter(opcaoDisponivelFB).map(o =>
+      `<label><input type="checkbox" data-manual-grupo="${gi}" value="${esc(o.nome)}">
+       ${esc(o.nome)}${Number(o.preco) ? " +" + moeda(o.preco) : ""}${typeof o.estoque === "number" ? " (estoque " + o.estoque + ")" : ""}</label>
+       ${g.repetir ? `<input type="number" min="1" value="1" style="width:70px" data-manual-grupo-qtd="${gi}|${esc(o.nome)}" aria-label="Quantidade de ${esc(o.nome)}">` : ""}`).join("")}
+    </div></div>`).join("")}`;
+}
+function lerLinhaManualFB(){
+  const item = acharItem($("#pItem").value);
+  if (!item) return {erro:"Escolha um item."};
+  const qtd = Math.max(1, Math.floor(Number($("#pQtd").value) || 1));
+  const variacao = $("#pVariacao") ? $("#pVariacao").value : null;
+  const adicionais = [...document.querySelectorAll("[data-manual-adicional]:checked")]
+    .map(c => c.dataset.manualAdicional);
+  const grupos = [];
+  const gruposItem = (item.grupos || []).filter(g => g.ativo !== false
+    && (g.opcoes || []).some(opcaoDisponivelFB));
+  for (let gi = 0; gi < gruposItem.length; gi++){
+    const g = gruposItem[gi];
+    const marcadas = [...document.querySelectorAll(
+      `[data-manual-grupo="${gi}"]:checked`)];
+    const opcoes = marcadas.map(c => {
+      const campoQtd = document.querySelector(
+        `[data-manual-grupo-qtd="${gi}|${CSS.escape(c.value)}"]`);
+      return {nome:c.value, qtd:Math.max(1, Math.floor(Number(campoQtd?.value) || 1))};
+    });
+    const totalEscolhas = opcoes.reduce((s, o) => s + o.qtd, 0);
+    const minimo = g.min ?? (g.obrigatorio ? 1 : 0);
+    const maximo = g.max ? Number(g.max) : Infinity;
+    if (totalEscolhas < minimo)
+      return {erro:"Grupo “" + g.nome + "” exige pelo menos " + minimo + " escolha(s)."};
+    if (totalEscolhas > maximo)
+      return {erro:"Grupo “" + g.nome + "” aceita no máximo " + maximo + " escolha(s)."};
+    if (opcoes.length) grupos.push({nome:g.nome, opcoes});
+  }
+  return {linha:{itemId:item.id, nome:item.nome, qtd, variacao, adicionais,
+    grupos, obs:$("#pObsLinha").value.trim()}};
+}
+function textoLinhaManualFB(linha){
+  const partes = [linha.qtd + "x " + linha.nome];
+  if (linha.variacao) partes.push(linha.variacao);
+  if ((linha.adicionais || []).length) partes.push("+ " + linha.adicionais.join(", "));
+  for (const g of linha.grupos || [])
+    partes.push(g.nome + ": " + g.opcoes.map(o =>
+      (o.qtd > 1 ? o.qtd + "x " : "") + o.nome).join(", "));
+  if (linha.obs) partes.push("obs.: " + linha.obs);
+  const unitario = unitarioLinhaManualFB(linha);
+  return partes.join(" · ") + (unitario !== null
+    ? " — " + moeda(reaisFB(unitario * linha.qtd)) : "");
+}
+function dadosManualDaTelaFB(){
+  const entregas = ((cfg().loja.entrega || {}).opcoes || []).filter(o => o.ativo !== false);
+  const pagamentos = (cfg().loja.pagamentos || []).filter(p => p.ativo !== false);
+  const entregaOp = entregas.find(o => (o.id || o.tipo) === $("#pEntrega").value)
+    || entregas[0];
+  const pagamentoOp = pagamentos.find(p => (p.id || p.tipo) === $("#pPag").value)
+    || pagamentos[0];
+  return {nome:$("#pNome").value.trim(), telefone:$("#pTelefone").value.trim(),
+    linhas:linhasManualFB(), entregaOp, pagamentoOp,
+    bairro:$("#pBairro").value.trim(), cep:$("#pCep").value.trim(),
+    endereco:$("#pEndereco").value.trim(),
+    taxaManual:$("#pTaxaManual").value.trim()
+      ? parsePrecoBR($("#pTaxaManual").value) : null,
+    trocoPara:$("#pTroco").value.trim() ? parsePrecoBR($("#pTroco").value) : null,
+    cupomCodigo:$("#pCupom").value.trim(), obsGeral:$("#pObsGeral").value.trim()};
+}
+function atualizarTotaisManualFB(){
+  const caixa = $("#pLinhasFB"), totais = $("#pTotaisFB");
+  if (!caixa || !totais) return;
+  const linhas = linhasManualFB();
+  caixa.innerHTML = linhas.length
+    ? `<table class="tabela-cards">${linhas.map((l, i) => `<tr>
+        <td>${esc(textoLinhaManualFB(l))}</td>
+        <td><button class="btn suave" data-manual-remover="${i}">Remover</button></td></tr>`).join("")}
+       </table>`
+    : '<p class="muted">Nenhum item adicionado ainda — monte a primeira linha acima.</p>';
+  document.querySelectorAll("[data-manual-remover]").forEach(b => b.onclick = () => {
+    linhasManualFB().splice(+b.dataset.manualRemover, 1);
+    atualizarTotaisManualFB();
+  });
+  if (!linhas.length){ totais.textContent = ""; return; }
+  const d = dadosManualDaTelaFB();
+  const calculo = calcularManualFB(linhas, d);
+  totais.textContent = calculo.erro ? "⚠️ " + calculo.erro
+    : "Subtotal " + moeda(calculo.subtotal)
+      + (calculo.desconto ? " · desconto −" + moeda(calculo.desconto) : "")
+      + " · taxa " + moeda(calculo.taxa) + " · TOTAL " + moeda(calculo.total)
+      + (d.trocoPara && d.trocoPara >= calculo.total
+          ? " · troco " + moeda(Math.round((d.trocoPara - calculo.total) * 100) / 100) : "");
+}
+function ligarManualFB(){
+  const selItem = $("#pItem");
+  if (!selItem) return;
+  const mostrarOpcoes = () => {
+    $("#pOpcoesFB").innerHTML = opcoesItemManualHTMLFB(acharItem(selItem.value));
+  };
+  selItem.onchange = mostrarOpcoes;
+  mostrarOpcoes();
+  $("#pAddLinha").onclick = () => {
+    const r = lerLinhaManualFB();
+    if (r.erro){ $("#pErroLinha").textContent = r.erro; return; }
+    $("#pErroLinha").textContent = "";
+    linhasManualFB().push(r.linha);
+    $("#pObsLinha").value = "";
+    atualizarTotaisManualFB();
+  };
+  ["pEntrega","pBairro","pCep","pTaxaManual","pTroco","pCupom","pPag"].forEach(id => {
+    const campo = document.getElementById(id);
+    if (campo) campo.addEventListener("input", atualizarTotaisManualFB);
+    if (campo) campo.addEventListener("change", atualizarTotaisManualFB);
+  });
+  atualizarTotaisManualFB();
+  $("#pAdd").onclick = async () => {
+    const erro = msg => { $("#pErroManual").textContent = msg; alert(msg); };
+    const d = dadosManualDaTelaFB();
+    if (d.nome.length < 2) return erro("Informe o nome do cliente para registrar o pedido manual.");
+    const erroTel = erroTelefonePainel(d.telefone);
+    if (erroTel) return erro("Confira o telefone: " + erroTel + ".");
+    if (!d.linhas.length) return erro("Adicione pelo menos um item ao pedido (botão “Adicionar item ao pedido”).");
+    if (!d.entregaOp) return erro("Nenhuma forma de entrega/retirada ligada. Ligue uma em Entrega.");
+    if (!d.pagamentoOp) return erro("Nenhum pagamento ligado. Ligue um em Configurações.");
+    if (d.entregaOp.tipo !== "retirada" && d.endereco.length < 5)
+      return erro("Informe o endereço de entrega (rua e número).");
+    if (d.entregaOp.tipo === "proprio" && d.entregaOp.taxasPorBairro
+        && Object.keys(d.entregaOp.taxasPorBairro).length && !d.bairro && !d.cep)
+      return erro("Informe o bairro (ou o CEP) para calcular a taxa do motoboy.");
+    const calculo = calcularManualFB(d.linhas, d);
+    if (calculo.erro) return erro(calculo.erro);
+    if (d.trocoPara !== null && !(Number.isFinite(d.trocoPara) && d.trocoPara >= calculo.total))
+      return erro("Troco para valor menor que o total (" + moeda(calculo.total) + "). Confira.");
+    /* estoque local: não vender o que não tem (item + variação/adicional/opção) */
+    const consumo = new Map();
+    for (const l of d.linhas){
+      const item = acharItem(l.itemId);
+      if (item && typeof item.estoque === "number" && item.controleEstoque !== false)
+        consumo.set(item, (consumo.get(item) || 0) + l.qtd);
+      detalhesEstoqueLinha(item, l).forEach(({alvo, qtd}) =>
+        consumo.set(alvo, (consumo.get(alvo) || 0) + qtd));
+    }
+    for (const [alvo, qtd] of consumo)
+      if (alvo.estoque < qtd)
+        return erro("Estoque insuficiente de “" + alvo.nome + "”: há "
+          + alvo.estoque + " un. e o pedido pede " + qtd + ".");
+    const assinatura = JSON.stringify([d.nome.toLowerCase(), d.telefone,
+      d.linhas, calculo.total]);
+    if (window._ultimoManualFB && window._ultimoManualFB.assinatura === assinatura
+        && Date.now() - window._ultimoManualFB.quando < 15000
+        && !confirm("Parece o mesmo pedido manual registrado agora há pouco. Registrar de novo mesmo assim?"))
+      return;
+    window._ultimoManualFB = {assinatura, quando:Date.now()};
+    const payload = montarPayloadManualFB({...d, calculo});
+    $("#pAdd").disabled = true;
+    const envio = await enviarPedidoManualFB(payload);
+    $("#pAdd").disabled = false;
+    let pedido;
+    if (envio.ok && envio.pedidoServidor){
+      pedido = normalizarPedidoBackend(envio.pedidoServidor);
+      pedido.status = envio.confirmado ? "novo" : (pedido.status || "aguardando_whatsapp");
+      if (!envio.confirmado) pedido.statusPendenteServidor = true;
+    } else {
+      pedido = {nome:d.nome, telefone:d.telefone,
+        itens:d.linhas.map(l => ({itemId:l.itemId, nome:l.nome, qtd:l.qtd,
+          variacao:l.variacao, adicionais:l.adicionais, grupos:l.grupos,
+          obs:l.obs, preco:reaisFB(unitarioLinhaManualFB(l) || 0)})),
+        pagamento:d.pagamentoOp.label || d.pagamentoOp.tipo,
+        status:"novo", criadoEm:new Date().toISOString(),
+        total:calculo.total, subtotal:calculo.subtotal,
+        desconto:calculo.desconto, taxa:calculo.taxa,
+        entrega:{tipo:d.entregaOp.tipo, label:d.entregaOp.label,
+          bairro:d.bairro, endereco:d.endereco},
+        mensagem:payload.mensagem, estoqueBaixado:false};
+      if (backendLoja()){
+        pedido.pendenteManualServidor = true;
+        pedido.payloadManual = payload;
+        pedido.motivoPendenteManual = envio.erro || envio.motivo;
+      }
+    }
+    pedido.id = estado.seqPedido++;
+    pedido.manual = true;
+    pedido.trocoPara = d.trocoPara || null;
+    pedido.cupom = d.cupomCodigo ? d.cupomCodigo.toUpperCase() : null;
+    if (!pedido.entrega) pedido.entrega = {tipo:d.entregaOp.tipo,
+      label:d.entregaOp.label, bairro:d.bairro, endereco:d.endereco};
+    if (pedido.status === "novo" && !pedido.estoqueBaixado){
+      pedido.estoqueBaixado = false;
+      const antes = pedido.status;
+      pedido.status = "aguardando_whatsapp";
+      if (!mudarStatusPedido(pedido, "novo")){ pedido.status = antes;
+        pedido.semEstoqueLocal = true; }
+    }
+    estado.pedidos.push(pedido);
+    window._manualLinhasFB = [];
+    registrarAuditoriaFB("pedido-manual",
+      d.nome + " · " + moeda(pedido.total) + " · "
+      + (envio.ok ? "subiu ao servidor (" + (pedido.codigoBackend || payload.codigo) + ")"
+                  : backendLoja() ? "ficou local pendente (" + (envio.motivo || "") + ")"
+                                  : "local (sem servidor)"));
+    salvar(); tocarAlertaPedido(); renderPedidos();
+    if (envio.ok)
+      alert("Pedido manual registrado e confirmado no servidor ✓ Total "
+        + moeda(pedido.total) + " (recalculado lá). Ele já está no quadro.");
+    else if (backendLoja())
+      alert("Pedido manual registrado neste aparelho, mas NÃO subiu ao servidor ("
+        + (envio.erro || erroAmigavel(envio.motivo)) + "). Ele está no quadro marcado "
+        + "como pendente — use “Reenviar ao servidor” no cartão quando resolver.");
+    else
+      alert("Pedido manual registrado neste aparelho ✓ (sem servidor configurado, "
+        + "outro aparelho não vê este registro).");
+  };
+}
+async function reenviarManualFB(pedido){
+  if (!pedido.payloadManual) return false;
+  const envio = await enviarPedidoManualFB(pedido.payloadManual);
+  if (!envio.ok){
+    alert("Ainda não subiu ao servidor: " + (envio.erro || erroAmigavel(envio.motivo)) + ".");
+    return false;
+  }
+  const doServidor = normalizarPedidoBackend(envio.pedidoServidor);
+  pedido.codigoBackend = doServidor.codigoBackend;
+  pedido.idBackend = doServidor.idBackend;
+  pedido.total = doServidor.total;
+  pedido.pendenteManualServidor = false;
+  delete pedido.payloadManual;
+  registrarAuditoriaFB("pedido-manual-reenvio", pedido.nome + " · " + moeda(pedido.total));
+  salvar(); renderPedidos();
+  alert("Pedido manual agora está no servidor ✓");
+  return true;
+}
+
+/* ---------- D-84/D-87: editar promoção/cupom, desligar cupom, usos ---------- */
+function usosCupomLocalFB(codigo){
+  return estado.pedidos.filter(p => p.cupom
+    && String(p.cupom).toUpperCase() === String(codigo).toUpperCase()
+    && !["cancelado","expirado","aguardando_whatsapp"].includes(p.status)).length;
+}
+async function buscarUsosCuponsFB(buscar = fetch){
+  const backend = backendLoja(), pin = pinBackend();
+  if (!backend || !temCredencialOperacao()) return null;
+  let resp;
+  try {
+    resp = await buscar(backend.url.replace(/\/$/, "") + "/cupons/usos",
+      {headers:cabecalhosOperacao({"Accept":"application/json"})});
+  } catch { return null; }
+  if (!resp.ok) return null; // endpoint ainda não existe: tolerante
+  const dados = await resp.json().catch(() => null);
+  const usos = {};
+  if (dados && dados.usos && typeof dados.usos === "object")
+    for (const [k, v] of Object.entries(dados.usos)) usos[k.toUpperCase()] = Number(v) || 0;
+  else if (dados && Array.isArray(dados.cupons))
+    for (const c of dados.cupons)
+      usos[String(c.codigo || "").toUpperCase()] = Number(c.usos ?? c.quantidade) || 0;
+  else return null;
+  const usosPromocoes = {};
+  if (dados && Array.isArray(dados.promocoes))
+    for (const promo of dados.promocoes)
+      usosPromocoes[String(promo.id || "")] = Number(promo.usos) || 0;
+  estado.cuponsUsosServidor = {usos, promocoes:usosPromocoes,
+    buscadoEm:new Date().toISOString()};
+  salvar();
+  return usos;
+}
+function textoUsosCupomFB(cupom){
+  const codigo = String(cupom.codigo || "").toUpperCase();
+  const servidor = estado.cuponsUsosServidor?.usos;
+  if (servidor && codigo in servidor)
+    return "usos: " + servidor[codigo] + " (contador do servidor)";
+  return "usos neste aparelho: " + usosCupomLocalFB(codigo)
+    + " (contador do servidor ainda não disponível)";
+}
+function preencherFormPromoFB(indice){
+  const p = (cfg().promocoes || [])[indice];
+  if (!p) return;
+  window._editPromoFB = indice;
+  $("#prNome").value = p.label || "";
+  $("#prTipo").value = p.tipo === "percentual"
+    ? (p.itemId ? "item" : "categoria") : p.tipo;
+  $("#prAlvoTipo").value = p.itemId ? "item" : "categoria";
+  if (p.categoriaId) $("#prCat").value = p.categoriaId;
+  if (p.itemId) $("#prItem").value = p.itemId;
+  $("#prPct").value = p.percentual ?? 10;
+  $("#prMinimo").value = p.pedidoMinimo != null
+    ? String(p.pedidoMinimo).replace(".", ",") : "";
+  $("#prInicio").value = p.inicio || "18:00";
+  $("#prFim").value = p.fim || "20:00";
+  document.querySelectorAll("[data-pr-dia]").forEach(c =>
+    c.checked = (p.dias || []).includes(+c.dataset.prDia));
+  $("#prVigInicio").value = (p.vigenciaInicio || "").slice(0, 16);
+  $("#prVigFim").value = (p.vigenciaFim || "").slice(0, 16);
+  $("#prTipo").dispatchEvent(new Event("change"));
+  $("#prAdd").textContent = "Salvar edição da promoção";
+  $("#prErro").textContent = "Editando “" + (p.label || p.tipo)
+    + "” — salvar substitui esta promoção (o ligado/desligado continua como está).";
+  $("#prNome").focus();
+}
+function preencherFormCupomFB(indice){
+  const c = (cfg().cupons || [])[indice];
+  if (!c) return;
+  window._editCupomFB = indice;
+  $("#cpCodigo").value = c.codigo;
+  $("#cpTipo").value = c.tipo === "valor" || c.tipo === "fixo" ? "valor" : "percentual";
+  $("#cpTipo").dispatchEvent(new Event("change"));
+  $("#cpValor").value = c.tipo === "percentual" ? c.valor
+    : String(c.valor).replace(".", ",");
+  $("#cpMinimo").value = c.pedidoMinimo != null
+    ? String(c.pedidoMinimo).replace(".", ",") : "";
+  $("#cpVigInicio").value = (c.vigenciaInicio || "").slice(0, 16);
+  $("#cpValidade").value = (c.validade || "").slice(0, 16);
+  $("#cpAdd").textContent = "Salvar edição do cupom";
+  $("#cpErro").textContent = "Editando o cupom " + c.codigo
+    + " — salvar substitui os dados (ligado/desligado e usos continuam).";
+  $("#cpCodigo").focus();
+}
+
+/* ---------- D-48/D-49: cadastro completo de entrega ---------- */
+function parseBairrosFB(texto){
+  const taxas = {};
+  for (const linha of String(texto || "").split("\n").map(l => l.trim()).filter(Boolean)){
+    const partes = linha.split("|").map(x => x.trim());
+    const taxa = partes.length > 1 ? parsePrecoBR(partes[1]) : NaN;
+    if (!partes[0] || !(Number.isFinite(taxa) && taxa >= 0))
+      return {erro:"Confira os bairros: cada linha é “Bairro | taxa” (ex.: Centro | 4,00)."};
+    if (Object.keys(taxas).some(b => normalizarBairroFB(b) === normalizarBairroFB(partes[0])))
+      return {erro:"Bairro repetido: “" + partes[0] + "”. Deixe uma linha por bairro."};
+    taxas[partes[0]] = taxa;
+  }
+  return {taxas};
+}
+function parseAliasesFB(texto, taxas){
+  const aliases = {};
+  for (const linha of String(texto || "").split("\n").map(l => l.trim()).filter(Boolean)){
+    const partes = linha.split("=").map(x => x.trim());
+    if (partes.length !== 2 || !partes[0] || !partes[1])
+      return {erro:"Confira os apelidos: cada linha é “Apelido = Bairro” (ex.: Jd. Primavera = Jardim Primavera)."};
+    const canonico = Object.keys(taxas || {}).find(b =>
+      normalizarBairroFB(b) === normalizarBairroFB(partes[1]));
+    if (!canonico)
+      return {erro:"Apelido “" + partes[0] + "” aponta para bairro sem taxa: “"
+        + partes[1] + "”. Cadastre o bairro com taxa antes."};
+    if (Object.keys(taxas).some(b => normalizarBairroFB(b) === normalizarBairroFB(partes[0])))
+      return {erro:"Apelido “" + partes[0] + "” já é nome de bairro com taxa."};
+    aliases[partes[0]] = canonico;
+  }
+  return {aliases};
+}
+function parseFaixasCepFB(texto, taxas){
+  const faixas = [];
+  for (const linha of String(texto || "").split("\n").map(l => l.trim()).filter(Boolean)){
+    const partes = linha.split("=").map(x => x.trim());
+    const faixa = (partes[0] || "").split("-").map(x => x.replace(/\D/g, ""));
+    if (partes.length !== 2 || faixa.length !== 2
+        || faixa[0].length !== 8 || faixa[1].length !== 8 || faixa[0] > faixa[1])
+      return {erro:"Confira as faixas de CEP: cada linha é “07910000-07910999 = Bairro”."};
+    const canonico = Object.keys(taxas || {}).find(b =>
+      normalizarBairroFB(b) === normalizarBairroFB(partes[1]));
+    if (!canonico)
+      return {erro:"Faixa de CEP aponta para bairro sem taxa: “" + partes[1] + "”."};
+    faixas.push({inicio:faixa[0], fim:faixa[1], bairro:canonico});
+  }
+  return {faixas};
+}
+function validarOpcaoEntregaFB(d, existentes = [], editId = null){
+  const label = String(d.label || "").trim();
+  if (label.length < 2) return {erro:"Informe o nome que o cliente vê (label), ex.: “Motoboy da loja”."};
+  if (!["retirada","proprio","ifood","99"].includes(d.tipo))
+    return {erro:"Tipo de entrega desconhecido."};
+  if (!["cliente","loja","dividido"].includes(d.quemPaga || "cliente"))
+    return {erro:"Quem paga deve ser cliente, loja ou dividido."};
+  const opcao = {id:editId || idUnico(label + "-" + d.tipo,
+      new Set(existentes.map(o => o.id))),
+    tipo:d.tipo, label, ativo:d.ativo !== false,
+    quemPaga:d.quemPaga || "cliente"};
+  if (String(d.tempo || "").trim()) opcao.tempo = String(d.tempo).trim();
+  if (d.tipo === "proprio"){
+    const bairros = parseBairrosFB(d.bairrosTexto);
+    if (bairros.erro) return bairros;
+    const taxaFixa = String(d.taxaFixa ?? "").trim() === ""
+      ? null : parsePrecoBR(d.taxaFixa);
+    if (taxaFixa !== null && !(Number.isFinite(taxaFixa) && taxaFixa >= 0))
+      return {erro:"Taxa fixa inválida (use R$, ex.: 5,00)."};
+    if (!Object.keys(bairros.taxas).length && taxaFixa === null)
+      return {erro:"Motoboy próprio precisa de taxa por bairro ou taxa fixa — sem isso o cliente não sabe quanto paga."};
+    if (Object.keys(bairros.taxas).length) opcao.taxasPorBairro = bairros.taxas;
+    if (taxaFixa !== null) opcao.taxaFixa = taxaFixa;
+    const aliases = parseAliasesFB(d.aliasesTexto, bairros.taxas);
+    if (aliases.erro) return aliases;
+    if (Object.keys(aliases.aliases).length) opcao.aliasesBairro = aliases.aliases;
+    const faixas = parseFaixasCepFB(d.faixasTexto, bairros.taxas);
+    if (faixas.erro) return faixas;
+    if (faixas.faixas.length) opcao.faixasCep = faixas.faixas;
+  }
+  return {opcao};
+}
+function htmlCadastroEntregaFB(){
+  if (!podeFB("config"))
+    return `<div class="bloco"><h2>🛵 Cadastro de entrega</h2>
+      <p class="muted">Criar/editar opção de entrega é do dono. Você pode ver o estado acima.</p></div>`;
+  const opcoes = ((cfg().loja.entrega || {}).opcoes || []);
+  return `<div class="bloco"><h2>🛵 Cadastro completo de entrega</h2>
+    <p class="muted">Crie ou edite a opção que o cliente vê: nome, tempo, quem paga a taxa,
+    taxa fixa ou por bairro, apelidos de bairro e faixas de CEP. Salvar grava na
+    configuração e sincroniza com o servidor (o cliente vê ao abrir a página).
+    iFood/99 criados aqui nascem <strong>sem backend</strong>: só chamam entregador de
+    verdade com a conta da loja homologada e credencial no backend — nada de simulação
+    disfarçada de online.</p>
+    <div class="linha-form" style="margin-top:.7rem">
+      <div class="campo"><label>Editar opção existente</label>
+        <select id="entEditar"><option value="">— nova opção —</option>
+        ${opcoes.map(o => `<option value="${esc(o.id)}">${esc(o.label || o.tipo)} (${esc(o.tipo)})</option>`).join("")}
+        </select></div>
+      <button class="btn suave" id="entCarregar">Carregar para editar</button>
+      <button class="btn suave" id="entExcluir">Excluir opção carregada</button>
+    </div>
+    <div class="grade-form" style="margin-top:.7rem">
+      <div class="campo"><label>Nome que o cliente vê (label)</label>
+        <input id="entLabel" placeholder="Ex.: Motoboy da loja"></div>
+      <div class="campo"><label>Tipo</label><select id="entTipo">
+        <option value="proprio">Motoboy próprio</option>
+        <option value="retirada">Retirada no local</option>
+        <option value="ifood">iFood sob demanda</option>
+        <option value="99">99 Entrega sob demanda</option></select></div>
+      <div class="campo"><label>Tempo estimado (texto)</label>
+        <input id="entTempo" placeholder="Ex.: 35–50 min"></div>
+      <div class="campo"><label>Quem paga a taxa</label><select id="entQuemPaga">
+        <option value="cliente">Cliente</option>
+        <option value="loja">Loja absorve</option>
+        <option value="dividido">Dividido</option></select></div>
+      <div class="campo"><label>Taxa fixa (R$, motoboy sem bairro)</label>
+        <input id="entTaxaFixa" inputmode="decimal" placeholder="Ex.: 5,00"></div>
+      <label class="linha-check"><input type="checkbox" id="entAtivo" checked>
+        Opção ligada (aparece para o cliente)</label>
+    </div>
+    <div class="campo" style="margin-top:.7rem">
+      <label>Bairros e taxas do motoboy próprio — um por linha: Bairro | taxa</label>
+      <textarea id="entBairros" rows="4" placeholder="Centro | 4,00&#10;Jardim Primavera | 6,00"></textarea></div>
+    <div class="campo" style="margin-top:.7rem">
+      <label>Apelidos de bairro — um por linha: Apelido = Bairro com taxa</label>
+      <textarea id="entAliases" rows="2" placeholder="Jd. Primavera = Jardim Primavera"></textarea></div>
+    <div class="campo" style="margin-top:.7rem">
+      <label>Faixas de CEP — uma por linha: 07910000-07910999 = Bairro com taxa</label>
+      <textarea id="entFaixas" rows="2" placeholder="07910000-07910999 = Centro"></textarea>
+      <span class="muted">Apelido e faixa ajudam o cliente que digita o bairro de outro jeito
+      ou só sabe o CEP a cair na taxa certa, sem taxa inventada.</span></div>
+    <p class="erro-form" id="entErro"></p>
+    <div class="acoes"><button class="btn" id="entSalvar">Salvar opção de entrega</button></div>
+  </div>`;
+}
+function ligarCadastroEntregaFB(){
+  const btn = $("#entSalvar");
+  if (!btn) return;
+  const opcoes = () => ((cfg().loja.entrega || (cfg().loja.entrega = {})).opcoes
+    || (cfg().loja.entrega.opcoes = []));
+  $("#entCarregar").onclick = () => {
+    const op = opcoes().find(o => o.id === $("#entEditar").value);
+    if (!op){ $("#entErro").textContent = "Escolha uma opção existente para carregar, ou preencha como nova."; return; }
+    window._editEntregaFB = op.id;
+    $("#entLabel").value = op.label || "";
+    $("#entTipo").value = op.tipo;
+    $("#entTempo").value = op.tempo || "";
+    $("#entQuemPaga").value = op.quemPaga || "cliente";
+    $("#entTaxaFixa").value = op.taxaFixa != null
+      ? String(op.taxaFixa).replace(".", ",") : "";
+    $("#entAtivo").checked = op.ativo !== false;
+    $("#entBairros").value = Object.entries(op.taxasPorBairro || {})
+      .map(([b, t]) => b + " | " + String(t).replace(".", ",")).join("\n");
+    $("#entAliases").value = Object.entries(op.aliasesBairro || {})
+      .map(([a, b]) => a + " = " + b).join("\n");
+    $("#entFaixas").value = (op.faixasCep || [])
+      .map(f => f.inicio + "-" + f.fim + " = " + f.bairro).join("\n");
+    $("#entErro").textContent = "Editando “" + (op.label || op.tipo) + "”.";
+  };
+  $("#entExcluir").onclick = () => {
+    const id = window._editEntregaFB || $("#entEditar").value;
+    const lista = opcoes();
+    const op = lista.find(o => o.id === id);
+    if (!op) return alert("Carregue uma opção para excluir.");
+    if (op.ativo !== false && lista.filter(o => o.ativo !== false).length <= 1)
+      return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra antes de excluir esta.");
+    if (!confirm("Excluir a opção “" + (op.label || op.tipo) + "”? O cliente deixa de ver esta forma de receber.")) return;
+    cfg().loja.entrega.opcoes = lista.filter(o => o.id !== id);
+    window._editEntregaFB = null;
+    registrarAuditoriaFB("entrega-excluir", op.label || op.tipo);
+    salvar(); renderEntrega();
+  };
+  btn.onclick = () => {
+    const lista = opcoes();
+    const editId = window._editEntregaFB || null;
+    const r = validarOpcaoEntregaFB({label:$("#entLabel").value,
+      tipo:$("#entTipo").value, tempo:$("#entTempo").value,
+      quemPaga:$("#entQuemPaga").value, taxaFixa:$("#entTaxaFixa").value,
+      ativo:$("#entAtivo").checked, bairrosTexto:$("#entBairros").value,
+      aliasesTexto:$("#entAliases").value, faixasTexto:$("#entFaixas").value},
+      lista, editId);
+    if (r.erro){ $("#entErro").textContent = r.erro; return; }
+    const antiga = editId ? lista.find(o => o.id === editId) : null;
+    /* preserva campos de integração que o formulário não edita */
+    const nova = antiga ? {...antiga, ...r.opcao} : r.opcao;
+    if (nova.tipo !== "proprio"){
+      delete nova.taxasPorBairro; delete nova.taxaFixa;
+      delete nova.aliasesBairro; delete nova.faixasCep;
+    }
+    const resultado = editId
+      ? lista.map(o => o.id === editId ? nova : o) : [...lista, nova];
+    if (!resultado.some(o => o.ativo !== false)){
+      $("#entErro").textContent = "A loja precisa de pelo menos uma forma de receber ligada.";
+      return;
+    }
+    cfg().loja.entrega.opcoes = resultado;
+    window._editEntregaFB = null;
+    registrarAuditoriaFB(editId ? "entrega-editar" : "entrega-criar",
+      nova.label + " (" + nova.tipo + ")");
+    salvar(); renderEntrega();
+    alert("Opção de entrega salva ✓ " + nova.label
+      + (["ifood","99"].includes(nova.tipo) && !nova.backendConfigurado
+          ? " — atenção: sem backend/homologação ela ainda não chama entregador de verdade."
+          : " — o cliente vê ao abrir a página."));
+  };
+}
+
+/* ---------- D-112: cadastro de pagamento no painel ---------- */
+function validarChavePixFB(chave){
+  const c = String(chave || "").trim();
+  if (!c) return "Informe a chave Pix.";
+  if (/\s/.test(c)) return "Chave Pix não tem espaços. Confira a chave copiada.";
+  if (c.includes("@")){
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c))
+      return "Chave Pix de e-mail inválida. Confira o e-mail da chave.";
+    return "";
+  }
+  const digitos = c.replace(/\D/g, "");
+  if (/^\+?\d[\d().-]*$/.test(c)){
+    if (![11, 13].includes(digitos.length) && digitos.length !== 14)
+      return "Chave Pix de telefone/CPF/CNPJ: confira os dígitos (telefone com DDD, CPF 11, CNPJ 14).";
+    return "";
+  }
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c))
+    return ""; // chave aleatória
+  return "Não reconheci o formato da chave Pix (e-mail, telefone com DDD, CPF, CNPJ ou chave aleatória).";
+}
+function validarPagamentoFB(d, existentes = [], editId = null){
+  const label = String(d.label || "").trim();
+  if (label.length < 2) return {erro:"Informe o nome que o cliente vê, ex.: “Pix (chave da loja)”."};
+  const tipos = ["pix_proprio","dinheiro","maquininha","link_pagamento",
+    "mercado_pago","asaas"];
+  if (!tipos.includes(d.tipo)) return {erro:"Tipo de pagamento desconhecido."};
+  const pag = {id:editId || idUnico(label + "-" + d.tipo,
+      new Set(existentes.map(p => p.id))),
+    tipo:d.tipo, label, ativo:d.ativo !== false};
+  if (d.tipo === "pix_proprio"){
+    const erroChave = validarChavePixFB(d.chavePix);
+    if (pag.ativo && erroChave) return {erro:erroChave};
+    if (String(d.chavePix || "").trim() && erroChave) return {erro:erroChave};
+    if (pag.ativo && String(d.nomeRecebedor || "").trim().length < 2)
+      return {erro:"Informe o nome do recebedor do Pix (quem aparece no banco do cliente)."};
+    if (pag.ativo && String(d.cidade || "").trim().length < 2)
+      return {erro:"Informe a cidade do recebedor do Pix."};
+    if (String(d.chavePix || "").trim()) pag.chavePix = String(d.chavePix).trim();
+    if (String(d.nomeRecebedor || "").trim())
+      pag.nomeRecebedor = String(d.nomeRecebedor).trim().toUpperCase();
+    if (String(d.cidade || "").trim())
+      pag.cidade = String(d.cidade).trim().toUpperCase();
+  }
+  if (d.tipo === "link_pagamento"){
+    const link = String(d.linkPagamento || "").trim();
+    if (link && !/^https:\/\//.test(link))
+      return {erro:"Link de pagamento deve ser https (começar com https://)."};
+    if (pag.ativo && !link && d.enviarNaConversa !== true)
+      return {erro:"Link ligado exige o link https, ou marque “envio o link na conversa”."};
+    if (link) pag.linkPagamento = link;
+    if (String(d.provedor || "").trim()) pag.provedor = String(d.provedor).trim();
+    pag.enviarNaConversa = d.enviarNaConversa === true;
+  }
+  if (["mercado_pago","asaas"].includes(d.tipo)){
+    pag.provedor = d.tipo === "mercado_pago" ? "Mercado Pago" : "Asaas";
+    const antiga = existentes.find(p => p.id === editId);
+    const configurado = antiga && antiga.backendConfigurado === true
+      && /^https:\/\//.test(antiga.backendUrl || "");
+    if (pag.ativo && !configurado && !CONFIG_BASE.demo)
+      return {erro:pag.provedor + " ligado exige backend configurado com a credencial da loja "
+        + "(nunca digitada aqui). Cadastre desligado e peça a ativação à GC Solutions, "
+        + "ou use Pix na chave/link enquanto isso."};
+    if (antiga){
+      if (antiga.backendConfigurado != null)
+        pag.backendConfigurado = antiga.backendConfigurado;
+      if (antiga.backendUrl) pag.backendUrl = antiga.backendUrl;
+      if (antiga.modo) pag.modo = antiga.modo;
+    }
+  }
+  return {pagamento:pag};
+}
+function htmlCadastroPagamentoFB(){
+  const pagamentos = cfg().loja.pagamentos || [];
+  return `<div class="bloco"><h2>💳 Cadastro de pagamento</h2>
+    <p class="muted">Você escolhe o que oferece e pode trocar a chave Pix sem depender de
+    ninguém: cadastre/edite aqui, ligue ou desligue, e o cliente vê ao abrir a página.
+    Credencial de provedor (Mercado Pago/Asaas) <strong>nunca é digitada aqui</strong> —
+    fica no backend da loja.</p>
+    ${pagamentos.length ? `<table class="tabela-cards" style="margin-top:.7rem">
+      <tr><th>Pagamento</th><th>Detalhe</th><th></th></tr>
+      ${pagamentos.map(p => `<tr><td><strong>${esc(p.label || p.tipo)}</strong>
+        <br><span class="muted">${esc(p.tipo)} · ${p.ativo === false ? "desligado" : "ligado"}</span></td>
+        <td>${p.tipo === "pix_proprio" ? "Chave: " + esc(p.chavePix || "—")
+            + "<br><span class=\"muted\">Recebedor: " + esc(p.nomeRecebedor || "—") + "</span>"
+          : p.tipo === "link_pagamento" ? esc(p.provedor || "Link")
+            + (p.linkPagamento ? "<br><span class=\"muted\">" + esc(p.linkPagamento) + "</span>"
+              : "<br><span class=\"muted\">link enviado na conversa</span>")
+          : esc(p.provedor || p.tipo)}</td>
+        <td><button class="btn suave" data-pag-editar="${esc(p.id)}">Editar</button>
+        <button class="btn suave" data-pag-toggle="${esc(p.id)}">${p.ativo === false ? "Ligar" : "Desligar"}</button>
+        <button class="btn suave" data-pag-excluir="${esc(p.id)}">Excluir</button></td></tr>`).join("")}
+      </table>` : '<p class="muted">Nenhum pagamento cadastrado.</p>'}
+    <div class="grade-form" style="margin-top:.9rem">
+      <div class="campo"><label>Nome que o cliente vê</label>
+        <input id="pagLabel" placeholder="Ex.: Pix (chave da loja)"></div>
+      <div class="campo"><label>Tipo</label><select id="pagTipo">
+        <option value="pix_proprio">Pix na chave da loja</option>
+        <option value="dinheiro">Dinheiro</option>
+        <option value="maquininha">Cartão na entrega (maquininha)</option>
+        <option value="link_pagamento">Link de pagamento</option>
+        <option value="mercado_pago">Mercado Pago (provedor, via backend)</option>
+        <option value="asaas">Asaas (provedor, via backend)</option></select></div>
+      <div class="campo"><label>Chave Pix</label>
+        <input id="pagChavePix" placeholder="e-mail, telefone, CPF/CNPJ ou aleatória"></div>
+      <div class="campo"><label>Nome do recebedor (Pix)</label>
+        <input id="pagRecebedor" placeholder="Ex.: BURGER DA PRACA"></div>
+      <div class="campo"><label>Cidade do recebedor (Pix)</label>
+        <input id="pagCidade" placeholder="Ex.: FRANCISCO MORATO"></div>
+      <div class="campo"><label>Link de pagamento (https)</label>
+        <input id="pagLink" placeholder="https://..."></div>
+      <div class="campo"><label>Provedor do link (opcional)</label>
+        <input id="pagProvedor" placeholder="Ex.: Mercado Pago"></div>
+      <label class="linha-check"><input type="checkbox" id="pagEnviarConversa">
+        Envio o link na conversa (sem link fixo)</label>
+      <label class="linha-check"><input type="checkbox" id="pagAtivo" checked>
+        Pagamento ligado (aparece para o cliente)</label>
+    </div>
+    <p class="erro-form" id="pagErro"></p>
+    <div class="acoes"><button class="btn" id="pagSalvar">Salvar pagamento</button>
+    <button class="btn suave" id="pagNovo">Limpar / novo</button></div>
+  </div>`;
+}
+function ligarCadastroPagamentoFB(){
+  const btn = $("#pagSalvar");
+  if (!btn) return;
+  const lista = () => cfg().loja.pagamentos || (cfg().loja.pagamentos = []);
+  const limpar = () => {
+    window._editPagamentoFB = null;
+    ["pagLabel","pagChavePix","pagRecebedor","pagCidade","pagLink","pagProvedor"]
+      .forEach(id => document.getElementById(id).value = "");
+    $("#pagAtivo").checked = true;
+    $("#pagEnviarConversa").checked = false;
+    $("#pagErro").textContent = "";
+    btn.textContent = "Salvar pagamento";
+  };
+  $("#pagNovo").onclick = limpar;
+  document.querySelectorAll("[data-pag-editar]").forEach(b => b.onclick = () => {
+    const p = lista().find(x => x.id === b.dataset.pagEditar);
+    if (!p) return;
+    window._editPagamentoFB = p.id;
+    $("#pagLabel").value = p.label || "";
+    $("#pagTipo").value = p.tipo;
+    $("#pagChavePix").value = p.chavePix || "";
+    $("#pagRecebedor").value = p.nomeRecebedor || "";
+    $("#pagCidade").value = p.cidade || "";
+    $("#pagLink").value = p.linkPagamento || "";
+    $("#pagProvedor").value = p.provedor || "";
+    $("#pagEnviarConversa").checked = p.enviarNaConversa === true;
+    $("#pagAtivo").checked = p.ativo !== false;
+    btn.textContent = "Salvar edição do pagamento";
+    $("#pagLabel").focus();
+  });
+  document.querySelectorAll("[data-pag-toggle]").forEach(b => b.onclick = () => {
+    const p = lista().find(x => x.id === b.dataset.pagToggle);
+    if (!p) return;
+    if (p.ativo !== false && lista().filter(x => x.ativo !== false).length <= 1)
+      return alert("A loja precisa de pelo menos um pagamento ligado.");
+    if (p.ativo === false){
+      const r = validarPagamentoFB({...p, ativo:true}, lista(), p.id);
+      if (r.erro) return alert("Não dá para ligar ainda: " + r.erro);
+    }
+    p.ativo = p.ativo === false;
+    registrarAuditoriaFB(p.ativo ? "pagamento-ligar" : "pagamento-desligar",
+      p.label || p.tipo);
+    salvar(); renderConfiguracoes();
+  });
+  document.querySelectorAll("[data-pag-excluir]").forEach(b => b.onclick = () => {
+    const p = lista().find(x => x.id === b.dataset.pagExcluir);
+    if (!p) return;
+    if (p.ativo !== false && lista().filter(x => x.ativo !== false).length <= 1)
+      return alert("A loja precisa de pelo menos um pagamento ligado. Ligue outro antes de excluir este.");
+    if (!confirm("Excluir o pagamento “" + (p.label || p.tipo) + "”?")) return;
+    cfg().loja.pagamentos = lista().filter(x => x.id !== p.id);
+    registrarAuditoriaFB("pagamento-excluir", p.label || p.tipo);
+    salvar(); renderConfiguracoes();
+  });
+  btn.onclick = () => {
+    const editId = window._editPagamentoFB || null;
+    const r = validarPagamentoFB({label:$("#pagLabel").value,
+      tipo:$("#pagTipo").value, chavePix:$("#pagChavePix").value,
+      nomeRecebedor:$("#pagRecebedor").value, cidade:$("#pagCidade").value,
+      linkPagamento:$("#pagLink").value, provedor:$("#pagProvedor").value,
+      enviarNaConversa:$("#pagEnviarConversa").checked,
+      ativo:$("#pagAtivo").checked}, lista(), editId);
+    if (r.erro){ $("#pagErro").textContent = r.erro; return; }
+    const resultado = editId
+      ? lista().map(p => p.id === editId ? r.pagamento : p)
+      : [...lista(), r.pagamento];
+    if (!resultado.some(p => p.ativo !== false)){
+      $("#pagErro").textContent = "A loja precisa de pelo menos um pagamento ligado.";
+      return;
+    }
+    cfg().loja.pagamentos = resultado;
+    registrarAuditoriaFB(editId ? "pagamento-editar" : "pagamento-criar",
+      r.pagamento.label + " (" + r.pagamento.tipo + ")");
+    salvar(); renderConfiguracoes();
+    alert("Pagamento salvo ✓ " + r.pagamento.label
+      + " — já vale na configuração da loja (cliente vê ao abrir a página).");
+  };
+}
+
+/* ---------- D-44: estoque completo de variação/adicional/opção ---------- */
+function opcoesTodasFB(){
+  const lista = [];
+  for (const cat of cfg().categorias || []) for (const item of cat.itens || []){
+    (item.variacoes || []).forEach((v, vi) => lista.push({item,
+      categoria:cat.titulo, grupo:"Variação", opcao:v,
+      caminho:item.id + "|variacao|" + vi}));
+    (item.adicionais || []).forEach((a, ai) => lista.push({item,
+      categoria:cat.titulo, grupo:"Adicional", opcao:a,
+      caminho:item.id + "|adicional|" + ai}));
+    (item.grupos || []).forEach((g, gi) => (g.opcoes || []).forEach((o, oi) =>
+      lista.push({item, categoria:cat.titulo, grupo:g.nome, opcao:o,
+        caminho:item.id + "|grupo|" + gi + "|" + oi})));
+  }
+  return lista;
+}
+function htmlEstoqueOpcoesFB(){
+  const todas = opcoesTodasFB();
+  const itens = itensTodos();
+  return `<h3 style="margin:1.1rem 0 .4rem">Opções com estoque próprio — variações, adicionais e opções de grupo</h3>
+  <p class="muted">Tudo que o cliente pode escolher está aqui: cadastre variação/adicional,
+  pause o que acabou, ligue estoque próprio (baixa sozinho ao vender e zerado some da
+  escolha) ou deixe sem controle.</p>
+  ${todas.length ? `<table class="tabela-cards"><tr><th>Opção</th><th>Item / grupo</th><th>Estoque</th><th>Situação</th></tr>
+  ${todas.map(x => `<tr>
+    <td><strong>${esc(x.opcao.nome)}</strong><br><span class="muted">${moeda(x.opcao.preco ?? 0)}</span></td>
+    <td>${esc(x.item.nome)} · ${esc(x.grupo)}</td>
+    <td>${typeof x.opcao.estoque === "number"
+      ? `<span class="qtd"><button data-est-op-menos="${esc(x.caminho)}" aria-label="Diminuir estoque de ${esc(x.opcao.nome)}">−</button><input data-est-op-qtd="${esc(x.caminho)}" type="number" min="0" value="${x.opcao.estoque}" style="width:76px;min-height:40px" aria-label="Quantidade de ${esc(x.opcao.nome)}"><button data-est-op-mais="${esc(x.caminho)}" aria-label="Aumentar estoque de ${esc(x.opcao.nome)}">+</button></span>
+         <button class="btn suave" data-est-op-semcontrole="${esc(x.caminho)}">Sem controle</button>`
+      : `<span class="tag ok">sem controle</span>
+         <input data-est-op-qtd-nova="${esc(x.caminho)}" type="number" min="0" placeholder="qtd." style="width:76px;min-height:40px" aria-label="Quantidade inicial de ${esc(x.opcao.nome)}">
+         <button class="btn suave" data-est-op-controlar="${esc(x.caminho)}">Controlar</button>`}
+    </td>
+    <td>${x.opcao.ativo === false ? '<span class="tag zero">pausada</span>'
+        : typeof x.opcao.estoque === "number" && x.opcao.estoque === 0
+          ? '<span class="tag zero">esgotada</span>'
+        : typeof x.opcao.estoque === "number" && x.opcao.estoque <= 5
+          ? '<span class="tag baixo">estoque baixo</span>'
+        : '<span class="tag ok">disponível</span>'}
+      <button class="btn suave" data-est-op-pausar="${esc(x.caminho)}">${x.opcao.ativo === false ? "Reativar" : "Pausar"}</button>
+    </td></tr>`).join("")}
+  </table>` : '<p class="muted">Nenhuma variação/adicional/opção cadastrada ainda.</p>'}
+  <div class="grupo-form" style="margin-top:.9rem">
+    <strong>Cadastrar variação ou adicional</strong>
+    <div class="linha-form" style="margin-top:.6rem">
+      <div class="campo" style="flex:2 1 200px"><label>Item</label>
+        <select id="estNovoItem">${itens.map(i =>
+          `<option value="${esc(i.id)}">${esc(i.nome)} (${esc(i.categoria)})</option>`).join("")}</select></div>
+      <div class="campo"><label>Tipo</label><select id="estNovoTipo">
+        <option value="variacoes">Variação</option>
+        <option value="adicionais">Adicional</option></select></div>
+      <div class="campo"><label>Nome</label><input id="estNovoNome" placeholder="Ex.: Duplo / Bacon extra"></div>
+      <div class="campo"><label>Preço (R$)</label><input id="estNovoPreco" inputmode="decimal" placeholder="Ex.: 6,00"></div>
+      <div class="campo"><label>Estoque inicial (opcional)</label>
+        <input id="estNovoEstoque" type="number" min="0" placeholder="sem controle"></div>
+      <label><input type="checkbox" id="estNovoPausada"> Nasce pausada</label>
+      <button class="btn" id="estNovoAdd">Cadastrar</button>
+    </div>
+    <p class="erro-form" id="estNovoErro"></p>
+  </div>`;
+}
+function ligarEstoqueOpcoesFB(renderEstoqueFn){
+  const achar = caminho => opcoesTodasFB().find(o => o.caminho === caminho);
+  document.querySelectorAll("[data-est-op-pausar]").forEach(b => b.onclick = () => {
+    const x = achar(b.dataset.estOpPausar);
+    if (!x) return;
+    x.opcao.ativo = x.opcao.ativo === false ? true : false;
+    if (x.opcao.ativo) delete x.opcao.ativo;
+    registrarAuditoriaFB(x.opcao.ativo === false ? "estoque-pausar-opcao"
+      : "estoque-reativar-opcao", x.item.nome + " · " + x.opcao.nome);
+    salvar();
+    renderEstoqueFn(x.opcao.ativo === false
+      ? "“" + x.opcao.nome + "” pausada: some da escolha do cliente." : "");
+  });
+  document.querySelectorAll("[data-est-op-controlar]").forEach(b => b.onclick = () => {
+    const x = achar(b.dataset.estOpControlar);
+    if (!x) return;
+    const campo = document.querySelector(
+      `[data-est-op-qtd-nova="${CSS.escape(x.caminho)}"]`);
+    const q = Math.floor(Number(campo && campo.value));
+    if (!campo || campo.value === "" || !Number.isFinite(q) || q < 0)
+      return alert("Informe a quantidade inicial de “" + x.opcao.nome + "” (zero ou mais).");
+    x.opcao.estoque = q;
+    registrarAuditoriaFB("estoque-controlar-opcao",
+      x.item.nome + " · " + x.opcao.nome + " = " + q);
+    salvar(); renderEstoqueFn();
+  });
+  document.querySelectorAll("[data-est-op-semcontrole]").forEach(b => b.onclick = () => {
+    const x = achar(b.dataset.estOpSemcontrole);
+    if (!x) return;
+    if (!confirm("Parar de controlar o estoque de “" + x.opcao.nome
+        + "”? Ela passa a vender sem limite de quantidade.")) return;
+    delete x.opcao.estoque;
+    registrarAuditoriaFB("estoque-sem-controle-opcao",
+      x.item.nome + " · " + x.opcao.nome);
+    salvar(); renderEstoqueFn();
+  });
+  const btnNovo = $("#estNovoAdd");
+  if (btnNovo) btnNovo.onclick = () => {
+    const item = acharItem($("#estNovoItem").value);
+    const tipo = $("#estNovoTipo").value;
+    const nome = $("#estNovoNome").value.trim();
+    const preco = parsePrecoBR($("#estNovoPreco").value);
+    const estoqueTexto = $("#estNovoEstoque").value.trim();
+    const erro = msg => { $("#estNovoErro").textContent = msg; };
+    if (!item) return erro("Escolha o item.");
+    if (nome.length < 2) return erro("Informe o nome da variação/adicional.");
+    if (!(Number.isFinite(preco) && preco >= 0))
+      return erro("Informe o preço (R$). Preço vazio não vira R$ 0.");
+    if (estoqueTexto && !/^\d+$/.test(estoqueTexto))
+      return erro("Estoque inicial deve ser número inteiro de unidades.");
+    const lista = item[tipo] || (item[tipo] = []);
+    if (lista.some(o => normalizarBairroFB(o.nome) === normalizarBairroFB(nome)))
+      return erro("Já existe “" + nome + "” neste item.");
+    const nova = {nome, preco};
+    if (estoqueTexto) nova.estoque = Math.floor(Number(estoqueTexto));
+    if ($("#estNovoPausada").checked) nova.ativo = false;
+    lista.push(nova);
+    registrarAuditoriaFB("estoque-cadastrar-opcao",
+      item.nome + " · " + nome + " (" + (tipo === "variacoes" ? "variação" : "adicional") + ")");
+    salvar(); renderEstoqueFn("“" + nome + "” cadastrada em " + item.nome + " ✓");
+  };
+}
+
+/* ---------- D-135: comparar e mesclar conflito 409 ---------- */
+const SECOES_CONFLITO_FB = [
+  ["loja.nome","Nome da loja"], ["loja.slogan","Slogan"],
+  ["loja.whatsapp","WhatsApp"], ["loja.endereco","Endereço"],
+  ["loja.horariosSemana","Horários da semana"],
+  ["loja.pausaProgramada","Pausa programada"], ["loja.feriados","Feriados"],
+  ["loja.pedidoMinimo","Pedido mínimo"], ["loja.tempoPreparoMin","Tempo de preparo"],
+  ["loja.pagamentos","Pagamentos"], ["loja.entrega","Entrega"],
+  ["categorias","Cardápio (categorias e itens)"],
+  ["promocoes","Promoções"], ["cupons","Cupons"],
+];
+function valorCaminhoFB(obj, caminho){
+  return caminho.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function definirCaminhoFB(obj, caminho, valor){
+  const partes = caminho.split(".");
+  let alvo = obj;
+  for (const parte of partes.slice(0, -1)){
+    if (!alvo[parte] || typeof alvo[parte] !== "object") alvo[parte] = {};
+    alvo = alvo[parte];
+  }
+  if (valor === undefined) delete alvo[partes[partes.length - 1]];
+  else alvo[partes[partes.length - 1]] = JSON.parse(JSON.stringify(valor));
+}
+function resumoValorConflitoFB(valor){
+  if (valor === undefined || valor === null || valor === "") return "(vazio)";
+  if (Array.isArray(valor)) return valor.length + " item(ns): "
+    + valor.slice(0, 4).map(v => v?.label || v?.nome || v?.titulo
+      || v?.codigo || v?.tipo || "?").join(", ")
+    + (valor.length > 4 ? "…" : "");
+  if (typeof valor === "object")
+    return Object.keys(valor).slice(0, 6).join(", ") || "(objeto vazio)";
+  return String(valor).slice(0, 120);
+}
+function diferencasConfigFB(local, servidor){
+  const diferencas = [];
+  for (const [caminho, rotulo] of SECOES_CONFLITO_FB){
+    const vLocal = valorCaminhoFB(local, caminho);
+    const vServidor = valorCaminhoFB(servidor, caminho);
+    if (JSON.stringify(vLocal ?? null) !== JSON.stringify(vServidor ?? null))
+      diferencas.push({caminho, rotulo, local:vLocal, servidor:vServidor});
+  }
+  return diferencas;
+}
+function mesclarConfigFB(local, servidor, escolhas){
+  const mesclada = JSON.parse(JSON.stringify(servidor));
+  for (const [caminho] of SECOES_CONFLITO_FB)
+    if (escolhas[caminho] === "local")
+      definirCaminhoFB(mesclada, caminho, valorCaminhoFB(local, caminho));
+  /* backend e PIN de demo são da implantação local, nunca do conflito */
+  if (local.loja?.backend) mesclada.loja.backend = local.loja.backend;
+  if (local.loja?.painelDemoPin)
+    mesclada.loja.painelDemoPin = local.loja.painelDemoPin;
+  return mesclada;
+}
+async function buscarConfigServidorFB(buscar = fetch){
+  const backend = backendLoja();
+  if (!backend) return null;
+  try {
+    const resp = await buscar(backend.url.replace(/\/$/, "") + "/config",
+      {headers:{"Accept":"application/json"}, cache:"no-cache"});
+    if (!resp.ok) return null;
+    const dados = await resp.json().catch(() => null);
+    return dados && dados.config ? dados : null;
+  } catch { return null; }
+}
+async function abrirCompararConflitoFB(){
+  const local = estado.configConflitoLocal || estado.config;
+  let servidor = estado.configConflitoServidorConfig || null;
+  let versao = estado.configConflitoVersaoServidor || null;
+  if (!servidor){
+    const dados = await buscarConfigServidorFB();
+    if (!dados)
+      return alert("Não consegui buscar a versão do servidor agora. "
+        + "Confira a conexão e tente de novo — sua edição continua guardada.");
+    servidor = dados.config; versao = dados.versao;
+  }
+  const diferencas = diferencasConfigFB(local, servidor);
+  if (!diferencas.length){
+    alert("Comparando seção por seção, sua edição e o servidor estão iguais "
+      + "nas partes que importam. Use “Usar versão do servidor” para encerrar o conflito.");
+    return;
+  }
+  $("#modalPainel").innerHTML = `<div class="trava"><div class="cartao"
+    style="max-width:640px;max-height:88vh;overflow:auto">
+    <h2>⚖️ Comparar e mesclar o conflito</h2>
+    <p class="muted">Outro aparelho salvou antes (versão ${esc(versao ?? "?")} no servidor).
+    Para cada parte diferente, escolha o que fica: <strong>a sua edição</strong> ou
+    <strong>a do servidor</strong>. Nada é aplicado até você confirmar no botão final.</p>
+    ${diferencas.map((d, i) => `<div class="grupo-form" style="margin-top:.7rem">
+      <strong>${esc(d.rotulo)}</strong>
+      <label class="linha-check"><input type="radio" name="conflito-${i}" value="local" checked>
+        <span><strong>Minha edição:</strong> ${esc(resumoValorConflitoFB(d.local))}</span></label>
+      <label class="linha-check"><input type="radio" name="conflito-${i}" value="servidor">
+        <span><strong>Servidor (outro aparelho):</strong> ${esc(resumoValorConflitoFB(d.servidor))}</span></label>
+    </div>`).join("")}
+    <div class="acoes" style="margin-top:1rem">
+      <button class="btn" id="conflitoMesclarAplicar">Aplicar a mescla e salvar</button>
+      <button class="btn suave" id="conflitoMesclarFechar">Voltar sem aplicar</button>
+    </div></div></div>`;
+  $("#conflitoMesclarFechar").onclick = () => { $("#modalPainel").innerHTML = ""; };
+  $("#conflitoMesclarAplicar").onclick = async () => {
+    const escolhas = {};
+    diferencas.forEach((d, i) => {
+      escolhas[d.caminho] = document.querySelector(
+        `input[name="conflito-${i}"]:checked`)?.value || "local";
+    });
+    estado.config = mesclarConfigFB(local, servidor, escolhas);
+    if (versao) estado.configVersaoServidor = versao;
+    estado.configConflitoServidor = false;
+    delete estado.configConflitoLocal;
+    delete estado.configConflitoServidorConfig;
+    estado.configSujaServidor = true;
+    registrarAuditoriaFB("conflito-mesclar",
+      diferencas.map(d => d.rotulo + "=" + escolhas[d.caminho]).join("; "));
+    $("#modalPainel").innerHTML = "";
+    salvar();
+    const r = await sincronizarConfigPainel();
+    atualizarIndicadorConexao();
+    alert(r.ok ? "Mescla salva no servidor ✓ As duas edições foram combinadas."
+      : "Mescla aplicada neste aparelho, mas ainda não subiu ("
+        + erroAmigavel(r.motivo) + "). Ela fica pendente e o painel tenta de novo.");
+    trocarAba(abaAtual);
+  };
+}
+
+/* ---------- D-54: busca de endereço/CEP para destino GPS ---------- */
+async function buscarCepFB(cep, buscar = fetch){
+  const digitos = String(cep || "").replace(/\D/g, "");
+  if (digitos.length !== 8)
+    return {erro:"CEP deve ter 8 dígitos (ex.: 07910-195)."};
+  let resp;
+  try { resp = await buscar("https://viacep.com.br/ws/" + digitos + "/json/",
+    {headers:{"Accept":"application/json"}}); }
+  catch { return {erro:"Sem conexão com o ViaCEP agora. Digite o endereço e a latitude/longitude manualmente."}; }
+  if (!resp.ok) return {erro:"ViaCEP respondeu " + resp.status + ". Digite manualmente."};
+  const dados = await resp.json().catch(() => null);
+  if (!dados || dados.erro)
+    return {erro:"CEP não encontrado no ViaCEP. Confira o CEP ou digite o endereço manualmente."};
+  return {endereco:[dados.logradouro, dados.bairro, dados.localidade, dados.uf]
+      .filter(Boolean).join(", "),
+    logradouro:dados.logradouro || "", bairro:dados.bairro || "",
+    cidade:dados.localidade || "", uf:dados.uf || ""};
+}
+async function geocodificarEnderecoFB(texto, buscar = fetch){
+  const consulta = String(texto || "").trim();
+  if (consulta.length < 8) return null;
+  try {
+    const resp = await buscar("https://nominatim.openstreetmap.org/search"
+      + "?format=json&limit=1&countrycodes=br&q=" + encodeURIComponent(consulta),
+      {headers:{"Accept":"application/json"}});
+    if (!resp.ok) return null;
+    const dados = await resp.json().catch(() => null);
+    const primeiro = Array.isArray(dados) ? dados[0] : null;
+    if (!primeiro) return null;
+    const lat = Number(primeiro.lat), lng = Number(primeiro.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? {lat, lng} : null;
+  } catch { return null; }
+}
+function htmlBuscaDestinoGpsFB(){
+  return `<div class="grupo-form" style="margin-top:1rem">
+    <strong>🔎 Buscar destino por CEP/endereço</strong>
+    <p class="muted">Digite o CEP: o ViaCEP preenche o endereço e tentamos localizar
+    as coordenadas (OpenStreetMap). Se não localizar, nada é inventado — informe a
+    latitude/longitude manualmente nos campos abaixo.</p>
+    <div class="linha-form" style="margin-top:.6rem">
+      <div class="campo"><label>CEP do destino</label>
+        <input id="gpsCep" inputmode="numeric" placeholder="07910-195"></div>
+      <div class="campo" style="flex:2 1 240px"><label>Endereço do destino</label>
+        <input id="gpsEndereco" placeholder="Rua, número, bairro, cidade/UF"></div>
+      <button class="btn suave" id="gpsBuscarCep">Buscar CEP</button>
+      <button class="btn suave" id="gpsBuscarEndereco">Localizar endereço</button>
+    </div>
+    <p class="muted" id="gpsBuscaStatus" style="margin-top:.5rem"></p>
+  </div>`;
+}
+function ligarBuscaDestinoGpsFB(){
+  const btnCep = $("#gpsBuscarCep");
+  if (!btnCep) return;
+  const status = $("#gpsBuscaStatus");
+  btnCep.onclick = async () => {
+    status.textContent = "Buscando CEP no ViaCEP...";
+    const r = await buscarCepFB($("#gpsCep").value);
+    if (r.erro){ status.textContent = "⚠️ " + r.erro; return; }
+    $("#gpsEndereco").value = r.endereco;
+    status.textContent = "Endereço preenchido pelo CEP ✓ Agora toque em "
+      + "“Localizar endereço” para achar as coordenadas, ou informe lat/lng manualmente.";
+  };
+  $("#gpsBuscarEndereco").onclick = async () => {
+    const texto = $("#gpsEndereco").value.trim();
+    if (texto.length < 8){
+      status.textContent = "⚠️ Digite o endereço completo (rua, número, bairro, cidade) ou busque pelo CEP antes.";
+      return;
+    }
+    status.textContent = "Localizando endereço...";
+    const coords = await geocodificarEnderecoFB(texto);
+    if (!coords){
+      status.textContent = "⚠️ Não consegui localizar esse endereço automaticamente. "
+        + "Nada foi inventado: informe a latitude/longitude manualmente abaixo "
+        + "(no mapa do celular, toque e segure no ponto para ver as coordenadas).";
+      return;
+    }
+    window._destinoGps = coords;
+    window._gpsErro = "";
+    renderGPS();
+    alert("Destino localizado ✓ Latitude " + coords.lat.toFixed(5)
+      + ", longitude " + coords.lng.toFixed(5)
+      + ". Os links já levam este destino.");
+  };
+}
+
+/* ---------- D-96: exportar/importar clientes (separado do backup) ---------- */
+function clientesTodosFB(){
+  return clientesDePedidos(estado.pedidos);
+}
+function textoClientesCsvFB(clientes){
+  const campo = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const linhas = [["nome","telefone","pedidos","total","ultima_compra"].join(";")];
+  for (const c of clientes || [])
+    linhas.push([campo(c.nome), campo(c.telefone), c.pedidos || 0,
+      String(Math.round((Number(c.total) || 0) * 100) / 100).replace(".", ","),
+      c.ultimaCompra ? String(c.ultimaCompra).slice(0, 10) : ""].join(";"));
+  return linhas.join("\n");
+}
+function parseClientesImportadosFB(texto){
+  const bruto = String(texto || "").trim();
+  if (!bruto) return {erro:"Arquivo vazio."};
+  let lista = null;
+  if (bruto.startsWith("{") || bruto.startsWith("[")){
+    try {
+      const dados = JSON.parse(bruto);
+      lista = Array.isArray(dados) ? dados : (dados.clientes || null);
+    } catch { return {erro:"JSON inválido. Exporte de novo ou confira o arquivo."}; }
+    if (!Array.isArray(lista))
+      return {erro:"JSON sem lista de clientes (esperado [{nome,telefone}] ou {clientes:[...]})."};
+    lista = lista.map(c => ({nome:String(c.nome || c.name || "").trim(),
+      telefone:String(c.telefone || c.phone || c.whatsapp || "").trim()}));
+  } else {
+    const linhas = bruto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!linhas.length) return {erro:"Arquivo vazio."};
+    const separador = linhas[0].includes(";") ? ";" : ",";
+    const cabecalho = linhas[0].toLowerCase();
+    const temCabecalho = cabecalho.includes("nome") || cabecalho.includes("telefone");
+    const colunas = temCabecalho
+      ? linhas[0].split(separador).map(c => c.trim().toLowerCase().replace(/"/g, ""))
+      : ["nome","telefone"];
+    const idxNome = Math.max(0, colunas.findIndex(c => c.includes("nome")));
+    const idxTel = colunas.findIndex(c => c.includes("telefone")
+      || c.includes("whatsapp") || c.includes("celular"));
+    lista = (temCabecalho ? linhas.slice(1) : linhas).map(linha => {
+      const partes = linha.split(separador)
+        .map(p => p.trim().replace(/^"|"$/g, "").replace(/""/g, '"'));
+      return {nome:partes[idxNome] || "",
+        telefone:idxTel >= 0 ? (partes[idxTel] || "") : (partes[1] || "")};
+    });
+  }
+  const validos = [], invalidos = [];
+  for (const c of lista){
+    if (c.nome.length < 2 || erroTelefonePainel(c.telefone)) invalidos.push(c);
+    else validos.push(c);
+  }
+  return {validos, invalidos};
+}
+function importarClientesFB(texto){
+  const r = parseClientesImportadosFB(texto);
+  if (r.erro) return r;
+  const existentes = new Set(clientesTodosFB()
+    .map(c => String(c.telefone || "").replace(/\D/g, "")).filter(Boolean));
+  let importados = 0, duplicados = 0;
+  estado.clientesImportados = Array.isArray(estado.clientesImportados)
+    ? estado.clientesImportados : [];
+  for (const c of r.validos){
+    const digitos = c.telefone.replace(/\D/g, "");
+    if (existentes.has(digitos)){ duplicados++; continue; }
+    existentes.add(digitos);
+    estado.clientesImportados.push({nome:c.nome, telefone:c.telefone,
+      importadoEm:new Date().toISOString()});
+    importados++;
+  }
+  registrarAuditoriaFB("clientes-importar",
+    importados + " novo(s), " + duplicados + " duplicado(s), "
+    + r.invalidos.length + " inválido(s)");
+  return {importados, duplicados, invalidos:r.invalidos.length};
+}
+function htmlClientesExportImportFB(){
+  const total = clientesTodosFB().length;
+  return `<div class="bloco"><h2>📇 Exportar / importar clientes (separado)</h2>
+    <p class="muted">Leve a base de clientes para outra ferramenta sem carregar o backup
+    inteiro: exportação separada em CSV/JSON com nome, telefone, pedidos, total e última
+    compra (${total} cliente(s) na base, sem filtro de período). Importar aceita o CSV/JSON
+    exportado aqui (ou planilha com colunas nome;telefone): duplicado pelo telefone não
+    entra de novo e telefone inválido é recusado e contado.</p>
+    <div class="acoes">
+      <button class="btn suave" id="expClientesCsv">Exportar clientes CSV</button>
+      <button class="btn suave" id="expClientesJson">Exportar clientes JSON</button>
+    </div>
+    <div class="campo" style="margin-top:.8rem">
+      <label>Importar clientes (CSV ou JSON)</label>
+      <input type="file" id="impClientes" accept=".csv,.json,text/csv,application/json">
+    </div>
+    <p class="muted" id="impClientesStatus" style="margin-top:.5rem"></p>
+  </div>`;
+}
+function ligarClientesExportImportFB(){
+  const btnCsv = $("#expClientesCsv");
+  if (!btnCsv) return;
+  btnCsv.onclick = () => {
+    baixar("clientes.csv", textoClientesCsvFB(clientesTodosFB()), "text/csv");
+    registrarAuditoriaFB("clientes-exportar", "CSV · " + clientesTodosFB().length);
+    salvar();
+  };
+  $("#expClientesJson").onclick = () => {
+    baixar("clientes.json", JSON.stringify({exportadoEm:new Date().toISOString(),
+      clientes:clientesTodosFB()}, null, 2));
+    registrarAuditoriaFB("clientes-exportar", "JSON · " + clientesTodosFB().length);
+    salvar();
+  };
+  $("#impClientes").onchange = e => {
+    const arquivo = e.target.files[0];
+    if (!arquivo) return;
+    arquivo.text().then(texto => {
+      const r = importarClientesFB(texto);
+      const status = $("#impClientesStatus");
+      if (r.erro){ status.textContent = "⚠️ " + r.erro + " Nada foi importado."; return; }
+      salvar();
+      status.textContent = "Importação concluída ✓ " + r.importados
+        + " cliente(s) novo(s), " + r.duplicados + " já existia(m), "
+        + r.invalidos + " linha(s) inválida(s) recusada(s).";
+      alert(status.textContent);
+      renderClientes();
+    }).catch(() => {
+      $("#impClientesStatus").textContent = "⚠️ Não consegui ler o arquivo. Nada foi importado.";
+    });
+  };
+}
+
+/* barra de conflito: comparar/mesclar (D-135) */
+const btnConflitoCompararFB = $("#btnConflitoComparar");
+if (btnConflitoCompararFB) btnConflitoCompararFB.onclick = abrirCompararConflitoFB;
+
 globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegracao,
   estoqueControlado,limiteEstoqueBaixo,estoqueBaixo,ajustarEstoque,ligarControleEstoque,
   desligarControleEstoque,aplicarDescontoItem,fotoValida,backendLoja,normalizarPedidoBackend,sincronizarConfigPainel,
@@ -4231,7 +6567,23 @@ globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegra
   resolverConflitoConfig,gerarCodigoEntrega,codigoGpsExpirado,
   validarDestinoGps,linksGps,codigosGpsAtivos,errosLinhasOpcoes,
   clientesNoPeriodo,chaveConciliacao,moderarAvaliacaoServidor,
-  pedidosDoCliente,anonimizarCliente};
+  pedidosDoCliente,anonimizarCliente,
+  /* Frente B */
+  lerEquipeFB,pessoaAtualFB,papelAtualFB,podeAbaFB,podeFB,criarPessoaEquipeFB,
+  identificarPessoaPorPinFB,registrarAuditoriaFB,passosOnboardingFB,
+  unitarioLinhaManualFB,calcularManualFB,montarPayloadManualFB,
+  enviarPedidoManualFB,taxaEntregaManualFB,descontoPromocoesManualFB,
+  buscarUsosCuponsFB,usosCupomLocalFB,textoUsosCupomFB,
+  parseBairrosFB,parseAliasesFB,parseFaixasCepFB,validarOpcaoEntregaFB,
+  validarChavePixFB,validarPagamentoFB,opcoesTodasFB,
+  diferencasConfigFB,mesclarConfigFB,buscarCepFB,geocodificarEnderecoFB,
+  textoClientesCsvFB,parseClientesImportadosFB,importarClientesFB,
+  clientesTodosFB,
+  /* Integração A+B+C */
+  cabecalhosOperacao,temCredencialOperacao,loginAtendenteServidor,
+  enviarPresenca,ativarPushPainel,testarPushPainel,
+  chavePublicaPushParaBytes,emitirTokenEntregaPainel,
+  buscarClientesServidor,promoAtivaFB};
 /* abertura: sessão válida entra; senão, trava por PIN (definir no 1º acesso) */
 if (desbloqueado) { /* prints da demonstração */ }
 else if (sessaoAtiva() && lerPin()) abrirSessao();

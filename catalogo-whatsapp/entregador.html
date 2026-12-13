@@ -55,11 +55,9 @@
 <main>
   <div class="bloco">
     <h2>Compartilhar minha localização nesta entrega</h2>
-    <p class="muted">A localização é compartilhada <strong>só enquanto esta página estiver
-    compartilhando</strong>, com a sua permissão, e você pode parar a qualquer momento no botão
-    abaixo. Nesta fase, sem servidor, a posição fica neste aparelho/navegador e no link de
-    acompanhamento aberto no mesmo aparelho; para o cliente acompanhar de outro aparelho em
-    tempo real, a loja liga o backend de rastreio. Nada é gravado em servidor nesta fase.</p>
+    <p class="muted" id="textoComoFunciona">A localização é compartilhada <strong>só enquanto
+    esta página estiver compartilhando</strong>, com a sua permissão, e você pode parar a
+    qualquer momento no botão abaixo.</p>
     <div style="margin-top:1rem">
       <label for="codigo">Código da entrega (vem do painel da loja)</label>
       <input id="codigo" autocomplete="off" placeholder="Ex.: E-4821">
@@ -81,7 +79,7 @@
 </main>
 <script>
 "use strict";
-const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec"}};
+const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "backend": {"url": "https://catalogo-loja-api.macielgc.workers.dev/lojas/burger-da-praca"}}};
 const $ = s => document.querySelector(s);
 const loja = CONFIG.loja || {};
 function corLegivel(cor, padrao){
@@ -107,9 +105,48 @@ if (CONFIG.demo) $("#demoBar").innerHTML =
 
 const slug = (loja.nome || "loja").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/* Backend de rastreio (D-55): com loja.backend + token da entrega no
+   link (?t=, emitido pelo painel), a posição vai p/ o servidor e o
+   cliente acompanha de outro aparelho. Sem backend/token, fica só
+   neste aparelho e a tela avisa — nunca finge que o cliente está vendo. */
+const backendUrl = (() => {
+  const b = loja.backend || {};
+  const url = String(b.url || "").replace(/\/$/, "");
+  return b.ativo !== false &&
+    (/^https:\/\//.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url))
+    ? url : null;
+})();
 const chavePosicao = codigo => "gps-" + slug + "-" + codigo;
 const params = new URLSearchParams(location.search);
 $("#codigo").value = params.get("codigo") || "";
+const tokenEntrega = (params.get("t") || params.get("token") || "").trim();
+const backendAtivo = Boolean(backendUrl && tokenEntrega);
+$("#textoComoFunciona").innerHTML = backendAtivo
+  ? "A localização é compartilhada <strong>só enquanto esta página estiver " +
+    "compartilhando</strong>, com a sua permissão, pelo servidor da loja: o cliente " +
+    "acompanha em tempo real de outro aparelho. Você pode parar a qualquer momento " +
+    "no botão abaixo; ao parar, a posição é apagada do servidor."
+  : "A localização é compartilhada <strong>só enquanto esta página estiver " +
+    "compartilhando</strong>, com a sua permissão, e você pode parar a qualquer " +
+    "momento no botão abaixo. " + (backendUrl
+      ? "Este link veio sem o token da entrega, então a posição fica só neste " +
+        "aparelho — peça à loja o link atualizado p/ o cliente acompanhar de outro aparelho."
+      : "Sem servidor de rastreio nesta loja, a posição fica neste aparelho/navegador " +
+        "e no link de acompanhamento aberto no mesmo aparelho; p/ o cliente acompanhar " +
+        "de outro aparelho, a loja manda a localização pelo WhatsApp.");
+let _ultimoEnvioBackend = 0;
+function publicarBackend(codigo, corpo, forcar){
+  if (!backendAtivo || !codigo) return;
+  const agora = Date.now();
+  if (!forcar && agora - _ultimoEnvioBackend < 5000) return; // no máx. 1 envio/5s
+  _ultimoEnvioBackend = agora;
+  fetch(backendUrl + "/entregas/" + encodeURIComponent(codigo) + "/posicao", {
+    method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json",
+               "X-Entrega-Token": tokenEntrega },
+    body: JSON.stringify(corpo),
+  }).catch(() => { /* sem rede: posição local continua; próximo envio tenta de novo */ });
+}
 let watchId = null, codigoCompartilhando = null, wakeLock = null;
 const TTL_POSICAO_MS = 15*60*1000; // posição expira sem atualização (C-119)
 /* Wake lock (C-115): tela acesa enquanto compartilha, p/ o GPS não
@@ -146,10 +183,14 @@ function aoPosicao(pos){
     compartilhando: true };
   try { localStorage.setItem(chavePosicao(codigo), JSON.stringify(registro)); } catch {}
   try { new BroadcastChannel("gps-" + slug).postMessage(registro); } catch {}
+  publicarBackend(codigo, { lat: registro.lat, lng: registro.lng,
+    precisao: registro.precisao });
   $("#status").textContent = "📍 Compartilhando a entrega " + codigo;
   $("#detalhe").textContent = "Última posição às " +
     new Date(registro.atualizadoEm).toLocaleTimeString("pt-BR") +
-    " · precisão aproximada de " + registro.precisao + " m.";
+    " · precisão aproximada de " + registro.precisao + " m" +
+    (backendAtivo ? " · cliente acompanha de outro aparelho pelo servidor."
+                  : " · só neste aparelho (ver aviso acima).");
   const maps = "https://www.google.com/maps?q=" + registro.lat + "," + registro.lng;
   const whats = $("#btnWhats");
   whats.href = "https://wa.me/" + String(loja.whatsapp || "").replace(/\D/g, "") +
@@ -168,6 +209,7 @@ function registrarEncerramento(codigo){
     expiraEm: new Date(Date.now() + TTL_POSICAO_MS).toISOString() };
   try { localStorage.setItem(chavePosicao(codigo), JSON.stringify(registro)); } catch {}
   try { new BroadcastChannel("gps-" + slug).postMessage(registro); } catch {}
+  publicarBackend(codigo, { status: "encerrado" }, true);
 }
 function parar(apagar){
   if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
