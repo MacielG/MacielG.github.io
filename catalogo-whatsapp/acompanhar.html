@@ -60,20 +60,22 @@
 <main>
   <div class="bloco">
     <h2 id="tituloCodigo">Sua entrega</h2>
-    <div id="semCodigo">
+    <form id="semCodigo">
       <label for="codigo">Código da entrega (a loja passa no WhatsApp)</label>
       <input id="codigo" autocomplete="off" placeholder="Ex.: E-4821">
-      <button class="btn" id="btnVer">Ver acompanhamento</button>
-    </div>
+      <p class="aviso" id="erroCodigo" role="alert" hidden></p>
+      <button class="btn" id="btnVer" type="submit">Ver acompanhamento</button>
+    </form>
     <div id="conteudo" hidden>
-      <p class="grande" id="distancia">Aguardando posição do entregador…</p>
-      <p class="muted" id="detalhe"></p>
+      <p class="grande" id="distancia" aria-live="polite">Aguardando posição do entregador…</p>
+      <p class="muted" id="detalhe" aria-live="polite"></p>
       <div class="grade" id="grade" aria-label="Mapa esquemático da entrega">
         <div class="ponto" id="pontoEntregador" hidden>🛵<small>entregador</small></div>
         <div class="ponto" id="pontoDestino" hidden>🏠<small>você</small></div>
       </div>
       <a class="btn" id="btnMapa" href="#" target="_blank" rel="noopener" hidden>Abrir posição no mapa</a>
       <a class="btn suave" id="btnWhats" href="#" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>
+      <button class="btn suave" id="btnTrocarCodigo" type="button">Usar outro código</button>
       <div class="aviso"><p class="muted"><strong>Como funciona nesta fase:</strong> a posição é
       compartilhada pelo entregador só durante a entrega. Sem servidor de rastreio, este link
       atualiza no mesmo aparelho/navegador em que o entregador compartilha; de outro aparelho,
@@ -88,8 +90,21 @@
 const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec"}};
 const $ = s => document.querySelector(s);
 const loja = CONFIG.loja || {};
-document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
-document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
+function corLegivel(cor, padrao){
+  // escurece até texto branco ler por cima (contraste >= 4,5:1) — C-126
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(cor||""))) return padrao;
+  let h = String(cor).slice(1);
+  if (h.length === 3) h = h.split("").map(c=>c+c).join("");
+  let rgb = [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+  const lum = c => { const v = c.map(x=>{ x/=255;
+      return x<=0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055,2.4); });
+    return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; };
+  for (let i=0;i<40 && 1.05/(lum(rgb)+0.05) < 4.5;i++)
+    rgb = rgb.map(v=>Math.round(v*0.88));
+  return "#" + rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+document.documentElement.style.setProperty("--cor", corLegivel(loja.corPrimaria, "#c2410c"));
+document.documentElement.style.setProperty("--cor-escura", corLegivel(loja.corSecundaria, "#9a3412"));
 document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
 $("#titulo").textContent = "🛵 Acompanhar entrega — " + (loja.nome || "loja");
 $("#subtitulo").textContent = "Posição do entregador durante a sua entrega.";
@@ -102,6 +117,12 @@ const params = new URLSearchParams(location.search);
 const destino = { lat: parseFloat(params.get("destinoLat")), lng: parseFloat(params.get("destinoLng")) };
 const temDestino = Number.isFinite(destino.lat) && Number.isFinite(destino.lng);
 let codigo = (params.get("codigo") || "").trim().toUpperCase();
+const TTL_POSICAO_MS = 15*60*1000; // posição velha expira (C-112/C-119)
+function codigoValido(c){ return /^[A-Z0-9][A-Z0-9-]{2,19}$/.test(c); }
+function mostrarErroCodigo(texto){
+  const erro = $("#erroCodigo");
+  erro.textContent = texto; erro.hidden = !texto;
+}
 
 /* distância aproximada em linha reta (Haversine), em km */
 function distanciaKm(a, b){
@@ -125,18 +146,56 @@ function lerPosicao(){
   try { return JSON.parse(localStorage.getItem("gps-" + slug + "-" + codigo)); }
   catch { return null; }
 }
+function estadoFinal(titulo, detalhe){
+  $("#distancia").textContent = titulo;
+  $("#detalhe").textContent = detalhe;
+  $("#btnMapa").hidden = true;
+  $("#pontoEntregador").hidden = true;
+  $("#pontoDestino").hidden = true;
+  $("#grade").hidden = true;
+}
 function render(){
   if (!codigo) return;
+  if (!codigoValido(codigo)){
+    // código inválido mostra erro na hora, não espera p/ sempre (C-105)
+    $("#semCodigo").hidden = false;
+    $("#conteudo").hidden = true;
+    $("#codigo").value = codigo;
+    mostrarErroCodigo("Esse código não parece válido. Confira o código que a loja passou (ex.: E-4821) e tente de novo.");
+    codigo = "";
+    return;
+  }
+  mostrarErroCodigo("");
   $("#semCodigo").hidden = true;
   $("#conteudo").hidden = false;
+  $("#grade").hidden = false;
   $("#tituloCodigo").textContent = "Entrega " + codigo;
   $("#btnWhats").href = "https://wa.me/" + String(loja.whatsapp || "").replace(/\D/g, "") +
     "?text=" + encodeURIComponent("Olá! Quero saber da entrega " + codigo + ".");
   const pos = lerPosicao();
+  if (pos && (pos.status === "encerrado" || pos.status === "entregue")){
+    estadoFinal(pos.status === "entregue" ? "✅ Entrega concluída" : "Entrega encerrada",
+      "O entregador parou de compartilhar a localização desta entrega. " +
+      "Se ainda não recebeu, fale com a loja no WhatsApp.");
+    return;
+  }
   if (!pos || !Number.isFinite(pos.lat)){
     $("#distancia").textContent = "Aguardando posição do entregador…";
-    $("#detalhe").textContent = "Assim que ele começar a compartilhar, a posição aparece aqui.";
+    $("#detalhe").textContent = "Assim que ele começar a compartilhar, a posição aparece aqui. " +
+      "Se nada aparecer em alguns minutos, confira se o código está certo ou fale com a loja — " +
+      "código errado ou entrega já encerrada não mostra posição.";
     $("#btnMapa").hidden = true;
+    $("#pontoEntregador").hidden = true;
+    $("#pontoDestino").hidden = true;
+    return;
+  }
+  const expiraEm = pos.expiraEm ? new Date(pos.expiraEm).getTime()
+    : new Date(pos.atualizadoEm).getTime() + TTL_POSICAO_MS;
+  if (Number.isFinite(expiraEm) && Date.now() > expiraEm){
+    estadoFinal("Posição expirada",
+      "A última posição desta entrega é antiga e foi descartada. " +
+      "A entrega pode ter terminado; se ainda não recebeu, fale com a loja no WhatsApp.");
+    try { localStorage.removeItem("gps-" + slug + "-" + codigo); } catch {}
     return;
   }
   const idadeSeg = Math.max(0, Math.round((Date.now() - new Date(pos.atualizadoEm)) / 1000));
@@ -159,9 +218,30 @@ function render(){
   mapa.href = "https://www.google.com/maps?q=" + pos.lat + "," + pos.lng;
   mapa.hidden = false;
 }
-$("#btnVer").onclick = () => {
+$("#semCodigo").addEventListener("submit", e => {
+  e.preventDefault(); // Enter também envia (C-105)
   codigo = ($("#codigo").value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
-  if (codigo) render();
+  if (!codigoValido(codigo)){
+    mostrarErroCodigo("Esse código não parece válido. Confira o código que a loja passou (ex.: E-4821) e tente de novo.");
+    codigo = "";
+    return;
+  }
+  mostrarErroCodigo("");
+  render();
+});
+$("#btnTrocarCodigo").onclick = () => {
+  codigo = "";
+  $("#conteudo").hidden = true;
+  $("#semCodigo").hidden = false;
+  $("#tituloCodigo").textContent = "Sua entrega";
+  $("#codigo").value = "";
+  mostrarErroCodigo("");
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete("codigo");
+    history.replaceState(null, "", url);
+  } catch {}
+  $("#codigo").focus();
 };
 window.addEventListener("storage", render);
 try { new BroadcastChannel("gps-" + slug).onmessage = render; } catch {}

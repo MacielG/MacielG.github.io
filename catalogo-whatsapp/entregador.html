@@ -64,8 +64,8 @@
       <label for="codigo">Código da entrega (vem do painel da loja)</label>
       <input id="codigo" autocomplete="off" placeholder="Ex.: E-4821">
     </div>
-    <p class="status" id="status">Parado. Nenhuma localização sendo compartilhada.</p>
-    <p class="muted" id="detalhe"></p>
+    <p class="status" id="status" aria-live="polite">Parado. Nenhuma localização sendo compartilhada.</p>
+    <p class="muted" id="detalhe" aria-live="polite"></p>
     <button class="btn" id="btnCompartilhar">📍 Começar a compartilhar</button>
     <button class="btn parar" id="btnParar" hidden>⏹ Parar de compartilhar</button>
     <a class="btn suave" id="btnWhats" href="#" target="_blank" rel="noopener" hidden>Enviar minha localização no WhatsApp da loja</a>
@@ -74,8 +74,9 @@
   <div class="bloco">
     <h2>Privacidade</h2>
     <p class="muted">Ao terminar a entrega, toque em <strong>Parar</strong>: o compartilhamento
-    acaba na hora e a última posição é apagada deste aparelho. Não compartilhe fora do horário
-    de trabalho nem em entrega que não seja da loja.</p>
+    acaba na hora, a última posição é apagada deste aparelho e fica só um aviso de
+    "entrega encerrada" (sem coordenadas) por alguns minutos, para o cliente saber que acabou.
+    Não compartilhe fora do horário de trabalho nem em entrega que não seja da loja.</p>
   </div>
 </main>
 <script>
@@ -83,8 +84,21 @@
 const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec"}};
 const $ = s => document.querySelector(s);
 const loja = CONFIG.loja || {};
-document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
-document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
+function corLegivel(cor, padrao){
+  // escurece até texto branco ler por cima (contraste >= 4,5:1) — C-126
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(cor||""))) return padrao;
+  let h = String(cor).slice(1);
+  if (h.length === 3) h = h.split("").map(c=>c+c).join("");
+  let rgb = [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+  const lum = c => { const v = c.map(x=>{ x/=255;
+      return x<=0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055,2.4); });
+    return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; };
+  for (let i=0;i<40 && 1.05/(lum(rgb)+0.05) < 4.5;i++)
+    rgb = rgb.map(v=>Math.round(v*0.88));
+  return "#" + rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+document.documentElement.style.setProperty("--cor", corLegivel(loja.corPrimaria, "#c2410c"));
+document.documentElement.style.setProperty("--cor-escura", corLegivel(loja.corSecundaria, "#9a3412"));
 document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
 $("#titulo").textContent = "🛵 Entregador — " + (loja.nome || "loja");
 $("#subtitulo").textContent = "Localização só durante a entrega, com a sua permissão.";
@@ -96,7 +110,26 @@ const slug = (loja.nome || "loja").normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const chavePosicao = codigo => "gps-" + slug + "-" + codigo;
 const params = new URLSearchParams(location.search);
 $("#codigo").value = params.get("codigo") || "";
-let watchId = null;
+let watchId = null, codigoCompartilhando = null, wakeLock = null;
+const TTL_POSICAO_MS = 15*60*1000; // posição expira sem atualização (C-119)
+/* Wake lock (C-115): tela acesa enquanto compartilha, p/ o GPS não
+   pausar no bolso. Sem suporte, avisa p/ manter a tela acesa. */
+async function pedirWakeLock(){
+  try {
+    if (navigator.wakeLock && navigator.wakeLock.request){
+      wakeLock = await navigator.wakeLock.request("screen");
+      return true;
+    }
+  } catch {}
+  return false;
+}
+function liberarWakeLock(){
+  try { if (wakeLock) wakeLock.release(); } catch {}
+  wakeLock = null;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && watchId !== null) pedirWakeLock();
+});
 
 function codigoAtual(){
   return ($("#codigo").value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
@@ -105,9 +138,11 @@ function mostrarErro(msg){
   $("#status").textContent = "⚠️ " + msg;
 }
 function aoPosicao(pos){
-  const codigo = codigoAtual();
+  const codigo = codigoCompartilhando || codigoAtual();
+  const agora = new Date();
   const registro = { codigo, lat: pos.coords.latitude, lng: pos.coords.longitude,
-    precisao: Math.round(pos.coords.accuracy || 0), atualizadoEm: new Date().toISOString(),
+    precisao: Math.round(pos.coords.accuracy || 0), atualizadoEm: agora.toISOString(),
+    expiraEm: new Date(agora.getTime() + TTL_POSICAO_MS).toISOString(),
     compartilhando: true };
   try { localStorage.setItem(chavePosicao(codigo), JSON.stringify(registro)); } catch {}
   try { new BroadcastChannel("gps-" + slug).postMessage(registro); } catch {}
@@ -125,25 +160,49 @@ function aoPosicao(pos){
   acomp.href = "acompanhar.html?codigo=" + encodeURIComponent(codigo);
   acomp.hidden = false;
 }
+function registrarEncerramento(codigo){
+  if (!codigo) return;
+  // sem coordenadas: só o aviso de encerrado, com expiração (C-112/C-119)
+  const registro = { codigo, status:"encerrado",
+    atualizadoEm: new Date().toISOString(),
+    expiraEm: new Date(Date.now() + TTL_POSICAO_MS).toISOString() };
+  try { localStorage.setItem(chavePosicao(codigo), JSON.stringify(registro)); } catch {}
+  try { new BroadcastChannel("gps-" + slug).postMessage(registro); } catch {}
+}
 function parar(apagar){
   if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
   watchId = null;
-  const codigo = codigoAtual();
-  if (apagar && codigo) { try { localStorage.removeItem(chavePosicao(codigo)); } catch {} }
+  liberarWakeLock();
+  const codigo = codigoCompartilhando || codigoAtual();
+  if (apagar && codigo) registrarEncerramento(codigo);
+  codigoCompartilhando = null;
+  $("#codigo").disabled = false; // código destrava ao parar (C-118)
   $("#btnCompartilhar").hidden = false;
   $("#btnParar").hidden = true;
   $("#btnWhats").hidden = true;
+  $("#btnAcompanhar").hidden = true; // link some ao parar (C-117)
   $("#status").textContent = "Parado. Nenhuma localização sendo compartilhada.";
   $("#detalhe").textContent = apagar ? "Última posição apagada deste aparelho." : "";
 }
+window.addEventListener("pagehide", () => {
+  // fechar a aba encerra sem deixar posição velha p/ trás (C-119)
+  if (watchId !== null && codigoCompartilhando) registrarEncerramento(codigoCompartilhando);
+});
 $("#btnCompartilhar").onclick = () => {
   const codigo = codigoAtual();
   if (!codigo) return mostrarErro("Informe o código da entrega que a loja passou.");
   if (!navigator.geolocation)
     return mostrarErro("Este aparelho/navegador não oferece localização. Avise a loja pelo WhatsApp.");
   $("#status").textContent = "Pedindo permissão de localização…";
+  codigoCompartilhando = codigo;
+  $("#codigo").disabled = true; // não troca o código no meio (C-118)
+  pedirWakeLock().then(ok => {
+    if (!ok && watchId !== null)
+      $("#detalhe").textContent =
+        "Este aparelho não mantém a tela acesa sozinho: deixe a tela ligada durante a entrega para o GPS não pausar.";
+  });
   watchId = navigator.geolocation.watchPosition(aoPosicao, erro => {
-    parar(false);
+    parar(true);
     mostrarErro(erro && erro.code === 1
       ? "Permissão de localização negada. Para compartilhar, permita nas configurações do navegador."
       : "Não consegui obter a localização agora. Confira o GPS e tente de novo.");

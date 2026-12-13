@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-10">
+<meta name="gc-versao" content="2026.12.13-13">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -186,6 +186,10 @@
   .checklist{list-style:none;display:grid;gap:.45rem}
   .checklist li{display:flex;gap:.55rem;align-items:flex-start;min-width:0;line-height:1.45}
   .checklist li>*{min-width:0}
+  .barra-aviso{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;
+    max-width:var(--largura);margin:.8rem auto 0;padding:.7rem var(--margem);
+    background:#fffbeb;border:1px solid #f59e0b;border-radius:var(--raio-m);font-weight:600}
+  .barra-conflito{background:#fef2f2;border-color:var(--vermelho)}
   .diferenca{color:var(--vermelho);font-weight:800}
   .confere{color:var(--verde);font-weight:800}
   #comandaPrint{display:none}
@@ -212,7 +216,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-10</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-13</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -241,6 +245,24 @@
   <button id="btnBloquear" title="Bloquear o painel agora">🔒 Bloquear</button>
 </div></nav>
 <div id="alertaConexao" role="alert" aria-live="assertive" hidden></div>
+<div id="avisoSessaoPin" class="barra-aviso" role="alert" hidden>
+  <span id="avisoSessaoPinTexto"></span>
+  <button class="btn suave" id="btnInformarPinServidor">Informar PIN do servidor</button>
+</div>
+<div id="barraConflito" class="barra-aviso barra-conflito" role="alert" hidden>
+  <span id="barraConflitoTexto"></span>
+  <button class="btn suave" id="btnConflitoBaixar">Baixar minha edição</button>
+  <button class="btn suave" id="btnConflitoServidor">Usar versão do servidor</button>
+  <button class="btn suave" id="btnConflitoSobrescrever">Salvar a minha por cima</button>
+</div>
+<div id="avisoRascunho" class="barra-aviso" role="status" hidden>
+  <span>✏️ Rascunho restaurado: o que você tinha digitado e não salvou voltou para a tela.</span>
+  <button class="btn suave" id="btnDescartarRascunho">Descartar rascunho</button>
+</div>
+<div id="barraDesfazer" class="barra-aviso" role="status" hidden>
+  <span id="barraDesfazerTexto"></span>
+  <button class="btn" id="btnDesfazer">Desfazer</button>
+</div>
 <main id="conteudo"></main>
 <div id="comandaPrint" aria-hidden="true"></div>
 <div id="travaPin"></div>
@@ -265,11 +287,11 @@ if (!estado.config) estado = estadoInicial();
 estado.avaliacoes = Array.isArray(estado.avaliacoes) ? estado.avaliacoes : [];
 estado.conciliacao = estado.conciliacao || {};
 if (estado.somPedidos === undefined) estado.somPedidos = true;
-let _avisoSalvar = false;
+let _avisoSalvarEm = 0;
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado));
     if (typeof agendarSyncConfig === "function") agendarSyncConfig();
     return true; }
-  catch { if (!_avisoSalvar){ _avisoSalvar = true;
+  catch { if (Date.now() - _avisoSalvarEm > 60000){ _avisoSalvarEm = Date.now();
     alert("Não consegui salvar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora em Backup para não perder pedidos/estoque."); }
     return false; } };
 const checksum = texto => { let h = 0x811c9dc5;
@@ -316,6 +338,168 @@ const fotoValida = foto => !foto || /^https:\/\//.test(foto) ||
 const backendLoja = () => { const b=cfg().loja.backend||{};
   return (b.ativo!==false && /^https:\/\//.test(b.url||"")) ||
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(b.url||"") ? b : null; };
+/* telefone de cliente/loja: DDD que existe + celular de 9 dígitos (mesma
+   regra da página do cliente, C-46) — pedido manual não aceita qualquer
+   número, senão o cliente some da base e o WhatsApp não chama */
+const DDDS_VALIDOS_PAINEL = new Set([11,12,13,14,15,16,17,18,19,21,22,24,27,28,
+  31,32,33,34,35,37,38,41,42,43,44,45,46,47,48,49,51,53,54,55,
+  61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,
+  81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99]);
+function erroTelefonePainel(tel){
+  let digitos = String(tel || "").replace(/\D/g, "");
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55"))
+    digitos = digitos.slice(2);
+  if (!digitos) return "informe o telefone do cliente (com DDD)";
+  if (digitos.length === 10)
+    return "esse parece telefone fixo; informe um celular com DDD e 9 dígitos";
+  if (digitos.length === 11 && !DDDS_VALIDOS_PAINEL.has(+digitos.slice(0,2)))
+    return "esse DDD não existe; confira o telefone";
+  if (digitos.length === 11 && digitos[2] !== "9")
+    return "celular tem 9 dígitos e começa com 9 depois do DDD";
+  if (digitos.length !== 11)
+    return "telefone deve ter DDD + 9 dígitos (ex.: (11) 99999-9999)";
+  return "";
+}
+const telefoneValidoPainel = tel => !erroTelefonePainel(tel);
+const corHexValidaPainel = cor => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(cor || "").trim());
+const LIMITE_CONFIG_BYTES = 2 * 1024 * 1024; // teto do servidor (MAX_CONFIG_BYTES)
+function tamanhoConfigBytes(config = estado.config){
+  const texto = JSON.stringify(config);
+  return typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(texto).length : texto.length;
+}
+function fotosConfig(config = estado.config){
+  let qtd = 0, bytes = 0;
+  const somar = foto => { if (typeof foto === "string" && foto.startsWith("data:")){
+    qtd++; bytes += foto.length; } };
+  for (const cat of config.categorias || []) for (const item of cat.itens || []){
+    somar(item.foto);
+    for (const g of item.grupos || []) for (const o of g.opcoes || []) somar(o.foto);
+  }
+  return {qtd, bytes};
+}
+/* validação completa da config (D-78/C-86/C-126): a mesma que o servidor
+   faz ao gravar — importar/salvar aqui não pode criar promoção sem alvo,
+   cor inválida, cupom/horário quebrado p/ o cliente ignorar em silêncio */
+function dataValidaPainel(valor){
+  if (typeof valor !== "string" || !valor) return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+  if (!m) return false;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1
+    && d.getDate() === +m[3] && Number.isFinite(Date.parse(valor));
+}
+const RE_HORA_PAINEL = /^([01]\d|2[0-3]):[0-5]\d$/;
+function errosConfigCompleta(nova){
+  const erros = [];
+  const loja = nova?.loja || {};
+  for (const campo of ["corPrimaria", "corSecundaria", "corSuave"])
+    if (loja[campo] != null && loja[campo] !== "" && !corHexValidaPainel(loja[campo]))
+      erros.push("cor da loja (" + campo + ") deve ser hex, ex.: #e8590c");
+  const itensIds = new Set(), categoriasIds = new Set();
+  for (const cat of nova?.categorias || []){
+    if (cat?.id) categoriasIds.add(cat.id);
+    for (const item of cat?.itens || []) if (item?.id) itensIds.add(item.id);
+  }
+  for (const promo of nova?.promocoes || []){
+    const tipo = promo?.tipo;
+    if (!["categoria","item","happy_hour","leve2pague1","frete_gratis","percentual"].includes(tipo)){
+      erros.push("promoção com tipo desconhecido: " + tipo); continue; }
+    if (tipo !== "frete_gratis"){
+      if (!promo.itemId && !promo.categoriaId)
+        erros.push("promoção " + tipo + " sem alvo (exige itemId ou categoriaId)");
+      if (promo.itemId && !itensIds.has(promo.itemId))
+        erros.push("promoção aponta p/ item que não existe: " + promo.itemId);
+      if (promo.categoriaId && !categoriasIds.has(promo.categoriaId))
+        erros.push("promoção aponta p/ categoria que não existe: " + promo.categoriaId);
+    }
+    if (!["leve2pague1","frete_gratis"].includes(tipo)){
+      const pct = Number(promo.percentual);
+      if (!(Number.isFinite(pct) && pct >= 1 && pct <= 100))
+        erros.push("promoção com percentual fora de 1 a 100");
+    }
+    if (tipo === "frete_gratis"
+        && !(Number.isFinite(Number(promo.pedidoMinimo)) && Number(promo.pedidoMinimo) >= 0))
+      erros.push("frete grátis sem pedido mínimo válido");
+    if (tipo === "happy_hour"){
+      if (!RE_HORA_PAINEL.test(promo.inicio || "") || !RE_HORA_PAINEL.test(promo.fim || "")
+          || promo.fim <= promo.inicio)
+        erros.push("happy hour precisa de início/fim HH:MM com fim depois do início");
+      if (promo.dias != null && (!Array.isArray(promo.dias)
+          || promo.dias.some(d => !Number.isInteger(d) || d < 0 || d > 6)))
+        erros.push("happy hour com dias fora de 0–6");
+    }
+    for (const campo of ["vigenciaInicio","vigenciaFim"])
+      if (promo[campo] && !dataValidaPainel(promo[campo]))
+        erros.push("promoção com " + campo + " inválida");
+    if (promo.vigenciaInicio && promo.vigenciaFim
+        && Date.parse(promo.vigenciaFim) <= Date.parse(promo.vigenciaInicio))
+      erros.push("promoção com vigência invertida");
+  }
+  const codigos = new Set();
+  for (const cupom of nova?.cupons || []){
+    const codigo = String(cupom?.codigo || "").trim().toUpperCase();
+    if (!codigo) erros.push("cupom sem código");
+    if (codigos.has(codigo)) erros.push("cupom duplicado: " + codigo);
+    codigos.add(codigo);
+    if (!["percentual","valor","fixo"].includes(cupom.tipo))
+      erros.push("cupom " + codigo + " com tipo desconhecido");
+    const valor = Number(cupom.valor);
+    if (!(Number.isFinite(valor) && valor > 0))
+      erros.push("cupom " + codigo + " com desconto inválido");
+    if (cupom.tipo === "percentual" && valor > 100)
+      erros.push("cupom " + codigo + " em % acima de 100");
+    if (cupom.pedidoMinimo != null
+        && !(Number.isFinite(Number(cupom.pedidoMinimo)) && Number(cupom.pedidoMinimo) >= 0))
+      erros.push("cupom " + codigo + " com pedido mínimo inválido");
+    for (const campo of ["vigenciaInicio","validade"])
+      if (cupom[campo] && !dataValidaPainel(cupom[campo]))
+        erros.push("cupom " + codigo + " com " + campo + " inválida");
+    if (cupom.vigenciaInicio && cupom.validade
+        && Date.parse(cupom.validade) <= Date.parse(cupom.vigenciaInicio))
+      erros.push("cupom " + codigo + " com validade antes do começo");
+  }
+  const turnosRuins = turnos => (turnos || []).some(t =>
+    !RE_HORA_PAINEL.test(t?.abre || "") || !RE_HORA_PAINEL.test(t?.fecha || ""));
+  if (loja.horariosSemana != null){
+    if (!Array.isArray(loja.horariosSemana))
+      erros.push("horário: horariosSemana deve ser uma lista");
+    else for (const dia of loja.horariosSemana){
+      if (!Number.isInteger(dia?.dia) || dia.dia < 0 || dia.dia > 6)
+        erros.push("horário com dia da semana fora de 0–6");
+      if (turnosRuins(dia.turnos))
+        erros.push("horário com turno inválido no dia " + dia.dia + " (use HH:MM)");
+    }
+  }
+  if (loja.horario && (loja.horario.abre || loja.horario.fecha)
+      && (!RE_HORA_PAINEL.test(loja.horario.abre || "")
+          || !RE_HORA_PAINEL.test(loja.horario.fecha || "")))
+    erros.push("horário abre/fecha devem ser HH:MM");
+  if (loja.pausaProgramada){
+    const {inicio, fim} = loja.pausaProgramada;
+    if (!dataValidaPainel(inicio) || !dataValidaPainel(fim)
+        || Date.parse(fim) <= Date.parse(inicio))
+      erros.push("horário: pausa programada inválida (fim depois do início)");
+  }
+  const datasFeriado = new Set();
+  for (const feriado of loja.feriados || []){
+    if (!dataValidaPainel(feriado?.data))
+      erros.push("horário: feriado com data inválida " + feriado?.data);
+    if (datasFeriado.has(feriado.data))
+      erros.push("horário: feriado duplicado em " + feriado.data);
+    datasFeriado.add(feriado.data);
+    if (turnosRuins(feriado.turnos))
+      erros.push("horário: turno inválido no feriado " + feriado.data);
+  }
+  return erros;
+}
+function promocoesOrfas({itemId = null, categoriaId = null} = {}){
+  return (cfg().promocoes || []).filter(p =>
+    (itemId && p.itemId === itemId) || (categoriaId && p.categoriaId === categoriaId));
+}
+const cardapioVazio = (config = cfg()) =>
+  !(config.categorias || []).some(c => (c.itens || []).length);
+
 
 /* ================= trava por PIN do dono (fase local) =================
    PIN de 4–6 dígitos definido pelo dono, guardado só como hash com salt
@@ -379,6 +563,7 @@ function abrirSessao(pin){
   if (typeof sincronizarPedidosAgora === "function") sincronizarPedidosAgora();
 }
 function bloquearPainel(){
+  if (typeof snapshotRascunho === "function") snapshotRascunho();
   desbloqueado = false;
   try { sessionStorage.removeItem(CHAVE_SESSAO);
         sessionStorage.removeItem(CHAVE + "-backend-pin"); } catch {}
@@ -394,6 +579,177 @@ function sessaoAtiva(){
     sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
 }, {passive:true}));
 setInterval(() => { if (desbloqueado && !sessaoAtiva()) bloquearPainel(); }, 15000);
+/* ---------- rascunho de formulário (D-07/D-104/D-140) ----------
+   Bloquear, recarregar, trocar de aba ou re-renderizar NÃO descarta o que
+   o dono digitou e não salvou: cada digitação guarda um rascunho neste
+   aparelho e a tela restaura ao voltar, com aviso e botão de descartar.
+   O rascunho só vale enquanto nada foi salvo por cima dele (hash da base):
+   salvou, o rascunho velho é descartado sozinho. PIN nunca entra aqui. */
+const CHAVE_RASCUNHO = () => CHAVE + "-rascunho-form";
+let _valoresIniciaisForm = null, _restaurandoRascunho = false,
+    _rascunhoFalhou = false;
+function hashBaseRascunho(){
+  // Só a config, com chaves ordenadas: pedidos/avaliações mudam sozinhos
+  // na sincronização e a ordem das chaves muda ao adotar a config do
+  // servidor — nada disso pode invalidar o rascunho ao recarregar.
+  const canonico = v => Array.isArray(v) ? v.map(canonico)
+    : (v && typeof v === "object")
+      ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonico(v[k])]))
+      : v;
+  return checksum(JSON.stringify(canonico(estado.config)));
+}
+function chaveCampoFormulario(el){
+  if (el.id) return "#" + el.id;
+  const dados = el.dataset || {}, chaves = Object.keys(dados);
+  if (!chaves.length) return null;
+  const k = chaves[0];
+  return "[data-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase())
+    + "=\"" + String(dados[k]).replace(/"/g, "") + "\"]";
+}
+const CAMPOS_FORA_RASCUNHO = new Set(["backendPin","impConfig","impBackup",
+  "fiFotoArquivo","pinEntrada","pinConfirma"]);
+function coletarCamposFormulario(ignorar = ""){
+  const campos = {};
+  document.querySelectorAll("#conteudo input,#conteudo textarea,#conteudo select")
+    .forEach(el => {
+      if (el.type === "file" || el.type === "password") return;
+      if (CAMPOS_FORA_RASCUNHO.has(el.id)) return;
+      const chave = chaveCampoFormulario(el);
+      if (!chave || (ignorar && chave.includes(ignorar))) return;
+      campos[chave] = (el.type === "checkbox" || el.type === "radio")
+        ? {checked: !!el.checked} : {valor: el.value};
+    });
+  return campos;
+}
+function aplicarCamposFormulario(campos, ignorar = ""){
+  for (const [chave, v] of Object.entries(campos || {})){
+    if (ignorar && chave.includes(ignorar)) continue;
+    const el = document.querySelector("#conteudo " + chave);
+    if (!el) continue;
+    if ("checked" in v) el.checked = v.checked; else el.value = v.valor;
+  }
+}
+function snapshotRascunho(){
+  if (!desbloqueado || typeof abaAtual === "undefined") return null;
+  if (!document.querySelector("#conteudo input,#conteudo textarea,#conteudo select"))
+    return null;
+  const campos = coletarCamposFormulario();
+  let editItem = null;
+  if (window._editItem && document.querySelector("#formItem")){
+    try { lerDraftItem(); } catch {}
+    editItem = {cat: window._editItem.cat, indice: window._editItem.indice,
+      draft: JSON.parse(JSON.stringify(window._editItem.draft))};
+  }
+  const alterado = !!editItem || !_valoresIniciaisForm
+    || JSON.stringify(campos) !== JSON.stringify(_valoresIniciaisForm);
+  if (!alterado){ limparRascunho(); return null; }
+  const snap = {aba: abaAtual, campos, editItem, base: hashBaseRascunho(),
+    quando: Date.now()};
+  try { localStorage.setItem(CHAVE_RASCUNHO(), JSON.stringify(snap));
+    _rascunhoFalhou = false; }
+  catch { _rascunhoFalhou = true; }
+  return snap;
+}
+function lerRascunho(){
+  try { return JSON.parse(localStorage.getItem(CHAVE_RASCUNHO())); }
+  catch { return null; }
+}
+function limparRascunho(){
+  try { localStorage.removeItem(CHAVE_RASCUNHO()); } catch {}
+  const aviso = $("#avisoRascunho"); if (aviso) aviso.hidden = true;
+}
+function rascunhoValido(snap){
+  return !!snap && snap.base === hashBaseRascunho();
+}
+function temRascunhoPendente(){
+  const snap = lerRascunho();
+  return rascunhoValido(snap)
+    && (!!snap.editItem || Object.keys(snap.campos || {}).length > 0);
+}
+function restaurarRascunhoNaTela({avisar = false, ignorar = ""} = {}){
+  if (_restaurandoRascunho || !desbloqueado) return false;
+  const snap = lerRascunho();
+  if (!snap) return false;
+  if (!rascunhoValido(snap)){ limparRascunho(); return false; }
+  if (snap.aba !== abaAtual) return false;
+  _restaurandoRascunho = true;
+  try {
+    if (snap.editItem && abaAtual === "cardapio" && !window._editItem){
+      window._editItem = {cat: snap.editItem.cat, indice: snap.editItem.indice,
+        draft: JSON.parse(JSON.stringify(snap.editItem.draft))};
+      renderCardapio();
+    }
+    aplicarCamposFormulario(snap.campos, ignorar);
+    const caixas=[...document.querySelectorAll("[data-massa-item]")];
+    if(caixas.length){
+      window._selMassa=new Set(caixas.filter(c=>c.checked)
+        .map(c=>c.dataset.massaItem));
+      const rotulo=$("#massaContagem");
+      if(rotulo)rotulo.textContent="("+window._selMassa.size+" selecionado(s))";
+    }
+  } finally { _restaurandoRascunho = false; }
+  if (avisar){ const aviso = $("#avisoRascunho"); if (aviso) aviso.hidden = false; }
+  return true;
+}
+["input","change"].forEach(ev => document.addEventListener(ev, e => {
+  if (e.target && e.target.closest && e.target.closest("#conteudo"))
+    snapshotRascunho();
+}));
+if (typeof addEventListener === "function")
+  addEventListener("beforeunload", e => {
+    // rascunho guardado = nada se perde ao recarregar; só avisa se não deu
+    // para guardar (armazenamento cheio/bloqueado)
+    if (_rascunhoFalhou && temRascunhoPendente()){
+      e.preventDefault(); e.returnValue = "";
+    }
+  });
+const btnDescartarRascunho = $("#btnDescartarRascunho");
+if (btnDescartarRascunho) btnDescartarRascunho.onclick = () => {
+  limparRascunho(); window._editItem = null; trocarAba(abaAtual);
+};
+
+/* ---------- desfazer exclusão (D-62/D-67/D-86) ---------- */
+let _desfazerAtual = null, _timerDesfazer = null;
+function oferecerDesfazer(rotulo, restaurar){
+  _desfazerAtual = {rotulo, restaurar};
+  const barra = $("#barraDesfazer"), texto = $("#barraDesfazerTexto");
+  if (barra && texto){
+    texto.textContent = rotulo + " — dá para desfazer agora.";
+    barra.hidden = false;
+  }
+  clearTimeout(_timerDesfazer);
+  _timerDesfazer = setTimeout(() => {
+    _desfazerAtual = null;
+    const b = $("#barraDesfazer"); if (b) b.hidden = true;
+  }, 20000);
+}
+function snapshotCatalogo(){
+  return JSON.parse(JSON.stringify({categorias: cfg().categorias,
+    promocoes: cfg().promocoes || [], cupons: cfg().cupons || []}));
+}
+function oferecerDesfazerCatalogo(rotulo, antes){
+  oferecerDesfazer(rotulo, () => {
+    cfg().categorias = antes.categorias;
+    cfg().promocoes = antes.promocoes;
+    cfg().cupons = antes.cupons;
+  });
+}
+const btnDesfazer = $("#btnDesfazer");
+if (btnDesfazer) btnDesfazer.onclick = () => {
+  if (!_desfazerAtual) return;
+  const {restaurar} = _desfazerAtual;
+  _desfazerAtual = null; clearTimeout(_timerDesfazer);
+  const barra = $("#barraDesfazer"); if (barra) barra.hidden = true;
+  restaurar(); salvar(); trocarAba(abaAtual);
+  alert("Desfeito ✓ Voltou como estava.");
+};
+const btnInformarPin = $("#btnInformarPinServidor");
+if (btnInformarPin) btnInformarPin.onclick = () => {
+  window._mostrarPinServidor = true;
+  trocarAba("pedidos");
+  const campo = $("#backendPin"); if (campo) campo.focus();
+};
+
 
 const AJUDA_ACESSO = `
   <p class="muted"><strong>Perdi o link:</strong> o link do painel não é segredo e perder o
@@ -426,7 +782,11 @@ function mostrarTrava(modo){
         ? `<p class="muted">Primeiro acesso: defina o <strong>PIN do dono</strong>
            (4 a 6 dígitos). Ele fica guardado só neste aparelho, como hash — nem a
            GC Solutions sabe o seu PIN. Guarde também o backup exportado: é ele que
-           recupera o acesso se você esquecer o PIN.</p>`
+           recupera o acesso se você esquecer o PIN.</p>
+           ${backendLoja() ? `<p class="muted"><strong>Este é o mesmo PIN do servidor da
+           loja:</strong> use o PIN combinado na implantação. Se definir aqui um PIN
+           diferente do servidor, o painel abre, mas a sincronização é recusada
+           (pedidos e edições não sobem) até os dois PINs voltarem a ser o mesmo.</p>` : ""}`
         : `<p class="muted">Digite o PIN do dono para abrir o painel.
            Ele bloqueia sozinho após 10 minutos sem uso.</p>`}
       ${demoPin && !definir ? `<div class="demo-pin">Demonstração: PIN de teste
@@ -481,7 +841,14 @@ function mostrarTrava(modo){
   if (inpBackup) inpBackup.onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     f.text().then(t => {
-      const novoEstado = validarPacoteBackup(JSON.parse(t));
+      const pacote = JSON.parse(t);
+      const novoEstado = validarPacoteBackup(pacote);
+      const lojaBackup = novoEstado.config?.loja?.nome || "loja do backup";
+      if (!confirm("Restaurar o backup de “" + lojaBackup + "”"
+          + (pacote.exportadoEm ? " exportado em "
+              + new Date(pacote.exportadoEm).toLocaleString("pt-BR") : "")
+          + "? O estado atual deste aparelho é guardado antes, para desfazer."))
+        return;
       try { localStorage.setItem(CHAVE+"-antes-importar",
         JSON.stringify(estado)); } catch {}
       estado = novoEstado;
@@ -549,6 +916,11 @@ function planoHTML(){
     <p class="muted">Depois disso, você edita item, preço e horário aqui no painel, de graça.
     Atualização feita pela GC Solutions é avulsa, com valor combinado e aprovado antes.
     Não é suporte vitalício nem hospedagem para sempre.</p>
+    ${[["Hospedagem",p.hospedagemAte],["Correções de implantação",p.correcoesAte]]
+      .filter(([,data])=>data && (new Date(data+"T23:59:59")-Date.now())<30*86400000
+        && (new Date(data+"T23:59:59")-Date.now())>-86400000)
+      .map(([rotulo,data])=>`<p class="muted">⚠️ ${rotulo} vence em `
+        +`<strong>${esc(dataBR(data))}</strong> — combine a renovação antes, sem surpresa.</p>`).join("")}
     ${p.limite ? `<p>Itens cadastrados: <strong>${p.itens} de ${p.limite}</strong> iniciais.</p>
     ${p.acimaDoInicial ? `<p class="muted">⚠️ O cardápio passou dos ${p.limite} itens iniciais
       combinados. Nada quebra e você continua editando no painel; cadastro adicional feito
@@ -610,7 +982,64 @@ const slugLoja = () => (cfg().loja.nome || "loja").normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const chavePosicao = codigo => "gps-" + slugLoja() + "-" + codigo;
-const novoCodigoEntrega = () => "E-" + Math.floor(1000 + Math.random() * 9000);
+/* código da entrega com expiração e sem colisão entre entregas ativas
+   neste aparelho (D-52): código velho/expirado não mistura duas entregas */
+const GPS_CODIGO_TTL_MS = 4 * 60 * 60 * 1000;
+function codigosGpsAtivos(agora = Date.now()){
+  const ativos = new Set();
+  for (const [codigo, expiraEm] of Object.entries(globalThis._codigosGps || {}))
+    if (expiraEm > agora) ativos.add(codigo);
+  try {
+    const prefixo = "gps-" + slugLoja() + "-";
+    for (let i = 0; i < localStorage.length; i++){
+      const chave = localStorage.key(i);
+      if (!chave || !chave.startsWith(prefixo)) continue;
+      const pos = JSON.parse(localStorage.getItem(chave) || "null");
+      const vivo = pos && !pos.encerrado
+        && (!pos.expiraEm || pos.expiraEm > agora)
+        && (!pos.atualizadoEm || agora - pos.atualizadoEm < GPS_CODIGO_TTL_MS);
+      if (vivo) ativos.add(chave.slice(prefixo.length));
+    }
+  } catch {}
+  return [...ativos];
+}
+function gerarCodigoEntrega(ativos = codigosGpsAtivos(),
+    aleatorio = Math.random, agora = Date.now()){
+  const usados = new Set(ativos);
+  let numero = Math.floor(1000 + aleatorio() * 9000);
+  while (usados.has("E-" + numero)) numero = 1000 + (numero - 999) % 9000;
+  const codigo = "E-" + numero;
+  const expiraEm = agora + GPS_CODIGO_TTL_MS;
+  globalThis._codigosGps = globalThis._codigosGps || {};
+  globalThis._codigosGps[codigo] = expiraEm;
+  return {codigo, expiraEm};
+}
+const novoCodigoEntrega = () => gerarCodigoEntrega().codigo;
+const codigoGpsExpirado = (expiraEm, agora = Date.now()) =>
+  !expiraEm || agora >= expiraEm;
+function validarDestinoGps(latTexto, lngTexto){
+  const latTxt = String(latTexto ?? "").trim(), lngTxt = String(lngTexto ?? "").trim();
+  if (!latTxt && !lngTxt) return {destino: null};
+  if (!latTxt || !lngTxt)
+    return {erro: "Informe latitude E longitude do destino, ou deixe os dois vazios."};
+  const lat = parseFloat(latTxt.replace(",", "."));
+  const lng = parseFloat(lngTxt.replace(",", "."));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng))
+    return {erro: "Latitude/longitude inválidas: use números, ex.: -23,3500 e -46,7200."};
+  if (lat < -90 || lat > 90)
+    return {erro: "Latitude fora da faixa (-90 a 90): confira o valor."};
+  if (lng < -180 || lng > 180)
+    return {erro: "Longitude fora da faixa (-180 a 180): confira o valor."};
+  return {destino: {lat, lng}};
+}
+function linksGps(base, codigo, destino){
+  const destinoTxt = destino && Number.isFinite(destino.lat)
+    ? "&destinoLat=" + destino.lat + "&destinoLng=" + destino.lng : "";
+  return {
+    entregador: base + "entregador.html?codigo=" + encodeURIComponent(codigo),
+    cliente: base + "acompanhar.html?codigo=" + encodeURIComponent(codigo) + destinoTxt,
+  };
+}
 
 document.documentElement.style.setProperty("--cor", cfg().loja.corPrimaria || "#e8590c");
 document.documentElement.style.setProperty("--cor-escura", cfg().loja.corSecundaria || "#c2410c");
@@ -652,6 +1081,8 @@ aplicarRetencao(); // LGPD: anonimiza concluídos antigos ao abrir o painel
 
 let abaAtual = "resumo";
 function trocarAba(aba){
+  if (desbloqueado && aba !== abaAtual
+      && typeof snapshotRascunho === "function") snapshotRascunho();
   abaAtual = aba;
   document.querySelectorAll("#abas button").forEach(b=>b.classList.toggle("ativa", b.dataset.aba===aba));
   ({resumo:renderResumo, pedidos:renderPedidos, estoque:renderEstoque,
@@ -659,6 +1090,10 @@ function trocarAba(aba){
     otimizador:renderOtimizador, clientes:renderClientes, avaliacoes:renderAvaliacoes,
     configuracoes:renderConfiguracoes, integracoes:renderIntegracoes,
     gps:renderGPS, backup:renderBackup})[aba]();
+  if (typeof coletarCamposFormulario === "function"){
+    _valoresIniciaisForm = coletarCamposFormulario();
+    restaurarRascunhoNaTela({avisar: true});
+  }
 }
 function abrirMenu(abrir){
   $("#barraLateral").classList.toggle("aberta", abrir);
@@ -694,11 +1129,17 @@ function alertasPreventivos(){
   if(!backendLoja())alertas.push("Servidor da loja não configurado: pedido ainda entra pelo WhatsApp/registro manual.");
   return alertas;
 }
+function resumoRecebidoHoje(pedidos = estado.pedidos){
+  const porPagamento = {};
+  (pedidos || []).filter(p => p.status === "concluido"
+      && hojeISO(new Date(p.criadoEm)) === hojeISO())
+    .forEach(p => porPagamento[p.pagamento] = (porPagamento[p.pagamento]||0) + p.total);
+  return porPagamento;
+}
 function renderResumo(){ atualizarIndicadorConexao();
   const hoje = pedidosHoje();
   const faturamento = hoje.reduce((s,p)=>s+p.total,0);
-  const porPagamento = {};
-  hoje.forEach(p => porPagamento[p.pagamento] = (porPagamento[p.pagamento]||0) + p.total);
+  const porPagamento = resumoRecebidoHoje();
   const baixos = itensTodos().filter(estoqueBaixo);
   $("#conteudo").innerHTML = `
     <div class="cards">
@@ -707,11 +1148,17 @@ function renderResumo(){ atualizarIndicadorConexao();
       <div class="kpi"><small>Ticket médio</small><strong>${hoje.length?moeda(faturamento/hoje.length):"—"}</strong></div>
       <div class="kpi"><small>Estoque baixo/zerado</small><strong>${baixos.length}</strong></div>
     </div>
-    <div class="bloco"><h2>Recebido por forma de pagamento (hoje)</h2>
+    <div class="bloco"><h2>Recebido por forma de pagamento (hoje, só concluídos)</h2>
+      <p class="muted">Pedido ainda em preparo/entrega não entra aqui: recebido é só o que já foi concluído.</p>
       ${Object.keys(porPagamento).length
         ? `<table>${Object.entries(porPagamento).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><strong>${moeda(v)}</strong></td></tr>`).join("")}</table>`
-        : '<p class="muted">Nenhum pedido registrado hoje ainda. Registre em Pedidos quando um pedido chegar pelo WhatsApp.</p>'}
+        : '<p class="muted">Nenhum pedido concluído hoje ainda.</p>'}
     </div>
+    ${cardapioVazio() ? `<div class="bloco"><h2>👋 Primeiros passos</h2>
+      <p>Sua loja ainda não tem itens no cardápio. Comece assim:</p>
+      <p>1. Em <strong>Cardápio</strong>, crie a primeira categoria e o primeiro item.<br>
+      2. Em <strong>Configurações</strong>, confira nome, WhatsApp e horários.<br>
+      3. Em <strong>Otimizador</strong>, veja a prévia como o cliente enxerga.</p></div>` : ""}
     ${alertasPreventivos().length?`<div class="bloco"><h2>🔔 Pontos de atenção</h2>
       ${alertasPreventivos().map(a=>`<p>• ${esc(a)}</p>`).join("")}</div>`:""}
     ${baixos.length?`<div class="bloco"><h2>⚠️ Precisa repor</h2>
@@ -729,6 +1176,51 @@ const ORDEM_HISTORICO=["aguardando_whatsapp","novo","preparando","saiu","conclui
 /* estoque só baixa quando o pedido é confirmado (sai do aguardando);
    fantasma que expira nunca tocou no estoque */
 const STATUS_COM_ESTOQUE=["novo","preparando","saiu","concluido"];
+/* estoque detalhado da linha: variação, adicionais e opções de grupo com
+   quantidade própria baixam junto com o item (D-44) */
+function detalhesEstoqueLinha(item, linha){
+  const alvos = [];
+  if (!item) return alvos;
+  if (linha.variacao){
+    const v = (item.variacoes || []).find(x => x.nome === linha.variacao);
+    if (v && typeof v.estoque === "number") alvos.push({alvo: v, qtd: linha.qtd});
+  }
+  for (const nome of linha.adicionais || []){
+    const a = (item.adicionais || []).find(x => x.nome === nome);
+    if (a && typeof a.estoque === "number") alvos.push({alvo: a, qtd: linha.qtd});
+  }
+  for (const grupoLinha of linha.grupos || []){
+    const grupo = (item.grupos || []).find(g => g.nome === grupoLinha.nome);
+    if (!grupo) continue;
+    for (const opLinha of grupoLinha.opcoes || []){
+      const opcao = (grupo.opcoes || []).find(o => o.nome === opLinha.nome);
+      if (opcao && typeof opcao.estoque === "number")
+        alvos.push({alvo: opcao, qtd: linha.qtd * (opLinha.qtd || 1)});
+    }
+  }
+  return alvos;
+}
+function opcoesComEstoque(){
+  const lista = [];
+  for (const cat of cfg().categorias) for (const item of cat.itens){
+    (item.variacoes || []).forEach((v, vi) => {
+      if (typeof v.estoque === "number")
+        lista.push({item, categoria: cat.titulo, grupo: "Variação",
+          opcao: v, caminho: item.id + "|variacao|" + vi});
+    });
+    (item.adicionais || []).forEach((a, ai) => {
+      if (typeof a.estoque === "number")
+        lista.push({item, categoria: cat.titulo, grupo: "Adicional",
+          opcao: a, caminho: item.id + "|adicional|" + ai});
+    });
+    (item.grupos || []).forEach((g, gi) => (g.opcoes || []).forEach((o, oi) => {
+      if (typeof o.estoque === "number")
+        lista.push({item, categoria: cat.titulo, grupo: g.nome,
+          opcao: o, caminho: item.id + "|grupo|" + gi + "|" + oi});
+    }));
+  }
+  return lista;
+}
 function mudarStatusPedido(p,novo){
   const antes=p.status;
   const tinhaEstoque = p.estoqueBaixado !== undefined
@@ -736,15 +1228,22 @@ function mudarStatusPedido(p,novo){
   const teraEstoque = STATUS_COM_ESTOQUE.includes(novo);
   if (tinhaEstoque && !teraEstoque){
     p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
-      if (item && typeof item.estoque === "number") item.estoque += i.qtd; });
+      if (item && typeof item.estoque === "number") item.estoque += i.qtd;
+      detalhesEstoqueLinha(item, i).forEach(({alvo, qtd}) => alvo.estoque += qtd); });
     p.estoqueBaixado = false;
   }
   if (!tinhaEstoque && teraEstoque){
-    const falta = p.itens.find(i => { const item = i.itemId && acharItem(i.itemId);
-      return item && typeof item.estoque === "number" && item.estoque < i.qtd; });
-    if (falta) return false; // sem estoque, nao confirma nem cria estoque do nada
-    p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
-      if (item && typeof item.estoque === "number") item.estoque -= i.qtd; });
+    const consumo = new Map();
+    for (const i of p.itens){
+      const item = i.itemId && acharItem(i.itemId);
+      if (item && typeof item.estoque === "number")
+        consumo.set(item, (consumo.get(item) || 0) + i.qtd);
+      detalhesEstoqueLinha(item, i).forEach(({alvo, qtd}) =>
+        consumo.set(alvo, (consumo.get(alvo) || 0) + qtd));
+    }
+    for (const [alvo, qtd] of consumo)
+      if (alvo.estoque < qtd) return false; // sem estoque, não confirma
+    for (const [alvo, qtd] of consumo) alvo.estoque -= qtd;
     p.estoqueBaixado = true;
   }
   p.status = novo;
@@ -821,6 +1320,10 @@ function normalizarPedidoBackend(bruto){
   const itens=(bruto.itens||[]).map(i=>({itemId:i.id||i.itemId||null,
     nome:i.nome||acharItem(i.id||i.itemId)?.nome||i.id||"Item",
     qtd:Math.max(1,Math.floor(Number(i.qtd)||1)),
+    variacao:i.variacao||null,
+    adicionais:Array.isArray(i.adicionais)?i.adicionais:[],
+    grupos:Array.isArray(i.grupos)?i.grupos:[],
+    obs:i.obs||"",
     preco:Number(i.unitario??i.preco)||0}));
   return {codigoBackend:bruto.codigo||(bruto.id!=null?String(bruto.id):null),
     idBackend:bruto.id??bruto.pedidoId??null,
@@ -831,7 +1334,10 @@ function normalizarPedidoBackend(bruto){
     status:Object.prototype.hasOwnProperty.call(STATUS,bruto.status)?bruto.status:"aguardando_whatsapp",
     criadoEm:bruto.criadoEm||bruto.criado_em||new Date().toISOString(),
     total:Number(bruto.total)||itens.reduce((s,i)=>s+i.preco*i.qtd,0),
-    entrega:bruto.entrega||null,pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null,
+    entrega:bruto.entrega||null,mensagem:bruto.mensagem||"",
+    subtotal:bruto.subtotal??null,desconto:bruto.desconto??null,
+    taxa:bruto.taxa??null,
+    pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null,
     estoqueBaixado:false};
 }
 async function buscarPedidosBackend(buscar=fetch, opcoes={}){
@@ -872,6 +1378,7 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
         if(!mudarStatusPedido(existente,pedido.status)){
           /* servidor confirmou mas o estoque local não cobre: o pedido é
              real, entra confirmado sem baixar estoque que não existe */
+          existente.semEstoqueLocal=true;
           existente.status=pedido.status;
           existente.estoqueBaixado=!!existente.estoqueBaixado
             && STATUS_COM_ESTOQUE.includes(pedido.status);
@@ -887,7 +1394,13 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
       /* já chegou confirmado: baixa o estoque agora. Aguardando WhatsApp
          NÃO baixa — se expirar, o estoque nunca foi tocado */
       pedido.itens.forEach(i=>{ const item=i.itemId&&acharItem(i.itemId);
-        if(item)ajustarEstoque(item,-i.qtd); });
+        if(item){
+          if(typeof item.estoque==="number"&&item.estoque<i.qtd)
+            pedido.semEstoqueLocal=true;
+          ajustarEstoque(item,-i.qtd);
+          detalhesEstoqueLinha(item,i).forEach(({alvo,qtd})=>
+            alvo.estoque=Math.max(0,alvo.estoque-qtd));
+        } });
       pedido.estoqueBaixado=true;
       if(pedido.status==="novo") novosConfirmados++;
     }
@@ -934,7 +1447,8 @@ async function enviarStatusBackend(pedido,buscar=fetch){
    cliente lê a configuração atual ao abrir, sem republicação manual.
    Conflito com outro aparelho: 409, nada é sobrescrito e o dono é avisado.
    Sem servidor/PIN ou offline: fica neste aparelho, marcado como pendente. */
-let _timerSyncConfig=null, _hashConfigSincronizada=null, _sincronizandoConfig=false;
+let _timerSyncConfig=null, _hashConfigSincronizada=null, _sincronizandoConfig=false,
+    _syncConfigReagendar=false, _avisoTamanhoConfig=false, _syncOcupadaAviso=false;
 const hashConfigAtual=()=>checksum(JSON.stringify(estado.config));
 /* linha de base ANTES de qualquer edição: inicializar no primeiro salvar
    marcava a config já editada como "sincronizada" e nada subia */
@@ -943,35 +1457,87 @@ function agendarSyncConfig(){
   if(_hashConfigSincronizada===null) _hashConfigSincronizada=hashConfigAtual();
   if(hashConfigAtual()===_hashConfigSincronizada && !estado.configSujaServidor) return;
   estado.configSujaServidor=true;
+  // D-143: avisa antes de estourar o teto do servidor (muitas fotos)
+  const tamanho=tamanhoConfigBytes();
+  if(tamanho>LIMITE_CONFIG_BYTES*0.8 && !_avisoTamanhoConfig){
+    _avisoTamanhoConfig=true;
+    const fotos=fotosConfig();
+    alert("A configuração está grande: "+(tamanho/1024/1024).toFixed(1)
+      +" MB de "+(LIMITE_CONFIG_BYTES/1024/1024)+" MB do servidor"
+      +(fotos.qtd?" ("+fotos.qtd+" foto(s) embutida(s) somam "
+        +(fotos.bytes/1024/1024).toFixed(1)+" MB)":"")
+      +". Acima do teto o servidor recusa e o cliente fica com a versão "
+      +"anterior — remova fotos pesadas ou use URL https nas fotos.");
+  }
+  if(estado.configConflitoServidor){ atualizarIndicadorConexao(); return; }
   clearTimeout(_timerSyncConfig);
   _timerSyncConfig=setTimeout(async()=>{
     const r=await sincronizarConfigPainel();
     if(!r.ok&&r.motivo!=="ocupado"&&r.motivo!=="conflito")
-      alert("Salvo neste aparelho, mas NÃO enviado ao servidor ("+r.motivo+"). "+
+      alert("Salvo neste aparelho, mas NÃO enviado ao servidor ("+erroAmigavel(r.motivo)+"). "+
         "A página do cliente continua com a versão anterior até sincronizar — "+
         "confira a conexão/PIN; o painel tenta de novo ao salvar ou reconectar.");
   },800);
+}
+function erroAmigavel(motivo){
+  return ({
+    "sem-pin":"sessão sem o PIN do servidor — informe o PIN em Pedidos",
+    "pin-errado":"PIN recusado pelo servidor: o PIN deste aparelho é diferente do PIN do servidor",
+    "offline":"sem conexão com o servidor agora",
+    "sem-backend":"servidor da loja não configurado",
+    "config-invalida":"o servidor devolveu uma configuração inválida",
+    "config-invalida-local":"a configuração deste aparelho tem um erro e não foi enviada",
+    "resposta-vazia":"resposta vazia",
+    "ocupado":"sincronização ocupada, reagendada",
+    "conflito":"a configuração mudou em outro aparelho",
+  })[motivo] || (String(motivo||"").startsWith("erro-")
+    ? "o servidor respondeu com erro ("+String(motivo).slice(5)+"); tente de novo em instantes"
+    : String(motivo||"erro desconhecido"));
 }
 async function sincronizarConfigPainel(buscar=fetch){
   const backend=backendLoja();
   if(!backend) return {ok:false,motivo:"sem-backend"};
   const pin=pinBackend();
   if(!pin) return {ok:false,motivo:"sem-pin"};
-  if(_sincronizandoConfig) return {ok:false,motivo:"ocupado"};
+  if(_sincronizandoConfig){
+    // D-137: edição durante o envio não fica esquecida — reagenda e avisa
+    _syncConfigReagendar=true; _syncOcupadaAviso=true;
+    atualizarIndicadorConexao();
+    return {ok:false,motivo:"ocupado"};
+  }
+  if(estado.configConflitoServidor && estado.configSujaServidor)
+    return {ok:false,motivo:"conflito"}; // espera o dono resolver na barra
   _sincronizandoConfig=true;
   try{
     const base=backend.url.replace(/\/$/,"");
     // primeira conexão ou sem edição pendente: adota a versão do servidor
     if(!estado.configVersaoServidor || !estado.configSujaServidor){
       let resp;
-      try{ resp=await buscar(base+"/config",{headers:{"Accept":"application/json"},
+      const slug=(base.match(/\/lojas\/([^/]+)/)||[])[1];
+      const cabecalhos={"Accept":"application/json"};
+      if(slug&&estado.configVersaoServidor)
+        cabecalhos["If-None-Match"]='"cfg-'+slug+"-"+estado.configVersaoServidor+'"';
+      try{ resp=await buscar(base+"/config",{headers:cabecalhos,
         cache:"no-cache"}); }
       catch{ return {ok:false,motivo:"offline"}; }
+      if(resp.status===304) return {ok:true,versao:estado.configVersaoServidor};
       if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
       const dados=await resp.json().catch(()=>null);
       if(!dados?.config) return {ok:false,motivo:"config-invalida"};
       if(!estado.configSujaServidor && dados.versao!==estado.configVersaoServidor){
+        if(typeof temRascunhoPendente==="function" && temRascunhoPendente()){
+          // D-136: config nova espera o dono terminar o formulário
+          estado.configNovaServidor=dados.versao;
+          atualizarIndicadorConexao();
+          return {ok:true,aguardandoEdicao:true,versao:dados.versao};
+        }
+        // endereço do backend e PIN de demo são locais da implantação:
+        // adotar a config do servidor não pode apontar o painel p/ outro lugar
+        const backendLocal=estado.config.loja?.backend;
+        const demoPinLocal=estado.config.loja?.painelDemoPin;
         estado.config=dados.config;
+        if(backendLocal) estado.config.loja.backend=backendLocal;
+        if(demoPinLocal) estado.config.loja.painelDemoPin=demoPinLocal;
         estado.configVersaoServidor=dados.versao;
         _hashConfigSincronizada=hashConfigAtual();
         try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
@@ -981,6 +1547,9 @@ async function sincronizarConfigPainel(buscar=fetch){
       if(!estado.configVersaoServidor) estado.configVersaoServidor=dados.versao;
       if(!estado.configSujaServidor) return {ok:true,versao:dados.versao};
     }
+    const errosCfg=errosConfigCompleta(estado.config);
+    if(errosCfg.length) return {ok:false,motivo:"config-invalida-local",
+      erro:errosCfg[0]};
     let resp;
     try{ resp=await buscar(base+"/config",{method:"PUT",
       headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
@@ -990,10 +1559,15 @@ async function sincronizarConfigPainel(buscar=fetch){
     if(resp.status===409){
       const dados=await resp.json().catch(()=>null);
       estado.configConflitoServidor=true;
+      // D-135: a edição local fica guardada e NÃO é descartada ao recarregar
+      estado.configConflitoLocal=JSON.parse(JSON.stringify(estado.config));
+      estado.configConflitoVersaoServidor=dados?.versao_atual||null;
       try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
+      atualizarIndicadorConexao();
       alert("A configuração foi alterada em outro aparelho (versão "+
-        (dados?.versao_atual||"?")+" no servidor). Nada foi sobrescrito: "+
-        "recarregue o painel para ver a versão atual antes de salvar de novo.");
+        (dados?.versao_atual||"?")+" no servidor). Nada foi sobrescrito e a "+
+        "sua edição ficou guardada neste aparelho: resolva na barra vermelha "+
+        "no topo do painel (baixar a sua, usar a do servidor ou salvar a sua por cima).");
       return {ok:false,motivo:"conflito",versaoAtual:dados?.versao_atual};
     }
     if(resp.status===401) return {ok:false,motivo:"pin-errado"};
@@ -1002,12 +1576,62 @@ async function sincronizarConfigPainel(buscar=fetch){
     estado.configVersaoServidor=dados?.versao||estado.configVersaoServidor+1;
     estado.configSujaServidor=false;
     estado.configConflitoServidor=false;
+    delete estado.configConflitoLocal;
+    delete estado.configNovaServidor;
+    _syncOcupadaAviso=false;
     _hashConfigSincronizada=hashConfigAtual();
     try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
     atualizarIndicadorConexao();
     return {ok:true,versao:estado.configVersaoServidor};
-  } finally { _sincronizandoConfig=false; }
+  } finally {
+    _sincronizandoConfig=false;
+    if(_syncConfigReagendar){
+      _syncConfigReagendar=false;
+      if(estado.configSujaServidor && !estado.configConflitoServidor)
+        setTimeout(()=>sincronizarConfigPainel(),800);
+    }
+  }
 }
+/* resolução do conflito 409 pelo dono (D-135/D-145): nada some em silêncio */
+async function resolverConflitoConfig(acao){
+  const backend=backendLoja();
+  if(acao==="baixar"){
+    baixar("minha-edicao-config.json",
+      JSON.stringify(estado.configConflitoLocal||estado.config,null,2));
+    return;
+  }
+  if(!backend) return alert("Servidor não configurado: conflito só se resolve com o servidor no ar.");
+  if(acao==="servidor"){
+    if(!confirm("Usar a versão do servidor e descartar a edição guardada deste aparelho?"))
+      return;
+    estado.configSujaServidor=false;
+    estado.configConflitoServidor=false;
+    delete estado.configConflitoLocal;
+    _hashConfigSincronizada=hashConfigAtual(); // não reenviar a edição descartada
+    salvar();
+    const r=await sincronizarConfigPainel();
+    alert(r.ok?"Versão do servidor adotada ✓":"Não consegui buscar a versão do servidor agora ("+erroAmigavel(r.motivo)+").");
+    atualizarIndicadorConexao();
+    return;
+  }
+  if(acao==="sobrescrever"){
+    if(!confirm("Salvar a sua edição por cima da versão do outro aparelho? A versão dele é substituída."))
+      return;
+    if(estado.configConflitoVersaoServidor)
+      estado.configVersaoServidor=estado.configConflitoVersaoServidor;
+    estado.configConflitoServidor=false;
+    estado.configSujaServidor=true;
+    salvar();
+    const r=await sincronizarConfigPainel();
+    alert(r.ok?"Sua edição salva no servidor ✓"
+      :"Não consegui salvar agora ("+erroAmigavel(r.motivo)+"). Ela continua guardada aqui.");
+    atualizarIndicadorConexao();
+  }
+}
+[["#btnConflitoBaixar","baixar"],["#btnConflitoServidor","servidor"],
+ ["#btnConflitoSobrescrever","sobrescrever"]].forEach(([sel,acao])=>{
+  const b=$(sel); if(b) b.onclick=()=>resolverConflitoConfig(acao);
+});
 /* ---------- polling confiável: 15–30s adaptativo com jitter ----------
    Pedido novo/mudança acelera para 15s; silêncio relaxa até 30s; erro
    fica em 30s. Aba oculta pausa TOTAL (nem timer roda); ao voltar,
@@ -1038,7 +1662,10 @@ async function executarSyncPedidos(completa){
   try{
     const r=await buscarPedidosBackend(fetch,
       {completa: completa || Date.now()-_ultimaSyncCompleta>=SYNC_COMPLETA_MS});
-    if(estado.configSujaServidor) sincronizarConfigPainel();
+    // D-136: outro aparelho salvou e aqui não há edição pendente: adota no
+    // polling (com ETag, sem mudança custa um 304); com rascunho, espera
+    if(backendLoja()&&pinBackend()&&!estado.configConflitoServidor)
+      sincronizarConfigPainel();
     _intervaloPolling=!r.ok ? POLLING_MAX_MS
       : (r.novos||r.mudancas) ? POLLING_MIN_MS
       : Math.min(POLLING_MAX_MS,_intervaloPolling+5000);
@@ -1070,6 +1697,7 @@ setInterval(()=>{ if(!desbloqueado||document.hidden)return;
   const expirados=expirarPedidosAguardando();
   atualizarIndicadorConexao();
   if(expirados&&abaAtual==="pedidos"&&!digitandoNoPainel()) renderPedidos();
+  if(abaAtual==="gps"&&gpsLigado()&&!digitandoNoPainel()) renderGPS();
 },5000);
 /* tempo esperando do kanban anda sozinho, sem re-renderizar (não perde
    o que o dono está digitando no registro manual/busca) */
@@ -1085,11 +1713,40 @@ function textoComanda(p){
   const linhas=[cfg().loja.nome.toUpperCase(),"COMANDA DO PEDIDO #"+p.id,
     new Date(p.criadoEm).toLocaleString("pt-BR"),"Cliente: "+(p.nome||"—")];
   if (p.telefone) linhas.push("Telefone: "+p.telefone);
+  const entrega=p.entrega||{};
+  if (entrega.tipo==="retirada") linhas.push("Entrega: RETIRADA no local");
+  else if (entrega.endereco||entrega.bairro||entrega.tipo)
+    linhas.push("Entrega: "+[entrega.label||entrega.tipo,entrega.endereco,
+      entrega.bairro?"Bairro: "+entrega.bairro:""].filter(Boolean).join(" · "));
+  if (p.endereco) linhas.push("Endereço: "+p.endereco);
   linhas.push("-".repeat(32));
-  p.itens.forEach(i=>linhas.push(i.qtd+"x "+i.nome+"  "+moeda(i.preco*i.qtd)));
-  linhas.push("-".repeat(32),"Pagamento: "+p.pagamento,
-    "TOTAL: "+moeda(p.total),"Status: "+(STATUS[p.status]||p.status));
+  p.itens.forEach(i=>{
+    linhas.push(i.qtd+"x "+i.nome+(i.variacao?" — "+i.variacao:"")
+      +"  "+moeda(i.preco*i.qtd));
+    (i.grupos||[]).forEach(g=>(g.opcoes||[]).forEach(o=>
+      linhas.push("   "+g.nome+": "+((o.qtd||1)>1?o.qtd+"x ":"")+o.nome)));
+    (i.adicionais||[]).forEach(a=>linhas.push("   + "+a));
+    if (i.obs) linhas.push("   OBS: "+i.obs);
+  });
+  if (p.observacao) linhas.push("Observação do pedido: "+p.observacao);
+  linhas.push("-".repeat(32));
+  if (p.subtotal!=null) linhas.push("Subtotal: "+moeda(p.subtotal));
+  if (Number(p.desconto)>0) linhas.push("Desconto: -"+moeda(p.desconto));
+  if (p.taxa!=null) linhas.push("Taxa de entrega: "+moeda(p.taxa));
+  linhas.push("Pagamento: "+p.pagamento);
+  const troco=p.troco
+    || (String(p.mensagem||"").match(/Troco para[^\n]*/i)||[])[0]
+    || (String(p.mensagem||"").match(/Sem troco[^\n]*/i)||[])[0];
+  if (troco) linhas.push(String(troco).trim());
+  linhas.push("TOTAL: "+moeda(p.total),"Status: "+(STATUS[p.status]||p.status));
   return linhas.join("\n");
+}
+function textoPedidosCSV(lista){
+  const linhas=[["id","data","cliente","telefone","itens","pagamento","status","total"]];
+  (lista||estado.pedidos).forEach(p=>linhas.push([p.id,p.criadoEm,p.nome||"",p.telefone||"",
+    p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,
+    Number(p.total||0).toFixed(2)]));
+  return linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
 }
 function imprimirComanda(p){
   const area=$("#comandaPrint");
@@ -1097,10 +1754,7 @@ function imprimirComanda(p){
   window.print();
 }
 function exportarPedidosCSV(lista){
-  const linhas=[["id","data","cliente","telefone","itens","pagamento","status","total"]];
-  (lista||estado.pedidos).forEach(p=>linhas.push([p.id,p.criadoEm,p.nome||"",p.telefone||"",
-    p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,p.total.toFixed(2)]));
-  baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
+  baixar("pedidos.csv", textoPedidosCSV(lista), "text/csv");
 }
 function atualizarIndicadorConexao(){
   const cont=contadoresPedidos();
@@ -1112,8 +1766,14 @@ function atualizarIndicadorConexao(){
   let texto, classe="", perdido=false;
   if(!backend) texto="○ sem servidor\npedidos pelo WhatsApp/registro manual";
   else if(estado.configConflitoServidor)
-    texto="⚠ conflito de configuração — recarregue\núltima sincronização: "+horaUltima;
-  else if(!pin) texto="◐ servidor: informe o PIN em Pedidos";
+    texto="⚠ conflito de configuração — resolva na barra no topo\núltima sincronização: "+horaUltima;
+  else if(!pin) texto="◐ sessão sem o PIN do servidor (nova aba/janela): "
+    +"informe o PIN em Pedidos p/ sincronizar";
+  else if(_conexao.estado==="perdido"&&_conexao.motivo==="pin-errado"){
+    perdido=true; classe="perdido";
+    texto="🔴 PIN recusado pelo servidor: o PIN deste aparelho é diferente "
+      +"do PIN do servidor — confira em Pedidos ou peça à GC Solutions";
+  }
   else if(estado.backendAuto===false)
     texto="⏸ busca automática desligada\núltima sincronização: "+horaUltima;
   else if(_conexao.estado==="perdido"||vencida){
@@ -1124,7 +1784,35 @@ function atualizarIndicadorConexao(){
   else{
     classe="ok";
     texto="🟢 conectado ao servidor\núltima sincronização: "+horaUltima;
-    if(estado.configSujaServidor) texto+="\n◐ configuração pendente de enviar";
+  }
+  if(backend&&estado.configSujaServidor&&!estado.configConflitoServidor)
+    texto+="\n◐ configuração pendente de enviar"
+      +(_syncOcupadaAviso?" (sincronização ocupada, reagendada)":"");
+  if(backend&&estado.configNovaServidor)
+    texto+="\n◐ há configuração nova de outro aparelho; entra quando você salvar/fechar o formulário";
+  const barraPin=$("#avisoSessaoPin");
+  if(barraPin){
+    const semPin=!!(backend&&desbloqueado&&!pin);
+    const pinErrado=!!(backend&&desbloqueado&&pin
+      &&_conexao.estado==="perdido"&&_conexao.motivo==="pin-errado");
+    barraPin.hidden=!(semPin||pinErrado);
+    if(semPin||pinErrado){
+      const t=$("#avisoSessaoPinTexto");
+      if(t) t.textContent=semPin
+        ? "⚠️ Você entrou sem digitar o PIN (sessão anterior), mas esta aba não tem o PIN do servidor — por isso pedidos e edições não sincronizam. Informe o PIN do servidor para voltar a sincronizar."
+        : "⚠️ O servidor recusou o PIN: o PIN deste aparelho é diferente do PIN do servidor. Informe o PIN do servidor (o combinado na implantação) ou peça à GC Solutions para alinhar os dois.";
+    }
+  }
+  const barraConflito=$("#barraConflito");
+  if(barraConflito){
+    barraConflito.hidden=!estado.configConflitoServidor;
+    if(estado.configConflitoServidor){
+      const t=$("#barraConflitoTexto");
+      if(t) t.textContent="⚠️ Conflito de configuração: outro aparelho salvou "
+        +"antes (versão "+(estado.configConflitoVersaoServidor||"?")
+        +" no servidor). Sua edição está guardada neste aparelho e não some "
+        +"ao recarregar. Escolha o que fazer:";
+    }
   }
   texto+="\n⏳ "+cont.aguardando+" aguardando WhatsApp · 🧾 "
     +cont.emAndamento+" em andamento";
@@ -1198,6 +1886,8 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       <br>${new Date(p.criadoEm).toLocaleString("pt-BR")} · ${esc(p.pagamento)}</span>
       <br><strong>${moeda(p.total)}</strong>
       ${aguardando?`<div class="aviso-aguardando">⚠️ Não prepare ainda: só prepare depois que a mensagem chegar no WhatsApp e você confirmar aqui. Sem confirmação em 30 min, este pedido expira.</div>`:""}
+      ${p.statusPendenteServidor?`<div class="aviso-aguardando">⏳ Status mudou aqui, mas ainda não chegou ao servidor — o painel reenvia ao sincronizar; outro aparelho pode mostrar o status antigo até lá.</div>`:""}
+      ${p.semEstoqueLocal?`<div class="aviso-aguardando">⚠️ Confirmado pelo servidor, mas o estoque deste aparelho não cobria o pedido — confira/reponha o estoque.</div>`:""}
       <div class="acoes">
         ${aguardando?`<button class="btn btn-confirmar" data-mover="${p.id}|1">✓ Confirmar — chegou no WhatsApp</button>`:""}
         ${ORDEM_STATUS.indexOf(p.status)>0?`<button class="btn suave" data-mover="${p.id}|-1">◀ Voltar</button>`:""}
@@ -1216,9 +1906,13 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
         no WhatsApp e você confirmar no quadro. Informe o PIN do
         servidor uma vez por sessão — ele fica só nesta aba, nunca no backup/exportação.</p>
         <div class="linha-form" style="margin:.6rem 0">
-          <div class="campo"><label>PIN do servidor</label>
+          ${pinBackend()&&!window._mostrarPinServidor
+            ? `<span class="muted">PIN do servidor já informado nesta sessão ✓
+               <button class="btn suave" id="btnTrocarPinServidor">Informar outro PIN</button></span>
+               <input id="backendPin" type="password" hidden value="">`
+            : `<div class="campo"><label>PIN do servidor</label>
             <input id="backendPin" type="password" inputmode="numeric" autocomplete="off"
-              placeholder="${pinBackend()?"PIN já informado nesta sessão":"PIN do dono no servidor"}"></div>
+              placeholder="PIN do dono no servidor (o mesmo do painel)"></div>`}
           <button class="btn" id="backendBuscar">Buscar pedidos agora</button>
           <label><input type="checkbox" id="backendAuto" ${estado.backendAuto!==false?"checked":""}>
             Buscar sozinho (15–30s, pausa com aba oculta)</label>
@@ -1229,7 +1923,10 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
         pedido chega pelo WhatsApp e o dono registra aqui. Com o backend no ar e o endereço dele
         na configuração da loja, o pedido da página cai neste quadro sozinho, com alerta sonoro.</p>`}
       <p class="muted">Registro manual continua valendo para pedido de balcão/telefone.
-      Ao registrar, o estoque baixa e o alerta sonoro toca (se ligado).</p>
+      Ao registrar, o estoque baixa e o alerta sonoro toca (se ligado).
+      <strong>Pedido manual fica neste aparelho</strong> (não sobe ao servidor):
+      outro aparelho do dono não vê este registro.</p>
+      ${estado.somPedidos&&!_somAtivado?`<p class="muted">🔔 O som está ligado, mas o navegador exige um toque a cada abertura do painel: toque em “Ativar som dos pedidos” para ouvir o bip de teste.</p>`:""}
       <div class="linha-form" style="margin-top:.7rem">
         <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
         <div class="campo"><label>Telefone (p/ clientes)</label><input id="pTelefone" placeholder="(11) 99999-9999"></div>
@@ -1269,7 +1966,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
         <button class="btn suave" id="expPedidosJson">Exportar JSON</button>
       </div>
       <p class="muted" style="margin-top:.6rem">${historico.length} pedido(s) neste filtro — a exportação leva só os filtrados. O quadro acima não é afetado por período/status.</p>
-      ${historico.length?`<table style="margin-top:.8rem"><tr><th>#</th><th>Cliente / itens</th><th>Pagamento</th><th>Total</th><th>Status</th></tr>
+      ${historico.length?`<table class="tabela-cards" style="margin-top:.8rem"><tr><th>#</th><th>Cliente / itens</th><th>Pagamento</th><th>Total</th><th>Status</th></tr>
       ${[...historico].reverse().map(p=>`<tr><td>${p.id}</td>
         <td><strong>${esc(p.nome||"—")}</strong><br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}<br>${new Date(p.criadoEm).toLocaleString("pt-BR")}</span></td>
         <td>${esc(p.pagamento)}</td><td><strong>${moeda(p.total)}</strong></td>
@@ -1277,6 +1974,10 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       : '<p class="muted" style="margin-top:.8rem">Nenhum pedido encontrado.</p>'}
     </div>`;
   atualizarIndicadorConexao();
+  const btnTrocarPinSrv=$("#btnTrocarPinServidor");
+  if(btnTrocarPinSrv)btnTrocarPinSrv.onclick=()=>{
+    window._mostrarPinServidor=true; renderPedidos();
+    const campo=$("#backendPin"); if(campo)campo.focus(); };
   const btnBuscarBackend=$("#backendBuscar");
   if(btnBuscarBackend)btnBuscarBackend.onclick=async()=>{
     const pin=$("#backendPin").value.trim();
@@ -1320,6 +2021,9 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
     const [id,d]=b.dataset.mover.split("|").map(Number);
     const p=estado.pedidos.find(x=>x.id===id);
     const alvo=ORDEM_STATUS[Math.min(ORDEM_STATUS.length-1,Math.max(0,ORDEM_STATUS.indexOf(p.status)+d))];
+    if(p.status==="concluido"&&d<0&&!confirm(
+      "Voltar este pedido de Concluído para “"+STATUS[alvo]+"”? Ele sai dos recebidos de hoje."))
+      return;
     aplicarStatus(id,alvo); });
   document.querySelectorAll("[data-cancelar]").forEach(b=>b.onclick=()=>{
     const p=estado.pedidos.find(x=>x.id===+b.dataset.cancelar);
@@ -1344,6 +2048,11 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
         "não vou registrar total R$ 0.");
     const nome = $("#pNome").value.trim(), pagamento = $("#pPag").value;
     const telefone = $("#pTelefone").value.trim();
+    if (nome.length<2)
+      return alert("Informe o nome do cliente para registrar o pedido manual.");
+    const erroTel=erroTelefonePainel(telefone);
+    if (erroTel)
+      return alert("Confira o telefone: "+erroTel+". Sem telefone válido o cliente não entra na base nem dá para chamar no WhatsApp.");
     if (item.controleEstoque!==false && typeof item.estoque === "number" && qtd > item.estoque)
       return alert(`Estoque insuficiente de ${item.nome}: há ${item.estoque} un. e o pedido pede ${qtd}. Confira antes de registrar para não vender o que não tem.`);
     const agora = Date.now();
@@ -1361,6 +2070,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
     if (baixa?.zerou) alert(`Estoque de “${item.nome}” zerou com este pedido — ele aparece esgotado.`);
     else if (baixa?.cruzouBaixo) alert(`Estoque baixo: “${item.nome}” ficou com ${baixa.depois} un. (limite ${limiteEstoqueBaixo(item)}).`);
   };
+  restaurarRascunhoNaTela();
 }
 
 function renderEstoque(aviso=""){
@@ -1373,29 +2083,72 @@ function renderEstoque(aviso=""){
     ${aviso?`<div class="alerta-estoque" role="alert">⚠️ ${esc(aviso)}</div>`:""}
     ${baixos.length?`<div class="alerta-estoque">⚠️ Estoque baixo/zerado: ${baixos.map(i=>
       esc(i.nome)+" ("+i.estoque+" un.)").join(", ")}. Hora de repor.</div>`:""}
+    ${!itensTodos().length?`<p class="muted"><strong>Nenhum item cadastrado ainda.</strong>
+      Cadastre o primeiro item em Cardápio (crie uma categoria e depois o item)
+      para controlar o estoque aqui.</p>`:""}
     <table class="tabela-cards"><tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
     ${itensTodos().map(i=>`<tr>
       <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong></td><td>${esc(i.categoria)}</td>
       <td>${moeda(i.preco ?? i.variacoes[0].preco)}</td>
       <td>${estoqueControlado(i)
-        ? `<span class="qtd"><button data-est-menos="${esc(i.id)}" aria-label="Diminuir estoque de ${esc(i.nome)}">−</button><strong>${i.estoque}</strong><button data-est-mais="${esc(i.id)}" aria-label="Aumentar estoque de ${esc(i.nome)}">+</button></span>
+        ? `<span class="qtd"><button data-est-menos="${esc(i.id)}" aria-label="Diminuir estoque de ${esc(i.nome)}">−</button><input data-est-qtd="${esc(i.id)}" type="number" min="0" value="${i.estoque}" style="width:76px;min-height:40px" aria-label="Quantidade em estoque de ${esc(i.nome)}"><button data-est-mais="${esc(i.id)}" aria-label="Aumentar estoque de ${esc(i.nome)}">+</button></span>
            <button class="btn suave" data-est-desligar="${esc(i.id)}">Sem controle</button>`
         : `<span class="tag ok">sem controle</span>
+           <input data-est-qtd-nova="${esc(i.id)}" type="number" min="0" placeholder="qtd." style="width:76px;min-height:40px" aria-label="Quantidade inicial de ${esc(i.nome)}">
            <button class="btn suave" data-est-controlar="${esc(i.id)}">Controlar</button>`}</td>
       <td>${!estoqueControlado(i)?'<span class="muted">vende sem limite</span>'
            : i.estoque===0?'<span class="tag zero">esgotado</span>'
            : estoqueBaixo(i)?`<span class="tag baixo">estoque baixo (limite ${limiteEstoqueBaixo(i)})</span>`
            : '<span class="tag ok">ok</span>'}</td></tr>`).join("")}
-    </table></div>`;
+    </table>
+    ${opcoesComEstoque().length?`<h3 style="margin:1.1rem 0 .4rem">Opções com estoque próprio</h3>
+    <p class="muted">Variação, adicional e opção de grupo com quantidade: baixa sozinha ao vender e zerada some da escolha do cliente.</p>
+    <table class="tabela-cards"><tr><th>Opção</th><th>Item / grupo</th><th>Estoque</th><th>Situação</th></tr>
+    ${opcoesComEstoque().map(x=>`<tr>
+      <td><strong>${esc(x.opcao.nome)}</strong></td>
+      <td>${esc(x.item.nome)} · ${esc(x.grupo)}</td>
+      <td><span class="qtd"><button data-est-op-menos="${esc(x.caminho)}" aria-label="Diminuir estoque de ${esc(x.opcao.nome)}">−</button><input data-est-op-qtd="${esc(x.caminho)}" type="number" min="0" value="${x.opcao.estoque}" style="width:76px;min-height:40px" aria-label="Quantidade de ${esc(x.opcao.nome)}"><button data-est-op-mais="${esc(x.caminho)}" aria-label="Aumentar estoque de ${esc(x.opcao.nome)}">+</button></span></td>
+      <td>${x.opcao.estoque===0?'<span class="tag zero">esgotada</span>'
+        :x.opcao.estoque<=5?'<span class="tag baixo">estoque baixo</span>'
+        :'<span class="tag ok">ok</span>'}</td></tr>`).join("")}
+    </table>`:""}
+    </div>`;
   const ajustar=(id,delta)=>{ const i=acharItem(id); const r=ajustarEstoque(i,delta);
     if(!r)return; salvar();
     renderEstoque(r.zerou?`“${i.nome}” zerou e aparece esgotado no cardápio.`
       : r.cruzouBaixo?`“${i.nome}” entrou em estoque baixo: ${r.depois} un. (limite ${limiteEstoqueBaixo(i)}).`:""); };
   document.querySelectorAll("[data-est-menos]").forEach(b=>b.onclick=()=>ajustar(b.dataset.estMenos,-1));
   document.querySelectorAll("[data-est-mais]").forEach(b=>b.onclick=()=>ajustar(b.dataset.estMais,1));
+  document.querySelectorAll("[data-est-qtd]").forEach(campo=>campo.onchange=()=>{
+    const i=acharItem(campo.dataset.estQtd);
+    const q=Math.floor(Number(campo.value));
+    if(!Number.isFinite(q)||q<0||campo.value===""){
+      alert("Informe uma quantidade válida, zero ou mais."); renderEstoque(); return; }
+    i.estoque=q; salvar();
+    renderEstoque(q===0?`“${i.nome}” zerou e aparece esgotado no cardápio.`
+      :estoqueBaixo(i)?`“${i.nome}” está em estoque baixo: ${q} un.`:""); });
+  const ajustarOpcao=(caminho,deltaOuValor,definir)=>{
+    const x=opcoesComEstoque().find(o=>o.caminho===caminho);
+    if(!x)return;
+    x.opcao.estoque=definir?deltaOuValor:Math.max(0,x.opcao.estoque+deltaOuValor);
+    salvar();
+    renderEstoque(x.opcao.estoque===0
+      ?`Opção “${x.opcao.nome}” zerou e some da escolha do cliente.`
+      :x.opcao.estoque<=5?`Opção “${x.opcao.nome}” em estoque baixo: ${x.opcao.estoque} un.`:""); };
+  document.querySelectorAll("[data-est-op-menos]").forEach(b=>
+    b.onclick=()=>ajustarOpcao(b.dataset.estOpMenos,-1,false));
+  document.querySelectorAll("[data-est-op-mais]").forEach(b=>
+    b.onclick=()=>ajustarOpcao(b.dataset.estOpMais,1,false));
+  document.querySelectorAll("[data-est-op-qtd]").forEach(campo=>campo.onchange=()=>{
+    const q=Math.floor(Number(campo.value));
+    if(!Number.isFinite(q)||q<0||campo.value===""){
+      alert("Informe uma quantidade válida, zero ou mais."); renderEstoque(); return; }
+    ajustarOpcao(campo.dataset.estOpQtd,q,true); });
   document.querySelectorAll("[data-est-controlar]").forEach(b=>b.onclick=()=>{
     const i=acharItem(b.dataset.estControlar);
-    const q=prompt(`Quantas unidades de “${i.nome}” há em estoque agora?`,"10");
+    const campo=document.querySelector(`[data-est-qtd-nova="${i.id}"]`);
+    let q=campo&&campo.value!==""?campo.value
+      :prompt(`Quantas unidades de “${i.nome}” há em estoque agora?`,"10");
     if(q===null)return;
     if(!ligarControleEstoque(i,q))return alert("Informe uma quantidade válida, zero ou mais.");
     salvar(); renderEstoque(estoqueBaixo(i)?`“${i.nome}” já começa em estoque baixo: ${i.estoque} un.`:""); });
@@ -1449,8 +2202,11 @@ function construirPromocao(d){
     label:String(d.nome||"").trim()};
   if (tipo!=="frete_gratis"){
     if (d.alvoTipo==="item"){ if(!d.itemId)return{erro:"Escolha o item da promoção."};
+      if(!acharItem(d.itemId))return{erro:"Esse item não existe mais no cardápio (talvez foi excluído). Escolha outro."};
       promo.itemId=d.itemId; }
     else { if(!d.categoriaId)return{erro:"Escolha a categoria da promoção."};
+      if(!(cfg().categorias||[]).some(c=>c.id===d.categoriaId))
+        return{erro:"Essa categoria não existe mais no cardápio (talvez foi excluída). Escolha outra."};
       promo.categoriaId=d.categoriaId; }
   }
   if (tipo==="frete_gratis"){
@@ -1507,13 +2263,16 @@ function renderPromocoes(){
     <div class="bloco"><h2>Promoções automáticas</h2>
       <p class="muted" style="margin-bottom:.8rem">Desconto em categoria/item, happy hour,
       leve 2 pague 1 e frete grátis acima de um valor. Promoções não empilham no mesmo
-      item: vale a maior. O estado (ativa/agendada/encerrada) vem da vigência.</p>
-      ${promos.length?`<table><tr><th>Promoção</th><th>Desconto</th><th>Quando</th><th></th></tr>
+      item: vale a maior. O estado (ativa/agendada/encerrada) vem da vigência.
+      Frete grátis olha o valor depois do desconto de promoção/cupom: cupom grande
+      pode derrubar o pedido abaixo do mínimo do frete.</p>
+      ${promos.length?`<table class="tabela-cards"><tr><th>Promoção</th><th>Desconto</th><th>Quando</th><th></th></tr>
       ${promos.map((p,i)=>`<tr><td><strong>${esc(p.label||p.tipo)}</strong> ${tagEstado(p)}
         <br><span class="muted">${esc(alvoPromoTexto(p))}</span></td>
         <td>${esc(descontoPromoTexto(p))}</td>
         <td>${esc(quandoPromoTexto(p))}</td>
-        <td><button class="btn suave" data-promo="${i}">${p.ativo===false?"Ligar":"Desligar"}</button></td></tr>`).join("")}</table>`
+        <td><button class="btn suave" data-promo="${i}">${p.ativo===false?"Ligar":"Desligar"}</button>
+        <button class="btn suave" data-promo-excluir="${i}">Excluir</button></td></tr>`).join("")}</table>`
       :'<p class="muted">Nenhuma promoção cadastrada.</p>'}
       <div class="linha-form" style="margin-top:1rem">
         <div class="campo"><label>Nome (opcional)</label><input id="prNome" placeholder="Ex.: Terça do burger"></div>
@@ -1546,7 +2305,7 @@ function renderPromocoes(){
       </div>
       <p class="erro-form" id="prErro"></p></div>
     <div class="bloco"><h2>Cupons de desconto</h2>
-      ${cupons.length?`<table><tr><th>Código</th><th>Desconto</th><th></th></tr>
+      ${cupons.length?`<table class="tabela-cards"><tr><th>Código</th><th>Desconto</th><th></th></tr>
       ${cupons.map((c,i)=>`<tr><td><strong>${esc(c.codigo)}</strong> ${tagEstado(c)}</td>
         <td>${c.tipo==="percentual"?c.valor+"%":moeda(c.valor)}${
           c.pedidoMinimo?`<br><span class="muted">a partir de ${moeda(c.pedidoMinimo)}</span>`:""}${
@@ -1597,6 +2356,12 @@ function renderPromocoes(){
   };
   document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=()=>{
     const p=promos[+b.dataset.promo]; p.ativo = p.ativo===false; salvar(); renderPromocoes(); });
+  document.querySelectorAll("[data-promo-excluir]").forEach(b=>b.onclick=()=>{
+    const p=promos[+b.dataset.promoExcluir];
+    if(!confirm("Excluir a promoção \""+(p.label||p.tipo)+"\"? Dá para desfazer logo depois."))return;
+    const antes=snapshotCatalogo();
+    promos.splice(+b.dataset.promoExcluir,1); salvar(); renderPromocoes();
+    oferecerDesfazerCatalogo("Promoção excluída",antes); });
   $("#prAdd").onclick=()=>{
     const r=construirPromocao({nome:$("#prNome").value, tipo:$("#prTipo").value,
       alvoTipo:$("#prAlvoTipo").value, categoriaId:$("#prCat").value,
@@ -1608,13 +2373,18 @@ function renderPromocoes(){
     if (r.erro){ $("#prErro").textContent=r.erro; return; }
     promos.push(r.promo); salvar(); renderPromocoes(); };
   document.querySelectorAll("[data-cupom]").forEach(b=>b.onclick=()=>{
-    cupons.splice(+b.dataset.cupom,1); salvar(); renderPromocoes(); });
+    const cupom=cupons[+b.dataset.cupom];
+    if(!confirm("Remover o cupom "+cupom.codigo+"? Quem tiver o código não consegue mais usar. Dá para desfazer logo depois."))return;
+    const antes=snapshotCatalogo();
+    cupons.splice(+b.dataset.cupom,1); salvar(); renderPromocoes();
+    oferecerDesfazerCatalogo("Cupom "+cupom.codigo+" removido",antes); });
   $("#cpAdd").onclick=()=>{
     const r=construirCupom({codigo:$("#cpCodigo").value, tipo:$("#cpTipo").value,
       valor:$("#cpValor").value, pedidoMinimo:$("#cpMinimo").value,
       vigenciaInicio:$("#cpVigInicio").value, validade:$("#cpValidade").value}, cupons);
     if (r.erro){ $("#cpErro").textContent=r.erro; return; }
     cupons.push(r.cupom); salvar(); renderPromocoes(); };
+  restaurarRascunhoNaTela();
 }
 
 /* ================= editor de cardápio e configurações =================
@@ -1628,12 +2398,37 @@ const parsePrecoBR = v => { const n=parseFloat(String(v??"").replace(/\./g,"").r
   return Number.isFinite(n)?Math.round(n*100)/100:NaN; };
 const linhasOpcoes = texto => String(texto||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
   const partes=l.split("|").map(x=>x.trim());
-  const opcao={nome:partes[0]||"",preco:partes.length>1?parsePrecoBR(partes[1]):0};
+  // preço vazio NÃO vira R$ 0 calado: NaN reprova na validação (D-69);
+  // preço zero de verdade se escreve "0"
+  const opcao={nome:partes[0]||"",
+    preco:partes.length>1&&partes[1]!==""?parsePrecoBR(partes[1]):NaN};
   if (partes[2]) opcao.descricao=partes[2];
-  if (partes[3]) opcao.estoque=Math.max(0,Math.floor(Number(partes[3])||0));
+  if (partes[3]) opcao.estoque=/^\d+$/.test(partes[3])
+    ? Math.floor(Number(partes[3])) : NaN;
   if (/^(sim|pausada|pausado)$/i.test(partes[4]||"")) opcao.ativo=false;
   if (partes[5]) opcao.foto=partes[5];
   return opcao; });
+function errosLinhasOpcoes(texto, rotulo){
+  const erros=[];
+  String(texto||"").split("\n").map(l=>l.trim()).filter(Boolean).forEach(linha=>{
+    const partes=linha.split("|").map(x=>x.trim());
+    const nome=partes[0]||"";
+    if(!nome){ erros.push(rotulo+" sem nome na linha \""+linha+"\""); return; }
+    if(partes.length<2||partes[1]==="")
+      erros.push(rotulo+" \""+nome+"\": informe o preço depois do | (ex.: "
+        +nome+" | 10,00) — preço vazio não vira R$ 0");
+    else if(!(Number.isFinite(parsePrecoBR(partes[1]))&&parsePrecoBR(partes[1])>=0))
+      erros.push(rotulo+" \""+nome+"\": preço inválido \""+partes[1]+"\"");
+    if(partes[3]&&!/^\d+$/.test(partes[3]))
+      erros.push(rotulo+" \""+nome+"\": estoque inválido \""+partes[3]
+        +"\" (use só o número de unidades)");
+    if(partes[4]&&!/^(sim|pausada|pausado|não|nao)$/i.test(partes[4]))
+      erros.push(rotulo+" \""+nome+"\": no campo pausada use \"pausada\" ou deixe vazio");
+    if(partes[5]&&!/^https:\/\//.test(partes[5]))
+      erros.push(rotulo+" \""+nome+"\": foto deve ser URL https");
+  });
+  return erros;
+}
 const textoOpcoes = lista => (lista||[]).map(o=>{
   const partes=[o.nome,String(o.preco??0).replace(".",",")];
   if (o.descricao||o.estoque!=null||o.ativo===false||o.foto)
@@ -1642,6 +2437,8 @@ const textoOpcoes = lista => (lista||[]).map(o=>{
 function validarItemEditado(item){
   const erros=[];
   if (!String(item.nome||"").trim()) erros.push("o item precisa de nome");
+  if (String(item.nome||"").length>120) erros.push("nome do item muito longo (máx. 120 caracteres)");
+  if (String(item.descricao||"").length>1000) erros.push("descrição muito longa (máx. 1000 caracteres)");
   if (!(item.variacoes||[]).length && !(Number.isFinite(item.preco)&&item.preco>=0))
     erros.push("preço inválido");
   if (item.foto && !fotoValida(item.foto)) erros.push("foto deve ser enviada pelo botão Adicionar foto ou ser URL https (imagem leve, até ~260 KB)");
@@ -1663,7 +2460,10 @@ function validarItemEditado(item){
   for (const [lista,rotulo] of [[item.variacoes,"variação"],[item.adicionais,"adicional"]])
     for (const op of lista||[]){
       if (!String(op.nome||"").trim()) erros.push(rotulo+" sem nome");
-      if (!(Number.isFinite(op.preco)&&op.preco>=0)) erros.push(rotulo+" “"+op.nome+"” com preço inválido");
+      if (!(Number.isFinite(op.preco)&&op.preco>=0))
+        erros.push(rotulo+" “"+op.nome+"” sem preço válido (preço vazio não vira R$ 0)");
+      if (op.estoque!=null && !(Number.isFinite(op.estoque)&&op.estoque>=0))
+        erros.push(rotulo+" “"+op.nome+"” com estoque inválido");
     }
   for (const g of item.grupos||[]){
     if (!String(g.nome||"").trim()) erros.push("grupo sem nome");
@@ -1696,7 +2496,18 @@ function moverNaLista(lista, indice, direcao){
   [lista[indice],lista[alvo]]=[lista[alvo],lista[indice]]; return true;
 }
 function previaCardapioHTML(){
-  return cfg().categorias.filter(c=>c.ativo!==false).map(c=>`
+  const promos=(cfg().promocoes||[]).filter(p=>p.ativo!==false
+    && estadoVigencia(p).estado==="ativa");
+  const cupons=(cfg().cupons||[]).filter(c=>estadoVigencia(c).estado==="ativa");
+  const cabecalho=`<div class="bloco" style="margin:.6rem 0">
+    <strong>Horário:</strong> ${esc(estadoHorarioAgora().texto)}<br>
+    <strong>Promoções ativas:</strong> ${promos.length
+      ? promos.map(p=>esc(p.label||p.tipo)+" ("+esc(descontoPromoTexto(p))
+          +" · "+esc(alvoPromoTexto(p))+")").join("; ")
+      : "nenhuma promoção ativa agora"}<br>
+    <strong>Cupons ativos:</strong> ${cupons.length
+      ? cupons.map(c=>esc(c.codigo)).join(", ") : "nenhum"}</div>`;
+  return cabecalho + cfg().categorias.filter(c=>c.ativo!==false).map(c=>`
     <h3 style="margin:1rem 0 .4rem">${esc(c.icone||"")} ${esc(c.titulo)}</h3>
     ${c.itens.filter(i=>i.ativo!==false).map(i=>`<div class="linha-previa">
       <span>${esc(i.emoji||"🍽️")} <strong>${esc(i.nome)}</strong>
@@ -1707,8 +2518,15 @@ function previaCardapioHTML(){
 function abrirPrevia(){
   $("#modalPainel").innerHTML=`<div class="trava"><div class="cartao" style="max-width:560px;max-height:88vh;overflow:auto">
     <h2>👀 Prévia local do cardápio editado</h2>
-    <p class="muted">É assim que o cliente vê depois da republicação. Item pausado não aparece;
-    estoque zerado aparece esgotado. Nada foi publicado ainda.</p>
+    <p class="muted">Resumo do que está salvo neste aparelho: item pausado não aparece;
+    estoque zerado aparece esgotado. ${backendLoja()&&pinBackend()&&!estado.configSujaServidor
+      &&!estado.configConflitoServidor
+      ? "A configuração já sincronizou: o cliente vê isto ao abrir/recarregar a página."
+      : "⚠️ A página pública pode estar com a configuração anterior: "
+        +(estado.configConflitoServidor?"há conflito com outro aparelho para resolver."
+          :estado.configSujaServidor?"há edição pendente de enviar ao servidor."
+          :backendLoja()?"falta o PIN do servidor nesta sessão para sincronizar."
+          :"sem servidor, só muda ao exportar e republicar.")}</p>
     ${previaCardapioHTML()}
     <button class="btn" id="fecharPrevia" style="margin-top:1rem">Fechar prévia</button></div></div>`;
   $("#fecharPrevia").onclick=()=>{$("#modalPainel").innerHTML="";};
@@ -1725,6 +2543,8 @@ function validarConfigImportada(nova){
   for (const c of nova.categorias) for (const i of c.itens||[]){
     const erros=validarItemEditado(i); if (erros.length) throw new Error(erros[0]);
   }
+  const errosGerais=errosConfigCompleta(nova);
+  if (errosGerais.length) throw new Error(errosGerais[0]);
   return nova;
 }
 function ligarExportarImportar(){
@@ -1732,8 +2552,20 @@ function ligarExportarImportar(){
   const prev=$("#previaCardapio"); if(prev) prev.onclick=abrirPrevia;
   const imp=$("#impConfig"); if(imp) imp.onchange=e=>{
     const f=e.target.files[0]; if(!f)return;
-    f.text().then(t=>{ estado.config=validarConfigImportada(JSON.parse(t)); salvar();
-      alert("Configuração importada ✓ Ela sincroniza com o servidor e o cliente vê ao abrir."); trocarAba(abaAtual); })
+    f.text().then(t=>{
+      const nova=validarConfigImportada(JSON.parse(t));
+      const nomeNova=nova.loja?.nome||"loja importada";
+      if(!confirm("Importar a configuração de \""+nomeNova+"\" e substituir "
+          +"TODA a configuração atual de \""+cfg().loja.nome+"\"? "
+          +"A atual fica guardada para desfazer."))
+        return;
+      try{ localStorage.setItem(CHAVE+"-antes-importar",JSON.stringify(estado)); }catch{}
+      const antes=JSON.parse(JSON.stringify(estado.config));
+      estado.config=nova; salvar();
+      oferecerDesfazer("Configuração importada",()=>{
+        estado.config=antes; });
+      alert("Configuração importada ✓ Ela sincroniza com o servidor e o cliente vê ao abrir.");
+      trocarAba(abaAtual); })
     .catch(err=>alert("Não importei: configuração inválida ("+err.message+"). Nada foi alterado."));
   };
 }
@@ -1746,8 +2578,17 @@ const AVISO_PUBLICAR=`<p class="muted" style="margin:.6rem 0">Salvou aqui, a edi
     <input type="file" id="impConfig" accept="application/json" hidden></label></div>`;
 
 function aplicarAcaoMassa(acao,selecionados){
-  const chaves=[...(selecionados||[])].map(k=>String(k).split("|").map(Number))
-    .filter(([ci,ii])=>cfg().categorias[ci]?.itens[ii]);
+  const chaves=[];
+  for (const k of selecionados||[]){
+    const chave=String(k);
+    if (chave.includes("|")){
+      const [ci,ii]=chave.split("|").map(Number);
+      if (cfg().categorias[ci]?.itens[ii]) chaves.push([ci,ii]);
+    } else {
+      cfg().categorias.forEach((cat,ci)=>cat.itens.forEach((item,ii)=>{
+        if (item.id===chave) chaves.push([ci,ii]); }));
+    }
+  }
   if (!chaves.length) return 0;
   if (acao==="excluir"){
     chaves.sort((a,b)=>b[0]-a[0]||b[1]-a[1])
@@ -1782,6 +2623,8 @@ function renderCardapio(){
       <div class="campo" style="flex:1;min-width:180px"><label>Nome da nova categoria</label>
         <input id="novaCatTitulo" placeholder="Ex.: Sobremesas"></div>
       <div class="campo"><label>Ícone</label><input id="novaCatIcone" placeholder="🍰" style="width:70px"></div>
+      <div class="campo" style="flex:1;min-width:160px"><label>Subtítulo (opcional)</label>
+        <input id="novaCatSub" placeholder="Ex.: feitos na hora"></div>
       <button class="btn" id="addCategoria">Criar categoria</button>
     </div>
     <details style="margin-top:1rem"><summary style="cursor:pointer;font-weight:800;min-height:48px">
@@ -1791,9 +2634,16 @@ function renderCardapio(){
         <button class="btn suave" data-massa="reativar">Reativar selecionados</button>
         <button class="btn suave" data-massa="excluir">🗑️ Excluir selecionados</button>
       </div></details></div>`;
+  if (!cfg().categorias.length)
+    h+=`<div class="bloco"><h2>🍽️ Loja ainda sem categorias</h2>
+      <p class="muted">Crie a primeira categoria no botão “Nova categoria” acima
+      e depois cadastre o primeiro item dentro dela. Sem categoria, não há
+      onde pôr item — e o cliente vê o cardápio vazio.</p></div>`;
   cfg().categorias.forEach((cat,ci)=>{
-    const itens=cat.itens.filter(i=>!busca||(i.nome+" "+cat.titulo).toLowerCase().includes(busca));
-    if (busca && !itens.length && !cat.titulo.toLowerCase().includes(busca)) return;
+    const casaCategoria=busca&&cat.titulo.toLowerCase().includes(busca);
+    const itens=casaCategoria?cat.itens
+      :cat.itens.filter(i=>!busca||i.nome.toLowerCase().includes(busca));
+    if (busca && !itens.length) return;
     h+=`<div class="bloco">
       <div style="display:flex;align-items:center;gap:.7rem">
         <h2 style="flex:1;margin:0">${esc(cat.icone||"🍽️")} ${esc(cat.titulo)}
@@ -1820,7 +2670,7 @@ function renderCardapio(){
         </div>
       </div>
       ${itens.map(i=>{const ii=cat.itens.indexOf(i);return `<div class="linha-item">
-        <input type="checkbox" data-massa-item="${ci}|${ii}" ${window._selMassa?.has(ci+"|"+ii)?"checked":""}
+        <input type="checkbox" data-massa-item="${esc(i.id)}" ${window._selMassa?.has(i.id)?"checked":""}
           aria-label="Selecionar ${esc(i.nome)}" style="width:26px;height:26px">
         <div class="info">${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>
           ${i.novo?' <span class="tag novo">Novo</span>':""}${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
@@ -1852,10 +2702,14 @@ function renderCardapio(){
     const acao=b.dataset.massa, total=window._selMassa?.size||0;
     if(!total)return alert("Selecione pelo menos um item na caixinha ao lado do nome.");
     const verbo=acao==="excluir"?"Excluir":acao==="pausar"?"Pausar":"Reativar";
-    if(!confirm(`${verbo} ${total} item(ns) selecionado(s)?`))return;
+    if(!confirm(`${verbo} ${total} item(ns) selecionado(s)?`
+        +(acao==="excluir"?" Dá para desfazer logo depois.":"")))return;
+    const antes=acao==="excluir"?snapshotCatalogo():null;
     aplicarAcaoMassa(acao,window._selMassa);
-    window._selMassa=new Set(); window._editItem=null; salvar(); renderCardapio();
-    alert("Ação em massa aplicada ✓"); });
+    if(acao==="excluir"){ window._selMassa=new Set(); window._editItem=null; }
+    salvar(); renderCardapio();
+    if(antes) oferecerDesfazerCatalogo(total+" item(ns) excluído(s)",antes);
+    else alert("Ação em massa aplicada ✓"); });
   $("#buscaCardapio").oninput=e=>{window._buscaCardapio=e.target.value;
     const pos=e.target.selectionStart; renderCardapio();
     const campo=$("#buscaCardapio"); campo.focus(); campo.setSelectionRange(pos,pos);};
@@ -1864,7 +2718,10 @@ function renderCardapio(){
     if(!f.hidden)$("#novaCatTitulo").focus(); };
   $("#btnNovoItemTopo").onclick=()=>{
     const alvo=document.querySelector("[data-item-novo]");
-    if(alvo){ alvo.scrollIntoView({behavior:"smooth",block:"center"}); alvo.focus(); } };
+    if(alvo){ alvo.scrollIntoView({behavior:"smooth",block:"center"}); alvo.focus(); return; }
+    alert("Crie uma categoria primeiro: o item mora dentro de uma categoria. "
+      +"Vou abrir o formulário de nova categoria para você.");
+    const f=$("#formNovaCategoria"); if(f){ f.hidden=false; $("#novaCatTitulo")?.focus(); } };
   document.querySelectorAll("[data-cat-editar]").forEach(b=>b.onclick=()=>{
     const f=document.querySelector("#formCat-"+b.dataset.catEditar);
     if(f){ f.hidden=!f.hidden; b.closest("details")?.removeAttribute("open"); } });
@@ -1872,8 +2729,10 @@ function renderCardapio(){
     const titulo=$("#novaCatTitulo").value.trim();
     if(!titulo) return alert("Dê um nome à categoria.");
     const usados=new Set(cfg().categorias.map(c=>c.id));
+    const subtitulo=$("#novaCatSub")?.value.trim();
     cfg().categorias.push({id:idUnico(titulo,usados),titulo,
-      icone:$("#novaCatIcone").value.trim()||"🍽️",itens:[]});
+      icone:$("#novaCatIcone").value.trim()||"🍽️",
+      ...(subtitulo?{subtitulo}:{}),itens:[]});
     salvar(); renderCardapio();
   };
   document.querySelectorAll("[data-cat-salvar]").forEach(b=>b.onclick=()=>{
@@ -1891,17 +2750,28 @@ function renderCardapio(){
     cat.ativo=cat.ativo===false?true:false; salvar(); renderCardapio(); });
   document.querySelectorAll("[data-cat-excluir]").forEach(b=>b.onclick=()=>{
     const ci=+b.dataset.catExcluir, cat=cfg().categorias[ci];
-    if(!confirm(`Excluir a categoria “${cat.titulo}” e os ${cat.itens.length} item(ns) dela?`))return;
-    cfg().categorias.splice(ci,1); window._editItem=null; salvar(); renderCardapio(); });
+    const orfas=[...promocoesOrfas({categoriaId:cat.id}),
+      ...cat.itens.flatMap(i=>promocoesOrfas({itemId:i.id}))];
+    const comEstoque=cat.itens.filter(i=>estoqueControlado(i)&&i.estoque>0);
+    if(!confirm(`Excluir a categoria “${cat.titulo}” e os ${cat.itens.length} item(ns) dela?`
+        +(orfas.length?` ${orfas.length} promoção(ões) que apontam para ela saem junto, para não ficar órfã.`:"")
+        +(comEstoque.length?` Atenção: ${comEstoque.length} item(ns) ainda têm estoque.`:"")
+        +" Dá para desfazer logo depois."))return;
+    const antes=snapshotCatalogo();
+    cfg().promocoes=(cfg().promocoes||[]).filter(p=>!orfas.includes(p));
+    cfg().categorias.splice(ci,1); window._editItem=null; salvar(); renderCardapio();
+    oferecerDesfazerCatalogo("Categoria “"+cat.titulo+"” excluída",antes); });
   document.querySelectorAll("[data-item-novo]").forEach(b=>b.onclick=()=>{
     window._editItem={cat:+b.dataset.itemNovo,indice:null,
       draft:{nome:"",descricao:"",preco:0,emoji:"🍽️",foto:"",ativo:true,novo:true,
-        controleEstoque:true,estoque:null,estoqueMinimo:5,variacoes:[],adicionais:[],grupos:[]}};
+        controleEstoque:false,estoque:null,estoqueMinimo:5,variacoes:[],adicionais:[],grupos:[]}};
+    window._editItemOriginal=JSON.stringify(window._editItem.draft);
     renderCardapio(); document.querySelector("#formItem")?.scrollIntoView({behavior:"smooth"}); });
   document.querySelectorAll("[data-item-editar]").forEach(b=>b.onclick=()=>{
     const [ci,ii]=b.dataset.itemEditar.split("|").map(Number);
     window._editItem={cat:ci,indice:ii,
       draft:JSON.parse(JSON.stringify(cfg().categorias[ci].itens[ii]))};
+    window._editItemOriginal=JSON.stringify(window._editItem.draft);
     renderCardapio(); document.querySelector("#formItem")?.scrollIntoView({behavior:"smooth"}); });
   document.querySelectorAll("[data-item-mover]").forEach(b=>b.onclick=()=>{
     const [ci,ii,d]=b.dataset.itemMover.split("|").map(Number);
@@ -1911,9 +2781,17 @@ function renderCardapio(){
     i.ativo=i.ativo===false?true:false; if(i.ativo)i.esgotado=false; salvar(); renderCardapio(); });
   document.querySelectorAll("[data-item-excluir]").forEach(b=>b.onclick=()=>{
     const [ci,ii]=b.dataset.itemExcluir.split("|").map(Number), i=cfg().categorias[ci].itens[ii];
-    if(!confirm(`Excluir “${i.nome}” do cardápio?`))return;
-    cfg().categorias[ci].itens.splice(ii,1); window._editItem=null; salvar(); renderCardapio(); });
+    const orfas=promocoesOrfas({itemId:i.id});
+    if(!confirm(`Excluir “${i.nome}” do cardápio?`
+        +(orfas.length?` ${orfas.length} promoção(ões) deste item saem junto, para não ficar órfã.`:"")
+        +(estoqueControlado(i)&&i.estoque>0?` Ele ainda tem ${i.estoque} un. em estoque.`:"")
+        +" Pedidos antigos continuam no histórico. Dá para desfazer logo depois."))return;
+    const antes=snapshotCatalogo();
+    cfg().promocoes=(cfg().promocoes||[]).filter(p=>!orfas.includes(p));
+    cfg().categorias[ci].itens.splice(ii,1); window._editItem=null; salvar(); renderCardapio();
+    oferecerDesfazerCatalogo("Item “"+i.nome+"” excluído",antes); });
   ligarFormItem();
+  restaurarRascunhoNaTela();
 }
 function formItemHTML(cat,edit){
   const d=edit.draft;
@@ -2073,7 +2951,11 @@ function ligarFormItem(){
   const mostrarPrecoFinal=()=>{ const normal=parsePrecoBR($("#fiPreco").value)||0;
     const tipo=$("#fiDescontoTipo").value, valor=parsePrecoBR($("#fiDescontoValor").value)||0;
     const copia=aplicarDescontoItem({},normal,tipo,valor);
-    $("#fiPrecoFinal").textContent=valor>0
+    $("#fiPrecoFinal").textContent=(tipo==="valor"&&valor>normal)
+      ? "⚠️ Desconto maior que o preço: o item sairia de graça. Ajuste antes de salvar."
+      : (tipo==="percentual"&&valor>100)
+      ? "⚠️ Desconto em % vai até 100%."
+      : valor>0
       ? `Cliente paga ${moeda(copia.preco)}; o cardápio mostra ${moeda(normal)} riscado sozinho.`
       : "Sem desconto, nenhum preço riscado aparece."; };
   ["fiPreco","fiDescontoValor","fiDescontoTipo"].forEach(id=>
@@ -2102,8 +2984,27 @@ function ligarFormItem(){
     window._editItem.draft.grupos.push(JSON.parse(JSON.stringify(fonte.grupo)));
     renderCardapio(); document.querySelector("#formItem")?.scrollIntoView();
     alert("Grupo copiado ✓ Confira nome, mínimo/máximo e preços neste item antes de salvar."); };
-  $("#fiCancelar").onclick=()=>{window._editItem=null;renderCardapio();};
+  $("#fiCancelar").onclick=()=>{
+    const d=lerDraftItem();
+    const alterou=JSON.stringify(d)!==window._editItemOriginal
+      && (d.nome||d.descricao||d.preco||(d.variacoes||[]).length
+          ||(d.adicionais||[]).length||(d.grupos||[]).length
+          || window._editItem.indice!==null);
+    if(alterou&&!confirm("Descartar as alterações não salvas deste item?"))return;
+    window._editItem=null; limparRascunho(); renderCardapio(); };
   $("#fiSalvar").onclick=()=>{
+    const errosLinhas=[
+      ...errosLinhasOpcoes($("#fiVariacoes").value,"variação"),
+      ...errosLinhasOpcoes($("#fiAdicionais").value,"adicional"),
+      ...[...document.querySelectorAll("[data-g-opcoes]")]
+        .flatMap(campo=>errosLinhasOpcoes(campo.value,"opção"))];
+    if(errosLinhas.length){ $("#fiErro").textContent="Confira: "+errosLinhas.join("; ")+"."; return; }
+    const precoNormal=parsePrecoBR($("#fiPreco").value);
+    const descontoValor=parsePrecoBR($("#fiDescontoValor").value)||0;
+    if($("#fiDescontoTipo").value==="valor"&&descontoValor>precoNormal){
+      $("#fiErro").textContent="Confira: desconto maior que o preço normal — o item sairia de graça. Ajuste o desconto ou o preço."; return; }
+    if($("#fiDescontoTipo").value==="percentual"&&descontoValor>100){
+      $("#fiErro").textContent="Confira: desconto em % vai até 100%."; return; }
     const edit=window._editItem, d=lerDraftItem(), erros=validarItemEditado(d);
     if (erros.length){ $("#fiErro").textContent="Confira: "+erros.join("; ")+"."; return; }
     const cat=cfg().categorias[edit.cat];
@@ -2128,7 +3029,7 @@ function ligarFormItem(){
     if (!d.codigoPdv) delete d.codigoPdv;
     if (!d.desconto) delete d.desconto;
     if (d.limiteObservacao===140) delete d.limiteObservacao;
-    window._editItem=null; salvar(); renderCardapio();
+    window._editItem=null; limparRascunho(); salvar(); renderCardapio();
     alert("Item salvo ✓");
   };
 }
@@ -2170,11 +3071,14 @@ function textoFeriados(){
     (f.fechado?"fechado":(f.turnos||[]).map(t=>t.abre+"-"+t.fecha).join(","))).join("\n");
 }
 function parseFeriados(texto){
-  const feriados=[];
+  const feriados=[], datas=new Set();
   for (const linha of String(texto||"").split("\n").map(l=>l.trim()).filter(Boolean)){
     const partes=linha.split("|").map(x=>x.trim());
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(partes[0]||"") || Number.isNaN(Date.parse(partes[0])))
-      throw new Error("data inválida em “"+linha+"” (use AAAA-MM-DD)");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(partes[0]||"") || !dataValidaPainel(partes[0]))
+      throw new Error("data inválida em “"+linha+"” (use AAAA-MM-DD, data que existe)");
+    if (datas.has(partes[0]))
+      throw new Error("feriado duplicado em "+partes[0]+" — deixe uma linha por data");
+    datas.add(partes[0]);
     const nome=partes[1]||"Feriado", regra=(partes[2]||"fechado").toLowerCase();
     if (regra==="fechado"){ feriados.push({data:partes[0],nome,fechado:true}); continue; }
     const turnos=regra.split(",").map(t=>{
@@ -2237,6 +3141,8 @@ function validarPerfilLoja(d){
   const whatsapp=String(d.whatsapp||"").replace(/\D/g,"");
   if (!(whatsapp.length>=12&&whatsapp.length<=13))
     erros.push("o WhatsApp precisa ter DDI+DDD+número (12 a 13 dígitos, ex.: 5511999999999)");
+  else if (erroTelefonePainel(whatsapp))
+    erros.push("o WhatsApp da loja: "+erroTelefonePainel(whatsapp));
   const logoUrl=String(d.logoUrl||"").trim();
   if (logoUrl&&!fotoValida(logoUrl))
     erros.push("a logo precisa ser uma URL https de imagem (ou deixe vazia e use o emoji)");
@@ -2323,9 +3229,12 @@ function renderConfiguracoes(){
       <div class="campo"><label>Pedido mínimo em itens (R$)</label>
         <input id="cfgPedidoMinimo" inputmode="decimal" value="${String(loja.pedidoMinimo??0).replace(".",",")}"></div>
       <div class="campo"><label>Tempo de preparo (minutos)</label>
-        <input id="cfgTempoPreparo" type="number" min="0" value="${loja.tempoPreparoMin??""}" placeholder="Ex.: 25"></div>
+        <input id="cfgTempoPreparo" type="number" min="0" value="${loja.tempoPreparoMin??""}" placeholder="Ex.: 25">
+        <span class="muted">Vazio = sem aviso de atraso no quadro de pedidos.</span></div>
       <label class="linha-check"><input type="checkbox" id="cfgAceiteAutomatico" ${loja.aceiteAutomatico?"checked":""}>
         Aceite automático: pedido do servidor já entra em “Preparando”</label>
+      <span class="muted">Pedido aguardando WhatsApp continua exigindo a sua confirmação,
+      mesmo com aceite automático: ele só age depois que o pedido é confirmado.</span>
     </div>
     <div class="campo" style="margin-top:.8rem"><label>Bairros e taxas do motoboy próprio — um por linha: Bairro | taxa</label>
       <textarea id="cfgBairros" rows="5" placeholder="Centro | 4,00&#10;Jardim Primavera | 6,00">${esc(Object.entries(taxas).map(([b,v])=>b+" | "+String(v).replace(".",",")).join("\n"))}</textarea>
@@ -2369,22 +3278,39 @@ function renderConfiguracoes(){
         fecha:document.querySelector(`[data-h-fecha="${h.dia}|${ti}"]`).value||"23:00"}); });
     return {dia:h.dia,ativo:document.querySelector(`[data-h-ativo="${h.dia}"]`).checked,
       turnos:turnos.length?turnos:[{abre:"18:00",fecha:"23:00"}]}; });
-  document.querySelectorAll("[data-h-add-turno]").forEach(b=>b.onclick=()=>{
+  const mexerTurno=(fn)=>{
+    // D-104: pausa/feriados/mensagem/perfil digitados não somem ao mexer
+    // em turno — guarda o formulário e devolve depois do re-render
+    const campos=coletarCamposFormulario();
     loja.horariosSemana=lerHorariosDoForm();
-    loja.horariosSemana[+b.dataset.hAddTurno].turnos.push({abre:"11:00",fecha:"15:00"});
-    renderConfiguracoes(); });
-  document.querySelectorAll("[data-h-remover-turno]").forEach(b=>b.onclick=()=>{
-    const [dia,ti]=b.dataset.hRemoverTurno.split("|").map(Number);
-    loja.horariosSemana=lerHorariosDoForm();
-    if(loja.horariosSemana[dia].turnos.length>1)loja.horariosSemana[dia].turnos.splice(ti,1);
-    else loja.horariosSemana[dia].ativo=false;
-    renderConfiguracoes(); });
+    fn();
+    renderConfiguracoes();
+    aplicarCamposFormulario(campos,"data-h-");
+    snapshotRascunho();
+  };
+  document.querySelectorAll("[data-h-add-turno]").forEach(b=>b.onclick=()=>
+    mexerTurno(()=>loja.horariosSemana[+b.dataset.hAddTurno]
+      .turnos.push({abre:"11:00",fecha:"15:00"})));
+  document.querySelectorAll("[data-h-remover-turno]").forEach(b=>b.onclick=()=>
+    mexerTurno(()=>{
+      const [dia,ti]=b.dataset.hRemoverTurno.split("|").map(Number);
+      if(loja.horariosSemana[dia].turnos.length>1)loja.horariosSemana[dia].turnos.splice(ti,1);
+      else loja.horariosSemana[dia].ativo=false;
+    }));
   $("#salvarHorarios").onclick=()=>{
     const inicio=$("#cfgPausaInicio").value, fim=$("#cfgPausaFim").value;
     if(!!inicio!==!!fim){$("#horarioErro").textContent=
       "Pausa programada precisa de começo e fim, ou os dois vazios.";return;}
     if(inicio&&new Date(fim)<=new Date(inicio)){$("#horarioErro").textContent=
       "O fim da pausa precisa ser depois do começo.";return;}
+    if(inicio&&new Date(fim)<=new Date()&&!confirm(
+      "Essa pausa já terminou: salvar assim não fecha a loja em nenhum momento. Salvar mesmo assim?"))
+      return;
+    const turno24h=lerHorariosDoForm().some(h=>h.ativo!==false
+      &&h.turnos.some(t=>t.abre===t.fecha));
+    if(turno24h&&!confirm(
+      "Há turno com abre igual a fecha: isso vira loja aberta 24h naquele dia. É isso mesmo?"))
+      return;
     let feriados;
     try { feriados=parseFeriados($("#cfgFeriados").value); }
     catch(err){ $("#horarioErro").textContent="Confira os feriados: "+err.message+"."; return; }
@@ -2424,6 +3350,7 @@ function renderConfiguracoes(){
     ((loja.entrega||{}).opcoes||[]).forEach((o,i)=>o.ativo=ents[i]);
     salvar(); renderConfiguracoes(); alert("Formas ligadas salvas ✓");
   };
+  restaurarRascunhoNaTela();
 }
 
 /* ---------- integrações: estado honesto e teste de conexão ---------- */
@@ -2463,10 +3390,17 @@ async function testarConexaoIntegracao(op, buscar=fetch){
     if(controle)timer=setTimeout(()=>controle.abort(),5000);
     const resp=await buscar(url,{method:"GET",signal:controle?.signal,
       headers:{"Accept":"application/json"}});
-    if(resp.ok)return{estado:"online",texto:"Online: o backend respondeu agora ("+resp.status+")."};
-    return{estado:"erro",texto:"Erro: o backend respondeu "+resp.status+". Confira o serviço antes de vender com esta opção."};
+    if(resp.ok)return{estado:"online",texto:"Backend respondeu agora ("+resp.status+"). "
+      +"Isso prova só que o servidor da loja está no ar — NÃO prova credencial, "
+      +"cotação nem chamada real de iFood/99/pagamento; isso só a primeira "
+      +"operação real confirma."};
+    return{estado:"erro",texto:"Erro: o backend respondeu "+resp.status
+      +". Isso não diz nada da credencial da plataforma; confira o servidor "
+      +"antes de vender com esta opção."};
   }catch{
-    return{estado:"offline",texto:"Offline/sem resposta em 5s. Confira o backend; a loja continua vendendo pelas outras opções."};
+    return{estado:"offline",texto:"Offline/sem resposta em 5s: o servidor da loja "
+      +"não respondeu (a credencial da plataforma nem foi testada). Confira o "
+      +"backend; a loja continua vendendo pelas outras opções."};
   }finally{clearTimeout(timer);}
 }
 function renderIntegracoes(){
@@ -2478,8 +3412,9 @@ function renderIntegracoes(){
   $("#conteudo").innerHTML=`<div class="bloco"><h2>🔌 Integrações da loja</h2>
     <p class="muted">Aqui você vê o que escolheu oferecer e o estado real de cada opção.
     <strong>Nenhuma chave secreta é exibida, digitada ou exportada neste painel</strong> —
-    credencial de provedor/plataforma fica só no backend da loja. “Online” só aparece
-    depois de o backend responder ao teste; simulação nunca é chamada de online.</p>
+    credencial de provedor/plataforma fica só no backend da loja. O teste de conexão
+    só prova que o <strong>servidor da loja responde</strong> — não prova credencial,
+    cotação nem chamada real da plataforma. Simulação nunca é chamada de online.</p>
     <table class="tabela-cards" style="margin-top:.8rem"><tr><th>Opção</th><th>Estado</th><th>Última verificação</th><th></th></tr>
     ${lista.map((op,i)=>{const modo=modoIntegracao(op),check=checks[op.id];
       const precisaBackend=["mercado_pago","asaas","ifood","99"].includes(op.tipo);
@@ -2493,7 +3428,7 @@ function renderIntegracoes(){
     </table>
     <p class="muted" style="margin-top:.8rem"><strong>Como ler:</strong> “Ativa na loja” já vende sem servidor;
     “Simulação” só mostra o fluxo com valores fictícios; “Não configurada” está ligada mas ainda não funciona;
-    “Configurada (backend)” precisa do teste responder <strong>Online</strong> para confiar;
+    “Configurada (backend)” precisa do teste responder e da primeira operação real para confiar;
     “Offline/Erro” pede conferir o backend e vender pelas outras opções enquanto isso.</p>
   </div>`;
   document.querySelectorAll("[data-testar-integracao]").forEach(b=>b.onclick=async()=>{
@@ -2573,16 +3508,22 @@ function renderGPS(){
       localização pelo celular só durante a entrega, com permissão dele, e o cliente
       acompanha por um link com posição, distância aproximada e última atualização —
       sem o cliente precisar perguntar “cadê meu pedido?” no WhatsApp.</p>
-      <p class="muted">Quer desbloquear para a sua loja? Fale com a GC Solutions pelo
-      WhatsApp e a gente liga na sua configuração. A loja continua vendendo normalmente
+      <p class="muted">Quer desbloquear para a sua loja? <strong>Pedir para desbloquear</strong>
+      é com a GC Solutions pelo canal combinado na implantação (não é o WhatsApp
+      da sua loja, que é o dos clientes). A loja continua vendendo normalmente
       sem este recurso.</p>
-      <p style="margin-top:1rem"><a class="btn" style="text-decoration:none"
-        href="https://wa.me/${String(cfg().loja.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent("Olá! Quero desbloquear o GPS do motoboy próprio da minha loja.")}"
-        target="_blank" rel="noopener">Pedir para desbloquear</a></p>
     </div></div>`;
     return;
   }
-  const codigo = window._codigoGps || (window._codigoGps = novoCodigoEntrega());
+  let avisoCodigo = "";
+  if (!window._codigoGps || codigoGpsExpirado(window._codigoGpsExpiraEm)){
+    if (window._codigoGps)
+      avisoCodigo = "O código anterior expirou; gerei um novo para esta entrega.";
+    const gerado = gerarCodigoEntrega();
+    window._codigoGps = gerado.codigo;
+    window._codigoGpsExpiraEm = gerado.expiraEm;
+  }
+  const codigo = window._codigoGps;
   let pos = null;
   try { pos = JSON.parse(localStorage.getItem(chavePosicao(codigo))); } catch {}
   const destino = window._destinoGps || {};
@@ -2592,9 +3533,12 @@ function renderGPS(){
     <p class="muted">Gere um código por entrega, mande o link do entregador para o motoboy
     e o link de acompanhamento para o cliente. A localização só é compartilhada com a
     permissão do entregador e ele pode parar a qualquer momento.</p>
+    ${avisoCodigo?`<p class="muted">⚠️ ${esc(avisoCodigo)}</p>`:""}
     <p style="margin:1rem 0">Código desta entrega:
       <strong style="font-size:1.3rem;letter-spacing:.06em">${esc(codigo)}</strong>
-      <button class="btn suave" id="gpsNovoCodigo">Novo código</button></p>
+      <button class="btn suave" id="gpsNovoCodigo">Novo código</button><br>
+      <span class="muted">Válido até ${new Date(window._codigoGpsExpiraEm).toLocaleTimeString("pt-BR")}
+      (4 horas). Gere um código novo para cada entrega: código repetido mistura acompanhamentos.</span></p>
     <div class="acoes">
       <a class="btn" style="text-decoration:none" target="_blank" rel="noopener"
         href="entregador.html?codigo=${encodeURIComponent(codigo)}">Abrir página do entregador</a>
@@ -2612,6 +3556,7 @@ function renderGPS(){
           value="${destino.lng ?? ""}"></div>
       <button class="btn suave" id="gpsDestino">Usar destino</button>
     </div>
+    <p class="erro-form" id="gpsErro">${esc(window._gpsErro || "")}</p>
     <p class="muted" style="margin-top:1rem">${pos
       ? `Última posição recebida neste aparelho: ${new Date(pos.atualizadoEm).toLocaleTimeString("pt-BR")}` +
         (pos.precisao ? ` · precisão aproximada de ${pos.precisao} m` : "") +
@@ -2624,20 +3569,27 @@ function renderGPS(){
     cliente lê) — os links e o código continuam os mesmos. Nada fica gravado em servidor
     nesta fase e, ao parar, a última posição é apagada do aparelho do entregador.</p>
   </div>`;
-  $("#gpsNovoCodigo").onclick = () => { window._codigoGps = novoCodigoEntrega(); renderGPS(); };
+  $("#gpsNovoCodigo").onclick = () => {
+    const gerado = gerarCodigoEntrega();
+    window._codigoGps = gerado.codigo;
+    window._codigoGpsExpiraEm = gerado.expiraEm;
+    renderGPS(); };
   $("#gpsDestino").onclick = () => {
-    const lat = parseFloat(String($("#gpsDestLat").value).replace(",", "."));
-    const lng = parseFloat(String($("#gpsDestLng").value).replace(",", "."));
-    window._destinoGps = Number.isFinite(lat) && Number.isFinite(lng) ? {lat, lng} : {};
+    const r = validarDestinoGps($("#gpsDestLat").value, $("#gpsDestLng").value);
+    if (r.erro){ window._gpsErro = r.erro; renderGPS(); return; }
+    window._gpsErro = "";
+    window._destinoGps = r.destino || {};
     renderGPS();
+    if (!r.destino) alert("Destino removido: os links vão sem destino.");
   };
   $("#gpsCopiar").onclick = async () => {
     const base = location.href.replace(/painel\.html.*$/, "");
-    const texto = "Entregador: " + base + "entregador.html?codigo=" + codigo +
-      "\nCliente: " + base + "acompanhar.html?codigo=" + codigo;
+    const links = linksGps(base, codigo, destino);
+    const texto = "Entregador: " + links.entregador + "\nCliente: " + links.cliente;
     try { await navigator.clipboard.writeText(texto); alert("Links copiados ✓"); }
     catch { prompt("Copie os links:", texto); }
   };
+  restaurarRascunhoNaTela();
 }
 
 
@@ -2683,6 +3635,17 @@ function otimizadorCardapio(){
 }
 function renderOtimizador(){
   const {score,checks}=otimizadorCardapio();
+  if(cardapioVazio()){
+    $("#conteudo").innerHTML=`<div class="bloco"><h2>🎯 Otimizador de cardápio</h2>
+      <p><strong>Próximo passo único: cadastre o primeiro item.</strong></p>
+      <p class="muted">Sem item no cardápio não há o que otimizar. Crie uma
+      categoria e o primeiro item em Cardápio; depois volte aqui para a nota
+      e a lista de melhorias.</p>
+      <div class="acoes"><button class="btn" id="otimizadorPrimeiroItem">Ir para o Cardápio</button></div>
+    </div>`;
+    $("#otimizadorPrimeiroItem").onclick=()=>trocarAba("cardapio");
+    return;
+  }
   $("#conteudo").innerHTML=`
   <div class="bloco"><h2>🎯 Otimizador de cardápio</h2>
     <p class="muted">Nota do cardápio como o cliente enxerga. Cada item da lista é uma
@@ -2703,8 +3666,14 @@ function renderOtimizador(){
       <a class="btn suave" href="index.html" target="_blank" rel="noopener"
          style="text-decoration:none">Abrir página pública da loja</a>
     </div>
-    <p class="muted" style="margin-top:.6rem">A prévia mostra o cardápio editado neste aparelho;
-    a página pública muda ao salvar no painel, sem republicar.</p>
+    <p class="muted" style="margin-top:.6rem">A prévia mostra o cardápio editado neste aparelho.
+    ${backendLoja()&&pinBackend()&&!estado.configSujaServidor&&!estado.configConflitoServidor
+      ?"A página pública está sincronizada: o cliente vê o mesmo ao abrir/recarregar."
+      :"⚠️ A página pública pode estar com a configuração anterior ("
+        +(estado.configConflitoServidor?"conflito com outro aparelho"
+          :estado.configSujaServidor?"edição pendente de enviar"
+          :backendLoja()?"sessão sem PIN do servidor":"sem servidor configurado")
+        +") — resolva isso antes de confiar no que o cliente vê."}</p>
   </div>`;
   $("#previaLoja").onclick=abrirPrevia;
 }
@@ -2748,19 +3717,47 @@ function conciliacaoPagamentos(pedidos,recebido){
       diferenca:rec==null?null:Math.round((rec-esp)*100)/100};
   });
 }
+const PEDIDO_MINIMO_REATIVACAO = 30;
 function gerarCupomReativacao(cliente){
   const base="VOLTA10-"+String(cliente.nome||"CLIENTE").normalize("NFD")
     .replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,8);
   const cupons=cfg().cupons||(cfg().cupons=[]);
+  // D-94: clicar de novo reusa o cupom ativo do cliente, não acumula
+  const chaveCliente=checksum(String(cliente.telefone||cliente.nome||"")
+    .replace(/\D/g,"")||String(cliente.nome||"").toLowerCase());
+  const existente=cupons.find(c=>estadoVigencia(c).estado==="ativa"
+    && (c.reativacaoHash===chaveCliente || c.codigo===base));
+  const primeiro=(cliente.nome||"").trim().split(/\s+/)[0]||"";
+  const montarTexto=codigo=>`Oi${primeiro?" "+primeiro:""}! Aqui é da ${cfg().loja.nome}. `+
+    `Faz um tempinho que você não pede com a gente — separei um cupom de 10% para você: ${codigo}. `+
+    `Vale em pedidos a partir de ${moeda(PEDIDO_MINIMO_REATIVACAO)} no cardápio digital, por 30 dias. Te esperamos!`;
+  if(existente){
+    if(!existente.pedidoMinimo) existente.pedidoMinimo=PEDIDO_MINIMO_REATIVACAO;
+    if(!existente.reativacaoHash) existente.reativacaoHash=chaveCliente;
+    return {codigo:existente.codigo,texto:montarTexto(existente.codigo),
+      reutilizado:true};
+  }
   let codigo=base,n=2;
   while (cupons.some(c=>c.codigo===codigo)) codigo=base+"-"+(n++);
   const validade=new Date(); validade.setDate(validade.getDate()+30);
-  cupons.push({codigo,tipo:"percentual",valor:10,validade:validade.toISOString().slice(0,16)});
-  const primeiro=(cliente.nome||"").trim().split(/\s+/)[0]||"";
-  const texto=`Oi${primeiro?" "+primeiro:""}! Aqui é da ${cfg().loja.nome}. `+
-    `Faz um tempinho que você não pede com a gente — separei um cupom de 10% para você: ${codigo}. `+
-    `É só usar no cardápio digital no próximo pedido. Vale por 30 dias. Te esperamos!`;
-  return {codigo,texto};
+  cupons.push({codigo,tipo:"percentual",valor:10,
+    pedidoMinimo:PEDIDO_MINIMO_REATIVACAO,reativacaoHash:chaveCliente,
+    validade:validade.toISOString().slice(0,16)});
+  return {codigo,texto:montarTexto(codigo),reutilizado:false};
+}
+function inicioPeriodoClientes(dias,agora=new Date()){
+  const limite=new Date(agora); limite.setDate(limite.getDate()-(dias-1));
+  limite.setHours(0,0,0,0); return limite;
+}
+function clientesNoPeriodo(pedidos,dias,agora=new Date()){
+  const limite=inicioPeriodoClientes(dias,agora);
+  return clientesDePedidos((pedidos||[]).filter(p=>new Date(p.criadoEm)>=limite));
+}
+function chaveConciliacao(dias,forma,agora=new Date()){
+  // D-93: a chave leva as datas do período — a conferência de uma semana
+  // não mistura com a da outra
+  return "conc:"+hojeISO(inicioPeriodoClientes(dias,agora))
+    +".."+hojeISO(agora)+"|"+forma;
 }
 function horariosPico(pedidos){
   const porHora={};
@@ -2772,17 +3769,18 @@ function horariosPico(pedidos){
 function renderClientes(){
   const dias=window._periodoClientes||30;
   const pedidos=pedidosNoPeriodo(dias);
-  const clientes=clientesDePedidos(estado.pedidos);
-  const chavePeriodo="p"+dias;
+  const clientes=clientesNoPeriodo(estado.pedidos,dias);
   const recebido={};
   Object.entries(estado.conciliacao).forEach(([k,v])=>{
-    if (k.startsWith(chavePeriodo+"|")) recebido[k.slice(chavePeriodo.length+1)]=v; });
+    const prefixo="conc:"+hojeISO(inicioPeriodoClientes(dias))+".."+hojeISO()+"|";
+    if (k.startsWith(prefixo)) recebido[k.slice(prefixo.length)]=v; });
   const conciliacao=conciliacaoPagamentos(pedidos,recebido);
   const desempenho=desempenhoItens(pedidos);
   $("#conteudo").innerHTML=`
   <div class="bloco"><h2>👥 Clientes e números</h2>
-    <p class="muted">Clientes nascem dos pedidos registrados neste aparelho. Nada é enviado
-    automaticamente: cupom de reativação só sai se você aprovar e mandar pelo WhatsApp.</p>
+    <p class="muted">Clientes nascem dos pedidos registrados neste aparelho e a lista
+    abaixo segue o período escolhido (quem não comprou no período não aparece).
+    Nada é enviado automaticamente: cupom de reativação só sai se você aprovar e mandar pelo WhatsApp.</p>
     <div class="linha-form" style="margin-top:.7rem">
       <div class="campo"><label>Período dos números</label>
         <select id="periodoClientes">
@@ -2791,20 +3789,20 @@ function renderClientes(){
         </select></div>
     </div>
   </div>
-  <div class="bloco"><h2>Clientes (${clientes.length})</h2>
-    ${clientes.length?`<table><tr><th>Cliente</th><th>Pedidos</th><th>Total comprado</th><th>Última compra</th><th>Reativar</th></tr>
+  <div class="bloco"><h2>Clientes no período (${clientes.length})</h2>
+    ${clientes.length?`<table class="tabela-cards"><tr><th>Cliente</th><th>Pedidos</th><th>Total comprado</th><th>Última compra</th><th>Reativar</th></tr>
     ${clientes.map((c,i)=>`<tr><td><strong>${esc(c.nome)}</strong>${
         c.telefone?`<br><span class="muted">${esc(c.telefone)}</span>`:""}</td>
       <td>${c.pedidos}</td><td>${moeda(c.total)}</td>
       <td>${new Date(c.ultimaCompra).toLocaleDateString("pt-BR")}</td>
       <td><button class="btn suave" data-reativar="${i}">Gerar cupom 10%</button></td></tr>`).join("")}</table>`
-    :'<p class="muted">Nenhum cliente ainda. Registre pedidos com nome e telefone em Operação.</p>'}
+    :'<p class="muted">Nenhum cliente comprou neste período. Amplie o período acima ou registre pedidos com nome e telefone em Operação.</p>'}
     <div id="cupomReativacao"></div>
   </div>
   <div class="bloco"><h2>Conciliação financeira — esperado × recebido</h2>
     <p class="muted">Confira o que caiu de verdade em cada forma de pagamento e digite o valor
     recebido. Diferença destacada é dinheiro para investigar, não para ignorar.</p>
-    ${conciliacao.length?`<table style="margin-top:.7rem"><tr><th>Forma</th><th>Esperado (pedidos)</th>
+    ${conciliacao.length?`<table class="tabela-cards" style="margin-top:.7rem"><tr><th>Forma</th><th>Esperado (pedidos)</th>
       <th>Recebido (você confere)</th><th>Diferença</th></tr>
     ${conciliacao.map(c=>`<tr><td><strong>${esc(c.forma)}</strong></td><td>${moeda(c.esperado)}</td>
       <td><input data-conciliacao="${esc(c.forma)}" inputmode="decimal" style="width:120px"
@@ -2820,11 +3818,11 @@ function renderClientes(){
       ${horariosPico(pedidos).slice(0,6).map(x=>`<tr><td>${String(x.hora).padStart(2,"0")}h–${String(x.hora).padStart(2,"0")}h59</td><td>${x.qtd}</td></tr>`).join("")}</table>
       <p class="muted" style="margin-top:.6rem">Cancelados no período: ${
         estado.pedidos.filter(x=>x.status==="cancelado"&&
-          new Date(x.criadoEm)>=new Date(Date.now()-(dias-1)*86400000)).length}.</p>`
+          new Date(x.criadoEm)>=inicioPeriodoClientes(dias)).length}.</p>`
     :'<p class="muted">Sem pedidos no período.</p>'}
   </div>
   <div class="bloco"><h2>Desempenho por item no período</h2>
-    ${desempenho.length?`<table><tr><th>Item</th><th>Quantidade</th><th>Receita</th></tr>
+    ${desempenho.length?`<table class="tabela-cards"><tr><th>Item</th><th>Quantidade</th><th>Receita</th></tr>
     ${desempenho.map(d=>`<tr><td><strong>${esc(d.nome)}</strong></td><td>${d.qtd}</td>
       <td>${moeda(d.receita)}</td></tr>`).join("")}</table>`
     :'<p class="muted">Sem vendas no período.</p>'}
@@ -2832,14 +3830,15 @@ function renderClientes(){
   $("#periodoClientes").onchange=e=>{ window._periodoClientes=+e.target.value; renderClientes(); };
   document.querySelectorAll("[data-reativar]").forEach(b=>b.onclick=()=>{
     const cliente=clientes[+b.dataset.reativar];
-    const {codigo,texto}=gerarCupomReativacao(cliente);
+    const {codigo,texto,reutilizado}=gerarCupomReativacao(cliente);
     salvar();
     const digitos=(cliente.telefone||"").replace(/\D/g,"");
     const link=digitos.length>=10
       ? `https://wa.me/${digitos.startsWith("55")?digitos:"55"+digitos}?text=${encodeURIComponent(texto)}` : "";
     $("#cupomReativacao").innerHTML=`<div class="grupo-form" style="margin-top:.9rem">
-      <strong>Cupom ${esc(codigo)} criado</strong> <span class="muted">(10%, válido por 30 dias;
-      ele já vale na página pública ao salvar)</span>
+      <strong>Cupom ${esc(codigo)} ${reutilizado?"reutilizado (já existia ativo para este cliente)":"criado"}</strong>
+      <span class="muted">(10% em pedidos a partir de ${moeda(PEDIDO_MINIMO_REATIVACAO)},
+      válido por 30 dias; ele já vale na página pública ao salvar)</span>
       <textarea rows="3" id="textoReativacao" style="margin-top:.6rem">${esc(texto)}</textarea>
       <div class="acoes">
         <button class="btn suave" id="copiarReativacao">Copiar texto</button>
@@ -2854,14 +3853,22 @@ function renderClientes(){
   });
   const btnConc=$("#salvarConciliacao");
   if (btnConc) btnConc.onclick=()=>{
-    document.querySelectorAll("[data-conciliacao]").forEach(campo=>{
+    const campos=[...document.querySelectorAll("[data-conciliacao]")];
+    for (const campo of campos){
+      if (!campo.value.trim()) continue;
       const valor=parsePrecoBR(campo.value);
-      const chave=chavePeriodo+"|"+campo.dataset.conciliacao;
-      if (campo.value.trim() && Number.isFinite(valor)) estado.conciliacao[chave]=valor;
+      if (!Number.isFinite(valor)||valor<0)
+        return alert("Valor recebido inválido em "+campo.dataset.conciliacao
+          +": \""+campo.value+"\". Nada foi salvo nem apagado — confira e tente de novo.");
+    }
+    campos.forEach(campo=>{
+      const chave=chaveConciliacao(dias,campo.dataset.conciliacao);
+      if (campo.value.trim()) estado.conciliacao[chave]=parsePrecoBR(campo.value);
       else delete estado.conciliacao[chave];
     });
     salvar(); renderClientes(); alert("Conferência salva neste aparelho ✓");
   };
+  restaurarRascunhoNaTela();
 }
 
 /* ---------- avaliações dos clientes (servidor) ----------
@@ -2890,10 +3897,13 @@ async function buscarAvaliacoesServidor(buscar=fetch){
   if(!dados||!Array.isArray(dados.avaliacoes)) return {ok:false,motivo:"invalida"};
   estado.avaliacoesServidor=dados.avaliacoes;
   estado.mediaAvaliacoes=dados.media; estado.qtdAvaliacoes=dados.quantidade;
+  estado.avaliacoesBuscadasEm=new Date().toISOString();
   salvar();
   return {ok:true,quantidade:dados.quantidade,media:dados.media};
 }
 async function moderarAvaliacaoServidor(codigo, corpo, buscar=fetch){
+  if (corpo && corpo.resposta!==undefined && !String(corpo.resposta).trim())
+    return {ok:false,motivo:"resposta-vazia"};
   const backend=backendLoja(), pin=pinBackend();
   if(!backend||!pin) return {ok:false,motivo:!backend?"sem-backend":"sem-pin"};
   let resp;
@@ -2916,11 +3926,17 @@ function renderAvaliacoes(){
     loja é calculada pelo sistema só das avaliações visíveis.</p>
     ${media!=null?`<p style="margin-top:.7rem">Média exibida ao cliente:
       <strong>${Number(media).toFixed(1)} de 5</strong> em ${qtd} avaliação(ões) visível(is).</p>`:""}
+    <p class="muted">${estado.avaliacoesBuscadasEm
+      ? "Lista buscada do servidor em "+new Date(estado.avaliacoesBuscadasEm).toLocaleString("pt-BR")
+        +" — avaliação nova só aparece ao buscar de novo."
+      : "Você ainda não buscou as avaliações neste aparelho."}</p>
     ${backendLoja()?`<div class="acoes"><button class="btn" id="avBuscar">Buscar avaliações do servidor</button>
       <span class="muted" id="avStatus">${pinBackend()?"":"Informe o PIN do servidor em Pedidos para buscar."}</span></div>`
     :`<p class="muted" style="margin-top:.7rem"><strong>Sem servidor configurado:</strong>
       avaliação do cliente entra quando o backend da loja estiver no ar.</p>`}
   </div>
+  ${!lista.length?`<div class="bloco"><p class="muted"><strong>Nenhuma avaliação ainda.</strong>
+    Quando um cliente avaliar um pedido, ela aparece aqui depois de buscar no servidor.</p></div>`:""}
   ${lista.map(av=>`<div class="bloco" style="${av.visivel===false?"opacity:.65":""}">
     <strong>${"★".repeat(av.nota)}${"☆".repeat(5-av.nota)} · ${esc(av.nome||"Cliente")}</strong>
     <span class="muted"> · pedido ${esc(av.codigo)}${av.visivel===false?" · OCULTA":""}</span>
@@ -2932,6 +3948,15 @@ function renderAvaliacoes(){
       <button class="btn suave" data-av-visibilidade="${esc(av.codigo)}">
         ${av.visivel===false?"Reexibir avaliação":"Ocultar avaliação"}</button>
     </div></div>`).join("")}`;
+  const listaVelha=!estado.avaliacoesBuscadasEm
+    ||Date.now()-new Date(estado.avaliacoesBuscadasEm)>5*60*1000;
+  if(backendLoja()&&pinBackend()&&listaVelha&&!window._buscandoAvaliacoes){
+    window._buscandoAvaliacoes=true;
+    buscarAvaliacoesServidor().then(r=>{
+      window._buscandoAvaliacoes=false;
+      if(r.ok&&abaAtual==="avaliacoes"&&desbloqueado)renderAvaliacoes();
+    });
+  }
   const btnBuscar=$("#avBuscar");
   if(btnBuscar)btnBuscar.onclick=async()=>{
     $("#avStatus").textContent="Buscando...";
@@ -2944,34 +3969,74 @@ function renderAvaliacoes(){
   document.querySelectorAll("[data-av-responder]").forEach(b=>b.onclick=async()=>{
     const codigo=b.dataset.avResponder;
     const campo=document.querySelector(`[data-av-resposta="${codigo}"]`);
+    if(!campo.value.trim()){
+      alert("Escreva a resposta antes de publicar — resposta vazia não vai ao ar.");
+      campo.focus(); return; }
     const r=await moderarAvaliacaoServidor(codigo,{resposta:campo.value});
     if(r.ok){ await buscarAvaliacoesServidor(); renderAvaliacoes(); }
-    else alert("Não consegui publicar a resposta agora ("+r.motivo+").");
+    else alert("Não consegui publicar a resposta agora: "+erroAmigavel(r.motivo)+".");
   });
   document.querySelectorAll("[data-av-visibilidade]").forEach(b=>b.onclick=async()=>{
     const codigo=b.dataset.avVisibilidade;
     const av=lista.find(a=>a.codigo===codigo);
+    if(av.visivel!==false&&!confirm(
+      "Ocultar esta avaliação da página da loja? A média recalcula sem ela. Dá para reexibir depois."))
+      return;
     const r=await moderarAvaliacaoServidor(codigo,{visivel:av.visivel===false});
     if(r.ok){ await buscarAvaliacoesServidor(); renderAvaliacoes(); }
-    else alert("Não consegui mudar a visibilidade agora ("+r.motivo+").");
+    else alert("Não consegui mudar a visibilidade agora: "+erroAmigavel(r.motivo)+".");
   });
 }
 
+
+/* LGPD: registro do pedido do cliente no painel (D-131) */
+function pedidosDoCliente(pedidos, chave){
+  const digitos=String(chave||"").replace(/\D/g,"");
+  const nome=String(chave||"").trim().toLowerCase();
+  return (pedidos||[]).filter(p=>{
+    const tel=String(p.telefone||p.cliente?.telefone||"").replace(/\D/g,"");
+    if(digitos&&tel&&(tel===digitos||tel.endsWith(digitos)||digitos.endsWith(tel)))
+      return true;
+    return !!nome&&(p.nome||"").trim().toLowerCase()===nome;
+  });
+}
+function anonimizarCliente(pedidos, chave){
+  let anonimizados=0, abertos=0;
+  for(const p of pedidosDoCliente(pedidos,chave)){
+    if(p.status==="concluido"&&!p.anonimizadoEm){
+      anonimizarPedido(p); anonimizados++;
+    } else if(!["concluido","cancelado","expirado"].includes(p.status)) abertos++;
+  }
+  return {anonimizados,abertos};
+}
 function baixar(nome, conteudo, tipo="application/json"){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([conteudo],{type:tipo}));
   a.download = nome; a.click(); URL.revokeObjectURL(a.href);
 }
 function renderBackup(){
+  const filtroCsv={busca:window._buscaPedidos||"",
+    periodo:window._filtroPeriodoPedidos||"tudo",
+    status:window._filtroStatusPedidos||"todos"};
+  const pedidosCsv=filtrarPedidosHistorico(estado.pedidos,filtroCsv);
   $("#conteudo").innerHTML = `<div class="bloco"><h2>Backup e publicação</h2>
-    <p class="muted">Nesta versão (sem servidor), os dados do painel ficam <strong>neste aparelho</strong>.
-    Exporte o backup com frequência e guarde o arquivo. Para o cardápio público refletir
-    estoque/promoções/preços editados, exporte a configuração e gere a página de novo.</p>
+    <p class="muted">${backendLoja()
+      ? "A configuração sincroniza com o servidor da loja ao salvar; pedidos e números "
+        +"ficam <strong>neste aparelho</strong> (e no servidor, os que vieram da página). "
+        +"Exporte o backup com frequência e guarde o arquivo em local privado: "
+        +"ele não tem senha — quem tem o arquivo tem os dados da loja."
+      : "Sem servidor configurado, os dados do painel ficam <strong>neste aparelho</strong>. "
+        +"Exporte o backup com frequência e guarde o arquivo em local privado: "
+        +"ele não tem senha — quem tem o arquivo tem os dados da loja. Para o cardápio "
+        +"público refletir as edições, exporte a configuração e gere a página de novo."}</p>
     <div class="acoes">
       <button class="btn" id="expConfig">Exportar configuração da loja (JSON)</button>
       <button class="btn sec" id="expBackup">Exportar tudo da loja (configuração + pedidos + clientes)</button>
-      <button class="btn suave" id="expCsv">Pedidos em CSV</button>
+      <button class="btn suave" id="expCsv">Pedidos em CSV (${pedidosCsv.length} no filtro do Histórico)</button>
     </div>
+    <p class="muted">O CSV leva telefone e respeita o filtro atual do Histórico
+    (período: ${esc(filtroCsv.periodo)} · status: ${esc(filtroCsv.status)}${filtroCsv.busca
+      ?" · busca: "+esc(filtroCsv.busca):""}). Mude o filtro em Pedidos → Histórico.</p>
     <div class="campo" style="margin-top:1.2rem"><label>Importar backup</label>
       <input type="file" id="impBackup" accept="application/json"></div>
     ${localStorage.getItem(CHAVE+"-antes-importar")?`<div class="acoes">
@@ -2997,12 +4062,71 @@ function renderBackup(){
     loja, pelo WhatsApp dela, exportação ou exclusão dos dados dele; a exportação completa
     acima leva configuração, pedidos e clientes num arquivo só, e a exclusão se faz
     anonimizando os pedidos concluídos aqui e apagando backups antigos que ainda tenham o
-    dado. Guarde o arquivo exportado em local privado:
+    dado. <strong>Atenção:</strong> anonimizar aqui não apaga os dados que estão no
+    servidor da loja nem em backups antigos — para exclusão completa, peça à
+    GC Solutions e apague os arquivos antigos. Guarde o arquivo exportado em local privado:
     quem tem o arquivo tem os dados da loja.</p>
+  </div>
+  <div class="bloco"><h2>📋 Pedidos LGPD de clientes</h2>
+    <p class="muted">Cliente pediu exportação ou exclusão dos dados dele? Registre aqui
+    para não esquecer: data, quem pediu e o que foi feito. Exportar gera um arquivo só
+    com os pedidos daquele cliente; anonimizar apaga nome/telefone/endereço dos pedidos
+    concluídos dele neste aparelho (pedido aberto é poupado até concluir).</p>
+    <div class="linha-form">
+      <div class="campo" style="flex:1;min-width:180px"><label>Cliente (nome ou telefone)</label>
+        <input id="lgpdCliente" placeholder="Ex.: (11) 99999-0001"></div>
+      <div class="campo"><label>Pedido</label><select id="lgpdTipo">
+        <option value="exportacao">Exportação dos dados</option>
+        <option value="exclusao">Exclusão dos dados</option></select></div>
+      <button class="btn" id="lgpdRegistrar">Registrar pedido</button>
+    </div>
+    ${(estado.lgpdPedidos||[]).length?`<table style="margin-top:.8rem">
+      <tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Status</th><th></th></tr>
+      ${estado.lgpdPedidos.map((r,i)=>`<tr>
+        <td>${new Date(r.criadoEm).toLocaleDateString("pt-BR")}</td>
+        <td>${esc(r.cliente)}</td>
+        <td>${r.tipo==="exclusao"?"Exclusão":"Exportação"}</td>
+        <td>${r.concluidoEm?"concluído em "+new Date(r.concluidoEm).toLocaleDateString("pt-BR"):"pendente"}</td>
+        <td><button class="btn suave" data-lgpd-exportar="${i}">Exportar dados</button>
+        <button class="btn suave" data-lgpd-anonimizar="${i}">Anonimizar</button>
+        ${r.concluidoEm?"":`<button class="btn suave" data-lgpd-concluir="${i}">Marcar concluído</button>`}</td>
+      </tr>`).join("")}</table>`
+    :'<p class="muted" style="margin-top:.7rem">Nenhum pedido LGPD registrado.</p>'}
   </div>
   <div class="bloco"><h2>🔒 Acesso do dono: PIN, link e recuperação</h2>${AJUDA_ACESSO}
     <div class="acoes"><button class="btn suave" id="trocarPin">Trocar o PIN do dono</button></div>
   </div>`;
+  const btnLgpd=$("#lgpdRegistrar");
+  if(btnLgpd)btnLgpd.onclick=()=>{
+    const cliente=$("#lgpdCliente").value.trim();
+    if(cliente.length<2)return alert("Informe o nome ou telefone do cliente que pediu.");
+    estado.lgpdPedidos=estado.lgpdPedidos||[];
+    estado.lgpdPedidos.push({cliente,tipo:$("#lgpdTipo").value,
+      criadoEm:new Date().toISOString(),concluidoEm:null});
+    salvar(); renderBackup();
+    alert("Pedido LGPD registrado ✓ Ele fica pendente até você concluir e marcar aqui.");
+  };
+  document.querySelectorAll("[data-lgpd-exportar]").forEach(b=>b.onclick=()=>{
+    const r=estado.lgpdPedidos[+b.dataset.lgpdExportar];
+    const pedidos=pedidosDoCliente(estado.pedidos,r.cliente);
+    baixar("dados-cliente.json",JSON.stringify(
+      {cliente:r.cliente,exportadoEm:new Date().toISOString(),pedidos},null,2));
+    alert(pedidos.length+" pedido(s) deste cliente exportados ✓");
+  });
+  document.querySelectorAll("[data-lgpd-anonimizar]").forEach(b=>b.onclick=()=>{
+    const r=estado.lgpdPedidos[+b.dataset.lgpdAnonimizar];
+    if(!confirm("Anonimizar nome/telefone/endereço dos pedidos concluídos de "
+        +r.cliente+" neste aparelho? Não dá para desfazer e não apaga servidor/backups antigos."))
+      return;
+    const resultado=anonimizarCliente(estado.pedidos,r.cliente);
+    salvar(); renderBackup();
+    alert(resultado.anonimizados+" pedido(s) anonimizado(s) ✓"
+      +(resultado.abertos?" "+resultado.abertos+" pedido(s) aberto(s) foram poupados até concluir.":""));
+  });
+  document.querySelectorAll("[data-lgpd-concluir]").forEach(b=>b.onclick=()=>{
+    estado.lgpdPedidos[+b.dataset.lgpdConcluir].concluidoEm=new Date().toISOString();
+    salvar(); renderBackup();
+  });
   $("#trocarPin").onclick = async () => {
     const atual = prompt("Digite o PIN atual:");
     if (atual === null) return;
@@ -3049,12 +4173,7 @@ function renderBackup(){
     salvar(); renderBackup();
     alert(n + " pedido(s) concluído(s) anonimizado(s) ✓");
   };
-  $("#expCsv").onclick=()=>{
-    const linhas=[["id","data","cliente","itens","pagamento","status","total"]];
-    estado.pedidos.forEach(p=>linhas.push([p.id,p.criadoEm,p.nome||"",
-      p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,p.total.toFixed(2)]));
-    baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
-  };
+  $("#expCsv").onclick=()=>exportarPedidosCSV(pedidosCsv);
   const btnRestaurar = $("#restaurarAnterior");
   if (btnRestaurar) btnRestaurar.onclick=()=>{
     try { estado = JSON.parse(localStorage.getItem(CHAVE+"-antes-importar"));
@@ -3064,10 +4183,28 @@ function renderBackup(){
   $("#impBackup").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
     f.text().then(t=>{
-      const novo = validarPacoteBackup(JSON.parse(t)); // aceita backup antigo
+      const pacote=JSON.parse(t);
+      const novo = validarPacoteBackup(pacote); // aceita backup antigo
+      const lojaBackup=novo.config?.loja?.nome||"loja do backup";
+      const outraLoja=lojaBackup!==cfg().loja.nome;
+      const exportadoEm=pacote.exportadoEm?new Date(pacote.exportadoEm):null;
+      const maisAntigo=exportadoEm&&estado.backendUltimaBusca
+        &&exportadoEm<new Date(estado.backendUltimaBusca);
+      if(!confirm("Importar o backup de \""+lojaBackup+"\""
+          +(exportadoEm?" exportado em "+exportadoEm.toLocaleString("pt-BR"):"")
+          +" e substituir os dados atuais deste aparelho?"
+          +(outraLoja?" ⚠️ ATENÇÃO: é o backup de OUTRA loja (a atual é \""
+            +cfg().loja.nome+"\").":"")
+          +(maisAntigo?" ⚠️ Este backup é mais antigo que a última sincronização "
+            +"com o servidor: pedidos/status recentes podem voltar no tempo.":"")
+          +" O estado atual fica guardado para desfazer."))
+        return;
       try { localStorage.setItem(CHAVE+"-antes-importar", JSON.stringify(estado)); } catch {}
+      const antes=JSON.parse(JSON.stringify(estado));
       estado=novo; if (!estado.seqPedido) estado.seqPedido = estado.pedidos.length + 1;
-      salvar(); trocarAba("resumo"); alert("Backup importado ✓");
+      salvar();
+      oferecerDesfazer("Backup importado",()=>{ estado=antes; });
+      trocarAba("resumo"); alert("Backup importado ✓");
     }).catch(()=>alert("Não consegui importar esse backup: arquivo inválido, adulterado ou com segredo. Nada foi alterado."));
   };
 }
@@ -3085,7 +4222,16 @@ globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegra
   anonimizarPedidosAntigos,aplicarRetencao,montarPacoteBackup,validarPacoteBackup,
   proximoIntervaloPolling,contadoresPedidos,expirarPedidosAguardando,
   ativarSomPedidos,atualizarIndicadorConexao,STATUS,ORDEM_STATUS,ORDEM_HISTORICO,
-  estadoConexao:()=>_conexao,estado:()=>estado};
+  estadoConexao:()=>_conexao,estado:()=>estado,
+  telefoneValidoPainel,erroTelefonePainel,corHexValidaPainel,
+  errosConfigCompleta,promocoesOrfas,cardapioVazio,tamanhoConfigBytes,
+  LIMITE_CONFIG_BYTES,resumoRecebidoHoje,opcoesComEstoque,detalhesEstoqueLinha,
+  textoPedidosCSV,erroAmigavel,temRascunhoPendente,snapshotRascunho,
+  restaurarRascunhoNaTela,limparRascunho,oferecerDesfazerCatalogo,
+  resolverConflitoConfig,gerarCodigoEntrega,codigoGpsExpirado,
+  validarDestinoGps,linksGps,codigosGpsAtivos,errosLinhasOpcoes,
+  clientesNoPeriodo,chaveConciliacao,moderarAvaliacaoServidor,
+  pedidosDoCliente,anonimizarCliente};
 /* abertura: sessão válida entra; senão, trava por PIN (definir no 1º acesso) */
 if (desbloqueado) { /* prints da demonstração */ }
 else if (sessaoAtiva() && lerPin()) abrirSessao();

@@ -6,7 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-10">
+<meta name="gc-versao" content="2026.12.13-13">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -47,8 +47,8 @@
   .capa-inner{max-width:var(--largura);margin:0 auto;position:relative;z-index:1}
   .loja-topo{display:flex;gap:var(--esp-4);align-items:center}
   .loja-topo>*{min-width:0}
-  .logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:2.3rem;flex:none;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
-  .logo img{width:100%;height:100%;object-fit:cover}
+  .logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:2.3rem;flex:none;overflow:hidden;border:2px solid rgba(255,255,255,.35);position:relative}
+  .logo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
   .capa h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;letter-spacing:-.02em}
   .slogan{opacity:.92;margin-top:.25rem;font-size:.98rem}
   .meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:var(--esp-4)}
@@ -79,8 +79,14 @@
   .card:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
   .card.esgotado{opacity:.55}
   .thumb{width:clamp(72px,22vw,84px);height:clamp(72px,22vw,84px);border-radius:var(--raio-m);background:var(--cor-suave);
-    display:grid;place-items:center;font-size:2.4rem;flex:none;overflow:hidden}
-  .thumb img{width:100%;height:100%;object-fit:cover}
+    display:grid;place-items:center;font-size:2.4rem;flex:none;overflow:hidden;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .promo-card{color:var(--verde);font-weight:800;font-size:.8rem;margin:-.2rem 0 .5rem}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .aviso-config{position:fixed;left:var(--margem);right:var(--margem);top:calc(.8rem + env(safe-area-inset-top));z-index:80;
+    max-width:640px;margin:0 auto;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:var(--raio-m);
+    padding:.8rem 2.8rem .8rem .95rem;font-size:.88rem;line-height:1.45;box-shadow:var(--sombra)}
+  .aviso-config button{position:absolute;top:.35rem;right:.35rem;width:40px;height:40px;font-weight:800}
   .card-info{flex:1;min-width:0;display:flex;flex-direction:column}
   .card h3{font-size:1rem;line-height:1.25}
   .card:has(>.badge) h3{padding-right:6rem}
@@ -95,6 +101,8 @@
   .grupo-progresso{float:right;background:var(--cor-suave);color:var(--cor-escura);border-radius:999px;padding:.12rem .55rem;font-size:.78rem}
   .opcao .desc-opcao{display:block;color:var(--muted);font-size:.8rem;font-weight:500;margin-top:.15rem;line-height:1.35}
   .opcao .foto-opcao{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+  .foto-opcao-wrap{width:44px;height:44px;border-radius:10px;background:var(--cor-suave);display:grid;place-items:center;flex:none;overflow:hidden;position:relative;font-size:1.3rem}
+  .foto-opcao-wrap img{position:absolute;inset:0;width:100%;height:100%}
   .opcao.indisponivel{opacity:.5}
   .qtd-opcao{display:flex;align-items:center;gap:.45rem;flex:none}
   .qtd-opcao button{width:var(--toque-compacto);height:var(--toque-compacto);border-radius:var(--raio-p);
@@ -144,8 +152,8 @@
   .folha h2{font-size:1.25rem;margin-bottom:.3rem;padding-right:3rem}
   .fechar{position:absolute;top:.9rem;right:.9rem;width:44px;height:44px;border-radius:50%;background:var(--fundo);
     font-size:1.1rem;display:grid;place-items:center;z-index:2}
-  .item-hero{font-size:4rem;text-align:center;background:var(--cor-suave);border-radius:var(--raio-g);padding:1.4rem;margin-bottom:var(--esp-4);overflow:hidden}
-  .item-hero img{width:100%;height:220px;object-fit:cover;border-radius:var(--raio-p)}
+  .item-hero{font-size:4rem;text-align:center;background:var(--cor-suave);border-radius:var(--raio-g);padding:1.4rem;margin-bottom:var(--esp-4);overflow:hidden;position:relative;min-height:150px;display:grid;place-items:center}
+  .item-hero img{width:100%;height:220px;object-fit:cover;border-radius:var(--raio-p);position:absolute;inset:0;height:100%}
   .grupo{margin:1.1rem 0;min-width:0}
   .grupo>h3{font-size:.95rem;margin-bottom:.6rem}
   .grupo>h3 small{color:var(--muted);font-weight:500}
@@ -200,6 +208,7 @@
   .cupom{display:flex;gap:var(--esp-2)}
   .cupom input{flex:1 1 auto;width:auto;min-width:0}
   .cupom button{flex:none;min-height:var(--toque);background:var(--texto);color:#fff;border-radius:var(--raio-m);padding:0 1.1rem;font-weight:700}
+  .cupom button.remover{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho)}
   .aviso{font-size:.85rem;border-radius:var(--raio-p);padding:.7rem .9rem;margin:.8rem 0;display:none;line-height:1.45}
   .aviso.erro{display:block;background:#fee2e2;color:#991b1b}
   .aviso.ok{display:block;background:#dcfce7;color:#166534}
@@ -307,8 +316,9 @@
 <footer id="rodape"></footer>
 
 <button class="barra-carrinho" id="barraCarrinho" aria-label="Ver carrinho">
-  <span class="qtd" id="barraQtd">0</span><span>Ver pedido</span><span id="barraTotal">R$ 0,00</span>
+  <span class="qtd" id="barraQtd">0</span><span id="barraRotulo">Ver pedido</span><span id="barraTotal">R$ 0,00</span>
 </button>
+<div id="avisosAria" class="sr-only" role="status" aria-live="polite"></div>
 
 <div class="veu" id="veu"></div>
 
@@ -334,6 +344,74 @@ const normalizarBairro = s => normalizar(s).replace(/[.,]/g," ").split(" ").filt
 const soDigitos = s => String(s ?? "").replace(/\D/g,"");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loja = CONFIG.loja;
+/* Horário quem manda é o da LOJA (America/Sao_Paulo), não o do aparelho:
+   cliente viajando ou com relógio em outro fuso vê aberto/fechado e
+   happy hour pelo relógio da loja. agoraNaLoja() devolve um Date cujos
+   campos locais (getHours/getDay/...) são a hora de parede da loja;
+   horários da config (turnos, pausa, vigência sem fuso) são lidos na
+   mesma hora de parede, então a comparação fica consistente. */
+const FUSO_LOJA = "America/Sao_Paulo";
+let _fmtFusoLoja = null;
+function agoraNaLoja(instante = new Date()){
+  try {
+    if (!_fmtFusoLoja) _fmtFusoLoja = new Intl.DateTimeFormat("en-CA",
+      {timeZone:FUSO_LOJA, year:"numeric", month:"2-digit", day:"2-digit",
+       hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"});
+    const p = {};
+    for (const parte of _fmtFusoLoja.formatToParts(instante)) p[parte.type] = parte.value;
+    return new Date(+p.year, +p.month-1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  } catch { return new Date(instante); }
+}
+/* Contraste da cor da loja (C-126): cor clara demais some no botão/capa
+   com texto branco. Ajusta escurecendo até contraste >= 4,5:1 com branco
+   (e a cor suave clareando até o texto escuro ler nela). Cor inválida
+   cai no padrão. O gerador também rejeita cor fora do formato hex. */
+function corHexValida(cor){ return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(cor||"").trim()); }
+function _rgbDeHex(cor){
+  let h = String(cor).trim().slice(1);
+  if (h.length === 3) h = h.split("").map(c=>c+c).join("");
+  return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+}
+function _hexDeRgb(rgb){
+  return "#" + rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+}
+function luminanciaRelativa(cor){
+  const c = _rgbDeHex(cor).map(v=>{ v/=255;
+    return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); });
+  return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+}
+function contrasteCores(a,b){
+  const la=luminanciaRelativa(a), lb=luminanciaRelativa(b);
+  return (Math.max(la,lb)+0.05) / (Math.min(la,lb)+0.05);
+}
+function ajustarCorContraste(cor, referencia, minimo, escurecer){
+  if (!corHexValida(cor)) return null;
+  let rgb = _rgbDeHex(cor), atual = _hexDeRgb(rgb);
+  for (let i=0; i<40 && contrasteCores(atual,referencia) < minimo; i++){
+    rgb = rgb.map(v=> escurecer ? v*0.88 : v + (255-v)*0.18);
+    atual = _hexDeRgb(rgb);
+  }
+  return atual;
+}
+function temaLoja(){
+  const primaria = ajustarCorContraste(loja.corPrimaria, "#ffffff", 4.5, true) || "#c2410c";
+  const escura = ajustarCorContraste(loja.corSecundaria, "#ffffff", 4.5, true) || "#9a3412";
+  let suave = corHexValida(loja.corSuave) ? _hexDeRgb(_rgbDeHex(loja.corSuave)) : "#fff4ec";
+  if (contrasteCores(escura, suave) < 4.5)
+    suave = ajustarCorContraste(suave, escura, 4.5, false) || "#ffffff";
+  return {primaria, escura, suave};
+}
+/* Foto quebrada não vira ícone quebrado (C-09): o emoji fica atrás e a
+   imagem só cobre se carregar; se der erro, ela some e o emoji aparece. */
+function fotoComFallback(url, emoji, classe){
+  if (!url) return esc(emoji || "🍽️");
+  return `<span aria-hidden="true">${esc(emoji || "🍽️")}</span>` +
+    `<img${classe?` class="${classe}"`:""} src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">`;
+}
+function anunciar(texto){
+  const regiao = document.querySelector("#avisosAria");
+  if (regiao) regiao.textContent = texto;
+}
 /* ---- demonstração parametrizada (?loja=Nome&segmento=adega) ----
    Só em demo: injeta o nome da loja abordada em título/cabeçalho/sobre em
    segundos, sem cadastrar cardápio — o cardápio continua o de exemplo e o
@@ -369,14 +447,61 @@ function aplicarDemoParametrizada(){
 }
 aplicarDemoParametrizada();
 let carrinho = [];           // {chave,item,variacao,adicionais,obs,qtd,unitario}
-const CHAVE_CARRINHO = "carrinho-" + loja.nome.toLowerCase().replace(/\W+/g,"-");
+/* Chave por loja de verdade (C-42): nome sozinho colide entre lojas
+   homônimas e muda quando o dono renomeia. Usa slug do backend ou o
+   WhatsApp da loja junto do nome; carrinho salvo na chave antiga é
+   migrado na primeira leitura. */
+function _slugChave(texto){
+  return normalizar(texto).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "loja";
+}
+const _idLojaChave = (() => {
+  try {
+    const url = loja.backend && loja.backend.url;
+    if (url) return _slugChave(new URL(url).pathname.split("/").filter(Boolean).pop() || "");
+  } catch {}
+  return soDigitos(loja.whatsapp) || "sem-whatsapp";
+})();
+const CHAVE_CARRINHO = "carrinho-" + _slugChave(loja.nome) + "-" + _idLojaChave;
+const CHAVE_CARRINHO_ANTIGA = "carrinho-" + loja.nome.toLowerCase().replace(/\W+/g,"-");
+const CHAVE_RASCUNHO = CHAVE_CARRINHO + "-rascunho";
 function salvarCarrinho(){ try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho.map(l=>({
-  chave:l.chave,itemId:l.item.id,variacao:l.variacao,adicionais:l.adicionais,grupos:l.grupos||[],obs:l.obs,qtd:l.qtd,unitario:l.unitario})))); }catch{} }
+  chave:l.chave,itemId:l.item.id,variacao:l.variacao,adicionais:l.adicionais,grupos:l.grupos||[],obs:l.obs,qtd:l.qtd,unitario:l.unitario})))); }catch{}
+  salvarRascunho(); }
 function itemPausado(item){ return !item || item.ativo === false; }
 function itemEsgotado(item){ return itemPausado(item) || item.esgotado || (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque <= 0); }
 function opcaoDisponivel(o){ return !!o && o.ativo !== false && !(typeof o.estoque === "number" && o.estoque <= 0); }
 function gruposItem(item){ return Array.isArray(item?.grupos)
   ? item.grupos.filter(g=>g && g.ativo !== false && Array.isArray(g.opcoes) && g.opcoes.some(opcaoDisponivel)) : []; }
+function variacaoDisponivel(v){ return !!v && v.ativo !== false &&
+  !(typeof v.estoque === "number" && v.estoque <= 0); }
+function adicionalDisponivel(a){ return !!a && a.ativo !== false &&
+  !(typeof a.estoque === "number" && a.estoque <= 0); }
+/* Grupo obrigatório impossível (C-29): se as opções disponíveis não
+   alcançam o mínimo, o item NÃO é vendável sem ele — some a venda,
+   não o grupo. Grupo opcional impossível só some da tela. */
+function grupoImpossivel(g){
+  if (!g || g.ativo === false || !Array.isArray(g.opcoes)) return false;
+  const min = minGrupo(g);
+  if (!min) return false;
+  const disponiveis = g.opcoes.filter(opcaoDisponivel);
+  if (!disponiveis.length) return true;
+  if (g.repetir){
+    const capacidade = disponiveis.reduce((s,o)=>s +
+      Math.min(typeof o.estoque === "number" ? Math.max(0,Math.floor(o.estoque)) : maxGrupo(g),
+               maxGrupo(g)), 0);
+    return capacidade < min;
+  }
+  return disponiveis.length < min;
+}
+function itemIndisponivelMotivo(item){
+  if (!item || itemPausado(item)) return "pausado";
+  if (item.esgotado || (item.controleEstoque !== false &&
+      typeof item.estoque === "number" && item.estoque <= 0)) return "esgotado";
+  if (Array.isArray(item.variacoes) && item.variacoes.length &&
+      !item.variacoes.some(variacaoDisponivel)) return "esgotado";
+  if (Array.isArray(item.grupos) && item.grupos.some(grupoImpossivel)) return "indisponivel";
+  return null;
+}
 function minGrupo(g){ return Math.max(0, Math.floor(Number(g.min ?? (g.obrigatorio?1:0))||0)); }
 function maxGrupo(g){ const m=Math.floor(Number(g.max)||0);
   const disponiveis=(g.opcoes||[]).filter(opcaoDisponivel).length;
@@ -423,12 +548,26 @@ function precoVariavel(item){
 }
 /* horário quem manda é o da loja: turnos, pausa programada e feriados.
    Item não tem horário próprio. */
-const itemIndisponivel=item=>itemEsgotado(item);
+const itemIndisponivel=item=>!!itemIndisponivelMotivo(item);
+function qtdNoCarrinho(itemId){
+  return carrinho.filter(l=>l.item.id===itemId).reduce((s,l)=>s+l.qtd,0);
+}
+/* Estoque é do item, não da linha (C-33): linhas separadas do mesmo
+   item (obs/variação diferentes) somam contra o mesmo teto. */
+function restanteEstoqueItem(item){
+  return Math.max(0, estoqueMax(item) - qtdNoCarrinho(item.id));
+}
 function estoqueMax(item){ return item?.controleEstoque !== false && typeof item?.estoque === "number" ? Math.max(0, Math.floor(item.estoque)) : 99; }
 function limiteObservacao(item){ const n=Math.floor(Number(item?.limiteObservacao));
   return Number.isFinite(n)&&n>=0?Math.min(500,n):140; }
 function restaurarCarrinho(){ try{
-  const salvos = JSON.parse(localStorage.getItem(CHAVE_CARRINHO)||"[]");
+  let bruto = localStorage.getItem(CHAVE_CARRINHO);
+  if (!bruto && CHAVE_CARRINHO_ANTIGA !== CHAVE_CARRINHO){
+    bruto = localStorage.getItem(CHAVE_CARRINHO_ANTIGA); // migração C-42
+    if (bruto){ try{ localStorage.setItem(CHAVE_CARRINHO, bruto);
+      localStorage.removeItem(CHAVE_CARRINHO_ANTIGA); }catch{} }
+  }
+  const salvos = JSON.parse(bruto||"[]");
   const restaurado = [];
   for (const l of Array.isArray(salvos) ? salvos : []){
     const item = todosItens[l.itemId];
@@ -436,10 +575,11 @@ function restaurarCarrinho(){ try{
     let variacao = null;
     if (item.variacoes && item.variacoes.length){
       variacao = item.variacoes.find(v => v.nome === l.variacao?.nome) || null;
-      if (!variacao) continue; // variação que não existe mais: linha fora, sem preço inventado
+      if (!variacao || !variacaoDisponivel(variacao)) continue; // variação sumiu/esgotou: linha fora
     }
     const adicionais = (Array.isArray(l.adicionais) ? l.adicionais : [])
-      .map(a => (item.adicionais||[]).find(x => x.nome === a?.nome)).filter(Boolean);
+      .map(a => (item.adicionais||[]).find(x => x.nome === a?.nome))
+      .filter(a => a && adicionalDisponivel(a));
     const grupos = [];
     let gruposOk = true;
     for (const g of gruposItem(item)){
@@ -450,14 +590,18 @@ function restaurarCarrinho(){ try{
       if (opcoes.length) grupos.push({nome:g.nome,regra:g.precoRegra||"soma",opcoes});
     }
     if (!gruposOk) continue; // combo incompleto não ressuscita
-    const qtd = Math.min(estoqueMax(item), Math.max(0, Math.floor(Number(l.qtd)||0)));
+    // teto somando TODAS as linhas do item, não linha a linha (C-33)
+    const jaRestaurado = restaurado.filter(x=>x.item.id===item.id)
+      .reduce((s,x)=>s+x.qtd,0);
+    const qtd = Math.min(Math.max(0, estoqueMax(item)-jaRestaurado),
+      Math.max(0, Math.floor(Number(l.qtd)||0)));
     if (!qtd) continue;
     // preço sempre recalculado do cardápio atual, nunca o valor salvo antigo
     const unitario = precoUnitarioItem(item,variacao,adicionais,grupos);
     const obs = String(l.obs || "").slice(0,limiteObservacao(item));
     const chave = [item.id, variacao?.nome||"", adicionais.map(a=>a.nome).join(","), grupos.map(g=>g.nome+":"+g.opcoes.map(o=>o.nome+"x"+(o.qtd||1)).join(",")).join(";"), obs].join("|");
     const existente = restaurado.find(x => x.chave === chave);
-    if (existente) existente.qtd = Math.min(estoqueMax(item), existente.qtd + qtd);
+    if (existente) existente.qtd += qtd; // qtd já veio limitada pela soma
     else restaurado.push({chave, item, variacao, adicionais, grupos, obs, qtd, unitario});
   }
   carrinho = restaurado;
@@ -467,13 +611,16 @@ let entregaOpcaoId = null, distanciaKm = 3, taxaMostrada = false;
 let cupomAplicado = null;
 let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = null,
     codigoPedidoEnviado = null;
+let linkPagamentoAberto = false, avisoBackendEnvio = null,
+    nomeAvaliacaoEnviado = "", pagamentoTipoEnviado = null;
 let cepStatus = "";
 
 /* ---------- tema e capa ---------- */
 function renderCapa(){
-  document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
-  document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
-  document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
+  const tema = temaLoja(); // cor da loja ajustada p/ contraste legível (C-126)
+  document.documentElement.style.setProperty("--cor", tema.primaria);
+  document.documentElement.style.setProperty("--cor-escura", tema.escura);
+  document.documentElement.style.setProperty("--cor-suave", tema.suave);
   if (CONFIG.demo){
     // textContent, nunca innerHTML: o nome pode vir do parâmetro ?loja=
     const barra = $("#demoBar");
@@ -482,7 +629,7 @@ function renderCapa(){
       " — cardápio de exemplo, com itens e preços fictícios. O cardápio real da loja só entra depois do sim. Pedido aqui é de teste: vai para o WhatsApp fictício e o painel de demonstração, nenhuma loja real recebe.";
     const notas = $("#notasDemo"); if (notas) notas.hidden = false;
   }
-  $("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` : esc(loja.emoji || "🍽️");
+  $("#logo").innerHTML = fotoComFallback(loja.logoUrl, loja.emoji || "🍽️");
   $("#lojaNome").textContent = loja.nome;
   $("#lojaSlogan").textContent = loja.slogan || "";
 }
@@ -540,7 +687,7 @@ function textoReabertura(quando,agora){
   const diff=Math.round((dia(quando)-dia(agora))/86400000);
   return (diff===0?"hoje":diff===1?"amanhã":nomes[quando.getDay()])+" às "+fmtHora(quando);
 }
-function statusAberto(agora = new Date()){
+function statusAberto(agora = agoraNaLoja()){
   const semana = horariosSemana(); if (!semana) return null;
   const pausa=pausaProgramada();
   const intervalos=intervalosLoja(semana,agora);
@@ -568,7 +715,7 @@ function renderMeta(){
   const partes = [];
   const st = statusAberto();
   if (st) partes.push(`<span class="${st.aberto?"aberto":"fechado"}">${st.aberto?"🟢":"🔴"} ${st.texto}</span>`);
-  const _hHoje=(horariosSemana()||[]).find(h=>h.dia===new Date().getDay());
+  const _hHoje=(horariosSemana()||[]).find(h=>h.dia===agoraNaLoja().getDay());
   const _turnosHoje=turnosDoDia(_hHoje);
   if (_turnosHoje.length) partes.push(`<span>🕒 Hoje ${_turnosHoje.map(t=>esc(t.abre)+" às "+esc(t.fecha)).join(" · ")}</span>`);
   if (Number(loja.tempoPreparoMin)>0) partes.push(`<span>👨‍🍳 preparo ~${Math.floor(Number(loja.tempoPreparoMin))} min</span>`);
@@ -585,7 +732,7 @@ function renderMeta(){
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-10";
+    + " · versão 2026.12.13-13";
 }
 renderMeta();
 
@@ -593,7 +740,7 @@ renderMeta();
 function sobreLojaHTML(){
   const nomesDias=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
   const semana=horariosSemana();
-  const hoje=new Date().getDay();
+  const hoje=agoraNaLoja().getDay();
   const horarios=semana?`<div><h3>🕒 Horário de funcionamento</h3>${
     [1,2,3,4,5,6,0].map(dia=>{
       const turnos=turnosDoDia(semana.find(h=>h.dia===dia));
@@ -641,18 +788,42 @@ function textoServePeso(item){
 function textoAlergenos(item){
   return Array.isArray(item.alergenos)?item.alergenos.filter(Boolean).join(", "):String(item.alergenos||"");
 }
+function promoDoItem(item){
+  // promoção ativa que vale p/ este item, p/ mostrar no card (C-20)
+  let pct = 0, rotulo = "", leve2 = false;
+  for (const promo of (CONFIG.promocoes||[])){
+    if (!promoAtiva(promo)) continue;
+    const vale = promo.itemId === item.id || promo.categoriaId === item.categoriaId;
+    if (!vale) continue;
+    if (promo.tipo === "leve2pague1") leve2 = true;
+    else if (promo.tipo !== "frete_gratis"){
+      const p = Math.min(100, Math.max(0, Number(promo.percentual)||0));
+      if (p > pct){ pct = p; rotulo = promo.label || ""; }
+    }
+  }
+  return (pct || leve2) ? {pct, rotulo, leve2} : null;
+}
 function cardHTML(item){
-  const foto = item.foto ? `<img src="${esc(item.foto)}" alt="" loading="lazy">` : esc(item.emoji || "🍽️");
-  const esgotado = itemEsgotado(item);
-  const indisponivel = esgotado;
+  const foto = fotoComFallback(item.foto, item.emoji || "🍽️");
+  const motivo = itemIndisponivelMotivo(item);
+  const esgotado = motivo === "esgotado" || motivo === "pausado";
+  const indisponivel = !!motivo;
   const limiteBaixo = Number.isFinite(Number(item.estoqueMinimo)) ? Number(item.estoqueMinimo) : 5;
-  const badge = esgotado ? '<span class="badge esgotado-b">Esgotado</span>'
+  const badge = indisponivel ? `<span class="badge esgotado-b">${motivo==="indisponivel"?"Indisponível":"Esgotado"}</span>`
               : (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= limiteBaixo) ? `<span class="badge">Últimas ${item.estoque} un.</span>`
               : item.novo ? '<span class="badge">Novo</span>'
               : item.destaque ? '<span class="badge">★ Destaque</span>' : "";
   const apartir = precoVariavel(item) ? "<small>a partir de </small>" : "";
+  const promo = indisponivel ? null : promoDoItem(item);
+  const precoComPromo = promo && promo.pct
+    ? arredonda(precoBase(item) * (1 - promo.pct/100)) : null;
   const original = Number(item.precoOriginal)>precoBase(item)
-    ? `<s>${moeda(item.precoOriginal)}</s>` : "";
+    ? `<s>${moeda(item.precoOriginal)}</s>`
+    : precoComPromo !== null && precoComPromo < precoBase(item)
+    ? `<s>${moeda(precoBase(item))}</s>` : "";
+  const promoTxt = promo
+    ? `<span class="promo-card">🏷️ ${promo.pct ? "-" + promo.pct + "%" : ""}${promo.pct && promo.leve2 ? " · " : ""}${promo.leve2 ? "Leve 2 pague 1" : ""}${promo.rotulo ? " — " + esc(promo.rotulo) : ""}</span>`
+    : "";
   const meta=[textoServePeso(item),textoAlergenos(item)?"Contém: "+textoAlergenos(item):""]
     .filter(Boolean).join(" · ");
   return `<button class="card ${indisponivel?"esgotado":""}" data-item="${esc(item.id)}" ${indisponivel?"disabled":""} aria-label="${esc(item.nome)}">
@@ -660,8 +831,28 @@ function cardHTML(item){
     <span class="card-info"><h3>${esc(item.nome)}</h3>
     <span class="desc">${esc(item.descricao||"")}</span>
     ${meta?`<span class="meta-item">${esc(meta)}</span>`:""}
-    <span class="card-rodape"><span class="preco">${original}${apartir}${moeda(precoBase(item))}</span>
+    ${promoTxt}
+    <span class="card-rodape"><span class="preco">${original}${apartir}${moeda(precoComPromo !== null ? precoComPromo : precoBase(item))}</span>
     <span class="add" aria-hidden="true">+</span></span></span></button>`;
+}
+function textoBuscaItem(item, cat){
+  // busca também acha por variação, adicional e opção de grupo (C-16):
+  // "bacon" acha o lanche com adicional de bacon, "calabresa" a pizza.
+  const partes = [item.nome, item.descricao||"", cat.titulo,
+    textoServePeso(item), textoAlergenos(item)];
+  for (const v of item.variacoes||[]) partes.push(v.nome);
+  for (const a of item.adicionais||[]) partes.push(a.nome, a.descricao||"");
+  for (const g of item.grupos||[]){
+    if (g.ativo === false) continue;
+    partes.push(g.nome);
+    for (const o of g.opcoes||[]) partes.push(o.nome, o.descricao||"");
+  }
+  return normalizar(partes.join(" "));
+}
+function categoriasVisiveis(filtro=""){
+  const f = normalizar(filtro);
+  return CONFIG.categorias.filter(cat => cat.ativo !== false &&
+    cat.itens.some(i => !itemPausado(i) && (!f || textoBuscaItem(i,cat).includes(f))));
 }
 function renderMenu(filtro=""){
   const f = normalizar(filtro);
@@ -669,7 +860,7 @@ function renderMenu(filtro=""){
   for (const cat of CONFIG.categorias){
     if (cat.ativo === false) continue;
     const itens = cat.itens.filter(i => !itemPausado(i) && (!f ||
-      normalizar(i.nome+" "+(i.descricao||"")+" "+cat.titulo+" "+textoServePeso(i)+" "+textoAlergenos(i)).includes(f)))
+      textoBuscaItem(i,cat).includes(f)))
       .slice().sort((a,b)=>(b.destaque?1:0)-(a.destaque?1:0));
     if (!itens.length) continue;
     algum = true;
@@ -679,11 +870,11 @@ function renderMenu(filtro=""){
   }
   $("#menu").innerHTML = html;
   $("#vazio").style.display = algum ? "none" : "block";
-  document.querySelectorAll("[data-item]").forEach(b => b.onclick = () => abrirItem(b.dataset.item));
+  document.querySelectorAll("[data-item]").forEach(b => b.onclick = () => abrirItem(b.dataset.item, b));
+  renderCatsNav(filtro); // aba só de categoria com item visível (busca inclusa)
 }
-function renderCatsNav(){
-  $("#catsNav").innerHTML = CONFIG.categorias
-    .filter(c=>c.ativo!==false && c.itens.some(i=>!itemPausado(i))).map((c,i)=>
+function renderCatsNav(filtro=""){
+  $("#catsNav").innerHTML = categoriasVisiveis(filtro).map((c,i)=>
     `<a href="#cat-${esc(c.id)}" class="${i===0?"ativa":""}">${esc(c.icone||"")} ${esc(c.titulo)}</a>`).join("");
   document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
     document.querySelectorAll("#catsNav a").forEach(x=>x.classList.remove("ativa")); a.classList.add("ativa");
@@ -695,12 +886,94 @@ renderMenu();
 restaurarCarrinho();
 
 /* ---------- folhas ---------- */
-function abrirFolha(id){ $("#veu").classList.add("visivel"); $(id).classList.add("visivel"); document.body.style.overflow="hidden"; }
-function fecharFolhas(){ $("#veu").classList.remove("visivel");
-  document.querySelectorAll(".folha").forEach(f=>f.classList.remove("visivel")); document.body.style.overflow=""; }
+/* Voltar do navegador/celular (C-121): abrir folha e avançar etapa
+   empilham estado no history; voltar fecha a folha ou volta a etapa,
+   em vez de sair da página. Fechar pelo ✕/véu/Esc desfaz a pilha. */
+let _profundidadeHistorico = 0, _folhaAbertaId = null, _focoAnterior = null,
+    _suprimirPushHistorico = false;
+function _empurrarHistorico(folhaId){
+  try {
+    _profundidadeHistorico++;
+    history.pushState({gcFolha:folhaId, gcEtapa:etapa,
+      gcProfundidade:_profundidadeHistorico}, "");
+  } catch { _profundidadeHistorico = 0; }
+}
+function abrirFolha(id, opcoes){
+  const jaAberta = _folhaAbertaId === id && $(id).classList.contains("visivel");
+  if (!jaAberta){
+    const ativo = document.activeElement;
+    if (ativo && ativo !== document.body && !ativo.closest?.(".folha"))
+      _focoAnterior = ativo;
+  }
+  document.querySelectorAll(".folha").forEach(f=>f.classList.remove("visivel"));
+  $("#veu").classList.add("visivel"); $(id).classList.add("visivel");
+  document.body.style.overflow="hidden";
+  _folhaAbertaId = id;
+  if (!jaAberta && opcoes && opcoes.substituirHistorico){
+    // recarregar no checkout: a entrada atual vira a folha restaurada,
+    // p/ o voltar seguir p/ a etapa anterior (não repetir esta)
+    try { history.replaceState({gcFolha:id, gcEtapa:etapa,
+      gcProfundidade:_profundidadeHistorico}, ""); } catch {}
+  } else if (!jaAberta && !_suprimirPushHistorico) _empurrarHistorico(id);
+  const fechar = $(id).querySelector("[data-fechar]");
+  if (fechar) fechar.focus({preventScroll:true});
+}
+function _fecharFolhasInterno(){
+  $("#veu").classList.remove("visivel");
+  document.querySelectorAll(".folha").forEach(f=>f.classList.remove("visivel"));
+  document.body.style.overflow="";
+  _folhaAbertaId = null; _profundidadeHistorico = 0;
+  // foco volta para onde estava (o card/barra que abriu a folha) — C-125
+  const alvo = _focoAnterior && _focoAnterior.isConnected ? _focoAnterior
+    : $("#barraCarrinho").classList.contains("visivel") ? $("#barraCarrinho") : $("#busca");
+  _focoAnterior = null;
+  if (alvo) alvo.focus({preventScroll:true});
+}
+function fecharFolhas(){
+  if (!_folhaAbertaId) return;
+  if (_profundidadeHistorico > 0){
+    const voltar = _profundidadeHistorico;
+    _profundidadeHistorico = 0;
+    try { history.go(-voltar); return; } catch {}
+  }
+  _fecharFolhasInterno();
+}
+if (typeof window.addEventListener === "function") window.addEventListener("popstate", e => {
+  const estado = e.state;
+  if (estado && estado.gcFolha){
+    _profundidadeHistorico = estado.gcProfundidade || 1;
+    _suprimirPushHistorico = true;
+    try {
+      if (estado.gcFolha === "#folhaCarrinho"){
+        etapa = Math.min(5, Math.max(1, estado.gcEtapa || 1));
+        renderCarrinho();
+      }
+      abrirFolha(estado.gcFolha);
+    } finally { _suprimirPushHistorico = false; }
+  } else if (_folhaAbertaId){
+    _fecharFolhasInterno();
+  }
+});
 $("#veu").onclick = fecharFolhas;
 document.querySelectorAll("[data-fechar]").forEach(b => b.onclick = fecharFolhas);
-document.addEventListener("keydown", e => { if (e.key === "Escape") fecharFolhas(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && _folhaAbertaId) fecharFolhas();
+  if (e.key !== "Tab" || !_folhaAbertaId) return;
+  // focus trap: Tab circula dentro da folha aberta (aria-modal de verdade)
+  const folha = $(_folhaAbertaId);
+  const focaveis = [...folha.querySelectorAll(
+    "button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])")]
+    .filter(el => el.offsetParent !== null || el === document.activeElement);
+  if (!focaveis.length) return;
+  const primeiro = focaveis[0], ultimo = focaveis[focaveis.length-1];
+  if (e.shiftKey && document.activeElement === primeiro){
+    e.preventDefault(); ultimo.focus();
+  } else if (!e.shiftKey && document.activeElement === ultimo){
+    e.preventDefault(); primeiro.focus();
+  } else if (!folha.contains(document.activeElement)){
+    e.preventDefault(); primeiro.focus();
+  }
+});
 
 /* ---------- item / adicionais ---------- */
 function escolhasAtuais(){
@@ -722,10 +995,12 @@ function unitarioAtual(){
   const ads=(item.adicionais||[]).filter((a,i)=>selAds.has(i));
   return precoUnitarioItem(item,variacao,ads,escolhasAtuais());
 }
-function abrirItem(id){
+function abrirItem(id, origem){
+  if (origem) _focoAnterior = origem; // foco volta ao card ao fechar
   itemAtual = todosItens[id];
   if (itemIndisponivel(itemAtual)) return;
-  selVar = 0; selAds = new Set(); selGrupos = {}; qtdAtual = 1; obsAtual = "";
+  selVar = Math.max(0, (itemAtual.variacoes||[]).findIndex(variacaoDisponivel));
+  selAds = new Set(); selGrupos = {}; qtdAtual = 1; obsAtual = "";
   renderItem(); abrirFolha("#folhaItem");
 }
 const ROTULOS_TIPO_GRUPO={ingredientes:"ingredientes",especificacao:"especificação",
@@ -733,7 +1008,7 @@ const ROTULOS_TIPO_GRUPO={ingredientes:"ingredientes",especificacao:"especifica�
 const ROTULOS_REGRA_PRECO={maior:"preço pelo maior sabor",media:"preço pela média dos sabores"};
 function renderItem(){
   const item = itemAtual;
-  const hero = item.foto ? `<img src="${esc(item.foto)}" alt="">` : esc(item.emoji || "🍽️");
+  const hero = fotoComFallback(item.foto, item.emoji || "🍽️");
   const meta=textoServePeso(item), alergenos=textoAlergenos(item);
   const original=Number(item.precoOriginal)>precoBase(item)
     ? ` <s style="color:var(--muted)">${moeda(item.precoOriginal)}</s>`:"";
@@ -743,9 +1018,12 @@ function renderItem(){
            <p class="preco" style="margin-top:.35rem">${precoVariavel(item)?"<small>a partir de </small>":""}${moeda(precoBase(item))}${original}</p>
            ${alergenos?`<div class="alergenos">⚠️ Contém: ${esc(alergenos)}. Em caso de alergia, confirme com a loja antes de pedir.</div>`:""}`;
   if (item.variacoes && item.variacoes.length){
-    h += `<div class="grupo"><h3>Escolha uma opção <span class="grupo-progresso">1/1</span></h3>` + item.variacoes.map((v,i)=>
-      `<button class="opcao ${i===selVar?"sel":""}" data-var="${i}"><span class="marca">${i===selVar?"✓":""}</span>
-       <span class="nome">${esc(v.nome)}</span><span class="valor">${moeda(v.preco)}</span></button>`).join("") + `</div>`;
+    h += `<div class="grupo"><h3>Escolha uma opção <span class="grupo-progresso">1/1</span></h3>` + item.variacoes.map((v,i)=>{
+      const disp = variacaoDisponivel(v);
+      return `<button class="opcao ${i===selVar?"sel":""} ${disp?"":"indisponivel"}" data-var="${i}" ${disp?"":"disabled"}>
+       <span class="marca">${i===selVar?"✓":""}</span>
+       <span class="nome">${esc(v.nome)}${disp?"":` <span class="desc-opcao">${v.ativo===false?"pausado":"esgotado"}</span>`}</span>
+       <span class="valor">${moeda(v.preco)}</span></button>`;}).join("") + `</div>`;
   }
   gruposItem(item).forEach((g,gi)=>{
     const sel = selGrupos[gi] || new Map(), min = minGrupo(g), max = maxGrupo(g);
@@ -762,7 +1040,7 @@ function renderItem(){
         const detalhe=[o.descricao||"",!disponivel?(o.ativo===false?"pausado":"esgotado"):""].filter(Boolean).join(" · ");
         const nome=`<span class="nome">${esc(o.nome)}${estoqueTxt}
           ${detalhe?`<span class="desc-opcao">${esc(detalhe)}</span>`:""}</span>`;
-        const foto=o.foto?`<img class="foto-opcao" src="${esc(o.foto)}" alt="" loading="lazy">`:"";
+        const foto=o.foto?`<span class="foto-opcao-wrap">${fotoComFallback(o.foto,"🍽️","foto-opcao")}</span>`:"";
         const valor=`<span class="valor">${Number(o.preco)>0?((item.comboPreco==="soma"||g.precoRegra==="maior"||g.precoRegra==="media")?moeda(o.preco):"+ "+moeda(o.preco)):"incluso"}</span>`;
         if (g.repetir){
           const tetoOpcao=typeof o.estoque==="number"?o.estoque:99;
@@ -778,21 +1056,29 @@ function renderItem(){
       (escolhidas<min?`<div class="alerta">Escolha ${min-escolhidas} opção(ões) em “${esc(g.nome)}” para continuar.</div>`:"") + `</div>`;
   });
   if (item.adicionais && item.adicionais.length){
-    h += `<div class="grupo"><h3>Adicionais <small>(opcional)</small></h3>` + item.adicionais.map((a,i)=>
-      `<button class="opcao ${selAds.has(i)?"sel":""}" data-ad="${i}"><span class="marca">${selAds.has(i)?"✓":""}</span>
-       <span class="nome">${esc(a.nome)}</span><span class="valor">+ ${moeda(a.preco)}</span></button>`).join("") + `</div>`;
+    h += `<div class="grupo"><h3>Adicionais <small>(opcional)</small></h3>` + item.adicionais.map((a,i)=>{
+      const disp = adicionalDisponivel(a);
+      return `<button class="opcao ${selAds.has(i)?"sel":""} ${disp?"":"indisponivel"}" data-ad="${i}" ${disp?"":"disabled"}>
+       <span class="marca">${selAds.has(i)?"✓":""}</span>
+       <span class="nome">${esc(a.nome)}${disp?"":` <span class="desc-opcao">${a.ativo===false?"pausado":"esgotado"}</span>`}</span>
+       <span class="valor">+ ${moeda(a.preco)}</span></button>`;}).join("") + `</div>`;
   }
   if (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= (Number.isFinite(Number(item.estoqueMinimo))?Number(item.estoqueMinimo):5))
     h += `<div class="alerta">Últimas ${item.estoque} unidades deste item.</div>`;
   const limite=limiteObservacao(item);
+  const restante = restanteEstoqueItem(item);
+  if (restante <= 0)
+    h += `<div class="alerta">Todo o estoque deste item já está no seu carrinho.</div>`;
+  else if (qtdNoCarrinho(item.id) > 0 && estoqueMax(item) < 99)
+    h += `<div class="alerta">Você já tem ${qtdNoCarrinho(item.id)} no carrinho; restam ${restante} em estoque.</div>`;
   h += `<div class="grupo"><h3>Observação <small>(opcional)</small></h3>
         <textarea id="obsItem" rows="2" maxlength="${limite}" placeholder="Ex.: sem cebola, ponto da carne, tirar a pimenta...">${esc(obsAtual)}</textarea>
         <div class="contador-obs"><span id="contadorObs">${obsAtual.length}</span>/${limite} caracteres</div></div>
         <div style="display:flex;gap:1rem;align-items:center;margin-top:1.2rem">
           <div class="qtd-ctrl"><button id="qMenos" aria-label="Diminuir">−</button><strong id="qVal">${qtdAtual}</strong>
           <button id="qMais" aria-label="Aumentar">+</button></div>
-          <button class="cta" id="btnAdd" style="flex:1" ${gruposCompletos()?"":"disabled"}>
-          <span>${gruposCompletos()?"Adicionar":"Complete as escolhas obrigatórias"}</span><span>${moeda(unitarioAtual()*qtdAtual)}</span></button>
+          <button class="cta" id="btnAdd" style="flex:1" ${gruposCompletos()&&restante>0?"":"disabled"}>
+          <span>${restante<=0?"Estoque já está no carrinho":gruposCompletos()?"Adicionar":"Complete as escolhas obrigatórias"}</span><span>${moeda(unitarioAtual()*qtdAtual)}</span></button>
         </div>`;
   $("#folhaItemInner").innerHTML = h;
   const guardarObs = () => { obsAtual = $("#obsItem").value; };
@@ -826,7 +1112,8 @@ function renderItem(){
     guardarObs();
     const i = +b.dataset.ad; selAds.has(i) ? selAds.delete(i) : selAds.add(i); renderItem(); });
   $("#qMenos").onclick = () => { guardarObs(); qtdAtual = Math.max(1, qtdAtual-1); renderItem(); };
-  $("#qMais").onclick = () => { guardarObs(); qtdAtual = Math.min(estoqueMax(itemAtual), qtdAtual+1); renderItem(); };
+  $("#qMais").onclick = () => { guardarObs();
+    qtdAtual = Math.min(Math.max(1,restanteEstoqueItem(itemAtual)), qtdAtual+1); renderItem(); };
   $("#btnAdd").onclick = () => {
     guardarObs();
     const obs = obsAtual.trim().slice(0,limiteObservacao(itemAtual));
@@ -836,10 +1123,12 @@ function renderItem(){
     const variacao = itemAtual.variacoes && itemAtual.variacoes.length ? itemAtual.variacoes[selVar] : null;
     const chave = [itemAtual.id, variacao?.nome||"", ads.map(a=>a.nome).join(","),
       grupos.map(g=>g.nome+":"+g.opcoes.map(o=>o.nome+"x"+(o.qtd||1)).join(",")).join(";"), obs].join("|");
+    const cabe = Math.min(qtdAtual, restanteEstoqueItem(itemAtual));
+    if (cabe <= 0) return; // estoque somando linhas já lotado (C-33)
     const existente = carrinho.find(l => l.chave === chave);
-    if (existente) existente.qtd = Math.min(estoqueMax(itemAtual), existente.qtd + qtdAtual);
+    if (existente) existente.qtd += cabe;
     else carrinho.push({chave, item:itemAtual, variacao, adicionais:ads, grupos, obs,
-      qtd:Math.min(estoqueMax(itemAtual),qtdAtual), unitario:arredonda(unitarioAtual())});
+      qtd:cabe, unitario:arredonda(unitarioAtual())});
     invalidarPagamento(); fecharFolhas(); salvarCarrinho(); atualizarBarra();
   };
 }
@@ -847,18 +1136,21 @@ function renderItem(){
 
 /* ---------- entrega modular + comparador ---------- */
 function opcoesEntrega(){
-  const lista = loja.entrega && loja.entrega.opcoes && loja.entrega.opcoes.length ? loja.entrega.opcoes
+  // Config antiga sem bloco de entrega: padrão histórico entrega+retirada.
+  // Config COM bloco mas tudo desligado/errado: nenhuma opção — a tela
+  // bloqueia com aviso honesto em vez de inventar retirada (C-44).
+  const lista = Array.isArray(loja.entrega?.opcoes) ? loja.entrega.opcoes
     : [{id:"entrega",tipo:"proprio",label:"Entrega",ativo:loja.aceitaEntrega!==false,taxaFixa:loja.taxaEntrega||0,tempo:loja.tempoEntrega||"",quemPaga:"cliente"},
        {id:"retirada",tipo:"retirada",label:"Retirada no local",ativo:true,quemPaga:"cliente"}];
-  const visiveis = lista.filter(o=>o.ativo!==false
+  return lista.filter(o=>o && o.ativo!==false
     && (!["ifood","99"].includes(o.tipo) || CONFIG.demo
       || (o.modo!=="simulacao" && o.backendConfigurado===true
         && /^https:\/\//.test(o.backendUrl||""))));
-  // nunca ficar sem forma de receber (configuração antiga/sincronizada errada)
-  return visiveis.length ? visiveis
-    : [{id:"retirada",tipo:"retirada",label:"Retirada no local",ativo:true,quemPaga:"cliente"}];
 }
-function opcaoEntrega(){ return opcoesEntrega().find(o=>o.id===entregaOpcaoId) || opcoesEntrega()[0]; }
+function opcaoEntrega(){
+  const opcoes = opcoesEntrega();
+  return opcoes.find(o=>o.id===entregaOpcaoId) || opcoes[0] || null;
+}
 /* A taxa depende do endereço: ela só existe depois de rua, número e bairro.
    Antes disso, nenhum valor de taxa/total final de entrega é mostrado. */
 function enderecoCompleto(){
@@ -888,11 +1180,39 @@ function bairroTaxa(op){
   }
   return null; // bairro fora da área: sem taxa inventada
 }
+function bairroDaFaixaCep(op){
+  if (!op || !op.taxasPorBairro) return null;
+  const cep = soDigitos(dadosCliente.cep);
+  if (cep.length !== 8) return null;
+  for (const faixa of op.faixasCep || []){
+    const ini = soDigitos(faixa.inicio), fim = soDigitos(faixa.fim);
+    if (ini.length === 8 && fim.length === 8 && cep >= ini && cep <= fim
+        && op.taxasPorBairro[faixa.bairro] !== undefined) return faixa.bairro;
+  }
+  return null;
+}
+/* Bairro digitado × faixa de CEP apontando bairros diferentes (C-50):
+   a taxa segue a regra de sempre (bairro da tabela manda; CEP só
+   resolve grafia fora da tabela), mas a divergência é mostrada ao
+   cliente e vai na mensagem — nada de trocar o bairro em silêncio. */
+function divergenciaBairroCep(op){
+  if (!op || op.tipo !== "proprio" || !op.taxasPorBairro) return null;
+  const digitado = dadosCliente.bairro.trim();
+  const doCep = bairroDaFaixaCep(op);
+  if (!digitado || !doCep) return null;
+  const achado = bairroTaxa(op);
+  const daTaxa = achado ? achado.bairro : null;
+  if (normalizarBairro(digitado) === normalizarBairro(doCep)) return null;
+  if (daTaxa && normalizarBairro(daTaxa) === normalizarBairro(digitado)
+      && normalizarBairro(doCep) === normalizarBairro(digitado)) return null;
+  return {digitado, doCep, daTaxa};
+}
 function bairroForaDaArea(op){
   return !!(op && op.tipo === "proprio" && op.taxasPorBairro && dadosCliente.bairro.trim() && !bairroTaxa(op));
 }
 function custoEntrega(op){
-  if (!op || op.tipo==="retirada") return 0;
+  if (!op) return null; // sem forma de receber: sem taxa inventada
+  if (op.tipo==="retirada") return 0;
   if (!enderecoCompleto()) return null;
   if (op.tipo==="proprio"){
     if (op.taxasPorBairro){
@@ -931,12 +1251,15 @@ function enderecoTexto(){
     d.referencia.trim() ? "Referência: "+d.referencia.trim() : ""].filter(Boolean);
   return partes.join(" — ");
 }
-const rotuloQuemPaga = op => op.tipo==="retirada" ? "sem taxa"
+const rotuloQuemPaga = op => !op ? "" : op.tipo==="retirada" ? "sem taxa"
   : op.quemPaga==="loja" ? "loja absorve" : op.quemPaga==="dividido" ? "taxa dividida" : "cliente paga a taxa";
 
 /* ---------- pagamentos modulares (pré-moldados por loja) ---------- */
 function modulosPagamento(){
-  const lista = loja.pagamentos && loja.pagamentos.length ? loja.pagamentos
+  // Config antiga sem bloco: padrão histórico. Bloco presente mas tudo
+  // desligado/inválido: lista vazia e a tela bloqueia (C-68) — nunca
+  // enviar pedido sem forma de pagamento fingindo maquininha.
+  const lista = Array.isArray(loja.pagamentos) ? loja.pagamentos
     : [{id:"pix",tipo:"pix_proprio",label:"Pix"},{id:"cartao",tipo:"maquininha",label:"Cartão na entrega"},{id:"dinheiro",tipo:"dinheiro",label:"Dinheiro"}];
   return lista.map(p => typeof p === "string"
     ? {id:p.toLowerCase().replace(/\W+/g,"-"), tipo:/pix/i.test(p)?"pix_proprio":/dinheiro/i.test(p)?"dinheiro":"maquininha", label:p, ativo:true}
@@ -1095,7 +1418,7 @@ function mascaraChave(chave){
 
 /* ---------- carrinho ---------- */
 const subtotal = () => arredonda(carrinho.reduce((s,l)=>s+l.unitario*l.qtd,0));
-function dentroDaVigencia(obj,agora=new Date()){
+function dentroDaVigencia(obj,agora=agoraNaLoja()){
   if (obj.vigenciaInicio && agora < new Date(obj.vigenciaInicio)) return false;
   if (obj.vigenciaFim && agora >= new Date(obj.vigenciaFim)) return false;
   if (obj.validade && agora >= new Date(obj.validade)) return false;
@@ -1105,7 +1428,7 @@ function promoAtiva(promo){
   if (promo.ativo === false) return false;
   if (!dentroDaVigencia(promo)) return false;
   if (promo.tipo !== "happy_hour") return true;
-  const agora = new Date();
+  const agora = agoraNaLoja();
   if (promo.dias && promo.dias.length && !promo.dias.includes(agora.getDay())) return false;
   const mins = agora.getHours()*60 + agora.getMinutes();
   const [ih,im] = (promo.inicio||"00:00").split(":").map(Number);
@@ -1247,7 +1570,8 @@ function congelarPedido(){
   }
   return pedidoCongelado;
 }
-function invalidarPagamento(){ pedidoCongelado = null; pagamentoGerado = null; }
+function invalidarPagamento(){ pedidoCongelado = null; pagamentoGerado = null;
+  linkPagamentoAberto = false; }
 const totalFinal = () => pedidoCongelado && pedidoCongelado.assinatura === assinaturaPedido()
   ? pedidoCongelado.total : total();
 
@@ -1255,15 +1579,76 @@ function atualizarBarra(){
   const qtd = carrinho.reduce((s,l)=>s+l.qtd,0);
   $("#barraCarrinho").classList.toggle("visivel", qtd > 0);
   $("#barraQtd").textContent = qtd;
-  $("#barraTotal").textContent = moeda(subtotal());
+  // total já com desconto, não o subtotal bruto enganoso (C-35)
+  $("#barraTotal").textContent = moeda(subtotalComDesconto());
+  const rotulo = $("#barraRotulo");
+  if (rotulo) rotulo.textContent = desconto() > 0 ? "Ver pedido · com desconto" : "Ver pedido";
 }
-$("#barraCarrinho").onclick = () => { if (etapa === 5) etapa = 1; renderCarrinho(); abrirFolha("#folhaCarrinho"); };
+$("#barraCarrinho").onclick = () => { _focoAnterior = $("#barraCarrinho");
+  if (etapa === 5) etapa = 1; renderCarrinho(); abrirFolha("#folhaCarrinho"); };
 
 /* ---------- checkout em camadas: itens → entrega → pagamento → revisão ---------- */
 let etapa = 1, demoIgnoraHorario = false;
 const dadosCliente = {nome:"", telefone:"", cep:"", rua:"", numero:"", bairro:"",
   cidade:"", uf:"", complemento:"", referencia:"", pagamentoId:null, troco:"", website:""};
 const ROTULOS_ETAPA = ["Itens","Entrega","Pagamento","Revisão"];
+/* Rascunho local do checkout (C-41/C-122): recarregar no meio restaura
+   etapa e dados digitados. Fica só neste aparelho, expira em 24h e é
+   apagado após o envio (C-79) — telefone/endereço não ficam guardados
+   para o próximo pedido. */
+function salvarRascunho(){
+  if (demoIgnoraHorario) return; // estado de print não vira rascunho real
+  try {
+    if (etapa >= 5 || !carrinho.length){
+      if (etapa >= 5) localStorage.removeItem(CHAVE_RASCUNHO);
+      return;
+    }
+    const {website, ...dados} = dadosCliente;
+    localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({
+      etapa, dados, entregaOpcaoId, distanciaKm, taxaMostrada,
+      cupomCodigo: cupomAplicado ? cupomAplicado.codigo : null,
+      salvoEm: Date.now()}));
+  } catch {}
+}
+function limparRascunho(){ try{ localStorage.removeItem(CHAVE_RASCUNHO); }catch{} }
+function restaurarRascunho(){
+  if (CONFIG.demo && typeof location !== "undefined" &&
+      new URLSearchParams(location.search).get("demo")) return false;
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) || "null"); } catch {}
+  if (!r || typeof r !== "object" || !carrinho.length) return false;
+  if (!r.salvoEm || Date.now() - r.salvoEm > 24*60*60*1000){
+    limparRascunho(); return false;
+  }
+  const dados = r.dados || {};
+  for (const campo of ["nome","telefone","cep","rua","numero","bairro","cidade",
+                       "uf","complemento","referencia","troco"])
+    if (typeof dados[campo] === "string") dadosCliente[campo] = dados[campo];
+  entregaOpcaoId = opcoesEntrega().some(o=>o.id===r.entregaOpcaoId)
+    ? r.entregaOpcaoId : null;
+  distanciaKm = Number.isFinite(Number(r.distanciaKm)) ? Number(r.distanciaKm) : 3;
+  taxaMostrada = !!r.taxaMostrada && taxaConhecida();
+  if (r.cupomCodigo){
+    cupomAplicado = (CONFIG.cupons||[]).find(c=>
+      c.codigo.toUpperCase() === String(r.cupomCodigo).toUpperCase()) || null;
+  }
+  dadosCliente.pagamentoId = modulosPagamento().some(p=>p.id===dados.pagamentoId)
+    ? dados.pagamentoId : null;
+  etapa = Math.min(4, Math.max(1, Math.floor(Number(r.etapa)) || 1));
+  if (etapa >= 3 && !taxaConhecida()) etapa = 2;
+  if (etapa >= 3 && !modulosPagamento().length) etapa = 2;
+  atualizarBarra();
+  if (etapa > 1){ _profundidadeHistorico = etapa; renderCarrinho();
+    abrirFolha("#folhaCarrinho", {substituirHistorico:true}); }
+  return true;
+}
+function limparDadosCliente(){
+  Object.assign(dadosCliente, {nome:"", telefone:"", cep:"", rua:"", numero:"",
+    bairro:"", cidade:"", uf:"", complemento:"", referencia:"",
+    pagamentoId:null, troco:"", website:""});
+  entregaOpcaoId = null; distanciaKm = 3; taxaMostrada = false;
+  cupomAplicado = null; limparRascunho();
+}
 
 function cabecalhoEtapa(titulo, subtitulo){
   return `${etapa>1?'<button class="voltar" id="btnVoltar">← Voltar</button>':""}
@@ -1273,6 +1658,12 @@ function cabecalhoEtapa(titulo, subtitulo){
 }
 function totaisHTML(){
   const op = opcaoEntrega();
+  if (!op) return `<div class="totais">
+    <div><span>Subtotal</span><span>${moeda(subtotal())}</span></div>
+    ${desconto()?`<div class="desconto"><span>Descontos</span><span>− ${moeda(desconto())}</span></div>`:""}
+    <div><span>Entrega</span><span>nenhuma forma disponível agora</span></div>
+    <div class="total"><span>Subtotal com descontos</span><span>${moeda(subtotalComDesconto())}</span></div>
+  </div>`;
   const conhecida = taxaConhecida();
   const rotuloTaxa = op.tipo === "retirada" ? "Retirada no local"
     : esc(op.label) + (op.quemPaga==="loja" ? " (loja absorve)" : op.quemPaga==="dividido" ? " (taxa dividida)" : "")
@@ -1299,10 +1690,36 @@ function totaisHTML(){
          <div class="total"><span>Subtotal com descontos</span><span>${moeda(subtotalComDesconto())}</span></div>`}
   </div>`;
 }
-function telefoneValido(tel){
+const DDDS_VALIDOS = new Set([11,12,13,14,15,16,17,18,19,21,22,24,27,28,
+  31,32,33,34,35,37,38,41,42,43,44,45,46,47,48,49,51,53,54,55,
+  61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,
+  81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99]);
+function digitosTelefone(tel){
   let digitos = String(tel||"").replace(/\D/g,"");
-  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) digitos = digitos.slice(2);
-  return digitos.length === 10 || digitos.length === 11;
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55"))
+    digitos = digitos.slice(2);
+  return digitos;
+}
+function telefoneValido(tel){
+  // WhatsApp é celular: DDD que existe + 9 dígitos começando com 9 (C-46).
+  // Fixo (10 dígitos) e DDD inventado não passam mais.
+  const digitos = digitosTelefone(tel);
+  return digitos.length === 11 && DDDS_VALIDOS.has(+digitos.slice(0,2))
+    && digitos[2] === "9";
+}
+function erroTelefone(tel){
+  const digitos = digitosTelefone(tel);
+  if (digitos.length === 10)
+    return "Esse parece um telefone fixo. Para a loja confirmar no WhatsApp, informe um celular com DDD e 9 dígitos.";
+  if (digitos.length === 11 && !DDDS_VALIDOS.has(+digitos.slice(0,2)))
+    return "Esse DDD não existe. Confira o telefone com DDD, para a loja confirmar o pedido.";
+  if (digitos.length === 11 && digitos[2] !== "9")
+    return "Celular no Brasil tem 9 dígitos e começa com 9 depois do DDD. Confira o número.";
+  return "Falta um telefone válido com DDD, para a loja confirmar o pedido.";
+}
+function formatarTelefone(tel){
+  const d = digitosTelefone(tel);
+  return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : String(tel||"");
 }
 function parseValorBR(texto){
   const limpo = String(texto||"").replace(/[^\d.,]/g,"").trim();
@@ -1334,9 +1751,10 @@ async function buscarCep(cepDigitado, fetchImpl){
   } finally { if (timer) clearTimeout(timer); }
 }
 function validarClienteEntrega(){
-  if (dadosCliente.nome.trim().length < 2) return "Conta pra loja o seu nome 🙂";
-  if (!telefoneValido(dadosCliente.telefone)) return "Falta um telefone válido com DDD, para a loja confirmar o pedido.";
   const op = opcaoEntrega();
+  if (!op) return "A loja não está com nenhuma forma de receber ativa agora. Fale com a loja no WhatsApp para combinar.";
+  if (dadosCliente.nome.trim().length < 2) return "Conta pra loja o seu nome 🙂";
+  if (!telefoneValido(dadosCliente.telefone)) return erroTelefone(dadosCliente.telefone);
   if (op.tipo !== "retirada"){
     if (dadosCliente.cep.trim() && soDigitos(dadosCliente.cep).length !== 8)
       return "O CEP informado está incompleto. Corrija ou apague para preencher manualmente.";
@@ -1359,16 +1777,28 @@ function linhasHTML(editavel){
 }
 function ligarVoltar(guardar){
   const b = $("#btnVoltar");
-  if (b) b.onclick = () => { if (guardar) guardar(); etapa = Math.max(1, etapa-1); renderCarrinho(); };
+  if (b) b.onclick = () => {
+    if (guardar) guardar();
+    if (_profundidadeHistorico > 1){ history.back(); return; }
+    etapa = Math.max(1, etapa-1); renderCarrinho();
+  };
 }
 function erroEtapa(texto){
   const aviso = $("#avisoPedido");
   if (aviso){ aviso.className="aviso erro"; aviso.textContent=texto;
     aviso.scrollIntoView({behavior:"smooth",block:"center"}); }
+  anunciar(texto); // leitor de tela ouve o erro (aria-live) — C-125
 }
 
 function renderCarrinho(){
   const el = $("#folhaCarrinhoInner");
+  salvarRascunho();
+  if (_folhaAbertaId === "#folhaCarrinho" && !_suprimirPushHistorico &&
+      _profundidadeHistorico > 0){
+    const estado = history.state;
+    if (!estado || estado.gcFolha !== "#folhaCarrinho" || estado.gcEtapa !== etapa)
+      _empurrarHistorico("#folhaCarrinho");
+  }
   if (!carrinho.length && etapa < 5){
     el.innerHTML = `<h2>Seu pedido</h2><p class="subtitulo">Carrinho vazio. Escolha algo gostoso no cardápio. 🍽️</p>`;
     return;
@@ -1381,18 +1811,34 @@ function renderCarrinho(){
   return etapaConfirmacao(el);
 }
 
+function motivoCupomInvalido(){
+  if (!cupomAplicado) return null;
+  if (!(CONFIG.cupons||[]).some(c=>c.codigo.toUpperCase()===String(cupomAplicado.codigo).toUpperCase()))
+    return "Esse cupom não está mais disponível na loja.";
+  if (!dentroDaVigencia(cupomAplicado)) return "Esse cupom venceu e não vale mais.";
+  const base = Math.max(0, subtotal() - descontoPromo());
+  if (Number(cupomAplicado.pedidoMinimo)>0 && base < Number(cupomAplicado.pedidoMinimo))
+    return `Esse cupom parou de valer: ele vale em pedidos a partir de ${moeda(Number(cupomAplicado.pedidoMinimo))} em itens (faltam ${moeda(arredonda(Number(cupomAplicado.pedidoMinimo)-base))}).`;
+  return null;
+}
 function etapaItens(el){
   let h = cabecalhoEtapa("Seu pedido 🧺", "Confira os itens. A taxa de entrega é calculada na próxima etapa, pelo seu endereço.");
   const st = statusAberto();
   if (st && !st.aberto && !demoIgnoraHorario)
     h += `<div class="alerta">🔴 A loja está fechada agora. ${esc(st.texto)}. Você pode montar o pedido, mas o envio só libera quando ela abrir.</div>`;
   h += linhasHTML(true);
-  if (CONFIG.cupons && CONFIG.cupons.length)
+  if ((CONFIG.cupons && CONFIG.cupons.length) || cupomAplicado){
+    const motivoCupom = motivoCupomInvalido();
     h += `<div class="campo" style="margin-top:1rem"><label for="cupom">Cupom de desconto</label>
           <div class="cupom"><input type="text" id="cupom" placeholder="Digite o cupom" style="text-transform:uppercase" value="${cupomAplicado?esc(cupomAplicado.codigo):""}">
-          <button id="btnCupom">Aplicar</button></div><div class="aviso" id="avisoCupom"></div></div>`;
+          <button id="btnCupom">Aplicar</button>
+          ${cupomAplicado?`<button id="btnRemoverCupom" class="remover">Remover</button>`:""}</div>
+          ${motivoCupom?`<div class="aviso erro" id="avisoCupom" aria-live="polite">${esc(motivoCupom)} Você pode remover o cupom ou aumentar o pedido.</div>`
+            : cupomAplicado?`<div class="aviso ok" id="avisoCupom" aria-live="polite">Cupom ${esc(cupomAplicado.codigo)} aplicado: − ${moeda(descontoCupom())}.</div>`
+            : `<div class="aviso" id="avisoCupom" aria-live="polite"></div>`}</div>`;
+  }
   h += totaisHTML();
-  h += `<div class="aviso" id="avisoPedido"></div>
+  h += `<div class="aviso" id="avisoPedido" aria-live="polite"></div>
     <button class="cta" id="btnContinuar"><span>Continuar: como receber</span><span>${moeda(subtotalComDesconto())}</span></button>
     <div class="seguranca"><span>🔒</span><span>Sem cadastro e sem taxa de aplicativo. Você revisa tudo antes de enviar e a loja confirma no WhatsApp.</span></div>`;
   el.innerHTML = h;
@@ -1401,7 +1847,7 @@ function etapaItens(el){
     invalidarPagamento(); salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => {
     const l = carrinho[+b.dataset.mais];
-    l.qtd = Math.min(estoqueMax(l.item), l.qtd+1);
+    if (restanteEstoqueItem(l.item) > 0) l.qtd++; // teto somando linhas (C-33)
     invalidarPagamento(); salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   const btnCupom = $("#btnCupom");
   if (btnCupom) btnCupom.onclick = () => {
@@ -1414,11 +1860,16 @@ function etapaItens(el){
              Math.max(0,subtotal()-descontoPromo()) < Number(achado.pedidoMinimo)){
       const aviso=$("#avisoCupom"); aviso.className="aviso erro";
       aviso.textContent=`Esse cupom vale em pedidos a partir de ${moeda(Number(achado.pedidoMinimo))} em itens.`; }
-    else if (achado){ cupomAplicado = achado; invalidarPagamento(); renderCarrinho();
+    else if (achado){ cupomAplicado = achado; invalidarPagamento(); salvarRascunho(); atualizarBarra(); renderCarrinho();
       const a2 = $("#avisoCupom"); if (a2){ a2.className="aviso ok"; a2.textContent="Cupom aplicado! 🎉"; } }
     else { const aviso=$("#avisoCupom");
       aviso.className="aviso erro";
       aviso.textContent = cupomAplicado ? "Cupom não encontrado. O cupom já aplicado continua valendo." : "Cupom não encontrado."; }
+  };
+  const btnRemoverCupom = $("#btnRemoverCupom");
+  if (btnRemoverCupom) btnRemoverCupom.onclick = () => {
+    cupomAplicado = null; invalidarPagamento(); salvarRascunho(); atualizarBarra(); renderCarrinho();
+    anunciar("Cupom removido.");
   };
   $("#btnContinuar").onclick = () => {
     const st2 = statusAberto();
@@ -1431,7 +1882,21 @@ function etapaItens(el){
 }
 
 function etapaEntrega(el){
-  const opAtual = opcaoEntrega(); entregaOpcaoId = opAtual.id;
+  const opAtual = opcaoEntrega();
+  if (!opAtual){
+    el.innerHTML = cabecalhoEtapa("Como você quer receber? 🛵") +
+      `<div class="alerta">😕 A loja não está com nenhuma forma de receber ativa agora
+       (nem entrega, nem retirada), então não dá para fechar o pedido por aqui.
+       Fale com a loja no WhatsApp para combinar.
+       <div class="acoes"><a href="https://wa.me/${String(loja.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent("Olá, "+loja.nome+"! Quero fazer um pedido, mas a página não mostrou forma de receber.")}" target="_blank" rel="noopener">Falar com a loja</a></div></div>
+       ${totaisHTML()}
+       <div class="aviso" id="avisoPedido" aria-live="polite"></div>
+       <button class="cta" id="btnContinuar" disabled><span>Sem forma de receber disponível</span><span></span></button>`;
+    ligarVoltar();
+    anunciar("A loja não está com nenhuma forma de receber ativa agora.");
+    return;
+  }
+  entregaOpcaoId = opAtual.id;
   const retirada = opAtual.tipo === "retirada";
   const conhecida = taxaConhecida();
   const fora = bairroForaDaArea(opAtual);
@@ -1505,7 +1970,14 @@ function etapaEntrega(el){
           ${temRetirada?`<button type="button" id="btnTrocarRetirada">Retirar no local</button>`:""}
           <a href="https://wa.me/${numeroLoja}?text=${encodeURIComponent("Olá, "+loja.nome+"! Vocês entregam no bairro "+dadosCliente.bairro.trim()+"?")}" target="_blank" rel="noopener">Falar com a loja</a>
         </div></div>`;
-    } else if (conhecida && taxaMostrada){
+    }
+    const divergencia = divergenciaBairroCep(opAtual);
+    if (divergencia && conhecida)
+      h += `<div class="alerta">⚠️ Confira o bairro: você digitou <b>${esc(divergencia.digitado)}</b>,
+        mas a faixa do CEP é de <b>${esc(divergencia.doCep)}</b>. A taxa calculada é a de
+        <b>${esc(divergencia.daTaxa || divergencia.doCep)}</b> e os dois bairros vão na mensagem
+        para a loja confirmar. Se o bairro digitado estiver errado, corrija antes de continuar.</div>`;
+    if (!fora && conhecida && taxaMostrada){
       h += `<div class="taxa-calculada">🛵 Taxa de entrega para <b>${esc(dadosCliente.bairro.trim())}</b>: <b>${taxa()?moeda(taxa()):"grátis"}</b>${economiaFrete()?" (frete grátis da promoção: a taxa de "+moeda(economiaFrete())+" foi zerada)":opAtual.quemPaga==="loja"?" (a loja absorve)":opAtual.quemPaga==="dividido"?" (metade da taxa, dividida com a loja)":""}. Total do pedido: <b>${moeda(total())}</b>.</div>`;
     }
   }
@@ -1514,7 +1986,7 @@ function etapaEntrega(el){
     : fora ? "Bairro fora da área de entrega"
     : conhecida && taxaMostrada ? "Continuar para pagamento"
     : "Calcular taxa de entrega";
-  h += `<div class="aviso" id="avisoPedido"></div>
+  h += `<div class="aviso" id="avisoPedido" aria-live="polite"></div>
     <button class="cta" id="btnContinuar" ${fora?"disabled":""}><span>${rotuloBotao}</span><span>${conhecida && (retirada || taxaMostrada) ? moeda(total()) : moeda(subtotalComDesconto())}</span></button>`;
   el.innerHTML = h;
   const guardar = () => {
@@ -1524,7 +1996,12 @@ function etapaEntrega(el){
     for (const campo of ["cep","rua","numero","bairro","cidade","uf","complemento","referencia"]){
       const input = $("#"+campo); if (input) dadosCliente[campo] = input.value;
     }
+    salvarRascunho(); // recarregar no meio não perde o digitado (C-41)
   };
+  const campoTelefone = $("#telefoneCliente");
+  if (campoTelefone) campoTelefone.addEventListener("blur", () => {
+    campoTelefone.value = formatarTelefone(campoTelefone.value); guardar();
+  });
   ligarVoltar(guardar);
   document.querySelectorAll("[data-entrega-op]").forEach(b => b.onclick = () => {
     guardar(); entregaOpcaoId = b.dataset.entregaOp; taxaMostrada = false; invalidarPagamento(); renderCarrinho(); });
@@ -1584,9 +2061,22 @@ function validarTroco(){
   return null;
 }
 function etapaPagamento(el){
+  if (!opcaoEntrega()){ etapa = 2; return etapaEntrega(el); }
   if (!taxaConhecida()){ etapa = 2; return etapaEntrega(el); }
   congelarPedido(); // daqui em diante o valor não muda sem invalidar
   const pagamentos = modulosPagamento();
+  if (!pagamentos.length){
+    el.innerHTML = cabecalhoEtapa("Pagamento 💳") +
+      `<div class="alerta">😕 A loja não está com nenhuma forma de pagamento ativa agora,
+       então não dá para fechar o pedido por aqui. Fale com a loja no WhatsApp para combinar.
+       <div class="acoes"><a href="https://wa.me/${String(loja.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent("Olá, "+loja.nome+"! Quero fazer um pedido, mas a página não mostrou forma de pagamento.")}" target="_blank" rel="noopener">Falar com a loja</a></div></div>
+       ${totaisHTML()}
+       <div class="aviso" id="avisoPedido" aria-live="polite"></div>
+       <button class="cta" id="btnContinuar" disabled><span>Sem forma de pagamento disponível</span><span></span></button>`;
+    ligarVoltar();
+    anunciar("A loja não está com nenhuma forma de pagamento ativa agora.");
+    return;
+  }
   if (!pagamentos.some(p=>p.id===dadosCliente.pagamentoId)) dadosCliente.pagamentoId = pagamentos[0]?.id;
   const mod = pagamentos.find(p=>p.id===dadosCliente.pagamentoId) || {};
   let h = cabecalhoEtapa("Pagamento 💳", "O dinheiro vai direto para a loja — sem intermediário e sem taxa nossa.");
@@ -1629,25 +2119,36 @@ function etapaPagamento(el){
       ${pagamentoGerado.url?`<a class="cta" style="text-decoration:none;margin-bottom:1rem" href="${esc(pagamentoGerado.url)}" target="_blank" rel="noopener"><span>Abrir pagamento ${nomeProvedor}</span><span>${moeda(totalFinal())}</span></a>`:""}
       ${pagamentoGerado.pixCopiaECola?`<div class="pix-codigo"><input type="text" readonly value="${esc(pagamentoGerado.pixCopiaECola)}" id="pixCodigo" aria-label="Pix copia e cola"><button type="button" id="btnCopiarPix">Copiar código</button></div>`:""}`;
     } else {
-      h += `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${nomeProvedor}, na conta da loja, no valor travado de <b>${moeda(totalFinal())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>
+      h += `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${nomeProvedor}, na conta da loja, no valor travado de <b>${moeda(totalFinal())}</b>. A taxa, se houver, é do provedor — nunca nossa. Gere o pagamento aqui para pagar agora; se revisar sem gerar, a loja precisa te mandar o link na conversa.</span></div>
       <button type="button" class="cta" id="btnGerarPagamento" style="margin-bottom:1rem"><span>Gerar pagamento ${nomeProvedor}</span><span>${moeda(totalFinal())}</span></button>`;
     }
   } else if (mod.tipo === "link_pagamento"){
     h += mod.linkPagamento
       ? `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}, no valor de <b>${moeda(totalFinal())}</b>. Confira esse valor na tela do provedor antes de pagar; se estiver diferente, não pague e fale com a loja. A taxa, se houver, é do provedor — nunca nossa.</span></div>
-         <a class="cta" style="text-decoration:none;margin-bottom:1rem" href="${esc(mod.linkPagamento)}" target="_blank" rel="noopener"><span>Abrir link de pagamento</span><span>${moeda(totalFinal())}</span></a>`
+         <a class="cta" id="btnLinkPagamento" style="text-decoration:none;margin-bottom:1rem" href="${esc(mod.linkPagamento)}" target="_blank" rel="noopener"><span>Abrir link de pagamento</span><span>${moeda(totalFinal())}</span></a>
+         <div class="aviso ${linkPagamentoAberto?"ok":"erro"}" style="display:block" aria-live="polite">${linkPagamentoAberto
+           ? "Link aberto em outra aba. Confira o valor de " + moeda(totalFinal()) + " lá antes de pagar."
+           : "⚠️ O link é fixo da loja e não carrega o valor do pedido: ao abrir, confira se o valor cobrado é " + moeda(totalFinal()) + ". Se estiver diferente, não pague e fale com a loja."}</div>`
       : `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}: a loja envia o link seguro na conversa do WhatsApp, no valor de <b>${moeda(totalFinal())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>`;
   } else {
     h += `<div class="seguranca" style="margin-top:1rem"><span>💳</span><span>Cartão na maquininha, ${opcaoEntrega().tipo==="retirada"?"na retirada":"na entrega"}, no valor de <b>${moeda(totalFinal())}</b>. Confira o valor na tela da maquininha antes de digitar a senha.</span></div>`;
   }
   h += totaisHTML();
-  h += `<div class="aviso" id="avisoPedido"></div>
+  h += `<div class="aviso" id="avisoPedido" aria-live="polite"></div>
     <button class="cta" id="btnContinuar"><span>Revisar pedido</span><span>${moeda(totalFinal())}</span></button>`;
   el.innerHTML = h;
-  ligarVoltar(() => { const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value; });
+  ligarVoltar(() => { const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value; salvarRascunho(); });
+  const campoTroco = $("#troco");
+  if (campoTroco) campoTroco.addEventListener("input", () => {
+    dadosCliente.troco = campoTroco.value; salvarRascunho(); });
+  const btnLink = $("#btnLinkPagamento");
+  if (btnLink) btnLink.addEventListener("click", () => {
+    linkPagamentoAberto = true; anunciar("Link de pagamento aberto em outra aba. Confira o valor antes de pagar.");
+    setTimeout(()=>{ if (etapa === 3) renderCarrinho(); }, 300);
+  });
   document.querySelectorAll("[data-pagamento]").forEach(b => b.onclick = () => {
     const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value;
-    dadosCliente.pagamentoId = b.dataset.pagamento; renderCarrinho(); });
+    dadosCliente.pagamentoId = b.dataset.pagamento; salvarRascunho(); renderCarrinho(); });
   const btnCopiar = $("#btnCopiarPix");
   if (btnCopiar) btnCopiar.onclick = async () => {
     const codigo = $("#pixCodigo").value;
@@ -1695,6 +2196,7 @@ function etapaPagamento(el){
 }
 
 function etapaRevisao(el){
+  if (!opcaoEntrega() || !modulosPagamento().length){ etapa = 2; return etapaEntrega(el); }
   if (!taxaConhecida()){ etapa = 2; return etapaEntrega(el); }
   congelarPedido();
   const op = opcaoEntrega();
@@ -1708,14 +2210,22 @@ function etapaRevisao(el){
     <div class="linha-carrinho"><div class="info"><h4>${iconePagamento(mod)} ${esc(rotuloPagamento(mod))}</h4>
       <div class="detalhe">${mod.tipo==="pix_proprio"?"Pix de "+moeda(totalFinal())+" na chave da loja. Envie o comprovante na conversa."
         : mod.tipo==="dinheiro"&&trocoValor?(trocoValor>totalFinal()?"Troco para "+moeda(trocoValor)+" (troco de "+moeda(arredonda(trocoValor-totalFinal()))+").":"Sem troco, valor exato.")
-        : mod.tipo==="link_pagamento"?(mod.linkPagamento?"Link de pagamento aberto na etapa anterior.":"A loja envia o link seguro na conversa.")
+        : mod.tipo==="link_pagamento"?(mod.linkPagamento
+            ? (linkPagamentoAberto?"Link de pagamento aberto na etapa anterior. Confira o valor de "+moeda(totalFinal())+" lá."
+              :"Link de pagamento ainda não aberto. Volte à etapa anterior para abrir, ou peça o link na conversa.")
+            :"A loja envia o link seguro na conversa.")
+        : (mod.tipo==="mercado_pago"||mod.tipo==="asaas")?(mod.modo==="simulacao"
+            ?"Pagamento online em simulação da demonstração."
+            : pagamentoGerado&&pagamentoGerado.assinatura===assinaturaPedido()
+            ?"Pagamento online gerado no valor de "+moeda(totalFinal())+"."
+            :"Pagamento online ainda não gerado. Volte à etapa anterior para gerar, ou peça o link na conversa.")
         : "Pague "+(op.tipo==="retirada"?"na retirada":"na entrega")+", "+moeda(totalFinal())+"."}</div></div></div>
   </div>`;
   h += totaisHTML();
   h += `<div class="seguranca"><span>🧾</span><span>Código do pedido: <b>${esc(codigoPedido())}</b>. Se a mensagem chegar duas vezes com o mesmo código, é o mesmo pedido — a loja não deve preparar nem cobrar em dobro.</span></div>`;
   h += `<details style="margin:.6rem 0 1rem"><summary style="font-weight:700;cursor:pointer">Ver a mensagem que vai para a loja</summary>
         <div class="resumo-msg">${esc(montarMensagem())}</div></details>
-    <div class="aviso" id="avisoPedido"></div>
+    <div class="aviso" id="avisoPedido" aria-live="polite"></div>
     <div class="honeypot" aria-hidden="true"><label>Website
       <input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></label></div>
     <button class="cta whats" id="btnWhats"><span>Enviar pedido no WhatsApp</span><span>${moeda(totalFinal())}</span></button>
@@ -1730,16 +2240,17 @@ function etapaConfirmacao(el){
     <div class="selo">✓</div>
     <h2>Pedido a caminho do WhatsApp da loja</h2>
     <p class="subtitulo">Se o WhatsApp abriu, aperte <b>enviar</b> na conversa para a loja receber.
-    ${modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId)?.tipo==="pix_proprio"
+    ${pagamentoTipoEnviado==="pix_proprio"
       ? "Depois, mande o comprovante do Pix na mesma conversa." : ""}
     A loja confirma o pedido com você por lá.</p>
+    ${avisoBackendEnvio?`<div class="alerta" role="alert">⚠️ ${esc(avisoBackendEnvio)}</div>`:""}
     ${backendLoja() ? `<div style="text-align:left;margin-top:1.2rem">
       <h3>Como foi seu pedido? ⭐</h3>
       <p class="subtitulo">Sua avaliação fica ligada a este pedido e aparece na página da loja.
       A loja pode responder, mas não altera sua nota nem seu texto.</p>
       <div class="campo"><label>Nota</label><select id="avNota">
         ${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)} ${n}</option>`).join("")}</select></div>
-      <div class="campo"><label>Seu nome (opcional)</label><input id="avNome" value="${esc(dadosCliente.nome||"")}"></div>
+      <div class="campo"><label>Seu nome (opcional)</label><input id="avNome" value="${esc(nomeAvaliacaoEnviado||"")}"></div>
       <div class="campo"><label>O que você achou?</label>
         <textarea id="avTexto" rows="3" maxlength="1000" placeholder="Conte como foi"></textarea></div>
       <div class="aviso" id="avAviso"></div>
@@ -1747,7 +2258,9 @@ function etapaConfirmacao(el){
     </div>` : ""}
     <button class="cta" id="btnNovoPedido"><span>Voltar ao cardápio</span><span></span></button>
   </div>`;
-  $("#btnNovoPedido").onclick = () => { etapa = 1; pedidoEnviadoAssinatura = null; fecharFolhas(); };
+  $("#btnNovoPedido").onclick = () => { etapa = 1; pedidoEnviadoAssinatura = null;
+    avisoBackendEnvio = null; nomeAvaliacaoEnviado = ""; pagamentoTipoEnviado = null;
+    fecharFolhas(); };
   const btnAv = $("#btnAvaliar");
   if (btnAv) btnAv.onclick = async () => {
     const aviso = $("#avAviso");
@@ -1785,9 +2298,11 @@ function montarMensagem(){
   else {
     const bairro = bairroTaxa(opEnt)?.bairro || dadosCliente.bairro.trim();
     const economia = economiaFrete();
+    const divergencia = divergenciaBairroCep(opEnt);
     m += `\nEntrega (${opEnt.label} — ${bairro}): ${economia?moeda(economia):taxa()?moeda(taxa()):"grátis"}`
       + (opEnt.quemPaga==="loja" ? " (loja absorve)" : opEnt.quemPaga==="dividido" ? " (taxa dividida)" : "")
-      + ((opEnt.tipo==="ifood"||opEnt.tipo==="99") ? " (valor estimado, a confirmar)" : "");
+      + ((opEnt.tipo==="ifood"||opEnt.tipo==="99") ? " (valor estimado, a confirmar)" : "")
+      + (divergencia ? `\n⚠️ Bairro digitado: ${divergencia.digitado}; faixa do CEP: ${divergencia.doCep}; taxa calculada pela de ${divergencia.daTaxa||divergencia.doCep}. Confirmar o bairro, por favor.` : "");
     if (economia) m += `\nFrete grátis${promoFreteGratis()?.label?" — "+promoFreteGratis().label:""}: − ${moeda(economia)}`;
   }
   m += `\n*Total: ${moeda(totalFinal())}*`;
@@ -1801,10 +2316,14 @@ function montarMensagem(){
         : " (sem troco)") : "");
   if (modPag.tipo === "pix_proprio") m += `\nVou pagar ${moeda(totalFinal())} no Pix da loja e mando o comprovante aqui.`;
   if (modPag.tipo === "link_pagamento" && !modPag.linkPagamento) m += `\nPode me enviar o link de pagamento, por favor.`;
+  if (modPag.tipo === "link_pagamento" && modPag.linkPagamento)
+    m += linkPagamentoAberto
+      ? `\nAbri o link de pagamento e vou conferir o valor de ${moeda(totalFinal())} antes de pagar.`
+      : `\nAinda não abri o link de pagamento; se precisar, me ajuda por aqui, por favor.`;
   if ((modPag.tipo === "mercado_pago" || modPag.tipo === "asaas") && modPag.modo !== "simulacao")
     m += pagamentoGerado && pagamentoGerado.assinatura === assinaturaPedido()
       ? `\nPagamento online gerado para este código, no valor de ${moeda(totalFinal())}.`
-      : `\nVou pagar online no valor de ${moeda(totalFinal())}; se o link não abrir, me ajuda por aqui, por favor.`;
+      : `\nAinda não gerei o pagamento online de ${moeda(totalFinal())}; pode me enviar o link por aqui, por favor?`;
   return m;
 }
 const backendLoja=()=>{ const b=loja.backend||{};
@@ -1839,8 +2358,114 @@ async function sincronizarConfigServidor(buscar=fetch){
   aplicarDemoParametrizada(); // prévia ?loja= não é apagada pela config do servidor
   configVersaoServidor = Number(dados.versao)||null;
   reconstruirItens(); renderCapa(); renderMeta(); renderCatsNav();
-  renderMenu($("#busca")?.value||""); restaurarCarrinho(); atualizarBarra();
-  return {ok:true, versao:configVersaoServidor};
+  renderMenu($("#busca")?.value||"");
+  const revalidacao = revalidarEstadoAposConfig();
+  atualizarBarra();
+  return {ok:true, versao:configVersaoServidor, revalidacao};
+}
+/* Config nova chega com o cliente já mexendo (C-08): nada de cupom,
+   opção de entrega, pagamento ou taxa da config velha valendo na tela.
+   Revalida tudo contra a config nova, fecha/reabre a folha do item com
+   as escolhas que ainda existem e avisa o que mudou. */
+function mostrarAvisoConfig(texto){
+  anunciar(texto);
+  if (typeof document.createElement !== "function") return;
+  let aviso = document.querySelector("#avisoConfig");
+  if (!aviso){
+    aviso = document.createElement("div");
+    aviso.id = "avisoConfig"; aviso.className = "aviso-config";
+    aviso.setAttribute("role","status");
+    document.body.appendChild(aviso);
+  }
+  aviso.innerHTML = "";
+  const span = document.createElement("span"); span.textContent = texto;
+  const fechar = document.createElement("button");
+  fechar.type = "button"; fechar.textContent = "✕";
+  fechar.setAttribute("aria-label","Fechar aviso");
+  fechar.onclick = () => aviso.remove();
+  aviso.append(span, fechar);
+  clearTimeout(aviso._timer);
+  aviso._timer = setTimeout(()=>aviso.remove(), 15000);
+}
+function revalidarEstadoAposConfig(){
+  const mudancas = [];
+  const tinhaTaxaMostrada = taxaMostrada;
+  restaurarCarrinho(); // itens/preços/estoque da config nova
+  if (cupomAplicado){
+    const novo = (CONFIG.cupons||[]).find(c=>
+      c.codigo.toUpperCase() === String(cupomAplicado.codigo).toUpperCase());
+    if (!novo){ mudancas.push("o cupom " + cupomAplicado.codigo + " saiu da loja e foi removido");
+      cupomAplicado = null; }
+    else cupomAplicado = novo; // valor/mínimo/vigência novos valem já
+  }
+  if (entregaOpcaoId && !opcoesEntrega().some(o=>o.id===entregaOpcaoId)){
+    mudancas.push("a forma de receber escolhida não está mais disponível");
+    entregaOpcaoId = null;
+  }
+  if (dadosCliente.pagamentoId &&
+      !modulosPagamento().some(p=>p.id===dadosCliente.pagamentoId)){
+    mudancas.push("a forma de pagamento escolhida não está mais disponível");
+    dadosCliente.pagamentoId = null;
+  }
+  taxaMostrada = false; // taxa mostrada era da config velha: recalcular
+  invalidarPagamento();
+  // folha do item aberta: preserva escolhas que ainda existem
+  if (_folhaAbertaId === "#folhaItem" && itemAtual){
+    const novoItem = todosItens[itemAtual.id];
+    if (!novoItem || itemIndisponivel(novoItem)){
+      mudancas.push("o item que você estava vendo não está mais disponível");
+      itemAtual = null; fecharFolhas();
+    } else {
+      const varNome = itemAtual.variacoes?.[selVar]?.nome;
+      const adsNomes = [...selAds].map(i=>itemAtual.adicionais?.[i]?.nome);
+      const gruposAntes = escolhasAtuais();
+      const obsAntes = document.querySelector("#obsItem")?.value ?? obsAtual;
+      itemAtual = novoItem;
+      selVar = Math.max(0, (novoItem.variacoes||[])
+        .findIndex(v=>v.nome===varNome && variacaoDisponivel(v)));
+      if ((novoItem.variacoes||[])[selVar] &&
+          !variacaoDisponivel(novoItem.variacoes[selVar]))
+        selVar = Math.max(0,(novoItem.variacoes||[]).findIndex(variacaoDisponivel));
+      selAds = new Set((novoItem.adicionais||[])
+        .map((a,i)=>adsNomes.includes(a.nome) && adicionalDisponivel(a) ? i : -1)
+        .filter(i=>i>=0));
+      selGrupos = {};
+      gruposItem(novoItem).forEach((g,gi)=>{
+        const antes = gruposAntes.find(x=>x.nome===g.nome);
+        if (!antes) return;
+        const sel = new Map();
+        for (const o of antes.opcoes){
+          const oi = g.opcoes.findIndex(x=>x.nome===o.nome && opcaoDisponivel(x));
+          if (oi >= 0) sel.set(oi, o.qtd||1);
+        }
+        if (sel.size) selGrupos[gi] = sel;
+      });
+      obsAtual = obsAntes;
+      qtdAtual = Math.min(qtdAtual, Math.max(1, restanteEstoqueItem(novoItem)));
+      renderItem();
+      mudancas.push("o cardápio foi atualizado pela loja");
+    }
+  }
+  if (_folhaAbertaId === "#folhaCarrinho"){
+    capturarCamposCheckout();
+    if (etapa >= 3 && !taxaConhecida()) etapa = 2;
+    renderCarrinho();
+  }
+  salvarRascunho();
+  if (mudancas.length || tinhaTaxaMostrada || etapa > 1)
+    mostrarAvisoConfig("A loja atualizou a página agora: " +
+      (mudancas.length ? mudancas.join("; ") + ". " : "") +
+      "Confira itens, cupom, entrega, pagamento e total antes de enviar.");
+  return {mudancas};
+}
+function capturarCamposCheckout(){
+  const mapa = {nomeCliente:"nome", telefoneCliente:"telefone", cep:"cep",
+    rua:"rua", numero:"numero", bairro:"bairro", cidade:"cidade", uf:"uf",
+    complemento:"complemento", referencia:"referencia", troco:"troco"};
+  for (const [id,campo] of Object.entries(mapa)){
+    const input = document.querySelector("#"+id);
+    if (input) dadosCliente[campo] = input.value;
+  }
 }
 /* avaliações: quem avalia é o cliente, ligado ao pedido; média e lista
    vêm do servidor só com as visíveis. */
@@ -1942,6 +2567,7 @@ async function enviarPedidoBackend(buscar=fetch){
       return{ok:false,motivo:"offline"};
     }
     if(resp.ok)return{ok:true};
+    if(resp.status===429)return{ok:false,motivo:"limite",status:429};
     if(resp.status===409||resp.status===422)return{ok:false,motivo:"recusado",status:resp.status};
     if(resp.status>=500 && tentativa===0){ await new Promise(r=>setTimeout(r,600)); continue; }
     return{ok:false,motivo:"erro",status:resp.status};
@@ -1962,6 +2588,11 @@ async function enviarPedido(){
   if (erro){ etapa = 2; renderCarrinho();
     return erroEtapa(erro === "FORA_DA_AREA"
       ? "Esse bairro está fora da área de entrega da loja. Você pode retirar no local ou falar com a loja." : erro); }
+  if (!opcaoEntrega()){ etapa = 2; renderCarrinho();
+    return erroEtapa("A loja não está com nenhuma forma de receber ativa agora."); }
+  if (!modulosPagamento().some(p=>p.id===dadosCliente.pagamentoId)){
+    etapa = 3; renderCarrinho();
+    return erroEtapa("A loja não está com nenhuma forma de pagamento ativa agora."); }
   const erroTroco = validarTroco();
   if (erroTroco){ etapa = 3; renderCarrinho(); return erroEtapa(erroTroco); }
   congelarPedido();
@@ -1979,21 +2610,32 @@ async function enviarPedido(){
     const janela = backendLoja() ? window.open("", "_blank") : window.open(urlWhats, "_blank");
     if (!janela)
       return erroEtapa("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups para esta página e toque em enviar de novo — seu pedido continua aqui.");
+    avisoBackendEnvio = null;
     if (backendLoja()){
       const envio = await enviarPedidoBackend();
       if (!envio.ok && envio.motivo === "recusado"){
         janela.close();
         return erroEtapa("O servidor da loja recusou este pedido (preço ou item mudou). Atualize a página e monte de novo — nada foi cobrado.");
       }
-      // servidor fora do ar: WhatsApp continua sendo o caminho, pedido não se perde
+      if (!envio.ok)
+        // WhatsApp continua sendo o caminho, mas o cliente é AVISADO de
+        // que não registrou no painel (C-73), inclusive no limite 429.
+        avisoBackendEnvio = envio.motivo === "limite"
+          ? "O servidor da loja está recebendo muitos pedidos agora e este pedido NÃO foi registrado no painel dela. Ele foi para o WhatsApp: aperte enviar lá e aguarde a loja confirmar na conversa. Se ela não responder, reenvie a mensagem."
+          : "O servidor da loja não respondeu e este pedido NÃO foi registrado no painel dela. Ele foi para o WhatsApp: aperte enviar lá e aguarde a loja confirmar na conversa. Se ela não responder, reenvie a mensagem.";
       janela.location = urlWhats;
     }
-    // pedido enviado: carrinho limpo para não duplicar ao reabrir
+    // pedido enviado: carrinho e dados pessoais limpos (C-79) — nome p/
+    // avaliação e tipo de pagamento ficam só p/ esta tela de confirmação
     pedidoEnviadoAssinatura = assinaturaPedido();
     codigoPedidoEnviado = codigoPedido();
-    carrinho = []; cupomAplicado = null; taxaMostrada = false; invalidarPagamento();
+    nomeAvaliacaoEnviado = dadosCliente.nome || "";
+    pagamentoTipoEnviado =
+      (modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId)||{}).tipo || null;
+    carrinho = []; invalidarPagamento(); limparDadosCliente();
     salvarCarrinho(); atualizarBarra();
     etapa = 5; renderCarrinho();
+    if (avisoBackendEnvio) anunciar(avisoBackendEnvio);
   } finally {
     _enviandoPedido = false;
     const btn = $("#btnWhats");
@@ -2002,7 +2644,48 @@ async function enviarPedido(){
 }
 
 atualizarBarra();
+restaurarRascunho();
 carregarAvaliacoes();
+/* Página aberta atravessando fechar/abrir ou fim de happy hour (C-10):
+   revalida a cada 30s (e ao voltar p/ a aba) e atualiza selo, cardápio,
+   barra e a etapa de itens sozinha quando algo muda. */
+function assinaturaTempo(){
+  const st = statusAberto();
+  return [st ? (st.aberto?"aberto":"fechado")+st.texto : "sem-horario",
+    (CONFIG.promocoes||[]).filter(promoAtiva).map(p=>p.id||p.label||"").join(","),
+    cupomAplicado ? (motivoCupomInvalido() ? "cupom-invalido" : "cupom-ok") : ""].join("|");
+}
+let _assinaturaTempo = assinaturaTempo();
+function revalidarTempo(){
+  const nova = assinaturaTempo();
+  if (nova === _assinaturaTempo) return false;
+  _assinaturaTempo = nova;
+  renderMeta();
+  renderMenu($("#busca")?.value || "");
+  atualizarBarra();
+  if (_folhaAbertaId === "#folhaCarrinho" && etapa === 1){
+    const cupomDigitado = document.querySelector("#cupom")?.value;
+    renderCarrinho();
+    const campo = document.querySelector("#cupom");
+    if (campo && cupomDigitado && !cupomAplicado) campo.value = cupomDigitado;
+  } else if (_folhaAbertaId === "#folhaCarrinho" && etapa >= 3){
+    invalidarPagamento(); // promoção/horário mudou: total precisa recongelar
+  }
+  anunciar("Horário ou promoção da loja mudou. Confira o total antes de enviar.");
+  return true;
+}
+setInterval(revalidarTempo, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) revalidarTempo();
+});
+/* Carrinho sincroniza entre abas da mesma loja (C-130) */
+if (typeof window.addEventListener === "function") window.addEventListener("storage", e => {
+  if (!e || e.key !== CHAVE_CARRINHO) return;
+  restaurarCarrinho();
+  atualizarBarra();
+  if (_folhaAbertaId === "#folhaCarrinho" && etapa === 1) renderCarrinho();
+  anunciar("Carrinho atualizado em outra aba.");
+});
 sincronizarConfigServidor().then(r=>{
   if(!r.ok && r.motivo!=="sem-backend" && !CONFIG.demo){
     const aviso=document.createElement("div");
