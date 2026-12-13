@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burger da Praça — entregador (demonstração)</title>
+<meta name="description" content="Entregador da Burger da Praça.">
+<style>
+  :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;--texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--vermelho:#dc2626}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.4rem 1.25rem}
+  header .inner,main{max-width:560px;margin:0 auto} main{padding:1.3rem 1.25rem 4rem}
+  .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
+  .bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:1.1rem;margin-bottom:1.1rem}
+  .bloco h2{font-size:1.1rem;margin-bottom:.7rem}
+  .muted{color:var(--muted);font-size:.92rem;line-height:1.55}
+  .btn{display:block;width:100%;text-align:center;background:var(--verde);color:#fff;border:0;border-radius:14px;
+       padding:1rem;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;text-decoration:none;margin-top:.8rem}
+  .btn.parar{background:var(--vermelho)} .btn.suave{background:var(--cor-suave);color:var(--cor-escura)}
+  .status{font-size:1.05rem;font-weight:700;margin:.6rem 0}
+  .codigo{font-size:1.3rem;font-weight:800;letter-spacing:.06em}
+  input{width:100%;border:1px solid var(--linha);border-radius:12px;padding:.8rem;font:inherit;margin-top:.4rem}
+  label{font-size:.85rem;font-weight:700}
+</style>
+</head>
+<body>
+<div id="demoBar"></div>
+<header><div class="inner">
+  <h1 id="titulo">🛵 Entregador</h1>
+  <p id="subtitulo" style="opacity:.92;margin-top:.2rem"></p>
+</div></header>
+<main>
+  <div class="bloco">
+    <h2>Compartilhar minha localização nesta entrega</h2>
+    <p class="muted">A localização é compartilhada <strong>só enquanto esta página estiver
+    compartilhando</strong>, com a sua permissão, e você pode parar a qualquer momento no botão
+    abaixo. Nesta fase, sem servidor, a posição fica neste aparelho/navegador e no link de
+    acompanhamento aberto no mesmo aparelho; para o cliente acompanhar de outro aparelho em
+    tempo real, a loja liga o backend de rastreio. Nada é gravado em servidor nesta fase.</p>
+    <div style="margin-top:1rem">
+      <label for="codigo">Código da entrega (vem do painel da loja)</label>
+      <input id="codigo" autocomplete="off" placeholder="Ex.: E-4821">
+    </div>
+    <p class="status" id="status">Parado. Nenhuma localização sendo compartilhada.</p>
+    <p class="muted" id="detalhe"></p>
+    <button class="btn" id="btnCompartilhar">📍 Começar a compartilhar</button>
+    <button class="btn parar" id="btnParar" hidden>⏹ Parar de compartilhar</button>
+    <a class="btn suave" id="btnWhats" href="#" target="_blank" rel="noopener" hidden>Enviar minha localização no WhatsApp da loja</a>
+    <a class="btn suave" id="btnAcompanhar" href="#" target="_blank" rel="noopener" hidden>Abrir link de acompanhamento</a>
+  </div>
+  <div class="bloco">
+    <h2>Privacidade</h2>
+    <p class="muted">Ao terminar a entrega, toque em <strong>Parar</strong>: o compartilhamento
+    acaba na hora e a última posição é apagada deste aparelho. Não compartilhe fora do horário
+    de trabalho nem em entrega que não seja da loja.</p>
+  </div>
+</main>
+<script>
+"use strict";
+const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec"}};
+const $ = s => document.querySelector(s);
+const loja = CONFIG.loja || {};
+document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
+document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
+document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
+$("#titulo").textContent = "🛵 Entregador — " + (loja.nome || "loja");
+$("#subtitulo").textContent = "Localização só durante a entrega, com a sua permissão.";
+if (CONFIG.demo) $("#demoBar").innerHTML =
+  '<div class="demo-bar">Demonstração — loja e dados fictícios.</div>';
+
+const slug = (loja.nome || "loja").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const chavePosicao = codigo => "gps-" + slug + "-" + codigo;
+const params = new URLSearchParams(location.search);
+$("#codigo").value = params.get("codigo") || "";
+let watchId = null;
+
+function codigoAtual(){
+  return ($("#codigo").value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+}
+function mostrarErro(msg){
+  $("#status").textContent = "⚠️ " + msg;
+}
+function aoPosicao(pos){
+  const codigo = codigoAtual();
+  const registro = { codigo, lat: pos.coords.latitude, lng: pos.coords.longitude,
+    precisao: Math.round(pos.coords.accuracy || 0), atualizadoEm: new Date().toISOString(),
+    compartilhando: true };
+  try { localStorage.setItem(chavePosicao(codigo), JSON.stringify(registro)); } catch {}
+  try { new BroadcastChannel("gps-" + slug).postMessage(registro); } catch {}
+  $("#status").textContent = "📍 Compartilhando a entrega " + codigo;
+  $("#detalhe").textContent = "Última posição às " +
+    new Date(registro.atualizadoEm).toLocaleTimeString("pt-BR") +
+    " · precisão aproximada de " + registro.precisao + " m.";
+  const maps = "https://www.google.com/maps?q=" + registro.lat + "," + registro.lng;
+  const whats = $("#btnWhats");
+  whats.href = "https://wa.me/" + String(loja.whatsapp || "").replace(/\D/g, "") +
+    "?text=" + encodeURIComponent("Estou a caminho com a entrega " + codigo +
+      ". Minha localização agora: " + maps);
+  whats.hidden = false;
+  const acomp = $("#btnAcompanhar");
+  acomp.href = "acompanhar.html?codigo=" + encodeURIComponent(codigo);
+  acomp.hidden = false;
+}
+function parar(apagar){
+  if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  const codigo = codigoAtual();
+  if (apagar && codigo) { try { localStorage.removeItem(chavePosicao(codigo)); } catch {} }
+  $("#btnCompartilhar").hidden = false;
+  $("#btnParar").hidden = true;
+  $("#btnWhats").hidden = true;
+  $("#status").textContent = "Parado. Nenhuma localização sendo compartilhada.";
+  $("#detalhe").textContent = apagar ? "Última posição apagada deste aparelho." : "";
+}
+$("#btnCompartilhar").onclick = () => {
+  const codigo = codigoAtual();
+  if (!codigo) return mostrarErro("Informe o código da entrega que a loja passou.");
+  if (!navigator.geolocation)
+    return mostrarErro("Este aparelho/navegador não oferece localização. Avise a loja pelo WhatsApp.");
+  $("#status").textContent = "Pedindo permissão de localização…";
+  watchId = navigator.geolocation.watchPosition(aoPosicao, erro => {
+    parar(false);
+    mostrarErro(erro && erro.code === 1
+      ? "Permissão de localização negada. Para compartilhar, permita nas configurações do navegador."
+      : "Não consegui obter a localização agora. Confira o GPS e tente de novo.");
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  $("#btnCompartilhar").hidden = true;
+  $("#btnParar").hidden = false;
+};
+$("#btnParar").onclick = () => parar(true);
+</script>
+</body>
+</html>

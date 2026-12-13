@@ -7,6 +7,7 @@
 <style>
   :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;--texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--vermelho:#dc2626;--amarelo:#d97706}
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   input,select,textarea{font:inherit;color:inherit}
@@ -43,6 +44,20 @@
   .muted{color:var(--muted);font-size:.88rem;line-height:1.5}
   .acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
   .oculto{display:none}
+  .trava{position:fixed;inset:0;background:rgba(28,25,23,.72);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:1.25rem;z-index:50}
+  .trava .cartao{background:var(--cartao);border-radius:22px;padding:1.6rem;max-width:420px;width:100%;
+    box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .trava h2{font-size:1.3rem;margin-bottom:.5rem}
+  .trava input{width:100%;font-size:1.5rem;letter-spacing:.35em;text-align:center;padding:.8rem;margin:.6rem 0}
+  .trava .btn{width:100%;padding:.9rem;font-size:1rem;margin-top:.5rem}
+  .trava .erro{color:var(--vermelho);font-weight:700;min-height:1.4em;margin-top:.5rem}
+  .demo-pin{background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:.7rem;
+    font-weight:700;text-align:center;margin:.6rem 0}
+  .link-ajuda{background:none;border:0;color:var(--cor-escura);font-weight:700;cursor:pointer;
+    text-decoration:underline;padding:.4rem 0}
+  .bloqueado{border:2px dashed var(--linha);border-radius:18px;padding:1.4rem;text-align:center}
+  .bloqueado .cadeado{font-size:2.6rem}
   @media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
 </style>
 </head>
@@ -59,13 +74,16 @@
   <button data-aba="promocoes">🏷️ Promoções</button>
   <button data-aba="cardapio">🍽️ Cardápio</button>
   <button data-aba="entrega">🛵 Entrega</button>
+  <button data-aba="gps">📍 GPS motoboy</button>
   <button data-aba="backup">💾 Backup</button>
+  <button id="btnBloquear" title="Bloquear o painel agora">🔒 Bloquear</button>
 </div></nav>
 <main id="conteudo"></main>
+<div id="travaPin"></div>
 
 <script>
 "use strict";
-const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
+const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}, "recursos": {"gpsMotoboy": true}, "painelDemoPin": "1234"}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
 const $ = s => document.querySelector(s);
 const moeda = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,6 +108,205 @@ const cfg = () => estado.config;
 const itensTodos = () => cfg().categorias.flatMap(c => c.itens.map(i => ({...i, categoria:c.titulo, categoriaId:c.id})));
 const acharItem = id => { for (const c of cfg().categorias){ const i = c.itens.find(x=>x.id===id); if (i) return i; } };
 
+/* ================= trava por PIN do dono (fase local) =================
+   PIN de 4–6 dígitos definido pelo dono, guardado só como hash com salt
+   neste aparelho. Não há PIN padrão nem senha embutida: em demonstração,
+   o PIN de teste vem rotulado na tela e não vira padrão de cliente. */
+const CHAVE_PIN = CHAVE + "-pin";
+const CHAVE_TENTATIVAS = CHAVE + "-pin-tentativas";
+const CHAVE_SESSAO = CHAVE + "-sessao";
+const SESSAO_MS = 10 * 60 * 1000; // bloqueia após 10 min sem uso
+const pinValido = pin => /^\d{4,6}$/.test(String(pin || ""));
+const esperaAposErros = erros => erros < 3 ? 0
+  : Math.min(15 * 60, 30 * 2 ** (erros - 3)) * 1000; // 30s, 1min, 2min… até 15min
+const sessaoValida = (expiraEm, agora) => Number(expiraEm) > agora;
+function bytesHex(bytes){ return [...new Uint8Array(bytes)]
+  .map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function hashPin(pin, salt){
+  const texto = salt + ":" + pin;
+  if (globalThis.crypto && crypto.subtle){
+    let dados = new TextEncoder().encode(texto);
+    for (let i = 0; i < 2000; i++) // custo proposital contra chute em massa
+      dados = await crypto.subtle.digest("SHA-256", dados);
+    return bytesHex(dados);
+  }
+  let h = 0x811c9dc5; // reserva p/ contexto sem WebCrypto (nunca guarda o PIN)
+  for (let r = 0; r < 2000; r++)
+    for (let i = 0; i < texto.length; i++)
+      h = Math.imul(h ^ texto.charCodeAt(i), 0x01000193) >>> 0;
+  return "fnv" + h.toString(16).padStart(8, "0");
+}
+const lerPin = () => { try { return JSON.parse(localStorage.getItem(CHAVE_PIN)); } catch { return null; } };
+async function definirPin(pin){
+  const salt = bytesHex(crypto.getRandomValues(new Uint8Array(16)));
+  localStorage.setItem(CHAVE_PIN, JSON.stringify(
+    { salt, hash: await hashPin(pin, salt), criadoEm: new Date().toISOString() }));
+  localStorage.removeItem(CHAVE_TENTATIVAS);
+}
+async function conferirPin(pin){
+  const guardado = lerPin();
+  if (!guardado) return false;
+  return (await hashPin(pin, guardado.salt)) === guardado.hash;
+}
+const lerTentativas = () => { try {
+  return JSON.parse(localStorage.getItem(CHAVE_TENTATIVAS)) || {erros:0, bloqueadoAte:0};
+} catch { return {erros:0, bloqueadoAte:0}; } };
+function registrarErroPin(agora){
+  const t = lerTentativas();
+  t.erros += 1;
+  t.bloqueadoAte = agora + esperaAposErros(t.erros);
+  try { localStorage.setItem(CHAVE_TENTATIVAS, JSON.stringify(t)); } catch {}
+  return t;
+}
+let desbloqueado = false;
+function abrirSessao(){
+  desbloqueado = true;
+  try { sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
+  $("#travaPin").innerHTML = "";
+  trocarAba(abaAtual || "resumo");
+}
+function bloquearPainel(){
+  desbloqueado = false;
+  try { sessionStorage.removeItem(CHAVE_SESSAO); } catch {}
+  $("#conteudo").innerHTML = "";
+  mostrarTrava();
+}
+function sessaoAtiva(){
+  try { return sessaoValida(sessionStorage.getItem(CHAVE_SESSAO), Date.now()); }
+  catch { return false; }
+}
+["click","keydown","touchstart"].forEach(ev => document.addEventListener(ev, () => {
+  if (desbloqueado) try {
+    sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
+}, {passive:true}));
+setInterval(() => { if (desbloqueado && !sessaoAtiva()) bloquearPainel(); }, 15000);
+
+const AJUDA_ACESSO = `
+  <p class="muted"><strong>Perdi o link:</strong> o link do painel não é segredo e perder o
+  link não perde a loja — peça o link de novo à GC Solutions (ele fica ao lado do cardápio,
+  em <em>painel.html</em>) e salve na tela inicial do aparelho.</p>
+  <p class="muted"><strong>Esqueci o PIN:</strong> sem servidor, não existe “recuperar senha”
+  por e-mail. A recuperação é pelo <strong>backup exportado</strong>: na tela de bloqueio,
+  use “Recuperar com backup”, escolha o arquivo de backup da loja e defina um PIN novo —
+  os dados voltam do backup. Sem backup, a GC Solutions regenera o painel limpo com PIN
+  novo e os dados do painel se perdem; cardápio e WhatsApp continuam vendendo.</p>
+  <p class="muted"><strong>O que o PIN protege:</strong> o curioso com o aparelho desbloqueado
+  na mão — funcionário, cliente no balcão, criança — de ver faturamento e mexer em
+  preço/estoque. <strong>O que ele não protege:</strong> quem tem o aparelho e conhecimento
+  técnico lê os dados do navegador; PIN local não é login de verdade nem substitui a senha
+  do aparelho. Login de verdade, com recuperação por e-mail, é a fase com backend.</p>`;
+
+function mostrarTrava(modo){
+  const temPin = !!lerPin();
+  const demoPin = CONFIG_BASE.demo && cfg().loja.painelDemoPin;
+  if (demoPin && !temPin && modo !== "definir"){
+    // demonstração: PIN de teste rotulado na tela, guardado como hash igual ao real
+    definirPin(String(demoPin)).then(() => mostrarTrava());
+    return;
+  }
+  const definir = modo === "definir" || !temPin;
+  $("#travaPin").innerHTML = `<div class="trava" role="dialog" aria-modal="true">
+    <div class="cartao">
+      <h2>🔒 Painel — ${esc(cfg().loja.nome)}</h2>
+      ${definir
+        ? `<p class="muted">Primeiro acesso: defina o <strong>PIN do dono</strong>
+           (4 a 6 dígitos). Ele fica guardado só neste aparelho, como hash — nem a
+           GC Solutions sabe o seu PIN. Guarde também o backup exportado: é ele que
+           recupera o acesso se você esquecer o PIN.</p>`
+        : `<p class="muted">Digite o PIN do dono para abrir o painel.
+           Ele bloqueia sozinho após 10 minutos sem uso.</p>`}
+      ${demoPin && !definir ? `<div class="demo-pin">Demonstração: PIN de teste
+        ${esc(demoPin)} — só nesta demo, não é padrão de cliente.</div>` : ""}
+      ${demoPin && definir ? `<div class="demo-pin">Demonstração: defina qualquer PIN
+        de 4 a 6 dígitos para testar (sugerido: ${esc(demoPin)}).</div>` : ""}
+      <input id="pinEntrada" type="password" inputmode="numeric" autocomplete="off"
+        maxlength="6" placeholder="••••" aria-label="PIN do dono">
+      ${definir ? `<input id="pinConfirma" type="password" inputmode="numeric"
+        autocomplete="off" maxlength="6" placeholder="repita o PIN"
+        aria-label="Repita o PIN">` : ""}
+      <p class="erro" id="pinErro"></p>
+      <button class="btn" id="pinEntrar">${definir ? "Definir PIN e abrir" : "Abrir painel"}</button>
+      ${!definir ? `<button class="link-ajuda" id="pinRecuperar">Esqueci o PIN / perdi o link</button>
+      <div id="pinAjuda" hidden>${AJUDA_ACESSO}
+        <div class="campo" style="margin-top:.8rem"><label>Recuperar com backup da loja</label>
+          <input type="file" id="pinBackup" accept="application/json"></div>
+        <p class="muted">Ao importar o backup aqui, você define um PIN novo em seguida.
+        Quem tem o arquivo de backup tem a chave de recuperação — guarde-o como documento da loja.</p>
+      </div>` : ""}
+    </div></div>`;
+  const erro = msg => { $("#pinErro").textContent = msg; };
+  const tentar = async () => {
+    const pin = $("#pinEntrada").value.trim();
+    if (!pinValido(pin)) return erro("PIN deve ter 4 a 6 dígitos, só números.");
+    if (definir){
+      if (pin !== $("#pinConfirma").value.trim())
+        return erro("Os dois PINs não conferem. Digite de novo.");
+      await definirPin(pin);
+      return abrirSessao();
+    }
+    const t = lerTentativas();
+    if (t.bloqueadoAte > Date.now())
+      return erro("Muitas tentativas. Aguarde " +
+        Math.ceil((t.bloqueadoAte - Date.now()) / 1000) + "s e tente de novo.");
+    if (await conferirPin(pin)){
+      try { localStorage.removeItem(CHAVE_TENTATIVAS); } catch {}
+      return abrirSessao();
+    }
+    const depois = registrarErroPin(Date.now());
+    erro(depois.bloqueadoAte > Date.now()
+      ? "PIN incorreto. Aguarde " + Math.ceil(esperaAposErros(depois.erros) / 1000) +
+        "s antes de tentar de novo."
+      : "PIN incorreto. Confira e tente de novo.");
+    $("#pinEntrada").value = "";
+  };
+  $("#pinEntrar").onclick = tentar;
+  $("#pinEntrada").addEventListener("keydown", e => { if (e.key === "Enter") tentar(); });
+  const btnRec = $("#pinRecuperar");
+  if (btnRec) btnRec.onclick = () => { $("#pinAjuda").hidden = !$("#pinAjuda").hidden; };
+  const inpBackup = $("#pinBackup");
+  if (inpBackup) inpBackup.onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => {
+      estado = validarPacoteBackup(JSON.parse(t));
+      if (!estado.seqPedido) estado.seqPedido = estado.pedidos.length + 1;
+      salvar();
+      try { localStorage.removeItem(CHAVE_PIN); } catch {}
+      mostrarTrava("definir");
+      erro("Backup restaurado ✓ Agora defina o PIN novo.");
+    }).catch(() => erro("Backup inválido, adulterado ou com segredo. Nada foi alterado."));
+  };
+  setTimeout(() => { const i = $("#pinEntrada"); if (i) i.focus(); }, 50);
+}
+
+/* backup: mesma validação na importação e na recuperação de PIN */
+function validarPacoteBackup(pacote){
+  const novo = pacote && pacote.estado ? pacote.estado : pacote;
+  if (pacote && pacote.checksum && checksum(JSON.stringify(novo)) !== pacote.checksum)
+    throw new Error("checksum não confere");
+  if (!novo || !novo.config || !novo.config.loja ||
+      !Array.isArray(novo.config.categorias) || !Array.isArray(novo.pedidos))
+    throw new Error("arquivo inválido");
+  if (/"(access_?token|api_?key|client_?secret|webhook_?(secret|token)|senha|password)"\s*:\s*"[^"]+"/i
+      .test(JSON.stringify(novo)))
+    throw new Error("backup contém segredo");
+  return novo;
+}
+
+/* ================= GPS do motoboy próprio (desbloqueável) ================= */
+const gpsLigado = () => ((cfg().loja.recursos || {}).gpsMotoboy) === true;
+function distanciaKm(a, b){
+  const rad = g => g * Math.PI / 180, R = 6371;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+const slugLoja = () => (cfg().loja.nome || "loja").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const chavePosicao = codigo => "gps-" + slugLoja() + "-" + codigo;
+const novoCodigoEntrega = () => "E-" + Math.floor(1000 + Math.random() * 9000);
+
 document.documentElement.style.setProperty("--cor", cfg().loja.corPrimaria || "#e8590c");
 document.documentElement.style.setProperty("--cor-escura", cfg().loja.corSecundaria || "#c2410c");
 document.documentElement.style.setProperty("--cor-suave", cfg().loja.corSuave || "#fff4ec");
@@ -99,7 +316,9 @@ if (CONFIG_BASE.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstra
 /* dados de demonstração para prints (?demo=pedidos|estoque|promocoes) */
 (function seedDemo(){
   const q = new URLSearchParams(location.search).get("demo");
-  if (!q || !CONFIG_BASE.demo || estado.pedidos.length) return;
+  if (!q || !CONFIG_BASE.demo) return;
+  desbloqueado = true; // só para prints da demonstração; cliente sempre passa pelo PIN
+  if (estado.pedidos.length) { setTimeout(()=>trocarAba(q), 0); return; }
   const itens = itensTodos().filter(i=>!i.esgotado && i.estoque!==0);
   const hoje = new Date(); const iso = (h,m)=>{ const d=new Date(hoje); d.setHours(h,m,0,0); return d.toISOString(); };
   const mk = (n,nome,itensPed,pagamento,status,h,m)=>({id:n,nome,itens:itensPed,pagamento,status,criadoEm:iso(h,m),
@@ -119,9 +338,12 @@ function trocarAba(aba){
   abaAtual = aba;
   document.querySelectorAll("#abas button").forEach(b=>b.classList.toggle("ativa", b.dataset.aba===aba));
   ({resumo:renderResumo, pedidos:renderPedidos, estoque:renderEstoque,
-    promocoes:renderPromocoes, cardapio:renderCardapio, entrega:renderEntrega, backup:renderBackup})[aba]();
+    promocoes:renderPromocoes, cardapio:renderCardapio, entrega:renderEntrega,
+    gps:renderGPS, backup:renderBackup})[aba]();
 }
-document.querySelectorAll("#abas button").forEach(b => b.onclick = () => trocarAba(b.dataset.aba));
+document.querySelectorAll("#abas button[data-aba]").forEach(b => b.onclick = () => {
+  if (desbloqueado) trocarAba(b.dataset.aba); });
+$("#btnBloquear").onclick = bloquearPainel;
 
 const hojeISO = () => new Date().toISOString().slice(0,10);
 const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO() && p.status !== "cancelado");
@@ -313,13 +535,91 @@ function renderEntrega(){
       <td><button class="btn suave" data-entrega-toggle="${i}">${op.ativo===false?"Ligar":"Desligar"}</button></td></tr>`).join("")}
     </table>
     <p class="muted" style="margin-top:.8rem">Credenciais de iFood/99 (client ID/secret) ficam no painel/backend da loja —
-    nunca na página pública do cardápio. Rastreio GPS do motoboy próprio é camada futura separada.</p></div>`;
+    nunca na página pública do cardápio. O GPS do motoboy próprio fica na aba
+    “📍 GPS motoboy” e só funciona se estiver desbloqueado para a loja.</p></div>`;
   $("#distSim").oninput = e => { window._distSim = +e.target.value; renderEntrega(); };
   document.querySelectorAll("[data-entrega-toggle]").forEach(b=>b.onclick=()=>{
     const op=opcoes[+b.dataset.entregaToggle];
     if (op.ativo !== false && opcoes.filter(o=>o.ativo!==false).length <= 1)
       return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra opção na configuração antes de desligar esta.");
     op.ativo = op.ativo===false; salvar(); renderEntrega(); });
+}
+
+function renderGPS(){
+  if (!gpsLigado()){
+    $("#conteudo").innerHTML = `<div class="bloco"><div class="bloqueado">
+      <div class="cadeado">🔒</div>
+      <h2>GPS do motoboy próprio</h2>
+      <p class="muted" style="max-width:520px;margin:.6rem auto">Recurso
+      <strong>bloqueado nesta loja</strong>. Desbloqueando, o entregador compartilha a
+      localização pelo celular só durante a entrega, com permissão dele, e o cliente
+      acompanha por um link com posição, distância aproximada e última atualização —
+      sem o cliente precisar perguntar “cadê meu pedido?” no WhatsApp.</p>
+      <p class="muted">Quer desbloquear para a sua loja? Fale com a GC Solutions pelo
+      WhatsApp e a gente liga na sua configuração. A loja continua vendendo normalmente
+      sem este recurso.</p>
+      <p style="margin-top:1rem"><a class="btn" style="text-decoration:none"
+        href="https://wa.me/${String(cfg().loja.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent("Olá! Quero desbloquear o GPS do motoboy próprio da minha loja.")}"
+        target="_blank" rel="noopener">Pedir para desbloquear</a></p>
+    </div></div>`;
+    return;
+  }
+  const codigo = window._codigoGps || (window._codigoGps = novoCodigoEntrega());
+  let pos = null;
+  try { pos = JSON.parse(localStorage.getItem(chavePosicao(codigo))); } catch {}
+  const destino = window._destinoGps || {};
+  const dist = pos && Number.isFinite(destino.lat)
+    ? distanciaKm(pos, destino) : null;
+  $("#conteudo").innerHTML = `<div class="bloco"><h2>📍 GPS do motoboy próprio — ligado</h2>
+    <p class="muted">Gere um código por entrega, mande o link do entregador para o motoboy
+    e o link de acompanhamento para o cliente. A localização só é compartilhada com a
+    permissão do entregador e ele pode parar a qualquer momento.</p>
+    <p style="margin:1rem 0">Código desta entrega:
+      <strong style="font-size:1.3rem;letter-spacing:.06em">${esc(codigo)}</strong>
+      <button class="btn suave" id="gpsNovoCodigo">Novo código</button></p>
+    <div class="acoes">
+      <a class="btn" style="text-decoration:none" target="_blank" rel="noopener"
+        href="entregador.html?codigo=${encodeURIComponent(codigo)}">Abrir página do entregador</a>
+      <a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener"
+        href="acompanhar.html?codigo=${encodeURIComponent(codigo)}${Number.isFinite(destino.lat)
+          ? `&destinoLat=${destino.lat}&destinoLng=${destino.lng}` : ""}">Abrir acompanhamento do cliente</a>
+      <button class="btn suave" id="gpsCopiar">Copiar links</button>
+    </div>
+    <div class="linha-form" style="margin-top:1.1rem">
+      <div class="campo"><label>Latitude do destino (opcional)</label>
+        <input id="gpsDestLat" inputmode="decimal" placeholder="-23.3500"
+          value="${destino.lat ?? ""}"></div>
+      <div class="campo"><label>Longitude do destino (opcional)</label>
+        <input id="gpsDestLng" inputmode="decimal" placeholder="-46.7200"
+          value="${destino.lng ?? ""}"></div>
+      <button class="btn suave" id="gpsDestino">Usar destino</button>
+    </div>
+    <p class="muted" style="margin-top:1rem">${pos
+      ? `Última posição recebida neste aparelho: ${new Date(pos.atualizadoEm).toLocaleTimeString("pt-BR")}` +
+        (pos.precisao ? ` · precisão aproximada de ${pos.precisao} m` : "") +
+        (dist !== null ? ` · <strong>${dist < 1 ? Math.round(dist*1000) + " m" :
+          dist.toFixed(1).replace(".", ",") + " km"} do destino (aprox.)</strong>` : "")
+      : "Nenhuma posição recebida ainda para este código neste aparelho."}</p>
+    <p class="muted"><strong>Limite desta fase:</strong> sem servidor de rastreio, a posição
+    circula neste aparelho/navegador; para o cliente acompanhar em tempo real de outro
+    aparelho, liga-se o backend de rastreio (o entregador envia a posição, o link do
+    cliente lê) — os links e o código continuam os mesmos. Nada fica gravado em servidor
+    nesta fase e, ao parar, a última posição é apagada do aparelho do entregador.</p>
+  </div>`;
+  $("#gpsNovoCodigo").onclick = () => { window._codigoGps = novoCodigoEntrega(); renderGPS(); };
+  $("#gpsDestino").onclick = () => {
+    const lat = parseFloat(String($("#gpsDestLat").value).replace(",", "."));
+    const lng = parseFloat(String($("#gpsDestLng").value).replace(",", "."));
+    window._destinoGps = Number.isFinite(lat) && Number.isFinite(lng) ? {lat, lng} : {};
+    renderGPS();
+  };
+  $("#gpsCopiar").onclick = async () => {
+    const base = location.href.replace(/painel\.html.*$/, "");
+    const texto = "Entregador: " + base + "entregador.html?codigo=" + codigo +
+      "\nCliente: " + base + "acompanhar.html?codigo=" + codigo;
+    try { await navigator.clipboard.writeText(texto); alert("Links copiados ✓"); }
+    catch { prompt("Copie os links:", texto); }
+  };
 }
 
 function baixar(nome, conteudo, tipo="application/json"){
@@ -342,7 +642,22 @@ function renderBackup(){
     ${localStorage.getItem(CHAVE+"-antes-importar")?`<div class="acoes">
       <button class="btn suave" id="restaurarAnterior">Restaurar estado de antes da última importação</button></div>`:""}
     <p class="muted" style="margin-top:.8rem">Antes de importar, o estado atual é guardado neste aparelho para desfazer. Backup com segredo/credencial é recusado.</p>
+  </div>
+  <div class="bloco"><h2>🔒 Acesso do dono: PIN, link e recuperação</h2>${AJUDA_ACESSO}
+    <div class="acoes"><button class="btn suave" id="trocarPin">Trocar o PIN do dono</button></div>
   </div>`;
+  $("#trocarPin").onclick = async () => {
+    const atual = prompt("Digite o PIN atual:");
+    if (atual === null) return;
+    if (!(await conferirPin(atual.trim()))) return alert("PIN atual incorreto. Nada foi alterado.");
+    const novo = prompt("Novo PIN (4 a 6 dígitos):");
+    if (novo === null) return;
+    if (!pinValido(novo.trim())) return alert("PIN deve ter 4 a 6 dígitos, só números.");
+    if (novo.trim() !== (prompt("Repita o novo PIN:") || "").trim())
+      return alert("Os dois PINs não conferem. Nada foi alterado.");
+    await definirPin(novo.trim());
+    alert("PIN trocado ✓");
+  };
   $("#expConfig").onclick=()=>baixar("loja.json", JSON.stringify(cfg(),null,2));
   $("#expBackup").onclick=()=>{
     const corpo = JSON.stringify(estado);
@@ -365,15 +680,7 @@ function renderBackup(){
   $("#impBackup").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
     f.text().then(t=>{
-      const pacote=JSON.parse(t);
-      const novo = pacote && pacote.estado ? pacote.estado : pacote; // aceita backup antigo
-      if (pacote && pacote.checksum && checksum(JSON.stringify(novo)) !== pacote.checksum)
-        throw new Error("checksum não confere");
-      if(!novo || !novo.config || !novo.config.loja || !Array.isArray(novo.config.categorias)
-         || !Array.isArray(novo.pedidos)) throw new Error("arquivo inválido");
-      const texto = JSON.stringify(novo);
-      if (/"(access_?token|api_?key|client_?secret|webhook_?(secret|token)|senha|password)"\s*:\s*"[^"]+"/i.test(texto))
-        throw new Error("backup contém segredo");
+      const novo = validarPacoteBackup(JSON.parse(t)); // aceita backup antigo
       try { localStorage.setItem(CHAVE+"-antes-importar", JSON.stringify(estado)); } catch {}
       estado=novo; if (!estado.seqPedido) estado.seqPedido = estado.pedidos.length + 1;
       salvar(); trocarAba("resumo"); alert("Backup importado ✓");
@@ -381,7 +688,10 @@ function renderBackup(){
   };
 }
 
-trocarAba("resumo");
+/* abertura: sessão válida entra; senão, trava por PIN (definir no 1º acesso) */
+if (desbloqueado) { /* prints da demonstração */ }
+else if (sessaoAtiva() && lerPin()) abrirSessao();
+else mostrarTrava();
 </script>
 </body>
 </html>

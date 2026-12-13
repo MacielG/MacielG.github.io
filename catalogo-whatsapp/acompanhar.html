@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burger da Praça — acompanhar entrega (demonstração)</title>
+<meta name="description" content="Acompanhar entrega da Burger da Praça.">
+<style>
+  :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;--texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--amarelo:#d97706}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.4rem 1.25rem}
+  header .inner,main{max-width:560px;margin:0 auto} main{padding:1.3rem 1.25rem 4rem}
+  .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
+  .bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:1.1rem;margin-bottom:1.1rem}
+  .bloco h2{font-size:1.1rem;margin-bottom:.7rem}
+  .muted{color:var(--muted);font-size:.92rem;line-height:1.55}
+  .grande{font-size:1.6rem;font-weight:800;margin:.4rem 0}
+  .btn{display:block;width:100%;text-align:center;background:var(--verde);color:#fff;border:0;border-radius:14px;
+       padding:1rem;font:inherit;font-weight:800;font-size:1.02rem;cursor:pointer;text-decoration:none;margin-top:.8rem}
+  .btn.suave{background:var(--cor-suave);color:var(--cor-escura)}
+  .aviso{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:.9rem;margin-top:.8rem}
+  input{width:100%;border:1px solid var(--linha);border-radius:12px;padding:.8rem;font:inherit;margin-top:.4rem}
+  label{font-size:.85rem;font-weight:700}
+  .grade{position:relative;height:220px;border:1px solid var(--linha);border-radius:16px;overflow:hidden;
+    background:linear-gradient(#00000010 1px,transparent 1px),linear-gradient(90deg,#00000010 1px,transparent 1px);
+    background-size:28px 28px;background-color:#f5f0e8;margin-top:.8rem}
+  .ponto{position:absolute;transform:translate(-50%,-100%);font-size:1.7rem;line-height:1}
+  .ponto small{display:block;font-size:.68rem;font-weight:800;text-align:center;color:var(--texto)}
+</style>
+</head>
+<body>
+<div id="demoBar"></div>
+<header><div class="inner">
+  <h1 id="titulo">🛵 Acompanhar entrega</h1>
+  <p id="subtitulo" style="opacity:.92;margin-top:.2rem"></p>
+</div></header>
+<main>
+  <div class="bloco">
+    <h2 id="tituloCodigo">Sua entrega</h2>
+    <div id="semCodigo">
+      <label for="codigo">Código da entrega (a loja passa no WhatsApp)</label>
+      <input id="codigo" autocomplete="off" placeholder="Ex.: E-4821">
+      <button class="btn" id="btnVer">Ver acompanhamento</button>
+    </div>
+    <div id="conteudo" hidden>
+      <p class="grande" id="distancia">Aguardando posição do entregador…</p>
+      <p class="muted" id="detalhe"></p>
+      <div class="grade" id="grade" aria-label="Mapa esquemático da entrega">
+        <div class="ponto" id="pontoEntregador" hidden>🛵<small>entregador</small></div>
+        <div class="ponto" id="pontoDestino" hidden>🏠<small>você</small></div>
+      </div>
+      <a class="btn" id="btnMapa" href="#" target="_blank" rel="noopener" hidden>Abrir posição no mapa</a>
+      <a class="btn suave" id="btnWhats" href="#" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>
+      <div class="aviso"><p class="muted"><strong>Como funciona nesta fase:</strong> a posição é
+      compartilhada pelo entregador só durante a entrega. Sem servidor de rastreio, este link
+      atualiza no mesmo aparelho/navegador em que o entregador compartilha; de outro aparelho,
+      a loja manda a localização pelo WhatsApp. Com o backend de rastreio ligado, este mesmo
+      link passa a atualizar em tempo real de qualquer aparelho. Distância é aproximada, em
+      linha reta — não é tempo de chegada.</p></div>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+const CONFIG = {"demo": true, "loja": {"nome": "Burger da Praça", "whatsapp": "5511999999999", "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec"}};
+const $ = s => document.querySelector(s);
+const loja = CONFIG.loja || {};
+document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
+document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
+document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
+$("#titulo").textContent = "🛵 Acompanhar entrega — " + (loja.nome || "loja");
+$("#subtitulo").textContent = "Posição do entregador durante a sua entrega.";
+if (CONFIG.demo) $("#demoBar").innerHTML =
+  '<div class="demo-bar">Demonstração — loja e dados fictícios.</div>';
+
+const slug = (loja.nome || "loja").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const params = new URLSearchParams(location.search);
+const destino = { lat: parseFloat(params.get("destinoLat")), lng: parseFloat(params.get("destinoLng")) };
+const temDestino = Number.isFinite(destino.lat) && Number.isFinite(destino.lng);
+let codigo = (params.get("codigo") || "").trim().toUpperCase();
+
+/* distância aproximada em linha reta (Haversine), em km */
+function distanciaKm(a, b){
+  const rad = g => g * Math.PI / 180, R = 6371;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function textoDistancia(km){
+  return km < 1 ? Math.round(km * 1000) + " m de você (aprox.)"
+                : km.toFixed(1).replace(".", ",") + " km de você (aprox.)";
+}
+function posicionarPonto(el, ponto, refA, refB){
+  const latMin = Math.min(refA.lat, refB.lat), latMax = Math.max(refA.lat, refB.lat);
+  const lngMin = Math.min(refA.lng, refB.lng), lngMax = Math.max(refA.lng, refB.lng);
+  const x = lngMax === lngMin ? 50 : 12 + 76 * (ponto.lng - lngMin) / (lngMax - lngMin);
+  const y = latMax === latMin ? 50 : 88 - 76 * (ponto.lat - latMin) / (latMax - latMin);
+  el.style.left = x + "%"; el.style.top = y + "%"; el.hidden = false;
+}
+function lerPosicao(){
+  try { return JSON.parse(localStorage.getItem("gps-" + slug + "-" + codigo)); }
+  catch { return null; }
+}
+function render(){
+  if (!codigo) return;
+  $("#semCodigo").hidden = true;
+  $("#conteudo").hidden = false;
+  $("#tituloCodigo").textContent = "Entrega " + codigo;
+  $("#btnWhats").href = "https://wa.me/" + String(loja.whatsapp || "").replace(/\D/g, "") +
+    "?text=" + encodeURIComponent("Olá! Quero saber da entrega " + codigo + ".");
+  const pos = lerPosicao();
+  if (!pos || !Number.isFinite(pos.lat)){
+    $("#distancia").textContent = "Aguardando posição do entregador…";
+    $("#detalhe").textContent = "Assim que ele começar a compartilhar, a posição aparece aqui.";
+    $("#btnMapa").hidden = true;
+    return;
+  }
+  const idadeSeg = Math.max(0, Math.round((Date.now() - new Date(pos.atualizadoEm)) / 1000));
+  const quando = idadeSeg < 60 ? "agora há pouco"
+    : "há " + Math.round(idadeSeg / 60) + " min";
+  $("#detalhe").textContent = "Última atualização " + quando + " (" +
+    new Date(pos.atualizadoEm).toLocaleTimeString("pt-BR") + ")" +
+    (pos.precisao ? " · precisão aproximada de " + pos.precisao + " m" : "") +
+    (idadeSeg > 120 ? " · posição pode estar desatualizada" : "");
+  if (temDestino){
+    $("#distancia").textContent = "🛵 " + textoDistancia(distanciaKm(pos, destino));
+    posicionarPonto($("#pontoEntregador"), pos, pos, destino);
+    posicionarPonto($("#pontoDestino"), destino, pos, destino);
+  } else {
+    $("#distancia").textContent = "🛵 Entregador a caminho";
+    const el = $("#pontoEntregador");
+    el.style.left = "50%"; el.style.top = "55%"; el.hidden = false;
+  }
+  const mapa = $("#btnMapa");
+  mapa.href = "https://www.google.com/maps?q=" + pos.lat + "," + pos.lng;
+  mapa.hidden = false;
+}
+$("#btnVer").onclick = () => {
+  codigo = ($("#codigo").value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  if (codigo) render();
+};
+window.addEventListener("storage", render);
+try { new BroadcastChannel("gps-" + slug).onmessage = render; } catch {}
+setInterval(render, 5000);
+render();
+</script>
+</body>
+</html>
