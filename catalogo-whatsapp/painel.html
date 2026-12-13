@@ -18,6 +18,8 @@
   nav.abas{position:sticky;top:0;background:rgba(250,247,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);z-index:10}
   nav.abas .inner{max-width:1060px;margin:0 auto;display:flex;gap:.5rem;overflow-x:auto;padding:.7rem 1.25rem;scrollbar-width:none}
   nav.abas button{flex:none;background:var(--cartao);border:1px solid var(--linha);padding:.55rem 1rem;border-radius:999px;font-weight:700}
+  .grupo-nav{flex:none;align-self:center;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 .15rem 0 .7rem}
+  .conexao{flex:none;align-self:center;font-size:.78rem;font-weight:700;color:var(--muted)}
   nav.abas button.ativa{background:var(--cor);border-color:var(--cor);color:#fff}
   main{max-width:1060px;margin:0 auto;padding:1.3rem 1.25rem 4rem}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.4rem}
@@ -33,6 +35,7 @@
   .qtd button{width:30px;height:30px;border-radius:10px;background:var(--cor-suave);color:var(--cor-escura);font-weight:800}
   .tag{font-size:.72rem;font-weight:800;padding:.2rem .55rem;border-radius:999px}
   .tag.ok{background:#dcfce7;color:#166534}.tag.baixo{background:#fef3c7;color:#92400e}.tag.zero{background:#fee2e2;color:#991b1b}
+  .alerta-estoque{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem}
   .tag.novo{background:#dbeafe;color:#1e40af}.tag.preparando{background:#fef3c7;color:#92400e}
   .tag.saiu{background:#ede9fe;color:#5b21b6}.tag.concluido{background:#dcfce7;color:#166534}.tag.cancelado{background:#fee2e2;color:#991b1b}
   .btn{background:var(--cor);color:#fff;border-radius:12px;padding:.65rem 1.1rem;font-weight:800}
@@ -78,7 +81,13 @@
   #comandaPrint{display:none}
   @media print{body>*{display:none!important}#comandaPrint{display:block!important;
     font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;padding:8px}}
-  @media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+  @media(max-width:640px){
+    table:not(.tabela-cards) th:nth-child(3),table:not(.tabela-cards) td:nth-child(3){display:none}
+    .tabela-cards,.tabela-cards tbody,.tabela-cards tr,.tabela-cards td{display:block;width:100%}
+    .tabela-cards tr{border:1px solid var(--linha);border-radius:14px;padding:.6rem .8rem;margin-bottom:.7rem;background:var(--cartao)}
+    .tabela-cards th{display:none}
+    .tabela-cards td{border-bottom:none;padding:.3rem 0}
+  }
 </style>
 </head>
 <body>
@@ -88,19 +97,24 @@
   <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável.</p>
 </div></header>
 <nav class="abas"><div class="inner" id="abas">
+  <span class="grupo-nav">Operação</span>
   <button data-aba="resumo" class="ativa">📊 Resumo</button>
-  <button data-aba="pedidos">🧾 Operação · Pedidos</button>
+  <button data-aba="pedidos">🧾 Pedidos</button>
   <button data-aba="estoque">📦 Estoque</button>
-  <button data-aba="promocoes">🏷️ Promoções</button>
-  <button data-aba="cardapio">🍽️ Cardápio</button>
   <button data-aba="entrega">🛵 Entrega</button>
   <button data-aba="gps">📍 GPS motoboy</button>
+  <span class="grupo-nav">Cardápio</span>
+  <button data-aba="cardapio">🍽️ Cardápio</button>
+  <button data-aba="promocoes">🏷️ Promoções</button>
   <button data-aba="otimizador">🎯 Otimizador</button>
+  <span class="grupo-nav">Números</span>
   <button data-aba="clientes">👥 Clientes e números</button>
   <button data-aba="avaliacoes">⭐ Avaliações</button>
+  <span class="grupo-nav">Loja</span>
   <button data-aba="configuracoes">⚙️ Configurações</button>
   <button data-aba="integracoes">🔌 Integrações</button>
   <button data-aba="backup">💾 Backup</button>
+  <span id="indicadorConexao" class="conexao" title="Estado do servidor da loja"></span>
   <button id="btnBloquear" title="Bloquear o painel agora">🔒 Bloquear</button>
 </div></nav>
 <main id="conteudo"></main>
@@ -110,7 +124,7 @@
 
 <script>
 "use strict";
-const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}]}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "disponibilidade": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}, {"ativo": false, "id": "link-provedor", "label": "Cartão online (link de pagamento)", "linkPagamento": "", "provedor": "Mercado Pago", "tipo": "link_pagamento"}], "painelDemoPin": "1234", "pedidoMinimo": 20.0, "recursos": {"gpsMotoboy": true}, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999"}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
+const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "desconto": {"tipo": "valor", "valor": 6.0}}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Destaques da casa"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "novo": true}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}, {"ativo": false, "id": "link-provedor", "label": "Cartão online (link de pagamento)", "linkPagamento": "", "provedor": "Mercado Pago", "tipo": "link_pagamento"}], "painelDemoPin": "1234", "pedidoMinimo": 20.0, "recursos": {"gpsMotoboy": true}, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999"}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
 const $ = s => document.querySelector(s);
 const moeda = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -138,6 +152,44 @@ const checksum = texto => { let h = 0x811c9dc5;
 const cfg = () => estado.config;
 const itensTodos = () => cfg().categorias.flatMap(c => c.itens.map(i => ({...i, categoria:c.titulo, categoriaId:c.id})));
 const acharItem = id => { for (const c of cfg().categorias){ const i = c.itens.find(x=>x.id===id); if (i) return i; } };
+/* estoque: controlado = número; sem controle = controleEstoque false e estoque null.
+   Nunca mostrar infinito: ou tem quantidade, ou está escrito "sem controle". */
+const estoqueControlado = i => !!i && i.controleEstoque !== false && typeof i.estoque === "number";
+const controleLigado = i => !!i && (i.controleEstoque === true || (i.controleEstoque !== false && typeof i.estoque === "number"));
+const limiteEstoqueBaixo = i => { const n=Math.floor(Number(i?.estoqueMinimo));
+  return Number.isFinite(n)&&n>=0?n:5; };
+const estoqueBaixo = i => estoqueControlado(i) && i.estoque <= limiteEstoqueBaixo(i);
+function ajustarEstoque(item, delta){
+  if (!estoqueControlado(item)) return null; // sem controle: botão não mexe em número invisível
+  const antes=item.estoque;
+  item.estoque=Math.max(0,antes+delta);
+  return {antes,depois:item.estoque,
+    cruzouBaixo: antes>limiteEstoqueBaixo(item)&&item.estoque<=limiteEstoqueBaixo(item),
+    zerou: antes>0&&item.estoque===0};
+}
+function ligarControleEstoque(item, quantidade){
+  const q=Math.floor(Number(quantidade));
+  if (!Number.isFinite(q)||q<0) return false;
+  item.controleEstoque=true; item.estoque=q; return true;
+}
+function desligarControleEstoque(item){ item.controleEstoque=false; item.estoque=null; }
+/* preço riscado automático: dono informa preço normal + desconto; sistema calcula */
+function aplicarDescontoItem(d, precoNormal, descontoTipo, descontoValor){
+  const normal=Math.round((Number(precoNormal)||0)*100)/100;
+  const valor=Number(descontoValor)||0;
+  let desconto=0;
+  if (valor>0) desconto=descontoTipo==="percentual"?normal*Math.min(100,valor)/100:Math.min(normal,valor);
+  desconto=Math.round(desconto*100)/100;
+  d.desconto=desconto>0?{tipo:descontoTipo==="percentual"?"percentual":"valor",valor}:null;
+  d.preco=Math.round((normal-desconto)*100)/100;
+  d.precoOriginal=desconto>0?normal:null; // riscado só existe com desconto
+  return d;
+}
+const fotoValida = foto => !foto || /^https:\/\//.test(foto) ||
+  (/^data:image\/(jpeg|png|webp);base64,/.test(foto) && foto.length<=360000);
+const backendLoja = () => { const b=cfg().loja.backend||{};
+  return (b.ativo!==false && /^https:\/\//.test(b.url||"")) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(b.url||"") ? b : null; };
 
 /* ================= trava por PIN do dono (fase local) =================
    PIN de 4–6 dígitos definido pelo dono, guardado só como hash com salt
@@ -395,12 +447,27 @@ $("#btnBloquear").onclick = bloquearPainel;
 const hojeISO = () => new Date().toISOString().slice(0,10);
 const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO() && p.status !== "cancelado");
 
-function renderResumo(){
+function alertasPreventivos(){
+  const alertas=[];
+  const baixos=itensTodos().filter(estoqueBaixo);
+  if(baixos.length)alertas.push(baixos.length+" item(ns) em estoque baixo/zerado: "+
+    baixos.map(i=>i.nome).join(", ")+".");
+  const hoje=pedidosHoje(), cancelados=estado.pedidos.filter(p=>
+    p.criadoEm.slice(0,10)===hojeISO()&&p.status==="cancelado").length;
+  if(hoje.length+cancelados>=5&&cancelados/(hoje.length+cancelados)>0.1)
+    alertas.push("Cancelamentos de hoje acima de 10% ("+cancelados+" de "+
+      (hoje.length+cancelados)+"). Vale olhar o motivo.");
+  const semResposta=(estado.avaliacoes||[]).filter(a=>a.nota<=3&&!a.resposta).length;
+  if(semResposta)alertas.push(semResposta+" avaliação(ões) baixa(s) sem resposta em Avaliações.");
+  if(!backendLoja())alertas.push("Servidor da loja não configurado: pedido ainda entra pelo WhatsApp/registro manual.");
+  return alertas;
+}
+function renderResumo(){ atualizarIndicadorConexao();
   const hoje = pedidosHoje();
   const faturamento = hoje.reduce((s,p)=>s+p.total,0);
   const porPagamento = {};
   hoje.forEach(p => porPagamento[p.pagamento] = (porPagamento[p.pagamento]||0) + p.total);
-  const baixos = itensTodos().filter(i => i.controleEstoque!==false && typeof i.estoque === "number" && i.estoque <= 5);
+  const baixos = itensTodos().filter(estoqueBaixo);
   $("#conteudo").innerHTML = `
     <div class="cards">
       <div class="kpi"><small>Pedidos hoje</small><strong>${hoje.length}</strong></div>
@@ -413,6 +480,8 @@ function renderResumo(){
         ? `<table>${Object.entries(porPagamento).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><strong>${moeda(v)}</strong></td></tr>`).join("")}</table>`
         : '<p class="muted">Nenhum pedido registrado hoje ainda. Registre em Pedidos quando um pedido chegar pelo WhatsApp.</p>'}
     </div>
+    ${alertasPreventivos().length?`<div class="bloco"><h2>🔔 Pontos de atenção</h2>
+      ${alertasPreventivos().map(a=>`<p>• ${esc(a)}</p>`).join("")}</div>`:""}
     ${baixos.length?`<div class="bloco"><h2>⚠️ Precisa repor</h2>
       <table>${baixos.map(i=>`<tr><td>${esc(i.emoji||"")} ${esc(i.nome)}</td><td>${esc(i.categoria)}</td>
         <td><span class="tag ${i.estoque===0?"zero":"baixo"}">${i.estoque===0?"esgotado":i.estoque+" un."}</span></td></tr>`).join("")}</table></div>`:""}`;
@@ -453,6 +522,68 @@ function tocarAlertaPedido(){
     return true;
   } catch { return false; }
 }
+/* ---------- backend da loja: pedido cai sozinho no quadro ---------- */
+const CHAVE_BACKEND_PIN=()=>CHAVE+"-backend-pin";
+const pinBackend=()=>{ try{return sessionStorage.getItem(CHAVE_BACKEND_PIN())||"";}catch{return "";} };
+function normalizarPedidoBackend(bruto){
+  const itens=(bruto.itens||[]).map(i=>({itemId:i.id||i.itemId||null,
+    nome:i.nome||acharItem(i.id||i.itemId)?.nome||i.id||"Item",
+    qtd:Math.max(1,Math.floor(Number(i.qtd)||1)),
+    preco:Number(i.unitario??i.preco)||0}));
+  return {codigoBackend:bruto.codigo||null,
+    nome:bruto.cliente?.nome||bruto.nome||"Cliente",
+    telefone:bruto.cliente?.telefone||bruto.telefone||"",
+    itens,pagamento:bruto.pagamento?.label||bruto.pagamento?.tipo||bruto.pagamento||"—",
+    status:ORDEM_STATUS.includes(bruto.status)?bruto.status:"novo",
+    criadoEm:bruto.criadoEm||bruto.criado_em||new Date().toISOString(),
+    total:Number(bruto.total)||itens.reduce((s,i)=>s+i.preco*i.qtd,0),
+    entrega:bruto.entrega||null,pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null};
+}
+async function buscarPedidosBackend(buscar=fetch){
+  const backend=backendLoja();
+  if(!backend)return{ok:false,motivo:"sem-backend",novos:0};
+  const pin=pinBackend();
+  if(!pin)return{ok:false,motivo:"sem-pin",novos:0};
+  let resp;
+  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
+    {headers:{"X-Dono-Pin":pin,"Accept":"application/json"}}); }
+  catch{ return{ok:false,motivo:"offline",novos:0}; }
+  if(resp.status===401)return{ok:false,motivo:"pin-errado",novos:0};
+  if(!resp.ok)return{ok:false,motivo:"erro-"+resp.status,novos:0};
+  const dados=await resp.json().catch(()=>null);
+  const lista=Array.isArray(dados)?dados:(dados?.pedidos||[]);
+  let novos=0;
+  for(const bruto of lista){
+    const pedido=normalizarPedidoBackend(bruto);
+    if(!pedido.codigoBackend)continue;
+    const existente=estado.pedidos.find(x=>x.codigoBackend===pedido.codigoBackend);
+    if(existente){ existente.status=pedido.status;
+      existente.pagamentoStatus=pedido.pagamentoStatus; continue; }
+    pedido.id=estado.seqPedido++;
+    estado.pedidos.push(pedido); novos++;
+    if(pedido.status!=="cancelado")pedido.itens.forEach(i=>{
+      const item=i.itemId&&acharItem(i.itemId); if(item)ajustarEstoque(item,-i.qtd); });
+  }
+  if(novos){ salvar(); tocarAlertaPedido();
+    if(cfg().loja.aceiteAutomatico)estado.pedidos
+      .filter(x=>x.codigoBackend&&x.status==="novo")
+      .forEach(x=>{x.status="preparando";enviarStatusBackend(x);}); }
+  estado.backendUltimaBusca=new Date().toISOString(); salvar();
+  return{ok:true,novos};
+}
+async function enviarStatusBackend(pedido,buscar=fetch){
+  const backend=backendLoja(), pin=pinBackend();
+  if(!backend||!pin||!pedido.codigoBackend)return false;
+  try{ const resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos/"+
+      encodeURIComponent(pedido.codigoBackend),
+    {method:"PATCH",headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
+     body:JSON.stringify({status:pedido.status})});
+    return resp.ok; }catch{ return false; }
+}
+setInterval(async()=>{ if(!desbloqueado||estado.backendAuto===false)return;
+  const r=await buscarPedidosBackend();
+  if(r.ok&&r.novos&&abaAtual==="pedidos")renderPedidos();
+},15000);
 function textoComanda(p){
   const linhas=[cfg().loja.nome.toUpperCase(),"COMANDA DO PEDIDO #"+p.id,
     new Date(p.criadoEm).toLocaleString("pt-BR"),"Cliente: "+(p.nome||"—")];
@@ -474,7 +605,12 @@ function exportarPedidosCSV(lista){
     p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,p.total.toFixed(2)]));
   baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
 }
-function renderPedidos(){
+function atualizarIndicadorConexao(){
+  const el=$("#indicadorConexao"); if(!el)return;
+  el.textContent=!backendLoja()?"○ sem servidor"
+    :pinBackend()?"● servidor ligado":"◐ servidor: informe o PIN em Pedidos";
+}
+function renderPedidos(){ atualizarIndicadorConexao();
   const itens = itensTodos().filter(i=>i.ativo!==false && !i.esgotado && !(i.controleEstoque!==false&&i.estoque===0));
   const busca=(window._buscaPedidos||"").toLowerCase();
   const visiveis=estado.pedidos.filter(p=>!busca ||
@@ -494,8 +630,23 @@ function renderPedidos(){
       </div></div>`;
   $("#conteudo").innerHTML = `
     <div class="bloco"><h2>🧾 Operação — registrar pedido que chegou</h2>
-      <p class="muted">Nesta fase sem servidor, o pedido chega pelo WhatsApp da loja e o dono
-      registra aqui; quando o backend sincronizar, ele cai no quadro sozinho.
+      ${backendLoja()?`<p class="muted">Servidor da loja configurado: pedido feito na página
+        cai neste quadro sozinho (conferência a cada 15s) com alerta sonoro. Informe o PIN do
+        servidor uma vez por sessão — ele fica só nesta aba, nunca no backup/exportação.</p>
+        <div class="linha-form" style="margin:.6rem 0">
+          <div class="campo"><label>PIN do servidor</label>
+            <input id="backendPin" type="password" inputmode="numeric" autocomplete="off"
+              placeholder="${pinBackend()?"PIN já informado nesta sessão":"PIN do dono no servidor"}"></div>
+          <button class="btn" id="backendBuscar">Buscar pedidos agora</button>
+          <label><input type="checkbox" id="backendAuto" ${estado.backendAuto!==false?"checked":""}>
+            Buscar sozinho a cada 15s</label>
+          <span class="muted" id="backendStatus">${estado.backendUltimaBusca
+            ?"Última busca: "+new Date(estado.backendUltimaBusca).toLocaleTimeString("pt-BR"):""}</span>
+        </div>`
+      :`<p class="muted"><strong>Servidor da loja ainda não configurado:</strong> por enquanto o
+        pedido chega pelo WhatsApp e o dono registra aqui. Com o backend no ar e o endereço dele
+        na configuração da loja, o pedido da página cai neste quadro sozinho, com alerta sonoro.</p>`}
+      <p class="muted">Registro manual continua valendo para pedido de balcão/telefone.
       Ao registrar, o estoque baixa e o alerta sonoro toca (se ligado).</p>
       <div class="linha-form" style="margin-top:.7rem">
         <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
@@ -530,6 +681,20 @@ function renderPedidos(){
         <td><span class="tag ${p.status}">${STATUS[p.status]}</span></td></tr>`).join("")}</table>`
       : '<p class="muted" style="margin-top:.8rem">Nenhum pedido encontrado.</p>'}
     </div>`;
+  const btnBuscarBackend=$("#backendBuscar");
+  if(btnBuscarBackend)btnBuscarBackend.onclick=async()=>{
+    const pin=$("#backendPin").value.trim();
+    if(pin)try{sessionStorage.setItem(CHAVE_BACKEND_PIN(),pin);}catch{}
+    $("#backendStatus").textContent="Buscando...";
+    const r=await buscarPedidosBackend();
+    if(r.ok){ renderPedidos();
+      if(!r.novos)alert("Servidor respondeu: nenhum pedido novo."); }
+    else $("#backendStatus").textContent=r.motivo==="pin-errado"
+      ?"PIN do servidor recusado. Confira e tente de novo."
+      :r.motivo==="sem-pin"?"Informe o PIN do servidor para buscar."
+      :"Servidor sem resposta agora. O quadro local continua funcionando."; };
+  const chkBackendAuto=$("#backendAuto");
+  if(chkBackendAuto)chkBackendAuto.onchange=e=>{estado.backendAuto=e.target.checked;salvar();};
   $("#somPedidos").onchange=e=>{ estado.somPedidos=e.target.checked; salvar();
     if (estado.somPedidos) tocarAlertaPedido(); };
   $("#buscaPedidos").oninput=e=>{ window._buscaPedidos=e.target.value;
@@ -541,7 +706,7 @@ function renderPedidos(){
     const p=estado.pedidos.find(x=>x.id===id);
     if (!p || !mudarStatusPedido(p,novo))
       return alert("Não dá para reativar: o estoque atual não cobre este pedido. Repor o estoque antes.");
-    salvar(); renderPedidos();
+    salvar(); renderPedidos(); enviarStatusBackend(p);
   };
   document.querySelectorAll("[data-mover]").forEach(b=>b.onclick=()=>{
     const [id,d]=b.dataset.mover.split("|").map(Number);
@@ -573,29 +738,53 @@ function renderPedidos(){
     estado.pedidos.push({id:estado.seqPedido++, nome, telefone,
       itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento,
       status:"novo", criadoEm:new Date().toISOString(), total:preco*qtd});
-    if (item.controleEstoque!==false && typeof item.estoque === "number") item.estoque = Math.max(0, item.estoque - qtd);
+    const baixa=ajustarEstoque(item,-qtd);
     salvar(); tocarAlertaPedido(); renderPedidos();
+    if (baixa?.zerou) alert(`Estoque de “${item.nome}” zerou com este pedido — ele aparece esgotado.`);
+    else if (baixa?.cruzouBaixo) alert(`Estoque baixo: “${item.nome}” ficou com ${baixa.depois} un. (limite ${limiteEstoqueBaixo(item)}).`);
   };
 }
 
-function renderEstoque(){
+function renderEstoque(aviso=""){
+  const baixos=itensTodos().filter(estoqueBaixo);
   $("#conteudo").innerHTML = `<div class="bloco"><h2>Estoque por item</h2>
-    <p class="muted" style="margin-bottom:.8rem">Zerou, o item aparece como esgotado no cardápio gerado. Até 5 un., o cardápio mostra “últimas unidades”.</p>
-    <table><tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
+    <p class="muted" style="margin-bottom:.8rem">Item com controle mostra a quantidade e os botões
+    −/+ mudam na hora. Item <strong>sem controle</strong> vende sem limite de quantidade — para
+    controlar, toque em “Controlar” e informe quantas unidades há. Zerou, o item aparece esgotado
+    no cardápio; no limite de estoque baixo, ele entra no alerta de reposição.</p>
+    ${aviso?`<div class="alerta-estoque" role="alert">⚠️ ${esc(aviso)}</div>`:""}
+    ${baixos.length?`<div class="alerta-estoque">⚠️ Estoque baixo/zerado: ${baixos.map(i=>
+      esc(i.nome)+" ("+i.estoque+" un.)").join(", ")}. Hora de repor.</div>`:""}
+    <table class="tabela-cards"><tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
     ${itensTodos().map(i=>`<tr>
       <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong></td><td>${esc(i.categoria)}</td>
       <td>${moeda(i.preco ?? i.variacoes[0].preco)}</td>
-      <td><span class="qtd"><button data-est-menos="${esc(i.id)}">−</button><strong>${i.controleEstoque===false?"∞":(i.estoque ?? "∞")}</strong>
-      <button data-est-mais="${esc(i.id)}">+</button></span></td>
-      <td>${typeof i.estoque!=="number"?'<span class="tag ok">sem controle</span>'
+      <td>${estoqueControlado(i)
+        ? `<span class="qtd"><button data-est-menos="${esc(i.id)}" aria-label="Diminuir estoque de ${esc(i.nome)}">−</button><strong>${i.estoque}</strong><button data-est-mais="${esc(i.id)}" aria-label="Aumentar estoque de ${esc(i.nome)}">+</button></span>
+           <button class="btn suave" data-est-desligar="${esc(i.id)}">Sem controle</button>`
+        : `<span class="tag ok">sem controle</span>
+           <button class="btn suave" data-est-controlar="${esc(i.id)}">Controlar</button>`}</td>
+      <td>${!estoqueControlado(i)?'<span class="muted">vende sem limite</span>'
            : i.estoque===0?'<span class="tag zero">esgotado</span>'
-           : i.estoque<=5?'<span class="tag baixo">estoque baixo</span>'
+           : estoqueBaixo(i)?`<span class="tag baixo">estoque baixo (limite ${limiteEstoqueBaixo(i)})</span>`
            : '<span class="tag ok">ok</span>'}</td></tr>`).join("")}
     </table></div>`;
-  document.querySelectorAll("[data-est-menos]").forEach(b=>b.onclick=()=>{
-    const i=acharItem(b.dataset.estMenos); i.estoque=Math.max(0,(i.estoque??0)-1); salvar(); renderEstoque(); });
-  document.querySelectorAll("[data-est-mais]").forEach(b=>b.onclick=()=>{
-    const i=acharItem(b.dataset.estMais); i.estoque=(i.estoque??0)+1; salvar(); renderEstoque(); });
+  const ajustar=(id,delta)=>{ const i=acharItem(id); const r=ajustarEstoque(i,delta);
+    if(!r)return; salvar();
+    renderEstoque(r.zerou?`“${i.nome}” zerou e aparece esgotado no cardápio.`
+      : r.cruzouBaixo?`“${i.nome}” entrou em estoque baixo: ${r.depois} un. (limite ${limiteEstoqueBaixo(i)}).`:""); };
+  document.querySelectorAll("[data-est-menos]").forEach(b=>b.onclick=()=>ajustar(b.dataset.estMenos,-1));
+  document.querySelectorAll("[data-est-mais]").forEach(b=>b.onclick=()=>ajustar(b.dataset.estMais,1));
+  document.querySelectorAll("[data-est-controlar]").forEach(b=>b.onclick=()=>{
+    const i=acharItem(b.dataset.estControlar);
+    const q=prompt(`Quantas unidades de “${i.nome}” há em estoque agora?`,"10");
+    if(q===null)return;
+    if(!ligarControleEstoque(i,q))return alert("Informe uma quantidade válida, zero ou mais.");
+    salvar(); renderEstoque(estoqueBaixo(i)?`“${i.nome}” já começa em estoque baixo: ${i.estoque} un.`:""); });
+  document.querySelectorAll("[data-est-desligar]").forEach(b=>b.onclick=()=>{
+    const i=acharItem(b.dataset.estDesligar);
+    if(!confirm(`Parar de controlar o estoque de “${i.nome}”? Ele passa a vender sem limite de quantidade.`))return;
+    desligarControleEstoque(i); salvar(); renderEstoque(); });
 }
 
 function renderPromocoes(){
@@ -685,9 +874,13 @@ function validarItemEditado(item){
   if (!String(item.nome||"").trim()) erros.push("o item precisa de nome");
   if (!(item.variacoes||[]).length && !(Number.isFinite(item.preco)&&item.preco>=0))
     erros.push("preço inválido");
-  if (item.foto && !/^https:\/\//.test(item.foto)) erros.push("foto deve ser URL https");
-  if (item.controleEstoque!==false && item.estoque!=null &&
-      !(Number.isFinite(item.estoque)&&item.estoque>=0)) erros.push("estoque inválido");
+  if (item.foto && !fotoValida(item.foto)) erros.push("foto deve ser enviada pelo botão Adicionar foto ou ser URL https (imagem leve, até ~260 KB)");
+  if (controleLigado(item) &&
+      !(Number.isFinite(item.estoque)&&item.estoque>=0))
+    erros.push("controle de estoque ligado exige a quantidade inicial (ou desligue o controle)");
+  if (item.estoqueMinimo!=null && !(Number.isFinite(item.estoqueMinimo)&&item.estoqueMinimo>=0))
+    erros.push("limite de estoque baixo inválido");
+  if (item.desconto && !(Number(item.desconto.valor)>0)) erros.push("desconto inválido");
   if (item.precoOriginal!=null && !(Number.isFinite(item.precoOriginal)&&item.precoOriginal>=(item.preco||0)))
     erros.push("preço original deve ser maior ou igual ao preço atual");
   if (item.comboPreco && !["fixo","soma"].includes(item.comboPreco))
@@ -697,15 +890,6 @@ function validarItemEditado(item){
   if (item.limiteObservacao!=null && !(Number.isInteger(item.limiteObservacao)&&
       item.limiteObservacao>=0&&item.limiteObservacao<=500))
     erros.push("limite de observação deve ser de 0 a 500 caracteres");
-  const disp=item.disponibilidade;
-  if (disp){
-    if (disp.dias && (!Array.isArray(disp.dias)||disp.dias.some(d=>!(d>=0&&d<=6))))
-      erros.push("dias de disponibilidade inválidos");
-    for (const campo of ["abre","fecha"])
-      if (disp[campo] && !/^\d{2}:\d{2}$/.test(disp[campo]))
-        erros.push("horário de disponibilidade deve ser HH:MM");
-    if (!!disp.abre !== !!disp.fecha) erros.push("disponibilidade precisa de abre e fecha juntos");
-  }
   for (const [lista,rotulo] of [[item.variacoes,"variação"],[item.adicionais,"adicional"]])
     for (const op of lista||[]){
       if (!String(op.nome||"").trim()) erros.push(rotulo+" sem nome");
@@ -850,10 +1034,10 @@ function renderCardapio(){
       <table style="margin-top:.8rem"><tr><th></th><th>Item</th><th>Preço</th><th>Estoque</th><th>Situação</th><th>Ações</th></tr>
       ${itens.map(i=>{const ii=cat.itens.indexOf(i);return `<tr>
         <td><input type="checkbox" data-massa-item="${ci}|${ii}" ${window._selMassa?.has(ci+"|"+ii)?"checked":""} aria-label="Selecionar ${esc(i.nome)}"></td>
-        <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
+        <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>${i.novo?' <span class="tag novo">Novo</span>':""}${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
           ${(i.grupos||[]).length?`<br><span class="muted">combo: ${i.grupos.map(g=>esc(g.nome)).join(", ")}</span>`:""}</td>
         <td>${i.variacoes?.length?"por opção":moeda(i.preco)}</td>
-        <td>${i.controleEstoque===false?"sem controle":(i.estoque??"∞")}</td>
+        <td>${estoqueControlado(i)?i.estoque+" un.":"sem controle"}</td>
         <td>${i.ativo===false?'<span class="tag zero">pausado</span>'
           :i.controleEstoque!==false&&i.estoque===0?'<span class="tag zero">esgotado</span>'
           :'<span class="tag ok">ativo</span>'}</td>
@@ -913,8 +1097,8 @@ function renderCardapio(){
     cfg().categorias.splice(ci,1); window._editItem=null; salvar(); renderCardapio(); });
   document.querySelectorAll("[data-item-novo]").forEach(b=>b.onclick=()=>{
     window._editItem={cat:+b.dataset.itemNovo,indice:null,
-      draft:{nome:"",descricao:"",preco:0,emoji:"🍽️",foto:"",ativo:true,
-        controleEstoque:false,estoque:null,variacoes:[],adicionais:[],grupos:[]}};
+      draft:{nome:"",descricao:"",preco:0,emoji:"🍽️",foto:"",ativo:true,novo:true,
+        controleEstoque:true,estoque:null,estoqueMinimo:5,variacoes:[],adicionais:[],grupos:[]}};
     renderCardapio(); document.querySelector("#formItem")?.scrollIntoView({behavior:"smooth"}); });
   document.querySelectorAll("[data-item-editar]").forEach(b=>b.onclick=()=>{
     const [ci,ii]=b.dataset.itemEditar.split("|").map(Number);
@@ -939,12 +1123,28 @@ function formItemHTML(cat,edit){
     <h2>${edit.indice===null?"Novo item":"Editar item"} — ${esc(cat.titulo)}</h2>
     <div class="grade-form">
       <div class="campo"><label>Nome *</label><input id="fiNome" value="${esc(d.nome||"")}"></div>
-      <div class="campo"><label>Preço base (R$)</label>
-        <input id="fiPreco" inputmode="decimal" value="${String(d.preco??0).replace(".",",")}"></div>
+      <div class="campo"><label>Preço normal (R$)</label>
+        <input id="fiPreco" inputmode="decimal" value="${String(d.precoOriginal??d.preco??0).replace(".",",")}"></div>
+      <div class="campo"><label>Desconto (opcional)</label>
+        <div style="display:flex;gap:.4rem"><input id="fiDescontoValor" inputmode="decimal" style="flex:1"
+          value="${d.desconto?String(d.desconto.valor).replace(".",","):""}" placeholder="Ex.: 10">
+        <select id="fiDescontoTipo">
+          <option value="percentual" ${d.desconto?.tipo!=="valor"?"selected":""}>%</option>
+          <option value="valor" ${d.desconto?.tipo==="valor"?"selected":""}>R$</option></select></div>
+        <span class="muted" id="fiPrecoFinal"></span></div>
       <div class="campo"><label>Emoji</label><input id="fiEmoji" value="${esc(d.emoji||"🍽️")}"></div>
-      <div class="campo"><label>Foto (URL https, opcional)</label><input id="fiFoto" value="${esc(d.foto||"")}" placeholder="https://..."></div>
-      <div class="campo"><label>Preço original riscado (R$, opcional)</label>
-        <input id="fiPrecoOriginal" inputmode="decimal" value="${d.precoOriginal!=null?String(d.precoOriginal).replace(".",","):""}" placeholder="Ex.: 32,90"></div>
+      <div class="campo"><label>Código PDV (opcional, p/ caixa)</label>
+        <input id="fiCodigoPdv" value="${esc(d.codigoPdv||"")}" placeholder="Ex.: 101"></div>
+      <div class="campo"><label>Foto do item</label>
+        <div id="fiFotoPrevia">${d.foto?`<img src="${esc(d.foto)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:12px">`:'<span class="muted">Sem foto — aparece o emoji.</span>'}</div>
+        <div class="acoes" style="margin-top:.4rem">
+          <label class="btn suave" style="cursor:pointer">📷 Adicionar foto
+            <input type="file" id="fiFotoArquivo" accept="image/*" hidden></label>
+          ${d.foto?'<button type="button" class="btn suave" id="fiFotoRemover">Remover foto</button>':""}
+        </div>
+        <span class="muted">A foto é reduzida no aparelho antes de salvar, para a página continuar leve.</span>
+        <label style="margin-top:.4rem">ou URL https da foto (opcional)</label>
+        <input id="fiFoto" value="${/^https:/.test(d.foto||"")?esc(d.foto):""}" placeholder="https://..."></div>
       <div class="campo"><label>Serve quantas pessoas</label>
         <input id="fiServe" value="${esc(d.serve||"")}" placeholder="Ex.: 2 pessoas"></div>
       <div class="campo"><label>Peso / tamanho</label>
@@ -963,22 +1163,15 @@ function formItemHTML(cat,edit){
       <textarea id="fiDescricao" rows="2">${esc(d.descricao||"")}</textarea></div>
     <div class="linha-form" style="margin-top:.8rem">
       <label><input type="checkbox" id="fiAtivo" ${d.ativo!==false?"checked":""}> Item ativo (desmarcado = pausado, some do cardápio)</label>
-      <label><input type="checkbox" id="fiDestaque" ${d.destaque?"checked":""}> ★ Destaque (sobe na categoria)</label>
-      <label><input type="checkbox" id="fiControleEstoque" ${d.controleEstoque!==false&&d.estoque!=null?"checked":""}>
+      <label><input type="checkbox" id="fiNovo" ${d.novo?"checked":""}> 🆕 Novo no cardápio (selo “Novo”)</label>
+      <label><input type="checkbox" id="fiDestaque" ${d.destaque?"checked":""}> ★ Destaque (sobe na categoria; marque só os queridinhos)</label>
+      <label><input type="checkbox" id="fiControleEstoque" ${d.controleEstoque!==false?"checked":""}>
         Controlar quantidade em estoque</label>
-      <div class="campo"><label>Quantidade</label>
-        <input id="fiEstoque" type="number" min="0" value="${d.estoque??""}"></div>
-    </div>
-    <div class="bloco" style="margin-top:1rem;padding:.9rem">
-      <h3 style="margin-bottom:.5rem">Disponibilidade por dia e horário</h3>
-      <p class="muted">Sem marcar dia e sem horário, o item fica disponível sempre que a loja estiver aberta.
-      Fora do horário ele aparece como “Fora do horário” e não pode ser pedido.</p>
-      <div class="linha-form" style="margin-top:.6rem">
-        ${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map((nome,dia)=>
-          `<label><input type="checkbox" data-fi-dia="${dia}" ${(d.disponibilidade?.dias||[]).includes(dia)?"checked":""}> ${nome}</label>`).join("")}
-        <div class="campo"><label>Das</label><input type="time" id="fiDispAbre" value="${esc(d.disponibilidade?.abre||"")}"></div>
-        <div class="campo"><label>Às</label><input type="time" id="fiDispFecha" value="${esc(d.disponibilidade?.fecha||"")}"></div>
-      </div>
+      <div class="campo"><label>Quantidade inicial em estoque</label>
+        <input id="fiEstoque" type="number" min="0" value="${d.estoque??""}" placeholder="Ex.: 20">
+        <span class="muted">Desmarcado = sem controle, vende sem limite.</span></div>
+      <div class="campo"><label>Avisar estoque baixo com até</label>
+        <input id="fiEstoqueMinimo" type="number" min="0" value="${d.estoqueMinimo??5}"></div>
     </div>
     <div class="grade-form" style="margin-top:1rem">
       <div class="campo"><label>Variações de sabor/tamanho — uma por linha: Nome | preço</label>
@@ -1034,22 +1227,23 @@ function grupoFormHTML(g,gi){
 }
 function lerDraftItem(){
   const edit=window._editItem, d=edit.draft;
-  d.nome=$("#fiNome").value.trim(); d.preco=parsePrecoBR($("#fiPreco").value);
-  d.emoji=$("#fiEmoji").value.trim()||"🍽️"; d.foto=$("#fiFoto").value.trim();
+  d.nome=$("#fiNome").value.trim();
+  aplicarDescontoItem(d,parsePrecoBR($("#fiPreco").value),$("#fiDescontoTipo").value,
+    parsePrecoBR($("#fiDescontoValor").value)||0);
+  d.emoji=$("#fiEmoji").value.trim()||"🍽️"; d.codigoPdv=$("#fiCodigoPdv").value.trim();
+  const fotoUrl=$("#fiFoto").value.trim();
+  if (fotoUrl) d.foto=fotoUrl; else if (!/^data:image\//.test(d.foto||"")) d.foto="";
   d.descricao=$("#fiDescricao").value.trim(); d.ativo=$("#fiAtivo").checked;
-  d.destaque=$("#fiDestaque").checked;
-  const original=$("#fiPrecoOriginal").value.trim();
-  d.precoOriginal=original?parsePrecoBR(original):null;
+  d.destaque=$("#fiDestaque").checked; d.novo=$("#fiNovo").checked;
   d.serve=$("#fiServe").value.trim(); d.peso=$("#fiPeso").value.trim();
   d.alergenos=$("#fiAlergenos").value.split(",").map(x=>x.trim()).filter(Boolean);
   d.limiteObservacao=Math.max(0,Math.min(500,Math.floor(+$("#fiLimiteObs").value||0)));
   d.comboPreco=$("#fiComboPreco").value;
-  const dias=[...document.querySelectorAll("[data-fi-dia]")].filter(c=>c.checked).map(c=>+c.dataset.fiDia);
-  const dispAbre=$("#fiDispAbre").value, dispFecha=$("#fiDispFecha").value;
-  d.disponibilidade=(dias.length||dispAbre||dispFecha)
-    ? {dias:dias.length?dias:[0,1,2,3,4,5,6],abre:dispAbre||null,fecha:dispFecha||null} : null;
   d.controleEstoque=$("#fiControleEstoque").checked;
-  d.estoque=d.controleEstoque?Math.max(0,Math.floor(+$("#fiEstoque").value||0)):null;
+  d.estoque=d.controleEstoque
+    ? ($("#fiEstoque").value===""?null:Math.max(0,Math.floor(+$("#fiEstoque").value||0))) : null;
+  d.estoqueMinimo=Math.max(0,Math.floor(+$("#fiEstoqueMinimo").value||0));
+  delete d.disponibilidade; // horário quem manda é o da loja (turnos/pausa/feriados)
   d.variacoes=linhasOpcoes($("#fiVariacoes").value);
   d.adicionais=linhasOpcoes($("#fiAdicionais").value);
   d.grupos=[...document.querySelectorAll("[data-grupo-form]")].map(el=>({
@@ -1064,8 +1258,39 @@ function lerDraftItem(){
     opcoes:linhasOpcoes(el.querySelector("[data-g-opcoes]").value)}));
   return d;
 }
+async function reduzirFoto(arquivo){
+  const bitmap=await createImageBitmap(arquivo);
+  const escala=Math.min(1,800/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*escala));
+  canvas.height=Math.max(1,Math.round(bitmap.height*escala));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+  let qualidade=0.82, url=canvas.toDataURL("image/jpeg",qualidade);
+  while (url.length>320000 && qualidade>0.45){ qualidade-=0.12;
+    url=canvas.toDataURL("image/jpeg",qualidade); }
+  return url;
+}
 function ligarFormItem(){
   if (!window._editItem || !$("#formItem")) return;
+  const mostrarPrecoFinal=()=>{ const normal=parsePrecoBR($("#fiPreco").value)||0;
+    const tipo=$("#fiDescontoTipo").value, valor=parsePrecoBR($("#fiDescontoValor").value)||0;
+    const copia=aplicarDescontoItem({},normal,tipo,valor);
+    $("#fiPrecoFinal").textContent=valor>0
+      ? `Cliente paga ${moeda(copia.preco)}; o cardápio mostra ${moeda(normal)} riscado sozinho.`
+      : "Sem desconto, nenhum preço riscado aparece."; };
+  ["fiPreco","fiDescontoValor","fiDescontoTipo"].forEach(id=>
+    $("#"+id).addEventListener("input",mostrarPrecoFinal));
+  mostrarPrecoFinal();
+  $("#fiFotoArquivo").onchange=async e=>{ const arquivo=e.target.files?.[0]; if(!arquivo)return;
+    try{ const url=await reduzirFoto(arquivo);
+      if(url.length>360000)return alert("Foto ainda ficou pesada depois de reduzir. Tente outra imagem.");
+      lerDraftItem(); window._editItem.draft.foto=url; renderCardapio();
+      document.querySelector("#formItem")?.scrollIntoView();
+    }catch{ alert("Não consegui ler essa foto. Tente outra imagem do aparelho."); } };
+  const btnRemoverFoto=$("#fiFotoRemover");
+  if(btnRemoverFoto)btnRemoverFoto.onclick=()=>{ lerDraftItem();
+    window._editItem.draft.foto=""; renderCardapio();
+    document.querySelector("#formItem")?.scrollIntoView(); };
   $("#fiAddGrupo").onclick=()=>{ lerDraftItem();
     window._editItem.draft.grupos.push({nome:"",obrigatorio:true,min:1,max:1,opcoes:[]});
     renderCardapio(); document.querySelector("#formItem")?.scrollIntoView(); };
@@ -1100,7 +1325,10 @@ function ligarFormItem(){
     if (!d.alergenos?.length) delete d.alergenos;
     if (!d.destaque) delete d.destaque;
     if (d.comboPreco!=="soma") delete d.comboPreco;
-    if (!d.disponibilidade) delete d.disponibilidade;
+    delete d.disponibilidade;
+    if (!d.novo) delete d.novo;
+    if (!d.codigoPdv) delete d.codigoPdv;
+    if (!d.desconto) delete d.desconto;
     if (d.limiteObservacao===140) delete d.limiteObservacao;
     window._editItem=null; salvar(); renderCardapio();
     alert("Item salvo neste aparelho ✓ Exporte o JSON para republicar a página.");
@@ -1254,6 +1482,10 @@ function renderConfiguracoes(){
     <div class="grade-form">
       <div class="campo"><label>Pedido mínimo em itens (R$)</label>
         <input id="cfgPedidoMinimo" inputmode="decimal" value="${String(loja.pedidoMinimo??0).replace(".",",")}"></div>
+      <div class="campo"><label>Tempo de preparo (minutos)</label>
+        <input id="cfgTempoPreparo" type="number" min="0" value="${loja.tempoPreparoMin??""}" placeholder="Ex.: 25"></div>
+      <label class="linha-check"><input type="checkbox" id="cfgAceiteAutomatico" ${loja.aceiteAutomatico?"checked":""}>
+        Aceite automático: pedido do servidor já entra em “Preparando”</label>
       <div class="campo"><label>Tempo de entrega (texto)</label>
         <input id="cfgTempoEntrega" value="${esc(loja.tempoEntrega||"")}" placeholder="35–50 min"></div>
     </div>
@@ -1315,6 +1547,8 @@ function renderConfiguracoes(){
     const minimo=parsePrecoBR($("#cfgPedidoMinimo").value);
     if(!(Number.isFinite(minimo)&&minimo>=0))return alert("Pedido mínimo inválido.");
     loja.pedidoMinimo=minimo; loja.tempoEntrega=$("#cfgTempoEntrega").value.trim();
+    loja.tempoPreparoMin=$("#cfgTempoPreparo").value===""?null:Math.max(0,Math.floor(+$("#cfgTempoPreparo").value||0));
+    loja.aceiteAutomatico=$("#cfgAceiteAutomatico").checked;
     if (proprio){
       const novas={};
       for (const linha of linhasOpcoes($("#cfgBairros").value)){
@@ -1342,6 +1576,9 @@ function modoIntegracao(op){
   if (op.ativo===false) return {rotulo:"Desligada",classe:"zero",
     detalhe:"Não aparece para o cliente. Ligue em Configurações se quiser oferecer."};
   const precisaBackend=["mercado_pago","asaas","ifood","99"].includes(op.tipo);
+  if (["proprio","retirada"].includes(op.tipo)) return {rotulo:"Sempre disponível",classe:"ok",
+    detalhe:op.tipo==="retirada"?"Retirada no local não depende de serviço externo nem fica offline."
+      :"Motoboy da própria loja: não depende de plataforma nem fica offline."};
   if (!precisaBackend) return {rotulo:"Ativa na loja (sem API)",classe:"ok",
     detalhe:"Funciona na página/WhatsApp, sem servidor nem chave."};
   if (op.backendConfigurado===true && /^https:\/\//.test(op.backendUrl||""))
@@ -1385,7 +1622,7 @@ function renderIntegracoes(){
     <strong>Nenhuma chave secreta é exibida, digitada ou exportada neste painel</strong> —
     credencial de provedor/plataforma fica só no backend da loja. “Online” só aparece
     depois de o backend responder ao teste; simulação nunca é chamada de online.</p>
-    <table style="margin-top:.8rem"><tr><th>Opção</th><th>Estado</th><th>Última verificação</th><th></th></tr>
+    <table class="tabela-cards" style="margin-top:.8rem"><tr><th>Opção</th><th>Estado</th><th>Última verificação</th><th></th></tr>
     ${lista.map((op,i)=>{const modo=modoIntegracao(op),check=checks[op.id];
       const precisaBackend=["mercado_pago","asaas","ifood","99"].includes(op.tipo);
       return `<tr><td><strong>${esc(op.label||op.tipo)}</strong><br>
@@ -1411,34 +1648,59 @@ function renderIntegracoes(){
 }
 
 function renderEntrega(){
-  // Opção desligada na configuração nem é embutida no arquivo gerado.
-  const opcoes = ((cfg().loja.entrega && cfg().loja.entrega.opcoes) || []).filter(op => op.ativo !== false);
-  const dist = window._distSim || 3;
-  const custo = op => op.tipo==="retirada" ? 0
-    : op.tipo==="proprio" ? (op.taxasPorBairro ? Math.min(...Object.values(op.taxasPorBairro)) : (op.taxaFixa||0))
-    : Math.round(((op.simulacao?.base||7.9) + (op.simulacao?.porKm||1.5)*dist)*100)/100;
-  $("#conteudo").innerHTML = `<div class="bloco"><h2>Opções de entrega da loja</h2>
-    <p class="muted" style="margin-bottom:.8rem">A loja liga/desliga cada opção; o cliente compara no checkout.
-    Entregador sob demanda (iFood/99) é cotado na hora pela plataforma na conta da loja —
-    <strong>a taxa é da plataforma, nunca nossa</strong>. Valores abaixo de iFood/99 são
-    <strong>simulação com números fictícios</strong> até a integração real ser ligada na implantação.</p>
-    <div class="campo" style="margin-bottom:1rem"><label>Simular distância: ${dist} km</label>
+  const opcoes=((cfg().loja.entrega&&cfg().loja.entrega.opcoes)||[]);
+  const dist=window._distSim||3;
+  const checks=estado.integracoesCheck||(estado.integracoesCheck={});
+  const custo=op=>op.tipo==="retirada"?0
+    :op.tipo==="proprio"?(op.taxasPorBairro?Math.min(...Object.values(op.taxasPorBairro)):(op.taxaFixa||0))
+    :Math.round(((op.simulacao?.base||7.9)+(op.simulacao?.porKm||1.5)*dist)*100)/100;
+  const configTexto=op=>{
+    if(op.tipo==="retirada")return "Cliente busca no local, sem taxa.";
+    if(op.tipo==="proprio"){
+      const bairros=op.taxasPorBairro?Object.entries(op.taxasPorBairro)
+        .map(([b,t])=>b+" "+moeda(t)).join(" · "):"";
+      return "Motoboy da loja"+(bairros?". Taxas por bairro: "+bairros
+        :op.taxaFixa?". Taxa fixa "+moeda(op.taxaFixa):"")+"."; }
+    return "Entregador da plataforma chamado pela conta da loja; taxa é da plataforma, nunca nossa."
+      +(op.backendConfigurado&&op.backendUrl?" Backend configurado."
+        :CONFIG_BASE.demo||op.modo==="simulacao"?" Cotação em simulação nesta demonstração."
+        :" Ainda sem backend: não chama entregador de verdade."); };
+  $("#conteudo").innerHTML=`<div class="bloco"><h2>🛵 Entrega — configuração e estado de cada opção</h2>
+    <p class="muted" style="margin-bottom:.8rem">A loja liga/desliga cada opção; o cliente compara
+    no checkout. Motoboy próprio e retirada, quando ligados, estão <strong>sempre disponíveis</strong>
+    — não têm serviço externo para ficar offline. iFood e 99 mostram o estado real da integração:
+    simulação nunca é chamada de online.</p>
+    <div class="campo" style="margin-bottom:1rem"><label>Simular distância p/ iFood/99: ${dist} km</label>
       <input type="range" id="distSim" min="1" max="10" step="0.5" value="${dist}" style="width:100%"></div>
-    <table><tr><th>Opção</th><th>Tempo</th><th>Custo estimado</th><th>Quem paga</th><th>Ativa</th></tr>
-    ${opcoes.map((op,i)=>`<tr><td><strong>${esc(op.label)}</strong></td><td>${esc(op.tempo||"—")}</td>
-      <td>${custo(op)?moeda(custo(op))+(op.tipo==="proprio"&&op.taxasPorBairro?" (a partir de)":""):"Grátis"}</td>
-      <td>${op.tipo==="retirada"?"—":op.quemPaga==="loja"?"Loja absorve":op.quemPaga==="dividido"?"Dividido":"Cliente"}</td>
-      <td><button class="btn suave" data-entrega-toggle="${i}">${op.ativo===false?"Ligar":"Desligar"}</button></td></tr>`).join("")}
+    <table class="tabela-cards"><tr><th>Opção</th><th>Configuração</th><th>Estado do serviço</th><th>Tempo / custo</th><th></th></tr>
+    ${opcoes.map((op,i)=>{const modo=modoIntegracao(op),check=checks[op.id];
+      const plataforma=["ifood","99"].includes(op.tipo);
+      return `<tr><td><strong>${esc(op.label)}</strong><br><span class="muted">${esc(op.tipo)}</span></td>
+      <td>${esc(configTexto(op))}<br><span class="muted">Quem paga: ${op.tipo==="retirada"?"—"
+        :op.quemPaga==="loja"?"loja absorve":op.quemPaga==="dividido"?"dividido":"cliente"}</span></td>
+      <td><span class="tag ${modo.classe}">${esc(modo.rotulo)}</span>
+        <br><span class="muted">${esc(modo.detalhe)}</span>
+        ${plataforma?`<br><span class="muted">${check
+          ?"Última verificação: "+esc(check.texto)+" ("+new Date(check.quando).toLocaleString("pt-BR")+")"
+          :"Nunca testada neste aparelho."}</span>`:""}</td>
+      <td>${esc(op.tempo||"—")}<br>${custo(op)?moeda(custo(op))+(op.tipo==="proprio"&&op.taxasPorBairro?" (a partir de)":"")+(plataforma?" (estimado)":""):"Grátis"}</td>
+      <td><button class="btn suave" data-entrega-toggle="${i}">${op.ativo===false?"Ligar":"Desligar"}</button>
+        ${plataforma&&op.ativo!==false?`<button class="btn suave" data-entrega-testar="${i}">Testar conexão</button>`:""}</td></tr>`;}).join("")}
     </table>
-    <p class="muted" style="margin-top:.8rem">Credenciais de iFood/99 (client ID/secret) ficam no painel/backend da loja —
-    nunca na página pública do cardápio. O GPS do motoboy próprio fica na aba
-    “📍 GPS motoboy” e só funciona se estiver desbloqueado para a loja.</p></div>`;
-  $("#distSim").oninput = e => { window._distSim = +e.target.value; renderEntrega(); };
+    <p class="muted" style="margin-top:.8rem">Credenciais de iFood/99 ficam só no backend da loja —
+    nunca nesta página nem no painel. O GPS do motoboy próprio fica na aba “📍 GPS motoboy”.</p></div>`;
+  $("#distSim").oninput=e=>{window._distSim=+e.target.value;renderEntrega();};
   document.querySelectorAll("[data-entrega-toggle]").forEach(b=>b.onclick=()=>{
     const op=opcoes[+b.dataset.entregaToggle];
-    if (op.ativo !== false && opcoes.filter(o=>o.ativo!==false).length <= 1)
-      return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra opção na configuração antes de desligar esta.");
-    op.ativo = op.ativo===false; salvar(); renderEntrega(); });
+    if(op.ativo!==false&&opcoes.filter(o=>o.ativo!==false).length<=1)
+      return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra opção antes de desligar esta.");
+    op.ativo=op.ativo===false;salvar();renderEntrega();});
+  document.querySelectorAll("[data-entrega-testar]").forEach(b=>b.onclick=async()=>{
+    const op=opcoes[+b.dataset.entregaTestar];
+    b.disabled=true;b.textContent="Testando...";
+    const resultado=await testarConexaoIntegracao(op);
+    checks[op.id]={...resultado,quando:new Date().toISOString()};
+    salvar();renderEntrega();});
 }
 
 function renderGPS(){
@@ -1639,6 +1901,13 @@ function gerarCupomReativacao(cliente){
     `É só usar no cardápio digital no próximo pedido. Vale por 30 dias. Te esperamos!`;
   return {codigo,texto};
 }
+function horariosPico(pedidos){
+  const porHora={};
+  (pedidos||[]).filter(p=>p.status!=="cancelado").forEach(p=>{
+    const h=new Date(p.criadoEm).getHours(); porHora[h]=(porHora[h]||0)+1; });
+  return Object.entries(porHora).map(([hora,qtd])=>({hora:+hora,qtd}))
+    .sort((a,b)=>b.qtd-a.qtd||a.hora-b.hora);
+}
 function renderClientes(){
   const dias=window._periodoClientes||30;
   const pedidos=pedidosNoPeriodo(dias);
@@ -1684,6 +1953,14 @@ function renderClientes(){
         :`<span class="diferenca">${moeda(c.diferenca)}</span>`}</td></tr>`).join("")}</table>
       <div class="acoes"><button class="btn" id="salvarConciliacao">Salvar conferência</button></div>`
     :'<p class="muted" style="margin-top:.7rem">Sem pedidos no período para conciliar.</p>'}
+  </div>
+  <div class="bloco"><h2>Horários de pico e cancelamentos no período</h2>
+    ${horariosPico(pedidos).length?`<table><tr><th>Hora</th><th>Pedidos</th></tr>
+      ${horariosPico(pedidos).slice(0,6).map(x=>`<tr><td>${String(x.hora).padStart(2,"0")}h–${String(x.hora).padStart(2,"0")}h59</td><td>${x.qtd}</td></tr>`).join("")}</table>
+      <p class="muted" style="margin-top:.6rem">Cancelados no período: ${
+        estado.pedidos.filter(x=>x.status==="cancelado"&&
+          new Date(x.criadoEm)>=new Date(Date.now()-(dias-1)*86400000)).length}.</p>`
+    :'<p class="muted">Sem pedidos no período.</p>'}
   </div>
   <div class="bloco"><h2>Desempenho por item no período</h2>
     ${desempenho.length?`<table><tr><th>Item</th><th>Quantidade</th><th>Receita</th></tr>
@@ -1854,6 +2131,9 @@ function renderBackup(){
 }
 
 globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegracao,
+  estoqueControlado,limiteEstoqueBaixo,estoqueBaixo,ajustarEstoque,ligarControleEstoque,
+  desligarControleEstoque,aplicarDescontoItem,fotoValida,backendLoja,normalizarPedidoBackend,
+  buscarPedidosBackend,alertasPreventivos,horariosPico,acharItem,
   estadoHorarioAgora,horariosEditaveis,moverNaLista,validarConfigImportada,previaCardapioHTML,
   aplicarAcaoMassa,gruposCopiaveis,linhasOpcoes,textoOpcoes,cfg,parseFeriados,textoFeriados,
   otimizadorCardapio,clientesDePedidos,desempenhoItens,conciliacaoPagamentos,pedidosNoPeriodo,
