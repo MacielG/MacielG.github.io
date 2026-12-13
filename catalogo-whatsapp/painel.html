@@ -65,7 +65,7 @@
 
 <script>
 "use strict";
-const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}, {"id": "link-provedor", "tipo": "link_pagamento", "label": "Cartão online (link de pagamento)", "ativo": false, "provedor": "Mercado Pago", "linkPagamento": ""}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
+const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
 const $ = s => document.querySelector(s);
 const moeda = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -78,7 +78,14 @@ let estado;
 try { estado = JSON.parse(localStorage.getItem(CHAVE)) || estadoInicial(); }
 catch { estado = estadoInicial(); }
 if (!estado.config) estado = estadoInicial();
-const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
+let _avisoSalvar = false;
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); return true; }
+  catch { if (!_avisoSalvar){ _avisoSalvar = true;
+    alert("Não consegui salvar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora em Backup para não perder pedidos/estoque."); }
+    return false; } };
+const checksum = texto => { let h = 0x811c9dc5;
+  for (let i=0;i<texto.length;i++) h = Math.imul(h ^ texto.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8,"0"); };
 const cfg = () => estado.config;
 const itensTodos = () => cfg().categorias.flatMap(c => c.itens.map(i => ({...i, categoria:c.titulo, categoriaId:c.id})));
 const acharItem = id => { for (const c of cfg().categorias){ const i = c.itens.find(x=>x.id===id); if (i) return i; } };
@@ -171,20 +178,40 @@ function renderPedidos(){
     </div>`;
   $("#pAdd").onclick = () => {
     const item = acharItem($("#pItem").value);
-    const qtd = Math.max(1, +$("#pQtd").value || 1);
+    const qtd = Math.max(1, Math.floor(+$("#pQtd").value || 1));
     const preco = item.preco ?? item.variacoes[0].preco;
-    estado.pedidos.push({id:estado.seqPedido++, nome:$("#pNome").value.trim(),
-      itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento:$("#pPag").value,
+    const nome = $("#pNome").value.trim(), pagamento = $("#pPag").value;
+    if (typeof item.estoque === "number" && qtd > item.estoque)
+      return alert(`Estoque insuficiente de ${item.nome}: há ${item.estoque} un. e o pedido pede ${qtd}. Confira antes de registrar para não vender o que não tem.`);
+    const agora = Date.now();
+    const assinatura = [nome.toLowerCase(), item.id, qtd, pagamento, preco*qtd].join("|");
+    if (window._ultimoRegistro && window._ultimoRegistro.assinatura === assinatura
+        && agora - window._ultimoRegistro.quando < 15000
+        && !confirm("Parece o mesmo pedido registrado agora há pouco. Registrar de novo mesmo assim?"))
+      return;
+    window._ultimoRegistro = {assinatura, quando: agora};
+    estado.pedidos.push({id:estado.seqPedido++, nome,
+      itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento,
       status:"novo", criadoEm:new Date().toISOString(), total:preco*qtd});
     if (typeof item.estoque === "number") item.estoque = Math.max(0, item.estoque - qtd);
     salvar(); renderPedidos();
   };
   document.querySelectorAll("[data-status]").forEach(sel => sel.onchange = () => {
     const p = estado.pedidos.find(x=>x.id===+sel.dataset.status);
-    const antes = p.status; p.status = sel.value;
+    const antes = p.status;
+    // cancelou: devolve estoque uma vez; descancelou: baixa de novo (sem criar estoque do nada)
     if (sel.value === "cancelado" && antes !== "cancelado")
       p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
         if (item && typeof item.estoque === "number") item.estoque += i.qtd; });
+    if (antes === "cancelado" && sel.value !== "cancelado"){
+      const falta = p.itens.find(i => { const item = i.itemId && acharItem(i.itemId);
+        return item && typeof item.estoque === "number" && item.estoque < i.qtd; });
+      if (falta){ sel.value = antes;
+        return alert("Não dá para reativar: o estoque atual não cobre este pedido. Repor o estoque antes."); }
+      p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
+        if (item && typeof item.estoque === "number") item.estoque -= i.qtd; });
+    }
+    p.status = sel.value;
     salvar(); renderPedidos();
   });
 }
@@ -266,7 +293,8 @@ function renderCardapio(){
 
 
 function renderEntrega(){
-  const opcoes = (cfg().loja.entrega && cfg().loja.entrega.opcoes) || [];
+  // Opção desligada na configuração nem é embutida no arquivo gerado.
+  const opcoes = ((cfg().loja.entrega && cfg().loja.entrega.opcoes) || []).filter(op => op.ativo !== false);
   const dist = window._distSim || 3;
   const custo = op => op.tipo==="retirada" ? 0
     : op.tipo==="proprio" ? (op.taxasPorBairro ? Math.min(...Object.values(op.taxasPorBairro)) : (op.taxaFixa||0))
@@ -288,7 +316,10 @@ function renderEntrega(){
     nunca na página pública do cardápio. Rastreio GPS do motoboy próprio é camada futura separada.</p></div>`;
   $("#distSim").oninput = e => { window._distSim = +e.target.value; renderEntrega(); };
   document.querySelectorAll("[data-entrega-toggle]").forEach(b=>b.onclick=()=>{
-    const op=opcoes[+b.dataset.entregaToggle]; op.ativo = op.ativo===false; salvar(); renderEntrega(); });
+    const op=opcoes[+b.dataset.entregaToggle];
+    if (op.ativo !== false && opcoes.filter(o=>o.ativo!==false).length <= 1)
+      return alert("A loja precisa de pelo menos uma forma de receber ativa. Ligue outra opção na configuração antes de desligar esta.");
+    op.ativo = op.ativo===false; salvar(); renderEntrega(); });
 }
 
 function baixar(nome, conteudo, tipo="application/json"){
@@ -308,21 +339,45 @@ function renderBackup(){
     </div>
     <div class="campo" style="margin-top:1.2rem"><label>Importar backup</label>
       <input type="file" id="impBackup" accept="application/json"></div>
+    ${localStorage.getItem(CHAVE+"-antes-importar")?`<div class="acoes">
+      <button class="btn suave" id="restaurarAnterior">Restaurar estado de antes da última importação</button></div>`:""}
+    <p class="muted" style="margin-top:.8rem">Antes de importar, o estado atual é guardado neste aparelho para desfazer. Backup com segredo/credencial é recusado.</p>
   </div>`;
   $("#expConfig").onclick=()=>baixar("loja.json", JSON.stringify(cfg(),null,2));
-  $("#expBackup").onclick=()=>baixar("backup-painel.json", JSON.stringify(estado,null,2));
+  $("#expBackup").onclick=()=>{
+    const corpo = JSON.stringify(estado);
+    baixar("backup-painel-" + new Date().toISOString().slice(0,10) + ".json",
+      JSON.stringify({versao:1, exportadoEm:new Date().toISOString(),
+        checksum:checksum(corpo), estado}, null, 2));
+  };
   $("#expCsv").onclick=()=>{
     const linhas=[["id","data","cliente","itens","pagamento","status","total"]];
     estado.pedidos.forEach(p=>linhas.push([p.id,p.criadoEm,p.nome||"",
       p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,p.total.toFixed(2)]));
     baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
   };
+  const btnRestaurar = $("#restaurarAnterior");
+  if (btnRestaurar) btnRestaurar.onclick=()=>{
+    try { estado = JSON.parse(localStorage.getItem(CHAVE+"-antes-importar"));
+      salvar(); trocarAba("resumo"); alert("Estado anterior restaurado ✓");
+    } catch { alert("Não consegui restaurar o estado anterior."); }
+  };
   $("#impBackup").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
-    f.text().then(t=>{ const novo=JSON.parse(t);
-      if(!novo.config || !Array.isArray(novo.pedidos)) throw new Error("arquivo inválido");
-      estado=novo; salvar(); trocarAba("resumo"); alert("Backup importado ✓");
-    }).catch(()=>alert("Não consegui ler esse backup."));
+    f.text().then(t=>{
+      const pacote=JSON.parse(t);
+      const novo = pacote && pacote.estado ? pacote.estado : pacote; // aceita backup antigo
+      if (pacote && pacote.checksum && checksum(JSON.stringify(novo)) !== pacote.checksum)
+        throw new Error("checksum não confere");
+      if(!novo || !novo.config || !novo.config.loja || !Array.isArray(novo.config.categorias)
+         || !Array.isArray(novo.pedidos)) throw new Error("arquivo inválido");
+      const texto = JSON.stringify(novo);
+      if (/"(access_?token|api_?key|client_?secret|webhook_?(secret|token)|senha|password)"\s*:\s*"[^"]+"/i.test(texto))
+        throw new Error("backup contém segredo");
+      try { localStorage.setItem(CHAVE+"-antes-importar", JSON.stringify(estado)); } catch {}
+      estado=novo; if (!estado.seqPedido) estado.seqPedido = estado.pedidos.length + 1;
+      salvar(); trocarAba("resumo"); alert("Backup importado ✓");
+    }).catch(()=>alert("Não consegui importar esse backup: arquivo inválido, adulterado ou com segredo. Nada foi alterado."));
   };
 }
 

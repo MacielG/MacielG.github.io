@@ -194,11 +194,14 @@
 
 <script>
 "use strict";
-const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}, {"id": "link-provedor", "tipo": "link_pagamento", "label": "Cartão online (link de pagamento)", "ativo": false, "provedor": "Mercado Pago", "linkPagamento": ""}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
+const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
 const $ = s => document.querySelector(s);
 const moeda = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const arredonda = v => Math.round((Number(v)||0)*100)/100;
 const normalizar = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+const normalizarBairro = s => normalizar(s).replace(/[.,]/g," ").split(" ").filter(Boolean).map(p =>
+  ({"jd":"jardim","vl":"vila","pq":"parque","sta":"santa","sto":"santo","res":"residencial","conj":"conjunto"}[p] || p)).join(" ");
+const soDigitos = s => String(s ?? "").replace(/\D/g,"");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loja = CONFIG.loja;
 let carrinho = [];           // {chave,item,variacao,adicionais,obs,qtd,unitario}
@@ -235,6 +238,8 @@ function restaurarCarrinho(){ try{
 let itemAtual = null, selVar = 0, selAds = new Set(), qtdAtual = 1, obsAtual = "";
 let entregaOpcaoId = null, distanciaKm = 3, taxaMostrada = false;
 let cupomAplicado = null;
+let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = null;
+let cepStatus = "";
 
 /* ---------- tema e capa ---------- */
 document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
@@ -272,7 +277,8 @@ const lojaFechada = () => { const st = statusAberto(); return !!(st && !st.abert
   if (st) partes.push(`<span class="${st.aberto?"aberto":"fechado"}">${st.aberto?"🟢":"🔴"} ${st.texto}</span>`);
   if (loja.horario) partes.push(`<span>🕒 ${esc(loja.horario.abre)} às ${esc(loja.horario.fecha)}</span>`);
   if (loja.tempoEntrega) partes.push(`<span>🛵 ${esc(loja.tempoEntrega)}</span>`);
-  if (loja.aceitaEntrega !== false) partes.push(`<span>🚚 Taxa de entrega calculada pelo endereço</span>`);
+  if ((loja.entrega?.opcoes || []).some(o => o.ativo !== false && o.tipo !== "retirada") || loja.aceitaEntrega !== false && !loja.entrega)
+    partes.push(`<span>🚚 Taxa de entrega calculada pelo endereço</span>`);
   if (loja.pedidoMinimo) partes.push(`<span>🧾 Pedido mínimo ${moeda(loja.pedidoMinimo)}</span>`);
   if (loja.endereco) partes.push(`<span>📍 ${esc(loja.endereco)}</span>`);
   $("#lojaMeta").innerHTML = partes.join("");
@@ -386,7 +392,7 @@ function renderItem(){
     const existente = carrinho.find(l => l.chave === chave);
     if (existente) existente.qtd = Math.min(estoqueMax(itemAtual), existente.qtd + qtdAtual);
     else carrinho.push({chave, item:itemAtual, variacao, adicionais:ads, obs, qtd:Math.min(estoqueMax(itemAtual),qtdAtual), unitario:arredonda(unitarioAtual())});
-    fecharFolhas(); salvarCarrinho(); atualizarBarra();
+    invalidarPagamento(); fecharFolhas(); salvarCarrinho(); atualizarBarra();
   };
 }
 
@@ -408,10 +414,25 @@ function enderecoCompleto(){
 }
 function bairroTaxa(op){
   if (!op || !op.taxasPorBairro) return null;
-  const alvo = normalizar(dadosCliente.bairro);
-  if (!alvo) return null;
-  for (const [bairro, valor] of Object.entries(op.taxasPorBairro))
-    if (normalizar(bairro) === alvo) return {bairro, valor: arredonda(valor)};
+  const alvo = normalizarBairro(dadosCliente.bairro);
+  // Bairro digitado que casa com a tabela manda; CEP só resolve grafia
+  // diferente/fora da tabela, nunca sobrescreve um bairro válido informado.
+  if (alvo){
+    for (const [bairro, valor] of Object.entries(op.taxasPorBairro))
+      if (normalizarBairro(bairro) === alvo) return {bairro, valor: arredonda(valor)};
+    for (const [apelido, canonico] of Object.entries(op.aliasesBairro || {}))
+      if (normalizarBairro(apelido) === alvo && op.taxasPorBairro[canonico] !== undefined)
+        return {bairro: canonico, valor: arredonda(op.taxasPorBairro[canonico])};
+  }
+  const cep = soDigitos(dadosCliente.cep);
+  if (cep.length === 8){
+    for (const faixa of op.faixasCep || []){
+      const ini = soDigitos(faixa.inicio), fim = soDigitos(faixa.fim);
+      if (ini.length === 8 && fim.length === 8 && cep >= ini && cep <= fim
+          && op.taxasPorBairro[faixa.bairro] !== undefined)
+        return {bairro: faixa.bairro, valor: arredonda(op.taxasPorBairro[faixa.bairro]), viaCep: true};
+    }
+  }
   return null; // bairro fora da área: sem taxa inventada
 }
 function bairroForaDaArea(op){
@@ -441,7 +462,10 @@ const taxaConhecida = () => taxaCliente(opcaoEntrega()) !== null;
 function enderecoTexto(){
   const d = dadosCliente;
   const base = [d.rua.trim(), d.numero.trim()].filter(Boolean).join(", ");
-  const partes = [base, d.bairro.trim(),
+  const cidadeUf = [d.cidade.trim(), d.uf.trim()].filter(Boolean).join("/");
+  const cep = soDigitos(d.cep);
+  const partes = [base, d.bairro.trim(), cidadeUf,
+    cep.length === 8 ? "CEP " + cep.slice(0,5) + "-" + cep.slice(5) : "",
     d.complemento.trim() ? "Complemento: "+d.complemento.trim() : "",
     d.referencia.trim() ? "Referência: "+d.referencia.trim() : ""].filter(Boolean);
   return partes.join(" — ");
@@ -455,7 +479,10 @@ function modulosPagamento(){
     : [{id:"pix",tipo:"pix_proprio",label:"Pix"},{id:"cartao",tipo:"maquininha",label:"Cartão na entrega"},{id:"dinheiro",tipo:"dinheiro",label:"Dinheiro"}];
   return lista.map(p => typeof p === "string"
     ? {id:p.toLowerCase().replace(/\W+/g,"-"), tipo:/pix/i.test(p)?"pix_proprio":/dinheiro/i.test(p)?"dinheiro":"maquininha", label:p, ativo:true}
-    : p).filter(p => p.ativo !== false);
+    : p).filter(p => p.ativo !== false
+      && ["pix_proprio","dinheiro","maquininha","mercado_pago","asaas","link_pagamento"].includes(p.tipo)
+      && (p.tipo !== "pix_proprio" || p.chavePix)
+      && (!["mercado_pago","asaas"].includes(p.tipo) || p.modo === "simulacao" || p.backendUrl));
 }
 function crc16(str){
   let crc = 0xFFFF;
@@ -643,6 +670,37 @@ const subtotalComDesconto = () => arredonda(Math.max(0, subtotal() - desconto())
 const taxa = () => taxaCliente(opcaoEntrega());
 /* total final só existe com a taxa conhecida (retirada ou endereço completo) */
 const total = () => taxa() === null ? null : arredonda(Math.max(0, subtotalComDesconto() + taxa()));
+/* Total travado: ao entrar no pagamento, o valor é congelado com uma
+   assinatura de itens+endereço+opções. Mudou qualquer coisa, o pagamento
+   gerado com valor antigo é invalidado e precisa recalcular/revisar. */
+function assinaturaPedido(){
+  const d = dadosCliente;
+  const base = JSON.stringify([
+    carrinho.map(l => [l.chave, l.qtd, l.unitario]), cupomAplicado?.codigo || "",
+    entregaOpcaoId, distanciaKm, d.nome.trim(), soDigitos(d.telefone),
+    soDigitos(d.cep), normalizar(d.rua), d.numero.trim(), normalizarBairro(d.bairro),
+    d.complemento.trim(), d.referencia.trim(), normalizar(d.cidade), d.uf.trim()]);
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < base.length; i++){
+    h1 = Math.imul(h1 ^ base.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + base.charCodeAt(i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8,"0") + h2.toString(16).padStart(8,"0");
+}
+const codigoPedido = () => "GC-" + assinaturaPedido().slice(0,8).toUpperCase();
+function congelarPedido(){
+  const valor = total();
+  if (valor === null) return null;
+  const assinatura = assinaturaPedido();
+  if (!pedidoCongelado || pedidoCongelado.assinatura !== assinatura){
+    pedidoCongelado = {assinatura, codigo: codigoPedido(), total: valor, taxa: taxa()};
+    pagamentoGerado = null; // valor novo: cobrança/link antigos não valem
+  }
+  return pedidoCongelado;
+}
+function invalidarPagamento(){ pedidoCongelado = null; pagamentoGerado = null; }
+const totalFinal = () => pedidoCongelado && pedidoCongelado.assinatura === assinaturaPedido()
+  ? pedidoCongelado.total : total();
 
 function atualizarBarra(){
   const qtd = carrinho.reduce((s,l)=>s+l.qtd,0);
@@ -654,8 +712,8 @@ $("#barraCarrinho").onclick = () => { if (etapa === 5) etapa = 1; renderCarrinho
 
 /* ---------- checkout em camadas: itens → entrega → pagamento → revisão ---------- */
 let etapa = 1, demoIgnoraHorario = false;
-const dadosCliente = {nome:"", telefone:"", rua:"", numero:"", bairro:"",
-  complemento:"", referencia:"", pagamentoId:null, troco:""};
+const dadosCliente = {nome:"", telefone:"", cep:"", rua:"", numero:"", bairro:"",
+  cidade:"", uf:"", complemento:"", referencia:"", pagamentoId:null, troco:""};
 const ROTULOS_ETAPA = ["Itens","Entrega","Pagamento","Revisão"];
 
 function cabecalhoEtapa(titulo, subtitulo){
@@ -693,11 +751,35 @@ function parseValorBR(texto){
   const valor = Number(normal);
   return Number.isFinite(valor) && valor > 0 ? arredonda(valor) : null;
 }
+async function buscarCep(cepDigitado, fetchImpl){
+  const cep = soDigitos(cepDigitado);
+  if (cep.length !== 8) return {ok:false, erro:"CEP deve ter 8 dígitos — ou preencha o endereço manualmente."};
+  const buscar = fetchImpl || (typeof fetch !== "undefined" ? fetch : null);
+  if (!buscar) return {ok:false, erro:"Sem conexão para buscar o CEP. Preencha o endereço manualmente."};
+  let controle = null, timer = null;
+  try {
+    const opcoes = {};
+    if (typeof AbortController !== "undefined"){
+      controle = new AbortController(); opcoes.signal = controle.signal;
+      timer = setTimeout(() => controle.abort(), 4000);
+    }
+    const resp = await buscar(`https://viacep.com.br/ws/${cep}/json/`, opcoes);
+    if (!resp.ok) return {ok:false, erro:"A busca de CEP não respondeu. Preencha o endereço manualmente."};
+    const dados = await resp.json();
+    if (!dados || dados.erro) return {ok:false, erro:"CEP não encontrado. Confira ou preencha manualmente."};
+    return {ok:true, cep, rua:dados.logradouro || "", bairro:dados.bairro || "",
+            cidade:dados.localidade || "", uf:dados.uf || ""};
+  } catch {
+    return {ok:false, erro:"Não deu para buscar o CEP agora. Preencha o endereço manualmente — nada quebra."};
+  } finally { if (timer) clearTimeout(timer); }
+}
 function validarClienteEntrega(){
   if (dadosCliente.nome.trim().length < 2) return "Conta pra loja o seu nome 🙂";
   if (!telefoneValido(dadosCliente.telefone)) return "Falta um telefone válido com DDD, para a loja confirmar o pedido.";
   const op = opcaoEntrega();
   if (op.tipo !== "retirada"){
+    if (dadosCliente.cep.trim() && soDigitos(dadosCliente.cep).length !== 8)
+      return "O CEP informado está incompleto. Corrija ou apague para preencher manualmente.";
     if (!dadosCliente.rua.trim()) return "Falta a rua do endereço de entrega.";
     if (!dadosCliente.numero.trim()) return "Falta o número do endereço (se não tiver, escreva s/n).";
     if (!dadosCliente.bairro.trim()) return "Falta o bairro — é ele que define a taxa de entrega.";
@@ -756,16 +838,16 @@ function etapaItens(el){
   el.innerHTML = h;
   document.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => {
     const l = carrinho[+b.dataset.menos]; l.qtd--; if (l.qtd <= 0) carrinho.splice(+b.dataset.menos,1);
-    salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
+    invalidarPagamento(); salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => {
     const l = carrinho[+b.dataset.mais];
     l.qtd = Math.min(estoqueMax(l.item), l.qtd+1);
-    salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
+    invalidarPagamento(); salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   const btnCupom = $("#btnCupom");
   if (btnCupom) btnCupom.onclick = () => {
     const codigo = $("#cupom").value.trim().toUpperCase();
     const achado = (CONFIG.cupons||[]).find(c => c.codigo.toUpperCase() === codigo);
-    if (achado){ cupomAplicado = achado; renderCarrinho();
+    if (achado){ cupomAplicado = achado; invalidarPagamento(); renderCarrinho();
       const a2 = $("#avisoCupom"); if (a2){ a2.className="aviso ok"; a2.textContent="Cupom aplicado! 🎉"; } }
     else { const aviso=$("#avisoCupom");
       aviso.className="aviso erro";
@@ -812,6 +894,14 @@ function etapaEntrega(el){
   if (!retirada){
     h += `<div class="grupo"><h3>Endereço de entrega</h3>
       <div class="grade2">
+        <div class="campo"><label for="cep">CEP <small>(opcional, ajuda a preencher)</small></label>
+          <input type="text" id="cep" placeholder="00000-000" autocomplete="postal-code" inputmode="numeric" value="${esc(dadosCliente.cep)}"></div>
+        <div class="campo"><label>&nbsp;</label>
+          <button type="button" class="opcao" id="btnBuscarCep" style="justify-content:center"><span class="nome">Buscar endereço pelo CEP</span></button></div>
+      </div>
+      ${cepStatus?`<div class="aviso" style="margin:.2rem 0 .8rem">${esc(cepStatus)}</div>`:""}
+      <small style="color:var(--muted)">A busca envia só o CEP para o ViaCEP. Sem internet ou se falhar, é só digitar o endereço manualmente.</small>
+      <div class="grade2" style="margin-top:.8rem">
         <div class="campo"><label for="rua">Rua</label>
           <input type="text" id="rua" placeholder="Nome da rua" autocomplete="street-address" value="${esc(dadosCliente.rua)}"></div>
         <div class="campo"><label for="numero">Número</label>
@@ -823,6 +913,12 @@ function etapaEntrega(el){
           ? `<small style="color:var(--muted)">A loja entrega em: ${Object.keys(opAtual.taxasPorBairro).map(esc).join(", ")}.</small>` : ""}</div>
       <div class="campo"><label for="complemento">Complemento <small>(opcional)</small></label>
         <input type="text" id="complemento" placeholder="Apto, bloco, casa dos fundos..." value="${esc(dadosCliente.complemento)}"></div>
+      <div class="grade2">
+        <div class="campo"><label for="cidade">Cidade</label>
+          <input type="text" id="cidade" placeholder="Cidade" autocomplete="address-level2" value="${esc(dadosCliente.cidade)}"></div>
+        <div class="campo"><label for="uf">UF</label>
+          <input type="text" id="uf" placeholder="SP" maxlength="2" autocomplete="address-level1" value="${esc(dadosCliente.uf)}"></div>
+      </div>
       <div class="campo"><label for="referencia">Ponto de referência <small>(opcional)</small></label>
         <input type="text" id="referencia" placeholder="Perto da praça, portão azul..." value="${esc(dadosCliente.referencia)}"></div>
     </div>`;
@@ -855,24 +951,39 @@ function etapaEntrega(el){
   const guardar = () => {
     dadosCliente.nome = $("#nomeCliente").value;
     dadosCliente.telefone = $("#telefoneCliente").value;
-    for (const campo of ["rua","numero","bairro","complemento","referencia"]){
+    for (const campo of ["cep","rua","numero","bairro","cidade","uf","complemento","referencia"]){
       const input = $("#"+campo); if (input) dadosCliente[campo] = input.value;
     }
   };
   ligarVoltar(guardar);
   document.querySelectorAll("[data-entrega-op]").forEach(b => b.onclick = () => {
-    guardar(); entregaOpcaoId = b.dataset.entregaOp; taxaMostrada = false; renderCarrinho(); });
-  for (const campo of ["nomeCliente","telefoneCliente","rua","numero","bairro","complemento","referencia"]){
+    guardar(); entregaOpcaoId = b.dataset.entregaOp; taxaMostrada = false; invalidarPagamento(); renderCarrinho(); });
+  for (const campo of ["nomeCliente","telefoneCliente","cep","rua","numero","bairro","cidade","uf","complemento","referencia"]){
     const input = $("#"+campo);
-    if (input) input.addEventListener("input", () => { guardar(); if (["rua","numero","bairro"].includes(campo)) taxaMostrada = false; });
+    if (input) input.addEventListener("input", () => { guardar(); invalidarPagamento();
+      if (["cep","rua","numero","bairro","cidade","uf"].includes(campo)) taxaMostrada = false; });
   }
+  const btnCep = $("#btnBuscarCep");
+  if (btnCep) btnCep.onclick = async () => {
+    guardar(); btnCep.disabled = true; cepStatus = "Buscando CEP…";
+    const r = await buscarCep(dadosCliente.cep);
+    if (r.ok){
+      dadosCliente.cep = r.cep.slice(0,5) + "-" + r.cep.slice(5);
+      if (r.rua) dadosCliente.rua = r.rua;
+      if (r.bairro) dadosCliente.bairro = r.bairro;
+      if (r.cidade) dadosCliente.cidade = r.cidade;
+      if (r.uf) dadosCliente.uf = r.uf;
+      cepStatus = "Endereço preenchido pelo CEP. Confira rua, número e bairro antes de calcular a taxa.";
+    } else cepStatus = r.erro;
+    taxaMostrada = false; invalidarPagamento(); renderCarrinho();
+  };
   const rngDist = $("#distancia");
-  if (rngDist) rngDist.oninput = () => { guardar(); distanciaKm = +rngDist.value; renderCarrinho(); };
+  if (rngDist) rngDist.oninput = () => { guardar(); distanciaKm = +rngDist.value; invalidarPagamento(); renderCarrinho(); };
   const btnRetirada = $("#btnTrocarRetirada");
   if (btnRetirada) btnRetirada.onclick = () => {
     guardar();
     entregaOpcaoId = opcoesEntrega().find(o=>o.tipo==="retirada").id;
-    taxaMostrada = false; renderCarrinho();
+    taxaMostrada = false; invalidarPagamento(); renderCarrinho();
   };
   $("#btnContinuar").onclick = () => {
     guardar();
@@ -885,7 +996,8 @@ function etapaEntrega(el){
 }
 
 function iconePagamento(mod){
-  return mod.tipo==="pix_proprio" ? "◆" : mod.tipo==="dinheiro" ? "💵" : mod.tipo==="link_pagamento" ? "🔗" : "💳";
+  return mod.tipo==="pix_proprio" ? "◆" : mod.tipo==="dinheiro" ? "💵"
+    : ["link_pagamento","mercado_pago","asaas"].includes(mod.tipo) ? "🔗" : "💳";
 }
 function rotuloPagamento(mod){
   if (!mod) return "";
@@ -898,11 +1010,12 @@ function validarTroco(){
   if (mod.tipo !== "dinheiro" || !dadosCliente.troco.trim()) return null;
   const valor = parseValorBR(dadosCliente.troco);
   if (valor === null) return "Não entendi o valor do troco. Ex.: 100 ou 100,50 — ou deixe em branco.";
-  if (valor < total()) return `Troco para ${moeda(valor)} não cobre o total de ${moeda(total())}. Informe um valor maior ou deixe em branco.`;
+  if (valor < totalFinal()) return `Troco para ${moeda(valor)} não cobre o total de ${moeda(totalFinal())}. Informe um valor maior ou deixe em branco.`;
   return null;
 }
 function etapaPagamento(el){
   if (!taxaConhecida()){ etapa = 2; return etapaEntrega(el); }
+  congelarPedido(); // daqui em diante o valor não muda sem invalidar
   const pagamentos = modulosPagamento();
   if (!pagamentos.some(p=>p.id===dadosCliente.pagamentoId)) dadosCliente.pagamentoId = pagamentos[0]?.id;
   const mod = pagamentos.find(p=>p.id===dadosCliente.pagamentoId) || {};
@@ -910,13 +1023,13 @@ function etapaPagamento(el){
   h += pagamentos.map(p=>`<button class="opcao ${p.id===mod.id?"sel":""}" data-pagamento="${esc(p.id)}">
       <span class="marca">${p.id===mod.id?"✓":""}</span>
       <span class="nome">${iconePagamento(p)} ${esc(rotuloPagamento(p))}</span>
-      <span class="valor">${moeda(total())}</span></button>`).join("");
+      <span class="valor">${moeda(totalFinal())}</span></button>`).join("");
   if (mod.tipo === "pix_proprio" && mod.chavePix){
-    const codigo = pixCopiaECola(mod, total());
+    const codigo = pixCopiaECola(mod, totalFinal());
     const qr = qrSvg(codigo);
     h += `<div class="pix-tela">
       <div class="rotulo">Pague com Pix</div>
-      <div class="pix-valor">${moeda(total())}</div>
+      <div class="pix-valor">${moeda(totalFinal())}</div>
       ${qr?`<div class="pix-qr">${qr}</div>
       <p class="pix-recebedor">Aponte a câmera do app do seu banco<br>ou use o código copia-e-cola abaixo.</p>`
       :`<p class="pix-recebedor">Use o código copia-e-cola abaixo no app do seu banco.</p>`}
@@ -936,18 +1049,30 @@ function etapaPagamento(el){
   } else if (mod.tipo === "dinheiro"){
     h += `<div class="campo" style="margin-top:1rem"><label for="troco">Troco para quanto? <small>(opcional)</small></label>
       <input type="text" id="troco" placeholder="Ex.: 100" inputmode="decimal" value="${esc(dadosCliente.troco)}"></div>
-      <div class="seguranca"><span>💵</span><span>Total de <b>${moeda(total())}</b>, pago ${opcaoEntrega().tipo==="retirada"?"na retirada":"na entrega"}, direto para a loja.</span></div>`;
+      <div class="seguranca"><span>💵</span><span>Total de <b>${moeda(totalFinal())}</b>, pago ${opcaoEntrega().tipo==="retirada"?"na retirada":"na entrega"}, direto para a loja.</span></div>`;
+  } else if (mod.tipo === "mercado_pago" || mod.tipo === "asaas"){
+    const nomeProvedor = mod.tipo === "mercado_pago" ? "Mercado Pago" : "Asaas";
+    if (mod.modo === "simulacao"){
+      h += `<div class="seguranca" style="margin-top:1rem"><span>🧪</span><span>Pagamento via ${nomeProvedor} em <b>simulação</b> nesta demonstração: nenhuma cobrança real é criada. Na loja real, a cobrança de <b>${moeda(totalFinal())}</b> é gerada na conta da loja, com a credencial guardada no backend dela — nunca nesta página.</span></div>`;
+    } else if (pagamentoGerado && pagamentoGerado.assinatura === assinaturaPedido()){
+      h += `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Cobrança ${nomeProvedor} gerada para o pedido <b>${esc(codigoPedido())}</b>, no valor travado de <b>${moeda(totalFinal())}</b>. Se mudar itens ou endereço, ela é invalidada e precisa gerar de novo.</span></div>
+      ${pagamentoGerado.url?`<a class="cta" style="text-decoration:none;margin-bottom:1rem" href="${esc(pagamentoGerado.url)}" target="_blank" rel="noopener"><span>Abrir pagamento ${nomeProvedor}</span><span>${moeda(totalFinal())}</span></a>`:""}
+      ${pagamentoGerado.pixCopiaECola?`<div class="pix-codigo"><input type="text" readonly value="${esc(pagamentoGerado.pixCopiaECola)}" id="pixCodigo" aria-label="Pix copia e cola"><button type="button" id="btnCopiarPix">Copiar código</button></div>`:""}`;
+    } else {
+      h += `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${nomeProvedor}, na conta da loja, no valor travado de <b>${moeda(totalFinal())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>
+      <button type="button" class="cta" id="btnGerarPagamento" style="margin-bottom:1rem"><span>Gerar pagamento ${nomeProvedor}</span><span>${moeda(totalFinal())}</span></button>`;
+    }
   } else if (mod.tipo === "link_pagamento"){
     h += mod.linkPagamento
-      ? `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}, no valor de <b>${moeda(total())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>
-         <a class="cta" style="text-decoration:none;margin-bottom:1rem" href="${esc(mod.linkPagamento)}" target="_blank" rel="noopener"><span>Abrir link de pagamento</span><span>${moeda(total())}</span></a>`
-      : `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}: a loja envia o link seguro na conversa do WhatsApp, no valor de <b>${moeda(total())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>`;
+      ? `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}, no valor de <b>${moeda(totalFinal())}</b>. Confira esse valor na tela do provedor antes de pagar; se estiver diferente, não pague e fale com a loja. A taxa, se houver, é do provedor — nunca nossa.</span></div>
+         <a class="cta" style="text-decoration:none;margin-bottom:1rem" href="${esc(mod.linkPagamento)}" target="_blank" rel="noopener"><span>Abrir link de pagamento</span><span>${moeda(totalFinal())}</span></a>`
+      : `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}: a loja envia o link seguro na conversa do WhatsApp, no valor de <b>${moeda(totalFinal())}</b>. A taxa, se houver, é do provedor — nunca nossa.</span></div>`;
   } else {
-    h += `<div class="seguranca" style="margin-top:1rem"><span>💳</span><span>Cartão na maquininha, ${opcaoEntrega().tipo==="retirada"?"na retirada":"na entrega"}, no valor de <b>${moeda(total())}</b>. Confira o valor na tela da maquininha antes de digitar a senha.</span></div>`;
+    h += `<div class="seguranca" style="margin-top:1rem"><span>💳</span><span>Cartão na maquininha, ${opcaoEntrega().tipo==="retirada"?"na retirada":"na entrega"}, no valor de <b>${moeda(totalFinal())}</b>. Confira o valor na tela da maquininha antes de digitar a senha.</span></div>`;
   }
   h += totaisHTML();
   h += `<div class="aviso" id="avisoPedido"></div>
-    <button class="cta" id="btnContinuar"><span>Revisar pedido</span><span>${moeda(total())}</span></button>`;
+    <button class="cta" id="btnContinuar"><span>Revisar pedido</span><span>${moeda(totalFinal())}</span></button>`;
   el.innerHTML = h;
   ligarVoltar(() => { const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value; });
   document.querySelectorAll("[data-pagamento]").forEach(b => b.onclick = () => {
@@ -961,6 +1086,33 @@ function etapaPagamento(el){
     btnCopiar.textContent = "Copiado ✓";
     setTimeout(()=>{ btnCopiar.textContent = "Copiar código"; }, 2500);
   };
+  const btnGerar = $("#btnGerarPagamento");
+  if (btnGerar) btnGerar.onclick = async () => {
+    btnGerar.disabled = true;
+    const congelado = congelarPedido();
+    try {
+      const controle = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controle ? setTimeout(() => controle.abort(), 12000) : null;
+      const resp = await fetch(String(mod.backendUrl).replace(/\/$/,"") + "/pagamentos", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        signal: controle ? controle.signal : undefined,
+        body: JSON.stringify({provedor:mod.tipo, valor:congelado.total,
+          referencia:congelado.codigo, descricao:"Pedido " + congelado.codigo + " — " + loja.nome})});
+      if (timer) clearTimeout(timer);
+      if (!resp.ok) throw new Error("backend recusou");
+      const dados = await resp.json();
+      const url = dados.url || dados.link || "";
+      if (url && !String(url).startsWith("https://")) throw new Error("link inválido");
+      if (!url && !dados.pixCopiaECola) throw new Error("resposta sem pagamento");
+      if (dados.valor !== undefined && Math.abs(Number(dados.valor) - congelado.total) > 0.009)
+        throw new Error("valor divergente");
+      pagamentoGerado = {assinatura:congelado.assinatura, url, pixCopiaECola:dados.pixCopiaECola || ""};
+      renderCarrinho();
+    } catch {
+      btnGerar.disabled = false;
+      erroEtapa("Não deu para gerar o pagamento online agora. Você pode tentar de novo, escolher outra forma de pagamento ou enviar o pedido no WhatsApp e combinar com a loja — nenhum valor foi cobrado por esta página.");
+    }
+  };
   $("#btnContinuar").onclick = () => {
     const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value;
     const erro = validarTroco();
@@ -971,6 +1123,7 @@ function etapaPagamento(el){
 
 function etapaRevisao(el){
   if (!taxaConhecida()){ etapa = 2; return etapaEntrega(el); }
+  congelarPedido();
   const op = opcaoEntrega();
   const mod = modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId) || {};
   const trocoValor = mod.tipo==="dinheiro" ? parseValorBR(dadosCliente.troco) : null;
@@ -980,16 +1133,17 @@ function etapaRevisao(el){
     <div class="linha-carrinho"><div class="info"><h4>${op.tipo==="retirada"?"🏪 Retirada no local":"🛵 "+esc(op.label)}</h4>
       <div class="detalhe">${esc(dadosCliente.nome.trim())} • ${esc(dadosCliente.telefone.trim())}${op.tipo!=="retirada"?"<br>"+esc(enderecoTexto()):""}</div></div></div>
     <div class="linha-carrinho"><div class="info"><h4>${iconePagamento(mod)} ${esc(rotuloPagamento(mod))}</h4>
-      <div class="detalhe">${mod.tipo==="pix_proprio"?"Pix de "+moeda(total())+" na chave da loja. Envie o comprovante na conversa."
-        : mod.tipo==="dinheiro"&&trocoValor?(trocoValor>total()?"Troco para "+moeda(trocoValor)+" (troco de "+moeda(arredonda(trocoValor-total()))+").":"Sem troco, valor exato.")
+      <div class="detalhe">${mod.tipo==="pix_proprio"?"Pix de "+moeda(totalFinal())+" na chave da loja. Envie o comprovante na conversa."
+        : mod.tipo==="dinheiro"&&trocoValor?(trocoValor>totalFinal()?"Troco para "+moeda(trocoValor)+" (troco de "+moeda(arredonda(trocoValor-totalFinal()))+").":"Sem troco, valor exato.")
         : mod.tipo==="link_pagamento"?(mod.linkPagamento?"Link de pagamento aberto na etapa anterior.":"A loja envia o link seguro na conversa.")
-        : "Pague "+(op.tipo==="retirada"?"na retirada":"na entrega")+", "+moeda(total())+"."}</div></div></div>
+        : "Pague "+(op.tipo==="retirada"?"na retirada":"na entrega")+", "+moeda(totalFinal())+"."}</div></div></div>
   </div>`;
   h += totaisHTML();
+  h += `<div class="seguranca"><span>🧾</span><span>Código do pedido: <b>${esc(codigoPedido())}</b>. Se a mensagem chegar duas vezes com o mesmo código, é o mesmo pedido — a loja não deve preparar nem cobrar em dobro.</span></div>`;
   h += `<details style="margin:.6rem 0 1rem"><summary style="font-weight:700;cursor:pointer">Ver a mensagem que vai para a loja</summary>
         <div class="resumo-msg">${esc(montarMensagem())}</div></details>
     <div class="aviso" id="avisoPedido"></div>
-    <button class="cta whats" id="btnWhats"><span>Enviar pedido no WhatsApp</span><span>${moeda(total())}</span></button>
+    <button class="cta whats" id="btnWhats"><span>Enviar pedido no WhatsApp</span><span>${moeda(totalFinal())}</span></button>
     <div class="seguranca"><span>💬</span><span>A loja recebe o pedido organizado e somado, e confirma com você na conversa. Se algo estiver errado, é só corrigir por lá — nada é cobrado antes da confirmação da loja.</span></div>`;
   el.innerHTML = h;
   ligarVoltar();
@@ -1012,7 +1166,8 @@ function etapaConfirmacao(el){
 function montarMensagem(){
   const modPag = modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId) || {};
   const opEnt = opcaoEntrega();
-  let m = `Olá, ${loja.nome}! Quero fazer um pedido pelo cardápio digital:\n`;
+  congelarPedido();
+  let m = `Olá, ${loja.nome}! Quero fazer um pedido pelo cardápio digital:\nCódigo do pedido: ${codigoPedido()}\n`;
   carrinho.forEach(l => {
     m += `\n${l.qtd}x ${l.item.nome}${l.variacao ? " ("+l.variacao.nome+")" : ""} — ${moeda(arredonda(l.unitario*l.qtd))}`;
     l.adicionais.forEach(a => m += `\n   + ${a.nome} (${moeda(a.preco)})`);
@@ -1028,17 +1183,21 @@ function montarMensagem(){
       + (opEnt.quemPaga==="loja" ? " (loja absorve)" : opEnt.quemPaga==="dividido" ? " (taxa dividida)" : "")
       + ((opEnt.tipo==="ifood"||opEnt.tipo==="99") ? " (valor estimado, a confirmar)" : "");
   }
-  m += `\n*Total: ${moeda(total())}*`;
+  m += `\n*Total: ${moeda(totalFinal())}*`;
   m += `\n\nNome: ${dadosCliente.nome.trim()}`;
   m += `\nTelefone: ${dadosCliente.telefone.trim()}`;
   if (opEnt.tipo !== "retirada") m += `\nEndereço: ${enderecoTexto()}`;
   const trocoValor = modPag.tipo==="dinheiro" ? parseValorBR(dadosCliente.troco) : null;
   m += `\nPagamento: ${rotuloPagamento(modPag)}`
-    + (trocoValor ? (trocoValor > total()
-        ? ` (troco para ${moeda(trocoValor)} — troco de ${moeda(arredonda(trocoValor-total()))})`
+    + (trocoValor ? (trocoValor > totalFinal()
+        ? ` (troco para ${moeda(trocoValor)} — troco de ${moeda(arredonda(trocoValor-totalFinal()))})`
         : " (sem troco)") : "");
-  if (modPag.tipo === "pix_proprio") m += `\nVou pagar ${moeda(total())} no Pix da loja e mando o comprovante aqui.`;
+  if (modPag.tipo === "pix_proprio") m += `\nVou pagar ${moeda(totalFinal())} no Pix da loja e mando o comprovante aqui.`;
   if (modPag.tipo === "link_pagamento" && !modPag.linkPagamento) m += `\nPode me enviar o link de pagamento, por favor.`;
+  if ((modPag.tipo === "mercado_pago" || modPag.tipo === "asaas") && modPag.modo !== "simulacao")
+    m += pagamentoGerado && pagamentoGerado.assinatura === assinaturaPedido()
+      ? `\nPagamento online gerado para este código, no valor de ${moeda(totalFinal())}.`
+      : `\nVou pagar online no valor de ${moeda(totalFinal())}; se o link não abrir, me ajuda por aqui, por favor.`;
   return m;
 }
 function enviarPedido(){
@@ -1054,12 +1213,16 @@ function enviarPedido(){
       ? "Esse bairro está fora da área de entrega da loja. Você pode retirar no local ou falar com a loja." : erro); }
   const erroTroco = validarTroco();
   if (erroTroco){ etapa = 3; renderCarrinho(); return erroEtapa(erroTroco); }
+  congelarPedido();
+  if (pedidoEnviadoAssinatura === assinaturaPedido())
+    return erroEtapa("Este pedido já foi enviado com o código " + codigoPedido() + ". Se precisar mudar algo, fale com a loja na mesma conversa para não duplicar.");
   const numero = String(loja.whatsapp||"").replace(/\D/g,"");
   const janela = window.open(`https://wa.me/${numero}?text=${encodeURIComponent(montarMensagem())}`, "_blank");
   if (!janela)
     return erroEtapa("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups para esta página e toque em enviar de novo — seu pedido continua aqui.");
   // pedido enviado: carrinho limpo para não duplicar ao reabrir
-  carrinho = []; cupomAplicado = null; taxaMostrada = false;
+  pedidoEnviadoAssinatura = assinaturaPedido();
+  carrinho = []; cupomAplicado = null; taxaMostrada = false; invalidarPagamento();
   salvarCarrinho(); atualizarBarra();
   etapa = 5; renderCarrinho();
 }
