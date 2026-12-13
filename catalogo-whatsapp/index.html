@@ -6,103 +6,164 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-6">
+<meta name="gc-versao" content="2026.12.13-7">
 <style>
+  /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
+     Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
+     Toque: ação principal 56px · botão comum 48px · compacto 40px (só área densa)
+     Ícones +/- e fechar: 40–44px · Campo: altura 48px, fonte 16px (sem zoom no iOS)
+     Margem da página: --margem (20px; 16px no celular) · Largura máxima: --largura */
   :root{
     --cor:#e8590c; --cor-escura:#c2410c; --cor-suave:#fff4ec;
     --fundo:#faf7f2; --cartao:#ffffff; --texto:#1c1917; --muted:#78716c;
-    --linha:#ece5db; --verde:#16a34a; --vermelho:#dc2626; --raio:18px;
+    --linha:#ece5db; --verde:#16a34a; --vermelho:#dc2626;
+    --esp-1:.25rem; --esp-2:.5rem; --esp-3:.75rem; --esp-4:1rem; --esp-5:1.25rem; --esp-6:1.5rem;
+    --raio-p:12px; --raio-m:14px; --raio-g:18px; --raio:var(--raio-g);
+    --toque:48px; --toque-compacto:40px; --toque-grande:56px;
+    --margem:1.25rem; --largura:1060px;
     --sombra:0 10px 30px rgba(28,25,23,.10);
   }
+  @media(max-width:560px){:root{--margem:1rem}}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);-webkit-font-smoothing:antialiased}
-  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-  input,select,textarea{font:inherit;color:inherit}
-  img{max-width:100%;display:block}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);
+    color:var(--texto);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;max-width:100%}
+  img,svg,video{max-width:100%}
+  img{display:block}
+  /* campo padrão: nunca estoura a margem, altura e fonte uniformes */
+  input,select,textarea{font:inherit;color:inherit;max-width:100%;min-width:0}
+  input:where(:not([type=checkbox]):not([type=radio]):not([type=range])),
+  select,textarea{width:100%;min-height:var(--toque);font-size:1rem;line-height:1.35;
+    border:1px solid var(--linha);border-radius:var(--raio-m);padding:.7rem .9rem;background:#fff;outline:none}
+  textarea{min-height:6rem;resize:vertical}
+  input[type=range]{width:100%;min-height:var(--toque-compacto);accent-color:var(--cor)}
+  input:focus,select:focus,textarea:focus{border-color:var(--cor);box-shadow:0 0 0 3px var(--cor-suave)}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
   .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
-  .capa{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:2rem 1.25rem 3.4rem;position:relative;overflow:hidden}
+  .capa{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;
+    padding:2rem var(--margem) 3.4rem;position:relative;overflow:hidden}
   .capa::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.14)}
-  .capa-inner{max-width:1060px;margin:0 auto;position:relative;z-index:1}
-  .loja-topo{display:flex;gap:1rem;align-items:center}
+  .capa-inner{max-width:var(--largura);margin:0 auto;position:relative;z-index:1}
+  .loja-topo{display:flex;gap:var(--esp-4);align-items:center}
+  .loja-topo>*{min-width:0}
   .logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:2.3rem;flex:none;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
   .logo img{width:100%;height:100%;object-fit:cover}
   .capa h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;letter-spacing:-.02em}
   .slogan{opacity:.92;margin-top:.25rem;font-size:.98rem}
-  .meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
-  .meta span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:.32rem .65rem;border-radius:999px;font-size:.8rem;font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:var(--esp-4)}
+  .meta span,.meta a{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:.32rem .65rem;border-radius:999px;font-size:.8rem;font-weight:600;max-width:100%}
+  .meta a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
   .meta .aberto{background:#dcfce7;color:#166534;border-color:transparent}
   .meta .fechado{background:#fee2e2;color:#991b1b;border-color:transparent}
-  .busca-wrap{max-width:1060px;margin:-1.6rem auto 0;padding:0 1.25rem;position:relative;z-index:2}
-  .busca{display:flex;align-items:center;gap:.6rem;background:var(--cartao);border:1px solid var(--linha);border-radius:999px;padding:.85rem 1.1rem;box-shadow:var(--sombra)}
-  .busca input{border:0;outline:0;flex:1;background:transparent;font-size:1rem}
-  .cats{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);margin-top:1rem}
-  .cats-inner{max-width:1060px;margin:0 auto;display:flex;gap:.5rem;overflow-x:auto;padding:.7rem 1.25rem;scrollbar-width:none}
+  .busca-wrap{max-width:var(--largura);margin:-1.6rem auto 0;padding:0 var(--margem);position:relative;z-index:2}
+  .busca{display:flex;align-items:center;gap:.6rem;background:var(--cartao);border:1px solid var(--linha);
+    border-radius:999px;padding:.25rem .5rem .25rem 1.1rem;box-shadow:var(--sombra)}
+  .busca input{flex:1 1 auto;width:auto;min-width:0;min-height:var(--toque);border:0;box-shadow:none;
+    background:transparent;padding:.5rem 0}
+  .cats{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);margin-top:var(--esp-4)}
+  .cats-inner{max-width:var(--largura);margin:0 auto;display:flex;gap:var(--esp-2);overflow-x:auto;padding:.6rem var(--margem);scrollbar-width:none}
   .cats-inner::-webkit-scrollbar{display:none}
-  .cats a{flex:none;text-decoration:none;color:var(--texto);background:var(--cartao);border:1px solid var(--linha);padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.9rem}
+  .cats a{flex:none;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--texto);
+    background:var(--cartao);border:1px solid var(--linha);padding:.5rem .95rem;border-radius:999px;font-weight:600;font-size:.9rem}
   .cats a.ativa{background:var(--cor);border-color:var(--cor);color:#fff}
-  main{max-width:1060px;margin:0 auto;padding:1.4rem 1.25rem 8rem}
+  main{max-width:var(--largura);margin:0 auto;padding:1.4rem var(--margem) 8rem}
   section.categoria{scroll-margin-top:76px;margin-bottom:2.2rem}
   .cat-head h2{font-size:1.35rem;letter-spacing:-.01em}
-  .cat-head p{color:var(--muted);font-size:.92rem;margin:.2rem 0 1rem}
-  .grade{display:grid;grid-template-columns:1fr;gap:.9rem}
-  @media(min-width:640px){.grade{grid-template-columns:1fr 1fr}}
-  @media(min-width:960px){.grade{grid-template-columns:1fr 1fr 1fr}}
-  .card{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1rem;display:flex;gap:.9rem;text-align:left;width:100%;transition:transform .15s,box-shadow .15s;position:relative}
+  .cat-head p{color:var(--muted);font-size:.92rem;margin:.2rem 0 var(--esp-4)}
+  .grade{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+  @media(min-width:640px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(min-width:960px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .card{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio-g);padding:var(--esp-4);
+    display:flex;gap:.9rem;text-align:left;width:100%;min-width:0;transition:transform .15s,box-shadow .15s;position:relative}
   .card:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
   .card.esgotado{opacity:.55}
-  .thumb{width:84px;height:84px;border-radius:14px;background:var(--cor-suave);display:grid;place-items:center;font-size:2.4rem;flex:none;overflow:hidden}
+  .thumb{width:clamp(72px,22vw,84px);height:clamp(72px,22vw,84px);border-radius:var(--raio-m);background:var(--cor-suave);
+    display:grid;place-items:center;font-size:2.4rem;flex:none;overflow:hidden}
   .thumb img{width:100%;height:100%;object-fit:cover}
   .card-info{flex:1;min-width:0;display:flex;flex-direction:column}
   .card h3{font-size:1rem;line-height:1.25}
+  .card:has(>.badge) h3{padding-right:6rem}
   .card .desc{color:var(--muted);font-size:.85rem;line-height:1.4;margin:.3rem 0 .6rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card-rodape{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .card-rodape{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2);min-width:0}
+  .card-rodape>*{min-width:0}
   .preco{font-weight:800;color:var(--cor-escura)}
   .preco small{font-weight:600;color:var(--muted)}
   .preco s{color:var(--muted);font-weight:600;margin-right:.35rem}
   .meta-item{color:var(--muted);font-size:.78rem;font-weight:600;margin:-.2rem 0 .5rem}
-  .alergenos{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:.65rem .8rem;font-size:.85rem;line-height:1.45;margin:.8rem 0}
+  .alergenos{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:var(--raio-p);padding:.65rem .8rem;font-size:.85rem;line-height:1.45;margin:.8rem 0}
   .grupo-progresso{float:right;background:var(--cor-suave);color:var(--cor-escura);border-radius:999px;padding:.12rem .55rem;font-size:.78rem}
   .opcao .desc-opcao{display:block;color:var(--muted);font-size:.8rem;font-weight:500;margin-top:.15rem;line-height:1.35}
   .opcao .foto-opcao{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
   .opcao.indisponivel{opacity:.5}
   .qtd-opcao{display:flex;align-items:center;gap:.45rem;flex:none}
-  .qtd-opcao button{width:30px;height:30px;border-radius:9px;background:var(--cor-suave);color:var(--cor-escura);font-weight:800}
+  .qtd-opcao button{width:var(--toque-compacto);height:var(--toque-compacto);border-radius:var(--raio-p);
+    background:var(--cor-suave);color:var(--cor-escura);font-weight:800;font-size:1.05rem}
   .qtd-opcao button:disabled{opacity:.35}
   .contador-obs{text-align:right;color:var(--muted);font-size:.78rem;margin-top:.3rem}
-  .add{background:var(--cor);color:#fff;width:36px;height:36px;border-radius:12px;font-size:1.3rem;line-height:1;display:grid;place-items:center;flex:none}
-  .badge{position:absolute;top:.7rem;right:.7rem;background:#f59e0b;color:#fff;font-size:.68rem;font-weight:800;padding:.22rem .5rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .add{background:var(--cor);color:#fff;width:44px;height:44px;border-radius:var(--raio-p);font-size:1.3rem;
+    line-height:1;display:grid;place-items:center;flex:none}
+  .badge{position:absolute;top:.7rem;right:.7rem;background:#f59e0b;color:#fff;font-size:.68rem;font-weight:800;padding:.22rem .5rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;max-width:calc(100% - 1.4rem)}
   .badge.esgotado-b{background:var(--vermelho)}
   .vazio{text-align:center;color:var(--muted);padding:3rem 1rem;display:none}
-  footer{max-width:1060px;margin:0 auto;padding:0 1.25rem 7rem;color:var(--muted);font-size:.85rem;text-align:center}
-  .barra-carrinho{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:40;max-width:640px;margin:0 auto;background:var(--cor);color:#fff;border-radius:16px;padding:1rem 1.2rem;display:none;align-items:center;justify-content:space-between;box-shadow:0 16px 40px rgba(194,65,12,.4);font-weight:700;width:calc(100% - 2rem)}
+  /* sobre a loja: só dados da config (horário, endereço, pagamento, tempos) */
+  .sobre{max-width:var(--largura);margin:0 auto;padding:0 var(--margem) 2.2rem;scroll-margin-top:76px}
+  .sobre-cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio-g);
+    padding:var(--esp-5);min-width:0}
+  .sobre-cartao h2{font-size:1.2rem;margin-bottom:.3rem}
+  .sobre-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--esp-5);margin-top:var(--esp-4)}
+  @media(min-width:760px){.sobre-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sobre-grade>*{min-width:0}
+  .sobre h3{font-size:.95rem;margin-bottom:.55rem}
+  .sobre-linha{display:flex;justify-content:space-between;gap:var(--esp-4);padding:.4rem 0;
+    border-bottom:1px solid var(--linha);font-size:.92rem;min-width:0}
+  .sobre-linha>*{min-width:0}
+  .sobre-linha span:last-child{text-align:right;color:var(--muted);font-weight:600}
+  .sobre-linha.hoje{font-weight:800;color:var(--cor-escura)}
+  .sobre-linha.hoje span:last-child{color:var(--cor-escura)}
+  .sobre p{color:var(--muted);font-size:.92rem;line-height:1.55}
+  .sobre .pagamentos{display:flex;flex-wrap:wrap;gap:.45rem}
+  .sobre .pagamentos span{background:var(--cor-suave);color:var(--cor-escura);border-radius:999px;
+    padding:.35rem .7rem;font-size:.82rem;font-weight:700;max-width:100%}
+  footer{max-width:var(--largura);margin:0 auto;padding:0 var(--margem) 7rem;color:var(--muted);font-size:.85rem;text-align:center}
+  .barra-carrinho{position:fixed;left:var(--margem);right:var(--margem);
+    bottom:calc(1rem + env(safe-area-inset-bottom));z-index:40;max-width:640px;margin:0 auto;
+    background:var(--cor);color:#fff;border-radius:16px;padding:.8rem 1.2rem;min-height:var(--toque-grande);
+    display:none;align-items:center;justify-content:space-between;gap:var(--esp-3);
+    box-shadow:0 16px 40px rgba(194,65,12,.4);font-weight:700;text-align:left}
   .barra-carrinho.visivel{display:flex}
-  .barra-carrinho .qtd{background:rgba(255,255,255,.25);border-radius:999px;padding:.15rem .6rem}
+  .barra-carrinho>*{min-width:0}
+  .barra-carrinho .qtd{background:rgba(255,255,255,.25);border-radius:999px;padding:.15rem .6rem;flex:none}
   .veu{position:fixed;inset:0;background:rgba(28,25,23,.55);z-index:50;display:none}
   .veu.visivel{display:block}
-  .folha{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--cartao);border-radius:24px 24px 0 0;max-height:92dvh;overflow-y:auto;display:none;max-width:640px;margin:0 auto;box-shadow:var(--sombra)}
+  .folha{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--cartao);border-radius:24px 24px 0 0;
+    max-height:92dvh;overflow-y:auto;overflow-x:clip;display:none;width:100%;max-width:640px;margin:0 auto;box-shadow:var(--sombra)}
   .folha.visivel{display:block;animation:sobe .22s ease}
   @keyframes sobe{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-  .folha-inner{padding:1.3rem 1.25rem calc(1.3rem + env(safe-area-inset-bottom))}
-  .folha h2{font-size:1.25rem;margin-bottom:.3rem}
-  .fechar{position:absolute;top:.9rem;right:.9rem;width:38px;height:38px;border-radius:50%;background:var(--fundo);font-size:1.1rem;display:grid;place-items:center}
-  .item-hero{font-size:4rem;text-align:center;background:var(--cor-suave);border-radius:18px;padding:1.4rem;margin-bottom:1rem;overflow:hidden}
-  .item-hero img{width:100%;height:220px;object-fit:cover;border-radius:12px}
-  .grupo{margin:1.1rem 0}
+  .folha-inner{padding:1.3rem var(--margem) calc(1.3rem + env(safe-area-inset-bottom));min-width:0}
+  .folha h2{font-size:1.25rem;margin-bottom:.3rem;padding-right:3rem}
+  .fechar{position:absolute;top:.9rem;right:.9rem;width:44px;height:44px;border-radius:50%;background:var(--fundo);
+    font-size:1.1rem;display:grid;place-items:center;z-index:2}
+  .item-hero{font-size:4rem;text-align:center;background:var(--cor-suave);border-radius:var(--raio-g);padding:1.4rem;margin-bottom:var(--esp-4);overflow:hidden}
+  .item-hero img{width:100%;height:220px;object-fit:cover;border-radius:var(--raio-p)}
+  .grupo{margin:1.1rem 0;min-width:0}
   .grupo>h3{font-size:.95rem;margin-bottom:.6rem}
   .grupo>h3 small{color:var(--muted);font-weight:500}
-  .opcao{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linha);border-radius:14px;padding:.75rem .9rem;margin-bottom:.5rem;width:100%;text-align:left;background:#fff}
+  .opcao{display:flex;align-items:center;gap:.7rem;border:1px solid var(--linha);border-radius:var(--raio-m);
+    padding:.7rem .9rem;min-height:var(--toque-grande);margin-bottom:var(--esp-2);width:100%;text-align:left;background:#fff}
   .opcao.sel{border-color:var(--cor);background:var(--cor-suave)}
   .opcao .marca{width:20px;height:20px;border-radius:50%;border:2px solid var(--linha);flex:none;display:grid;place-items:center;font-size:.75rem;color:#fff}
   .opcao.sel .marca{background:var(--cor);border-color:var(--cor)}
-  .opcao .nome{flex:1;font-weight:600;font-size:.94rem}
-  .opcao .valor{color:var(--muted);font-size:.9rem;font-weight:600}
-  textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var(--linha);border-radius:14px;padding:.8rem .9rem;background:#fff;outline:none}
-  textarea:focus,input:focus,select:focus{border-color:var(--cor)}
-  .qtd-ctrl{display:flex;align-items:center;gap:1rem}
-  .qtd-ctrl button{width:42px;height:42px;border-radius:14px;background:var(--cor-suave);color:var(--cor-escura);font-size:1.4rem;font-weight:800}
+  .opcao .nome{flex:1;min-width:0;font-weight:600;font-size:.94rem}
+  .opcao .valor{color:var(--muted);font-size:.9rem;font-weight:600;flex:none;text-align:right}
+  .qtd-ctrl{display:flex;align-items:center;gap:.75rem;flex:none}
+  .qtd-ctrl button{width:var(--toque);height:var(--toque);border-radius:var(--raio-m);background:var(--cor-suave);
+    color:var(--cor-escura);font-size:1.4rem;font-weight:800}
   .qtd-ctrl strong{font-size:1.15rem;min-width:2ch;text-align:center}
-  .cta{background:var(--cor);color:#fff;border-radius:16px;padding:1rem 1.2rem;font-weight:800;width:100%;display:flex;justify-content:space-between;align-items:center;font-size:1rem}
+  .cta{background:var(--cor);color:#fff;border-radius:16px;padding:.85rem 1rem;min-height:var(--toque-grande);
+    font-weight:800;width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center;
+    gap:var(--esp-2);font-size:1rem;line-height:1.25;text-align:left}
+  .cta>*{min-width:0}
   .cta:disabled{opacity:.45;cursor:not-allowed}
   .cta.whats{background:var(--verde)}
   .linha-carrinho{display:flex;gap:.8rem;padding:.85rem 0;border-bottom:1px solid var(--linha)}
@@ -110,54 +171,76 @@
   .linha-carrinho h4{font-size:.95rem}
   .linha-carrinho .detalhe{color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:.15rem}
   .mini-qtd{display:flex;align-items:center;gap:.55rem;margin-top:.45rem}
-  .mini-qtd button{width:30px;height:30px;border-radius:10px;background:var(--cor-suave);color:var(--cor-escura);font-weight:800}
-  .totais{margin:1.1rem 0;border-top:1px dashed var(--linha);padding-top:1rem;display:grid;gap:.45rem;font-size:.95rem}
-  .totais div{display:flex;justify-content:space-between}
+  .mini-qtd button{width:var(--toque-compacto);height:var(--toque-compacto);border-radius:var(--raio-p);
+    background:var(--cor-suave);color:var(--cor-escura);font-weight:800;font-size:1.05rem}
+  .totais{margin:1.1rem 0;border-top:1px dashed var(--linha);padding-top:var(--esp-4);display:grid;gap:.45rem;font-size:.95rem}
+  .totais div{display:flex;justify-content:space-between;gap:var(--esp-4);min-width:0}
+  .totais div>*{min-width:0}
+  .totais div span:last-child{text-align:right;flex:none}
   .totais .total{font-size:1.15rem;font-weight:800}
   .totais .desconto{color:var(--verde);font-weight:700}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-  .seg button{border:1px solid var(--linha);border-radius:14px;padding:.85rem;font-weight:700;background:#fff}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--esp-2)}
+  .seg button{border:1px solid var(--linha);border-radius:var(--raio-m);padding:.7rem .5rem;min-height:52px;
+    font-weight:700;background:#fff;line-height:1.25;min-width:0}
   .seg button.sel{border-color:var(--cor);background:var(--cor-suave);color:var(--cor-escura)}
-  .campo{margin-bottom:.8rem}
+  .campo{margin-bottom:.8rem;min-width:0}
   .campo label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.4rem}
   .campo label small{color:var(--muted);font-weight:500}
-  .grade2{display:grid;grid-template-columns:1fr 110px;gap:.6rem}
-  .alerta{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:.85rem .95rem;font-size:.88rem;line-height:1.5;margin:1rem 0}
-  .alerta .acoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
-  .alerta .acoes button,.alerta .acoes a{border:1px solid #f59e0b;color:#92400e;border-radius:12px;padding:.55rem .85rem;font-weight:700;text-decoration:none;background:#fff}
-  .taxa-calculada{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:14px;padding:.8rem .95rem;font-size:.9rem;line-height:1.5;margin:1rem 0}
-  .cupom{display:flex;gap:.5rem}
-  .cupom button{background:var(--texto);color:#fff;border-radius:14px;padding:0 1.1rem;font-weight:700}
-  .aviso{font-size:.85rem;border-radius:12px;padding:.7rem .9rem;margin:.8rem 0;display:none}
+  .grade2{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,110px);gap:.6rem}
+  .grade2>*{min-width:0}
+  .alerta{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:var(--raio-m);padding:.85rem .95rem;font-size:.88rem;line-height:1.5;margin:var(--esp-4) 0}
+  .alerta .acoes{display:flex;gap:var(--esp-2);flex-wrap:wrap;margin-top:.7rem}
+  .alerta .acoes button,.alerta .acoes a{display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;border:1px solid #f59e0b;color:#92400e;border-radius:var(--raio-p);padding:.55rem .9rem;
+    font-weight:700;text-decoration:none;background:#fff;line-height:1.25;text-align:center}
+  .taxa-calculada{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:var(--raio-m);padding:.8rem .95rem;font-size:.9rem;line-height:1.5;margin:var(--esp-4) 0}
+  .cupom{display:flex;gap:var(--esp-2)}
+  .cupom input{flex:1 1 auto;width:auto;min-width:0}
+  .cupom button{flex:none;min-height:var(--toque);background:var(--texto);color:#fff;border-radius:var(--raio-m);padding:0 1.1rem;font-weight:700}
+  .aviso{font-size:.85rem;border-radius:var(--raio-p);padding:.7rem .9rem;margin:.8rem 0;display:none;line-height:1.45}
   .aviso.erro{display:block;background:#fee2e2;color:#991b1b}
   .aviso.ok{display:block;background:#dcfce7;color:#166534}
-  .resumo-msg{background:#e7f6ec;border:1px solid #bbf7d0;border-radius:16px;padding:1rem;white-space:pre-wrap;font-size:.9rem;line-height:1.55;margin:1rem 0}
-  .confianca{max-width:1060px;margin:1rem auto 0;padding:0 1.25rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
-  .confianca div{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:.7rem .6rem;text-align:center;font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.35}
+  .resumo-msg{background:#e7f6ec;border:1px solid #bbf7d0;border-radius:16px;padding:var(--esp-4);white-space:pre-wrap;
+    overflow-wrap:anywhere;font-size:.9rem;line-height:1.55;margin:var(--esp-4) 0}
+  .confianca{max-width:var(--largura);margin:var(--esp-4) auto 0;padding:0 var(--margem);
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .confianca div{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio-m);
+    padding:.7rem .5rem;text-align:center;font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.35;min-width:0}
   .confianca b{display:block;font-size:1.05rem;margin-bottom:.2rem}
-  .etapas{display:flex;gap:.35rem;margin:.2rem 0 .5rem;padding-right:2.6rem}
-  .etapa-rotulos{padding-right:2.6rem}
-  .etapas span{flex:1;height:5px;border-radius:99px;background:var(--linha)}
+  .etapas{display:flex;gap:.35rem;margin:.2rem 0 .5rem;padding-right:3rem}
+  .etapas span{flex:1;min-width:0;height:5px;border-radius:99px;background:var(--linha)}
   .etapas span.feita{background:var(--cor)}
-  .etapa-rotulos{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:1rem}
+  .etapa-rotulos{display:flex;justify-content:space-between;gap:var(--esp-2);font-size:.72rem;font-weight:700;
+    color:var(--muted);margin-bottom:var(--esp-4);padding-right:3rem}
+  .etapa-rotulos span{min-width:0}
   .etapa-rotulos .atual{color:var(--cor-escura)}
-  .voltar{display:inline-flex;align-items:center;gap:.3rem;font-weight:700;color:var(--cor-escura);padding:.3rem 0;margin-bottom:.4rem}
-  .subtitulo{color:var(--muted);font-size:.9rem;line-height:1.5;margin:.25rem 0 1rem}
-  .seguranca{display:flex;gap:.55rem;align-items:flex-start;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:14px;padding:.75rem .9rem;font-size:.83rem;line-height:1.45;margin:1rem 0}
-  .pix-tela{text-align:center;background:linear-gradient(180deg,#f0fdf4,#fff);border:1px solid #bbf7d0;border-radius:20px;padding:1.3rem 1.1rem;margin:1rem 0}
+  .voltar{display:inline-flex;align-items:center;min-height:44px;gap:.3rem;font-weight:700;color:var(--cor-escura);
+    padding:.3rem .2rem;margin-bottom:.2rem}
+  .subtitulo{color:var(--muted);font-size:.9rem;line-height:1.5;margin:.25rem 0 var(--esp-4)}
+  .seguranca{display:flex;gap:.55rem;align-items:flex-start;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+    border-radius:var(--raio-m);padding:.75rem .9rem;font-size:.83rem;line-height:1.45;margin:var(--esp-4) 0}
+  .seguranca>*{min-width:0}
+  .pix-tela{text-align:center;background:linear-gradient(180deg,#f0fdf4,#fff);border:1px solid #bbf7d0;
+    border-radius:20px;padding:1.3rem var(--esp-4);margin:var(--esp-4) 0}
   .pix-tela .rotulo{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#15803d}
-  .pix-valor{font-size:2.2rem;font-weight:900;letter-spacing:-.02em;margin:.2rem 0}
-  .pix-qr{width:208px;height:208px;margin:.8rem auto;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:10px}
+  .pix-valor{font-size:clamp(1.9rem,9vw,2.2rem);font-weight:900;letter-spacing:-.02em;margin:.2rem 0}
+  .pix-qr{width:min(208px,100%);aspect-ratio:1;margin:.8rem auto;background:#fff;border:1px solid var(--linha);
+    border-radius:16px;padding:10px}
   .pix-qr svg{width:100%;height:100%;display:block}
-  .pix-recebedor{font-size:.9rem;color:var(--muted);line-height:1.5}
+  .pix-recebedor{font-size:.9rem;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
   .pix-recebedor b{color:var(--texto)}
-  .pix-codigo{display:flex;gap:.5rem;margin-top:1rem}
-  .pix-codigo input{flex:1;font-size:.78rem;color:var(--muted)}
-  .pix-codigo button{background:var(--verde);color:#fff;border-radius:14px;padding:0 1.2rem;font-weight:800;flex:none}
-  .pix-passos{text-align:left;margin:1rem auto 0;max-width:340px;font-size:.88rem;line-height:1.5;color:var(--muted);padding-left:1.2rem}
+  .pix-codigo{display:flex;gap:var(--esp-2);margin-top:var(--esp-4)}
+  .pix-codigo input{flex:1 1 auto;width:auto;min-width:0;color:var(--muted);text-overflow:ellipsis}
+  .pix-codigo button{flex:none;min-height:var(--toque);background:var(--verde);color:#fff;
+    border-radius:var(--raio-m);padding:0 1.2rem;font-weight:800}
+  .pix-passos{text-align:left;margin:var(--esp-4) auto 0;max-width:340px;font-size:.88rem;line-height:1.5;color:var(--muted);padding-left:1.2rem}
   .pix-passos b{color:var(--texto)}
-  .confirmacao{text-align:center;padding:1rem 0}
-  .confirmacao .selo{width:76px;height:76px;margin:0 auto 1rem;border-radius:50%;background:#dcfce7;color:#15803d;display:grid;place-items:center;font-size:2.2rem;font-weight:900}
+  .confirmacao{text-align:center;padding:var(--esp-4) 0}
+  .confirmacao .selo{width:76px;height:76px;margin:0 auto var(--esp-4);border-radius:50%;background:#dcfce7;color:#15803d;display:grid;place-items:center;font-size:2.2rem;font-weight:900}
+  summary{min-height:44px;display:flex;align-items:center}
+  /* quantidade + adicionar: no celular estreito o botão desce e ocupa a largura toda */
+  .folha-inner>div:has(>#btnAdd){flex-wrap:wrap}
+  #btnAdd{min-width:min(200px,100%)}
   @media(min-width:760px){.folha{bottom:2rem;border-radius:24px}}
 </style>
 </head>
@@ -186,7 +269,8 @@
 <nav class="cats" aria-label="Categorias"><div class="cats-inner" id="catsNav"></div></nav>
 <main id="menu"></main>
 <p class="vazio" id="vazio">Nada encontrado para essa busca. 🍽️</p>
-<section id="avaliacoesLoja" style="max-width:1060px;margin:0 auto;padding:0 1.25rem 3rem"></section>
+<section id="sobreLoja" class="sobre" aria-label="Sobre a loja"></section>
+<section id="avaliacoesLoja" style="max-width:var(--largura);margin:0 auto;padding:0 var(--margem) 3rem"></section>
 <footer id="rodape"></footer>
 
 <button class="barra-carrinho" id="barraCarrinho" aria-label="Ver carrinho">
@@ -207,7 +291,7 @@
 
 <script>
 "use strict";
-const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "desconto": {"tipo": "valor", "valor": 6.0}}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Destaques da casa"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "novo": true}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "backend": {"url": "https://catalogo-loja-api.macielgc.workers.dev/lojas/burger-da-praca"}}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
+const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "desconto": {"tipo": "valor", "valor": 6.0}}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Destaques da casa"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "novo": true}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "tempoPreparoMin": 25, "whatsapp": "5511999999999", "backend": {"url": "https://catalogo-loja-api.macielgc.workers.dev/lojas/burger-da-praca"}}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
 const $ = s => document.querySelector(s);
 const moeda = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const arredonda = v => Math.round((Number(v)||0)*100)/100;
@@ -412,19 +496,59 @@ function renderMeta(){
   const _hHoje=(horariosSemana()||[]).find(h=>h.dia===new Date().getDay());
   const _turnosHoje=turnosDoDia(_hHoje);
   if (_turnosHoje.length) partes.push(`<span>🕒 Hoje ${_turnosHoje.map(t=>esc(t.abre)+" às "+esc(t.fecha)).join(" · ")}</span>`);
+  if (Number(loja.tempoPreparoMin)>0) partes.push(`<span>👨‍🍳 preparo ~${Math.floor(Number(loja.tempoPreparoMin))} min</span>`);
   if (loja.tempoEntrega) partes.push(`<span>🛵 ${esc(loja.tempoEntrega)}</span>`);
   if ((loja.entrega?.opcoes || []).some(o => o.ativo !== false && o.tipo !== "retirada") || loja.aceitaEntrega !== false && !loja.entrega)
     partes.push(`<span>🚚 Taxa de entrega calculada pelo endereço</span>`);
   if (loja.pedidoMinimo) partes.push(`<span>🧾 Pedido mínimo ${moeda(loja.pedidoMinimo)}</span>`);
   if (loja.endereco) partes.push(`<span>📍 ${esc(loja.endereco)}</span>`);
   if (window._mediaAvaliacoes) partes.push(`<span>⭐ ${window._mediaAvaliacoes.media.toFixed(1)} (${window._mediaAvaliacoes.quantidade} avaliação(ões) de clientes)</span>`);
+  partes.push(`<a href="#sobreLoja">ℹ️ Sobre a loja</a>`);
   $("#lojaMeta").innerHTML = partes.join("");
+  renderSobre();
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-6";
+    + " · versão 2026.12.13-7";
 }
 renderMeta();
+
+/* ---------- sobre a loja: só o que já está na config, nada inventado ---------- */
+function sobreLojaHTML(){
+  const nomesDias=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+  const semana=horariosSemana();
+  const hoje=new Date().getDay();
+  const horarios=semana?`<div><h3>🕒 Horário de funcionamento</h3>${
+    [1,2,3,4,5,6,0].map(dia=>{
+      const turnos=turnosDoDia(semana.find(h=>h.dia===dia));
+      return `<div class="sobre-linha${dia===hoje?" hoje":""}"><span>${nomesDias[dia]}${dia===hoje?" (hoje)":""}</span>
+        <span>${turnos.length?turnos.map(t=>esc(t.abre)+" às "+esc(t.fecha)).join(" · "):"Fechado"}</span></div>`;
+    }).join("")}</div>`:"";
+  const tempos=[];
+  if (Number(loja.tempoPreparoMin)>0)
+    tempos.push(`<div class="sobre-linha"><span>Tempo de preparo</span><span>~${Math.floor(Number(loja.tempoPreparoMin))} min</span></div>`);
+  if (loja.tempoEntrega)
+    tempos.push(`<div class="sobre-linha"><span>Tempo de entrega</span><span>${esc(loja.tempoEntrega)}</span></div>`);
+  for (const op of opcoesEntrega())
+    if (op.tempo) tempos.push(`<div class="sobre-linha"><span>${esc(op.label)}</span><span>${esc(op.tempo)}</span></div>`);
+  if (loja.pedidoMinimo)
+    tempos.push(`<div class="sobre-linha"><span>Pedido mínimo em itens</span><span>${moeda(loja.pedidoMinimo)}</span></div>`);
+  const pagamentos=modulosPagamento().map(p=>p.label||p.tipo).filter(Boolean);
+  const blocos=[
+    horarios,
+    `<div>${loja.endereco?`<h3>📍 Endereço</h3><p>${esc(loja.endereco)}</p>`:""}
+      ${tempos.length?`<h3 style="margin-top:1rem">⏱️ Tempos</h3>${tempos.join("")}`:""}
+      ${pagamentos.length?`<h3 style="margin-top:1rem">💳 Pagamentos aceitos</h3>
+        <div class="pagamentos">${pagamentos.map(p=>`<span>${esc(p)}</span>`).join("")}</div>`:""}
+    </div>`].filter(b=>b && b.replace(/<[^>]+>/g,"").trim());
+  if (!blocos.length) return "";
+  return `<div class="sobre-cartao"><h2>Sobre a ${esc(loja.nome)}</h2>
+    ${loja.slogan?`<p>${esc(loja.slogan)}</p>`:""}
+    <div class="sobre-grade">${blocos.join("")}</div></div>`;
+}
+function renderSobre(){
+  const secao=$("#sobreLoja"); if (secao) secao.innerHTML=sobreLojaHTML();
+}
 
 /* ---------- cardápio ---------- */
 const todosItens = {};
@@ -697,12 +821,20 @@ function custoEntrega(op){
   const sim=op.simulacao||{base:7.9,porKm:1.5};
   return arredonda(sim.base + sim.porKm*distanciaKm);
 }
-function taxaCliente(op){
+function taxaClienteBase(op){
   const custo=custoEntrega(op);
   if (custo === null) return null;
   if (!op || op.quemPaga==="loja") return 0;
   if (op.quemPaga==="dividido") return arredonda(custo/2);
   return custo;
+}
+/* frete grátis (promo frete_gratis) zera a taxa do cliente; a base acima
+   continua existindo para discriminar quanto foi economizado. A regra da
+   promo fica junto das outras promoções, mais abaixo. */
+function taxaCliente(op){
+  const base=taxaClienteBase(op);
+  if (base === null || base === 0) return base;
+  return promoFreteGratis() ? 0 : base;
 }
 const taxaConhecida = () => taxaCliente(opcaoEntrega()) !== null;
 function enderecoTexto(){
@@ -897,18 +1029,69 @@ function promoAtiva(promo){
   return mins >= ih*60+im && mins < fh*60+fm;
 }
 const promocoesAtivas = () => (CONFIG.promocoes||[]).filter(promoAtiva);
-function descontoPromo(){
-  let d = 0;
-  for (const l of carrinho){
-    let pct = 0;
-    for (const promo of promocoesAtivas()){
-      const vale = promo.itemId === l.item.id || promo.categoriaId === l.item.categoriaId;
-      // promoções não empilham no mesmo item: vale a maior, nunca duas vezes
-      if (vale) pct = Math.max(pct, Math.min(100, Math.max(0, promo.percentual||0)));
-    }
-    d += l.unitario * l.qtd * pct / 100;
+/* Promoções automáticas — três regras, sem empilhar no mesmo item:
+   1) percentual (categoria/item/happy hour): vale o maior % da linha;
+   2) leve2pague1 (item/categoria): a cada 2 unidades elegíveis, 1 sai
+      grátis pelo MENOR unitário das linhas elegíveis. O unitário é o da
+      linha inteira (com adicionais/complementos), porque a unidade
+      vendida é a linha — não se separa complemento do item grátis.
+      Se o % nas mesmas linhas der desconto maior, vale o % (não os dois);
+      promos leve2 sobre linhas diferentes podem valer juntas, sobre a
+      mesma linha vale só a maior;
+   3) frete_gratis: não é desconto de item — zera a taxa do cliente
+      (ver taxaCliente) e não entra na base do cupom. */
+function pctPromoLinha(l){
+  let pct = 0;
+  for (const promo of promocoesAtivas()){
+    if (promo.tipo === "leve2pague1" || promo.tipo === "frete_gratis") continue;
+    const vale = promo.itemId === l.item.id || promo.categoriaId === l.item.categoriaId;
+    if (vale) pct = Math.max(pct, Math.min(100, Math.max(0, promo.percentual||0)));
   }
+  return pct;
+}
+function linhasElegiveisPromo(promo){
+  if (!promo.itemId && !promo.categoriaId) return [];
+  return carrinho.map((l,i)=>({l,i})).filter(({l})=>
+    (promo.itemId && promo.itemId === l.item.id) ||
+    (promo.categoriaId && promo.categoriaId === l.item.categoriaId));
+}
+function detalheLeve2Pague1(){
+  const candidatos = promocoesAtivas()
+    .filter(p=>p.tipo === "leve2pague1")
+    .map(promo=>{
+      const elegiveis = linhasElegiveisPromo(promo);
+      const qtd = elegiveis.reduce((s,{l})=>s+l.qtd,0);
+      const gratis = Math.floor(qtd/2);
+      const menor = elegiveis.length ? Math.min(...elegiveis.map(({l})=>l.unitario)) : 0;
+      const desconto = arredonda(gratis * menor);
+      const alternativaPct = elegiveis.reduce((s,{l})=>
+        s + l.unitario * l.qtd * pctPromoLinha(l) / 100, 0);
+      return {promo, indices:elegiveis.map(({i})=>i), qtd, gratis, menor,
+              desconto, alternativaPct:arredonda(alternativaPct)};
+    })
+    .filter(c=>c.desconto > 0 && c.desconto >= c.alternativaPct)
+    .sort((a,b)=>b.desconto-a.desconto);
+  const aceitos = [], usadas = new Set();
+  for (const c of candidatos){
+    if (c.indices.some(i=>usadas.has(i))) continue; // mesma linha: só a maior
+    c.indices.forEach(i=>usadas.add(i));
+    aceitos.push(c);
+  }
+  return {desconto:Math.min(subtotal(), arredonda(aceitos.reduce((s,c)=>s+c.desconto,0))),
+          promos:aceitos, linhasCobertas:usadas};
+}
+const descontoLeve2Pague1 = () => detalheLeve2Pague1().desconto;
+function descontoPercentualPromo(){
+  const cobertas = detalheLeve2Pague1().linhasCobertas;
+  let d = 0;
+  carrinho.forEach((l,i)=>{
+    if (!cobertas.has(i)) d += l.unitario * l.qtd * pctPromoLinha(l) / 100;
+  });
   return Math.min(subtotal(), arredonda(d));
+}
+function descontoPromo(){
+  return Math.min(subtotal(),
+    arredonda(descontoPercentualPromo() + descontoLeve2Pague1()));
 }
 function cupomValido(cupom,base){
   if (!cupom || !dentroDaVigencia(cupom)) return false;
@@ -926,6 +1109,29 @@ const descontoCupom = () => {
 };
 const desconto = () => Math.min(subtotal(), arredonda(descontoPromo() + descontoCupom()));
 const subtotalComDesconto = () => arredonda(Math.max(0, subtotal() - desconto()));
+/* frete grátis acima de X: X (pedidoMinimo) é sobre o valor em itens já
+   com os descontos de promoção/cupom — cupom grande pode tirar o frete
+   grátis, e isso aparece discriminado antes de enviar. */
+function promoFreteGratis(){
+  if (!carrinho.length) return null;
+  const base = subtotalComDesconto();
+  return promocoesAtivas().find(p=>p.tipo === "frete_gratis" &&
+    base >= Math.max(0, Number(p.pedidoMinimo)||0)) || null;
+}
+function faltaParaFreteGratis(){
+  if (!carrinho.length || promoFreteGratis()) return null;
+  const base = subtotalComDesconto();
+  const candidatas = promocoesAtivas().filter(p=>p.tipo === "frete_gratis" &&
+    Math.max(0, Number(p.pedidoMinimo)||0) > base)
+    .sort((a,b)=>(Number(a.pedidoMinimo)||0)-(Number(b.pedidoMinimo)||0));
+  return candidatas.length
+    ? {promo:candidatas[0], falta:arredonda(Number(candidatas[0].pedidoMinimo)-base)}
+    : null;
+}
+function economiaFrete(){
+  const base = taxaClienteBase(opcaoEntrega());
+  return base && promoFreteGratis() ? base : 0;
+}
 const taxa = () => taxaCliente(opcaoEntrega());
 /* total final só existe com a taxa conhecida (retirada ou endereço completo) */
 const total = () => taxa() === null ? null : arredonda(Math.max(0, subtotalComDesconto() + taxa()));
@@ -987,14 +1193,24 @@ function totaisHTML(){
   const rotuloTaxa = op.tipo === "retirada" ? "Retirada no local"
     : esc(op.label) + (op.quemPaga==="loja" ? " (loja absorve)" : op.quemPaga==="dividido" ? " (taxa dividida)" : "")
       + ((op.tipo==="ifood"||op.tipo==="99") ? " — valor estimado" : "");
+  const leve = detalheLeve2Pague1();
+  const fretePromo = promoFreteGratis();
+  const economia = economiaFrete();
+  const faltaFrete = faltaParaFreteGratis();
   return `<div class="totais">
     <div><span>Subtotal</span><span>${moeda(subtotal())}</span></div>
-    ${descontoPromo()?`<div class="desconto"><span>Promoção</span><span>− ${moeda(descontoPromo())}</span></div>`:""}
+    ${descontoPercentualPromo()?`<div class="desconto"><span>Promoção</span><span>− ${moeda(descontoPercentualPromo())}</span></div>`:""}
+    ${leve.promos.map(c=>`<div class="desconto"><span>Leve 2 pague 1${c.promo.label?" — "+esc(c.promo.label):""} (${c.gratis} grátis)</span><span>− ${moeda(c.desconto)}</span></div>`).join("")}
     ${descontoCupom()?`<div class="desconto"><span>Cupom ${esc(cupomAplicado.codigo)}</span><span>− ${moeda(descontoCupom())}</span></div>`:""}
+    ${faltaFrete?`<div><span>🚚 Faltam ${moeda(faltaFrete.falta)} em itens para frete grátis${faltaFrete.promo.label?" ("+esc(faltaFrete.promo.label)+")":""}</span><span></span></div>`:""}
     ${conhecida
-      ? `<div><span>${rotuloTaxa}</span><span>${taxa()?moeda(taxa()):"Grátis"}</span></div>
-         <div class="total"><span>Total</span><span>${moeda(total())}</span></div>`
-      : `<div><span>Entrega</span><span>calculada pelo endereço</span></div>
+      ? economia
+        ? `<div><span>${rotuloTaxa}</span><span>${moeda(economia)}</span></div>
+           <div class="desconto"><span>Frete grátis${fretePromo.label?" — "+esc(fretePromo.label):""}</span><span>− ${moeda(economia)}</span></div>
+           <div class="total"><span>Total</span><span>${moeda(total())}</span></div>`
+        : `<div><span>${rotuloTaxa}</span><span>${taxa()?moeda(taxa()):"Grátis"}</span></div>
+           <div class="total"><span>Total</span><span>${moeda(total())}</span></div>`
+      : `<div><span>Entrega</span><span>${fretePromo?"grátis com a promoção (confirme o endereço)":"calculada pelo endereço"}</span></div>
          <div class="total"><span>Subtotal com descontos</span><span>${moeda(subtotalComDesconto())}</span></div>`}
   </div>`;
 }
@@ -1141,9 +1357,9 @@ function etapaEntrega(el){
     ${opcoesEntrega().map(op=>{
       const custo = custoEntrega(op);
       const valor = op.tipo === "retirada" ? "Sem taxa"
-        : custo === null ? "taxa pelo endereço"
+        : custo === null ? (promoFreteGratis() ? "frete grátis" : "taxa pelo endereço")
         : taxaCliente(op) ? moeda(taxaCliente(op)) + (op.quemPaga!=="cliente" ? " (de "+moeda(custo)+")" : "")
-        : "Grátis";
+        : taxaClienteBase(op) && promoFreteGratis() ? "Grátis (frete grátis)" : "Grátis";
       return `<button class="opcao ${op.id===opAtual.id?"sel":""}" data-entrega-op="${esc(op.id)}">
       <span class="marca">${op.id===opAtual.id?"✓":""}</span>
       <span class="nome">${op.tipo==="retirada"?"🏪":op.tipo==="proprio"?"🛵":"📲"} ${esc(op.label)}
@@ -1203,7 +1419,7 @@ function etapaEntrega(el){
           <a href="https://wa.me/${numeroLoja}?text=${encodeURIComponent("Olá, "+loja.nome+"! Vocês entregam no bairro "+dadosCliente.bairro.trim()+"?")}" target="_blank" rel="noopener">Falar com a loja</a>
         </div></div>`;
     } else if (conhecida && taxaMostrada){
-      h += `<div class="taxa-calculada">🛵 Taxa de entrega para <b>${esc(dadosCliente.bairro.trim())}</b>: <b>${taxa()?moeda(taxa()):"grátis"}</b>${opAtual.quemPaga==="loja"?" (a loja absorve)":opAtual.quemPaga==="dividido"?" (metade da taxa, dividida com a loja)":""}. Total do pedido: <b>${moeda(total())}</b>.</div>`;
+      h += `<div class="taxa-calculada">🛵 Taxa de entrega para <b>${esc(dadosCliente.bairro.trim())}</b>: <b>${taxa()?moeda(taxa()):"grátis"}</b>${economiaFrete()?" (frete grátis da promoção: a taxa de "+moeda(economiaFrete())+" foi zerada)":opAtual.quemPaga==="loja"?" (a loja absorve)":opAtual.quemPaga==="dividido"?" (metade da taxa, dividida com a loja)":""}. Total do pedido: <b>${moeda(total())}</b>.</div>`;
     }
   }
   h += totaisHTML();
@@ -1468,14 +1684,18 @@ function montarMensagem(){
     if (l.obs) m += `\n   Obs.: ${l.obs}`;
   });
   m += `\n\nSubtotal: ${moeda(subtotal())}`;
-  if (descontoPromo()) m += `\nPromoção: − ${moeda(descontoPromo())}`;
+  if (descontoPercentualPromo()) m += `\nPromoção: − ${moeda(descontoPercentualPromo())}`;
+  for (const c of detalheLeve2Pague1().promos)
+    m += `\nLeve 2 pague 1${c.promo.label?" — "+c.promo.label:""} (${c.gratis} grátis): − ${moeda(c.desconto)}`;
   if (descontoCupom()) m += `\nCupom ${cupomAplicado.codigo}: − ${moeda(descontoCupom())}`;
   if (opEnt.tipo === "retirada") m += `\nRetirada no local (sem taxa)`;
   else {
     const bairro = bairroTaxa(opEnt)?.bairro || dadosCliente.bairro.trim();
-    m += `\nEntrega (${opEnt.label} — ${bairro}): ${taxa()?moeda(taxa()):"grátis"}`
+    const economia = economiaFrete();
+    m += `\nEntrega (${opEnt.label} — ${bairro}): ${economia?moeda(economia):taxa()?moeda(taxa()):"grátis"}`
       + (opEnt.quemPaga==="loja" ? " (loja absorve)" : opEnt.quemPaga==="dividido" ? " (taxa dividida)" : "")
       + ((opEnt.tipo==="ifood"||opEnt.tipo==="99") ? " (valor estimado, a confirmar)" : "");
+    if (economia) m += `\nFrete grátis${promoFreteGratis()?.label?" — "+promoFreteGratis().label:""}: − ${moeda(economia)}`;
   }
   m += `\n*Total: ${moeda(totalFinal())}*`;
   m += `\n\nNome: ${dadosCliente.nome.trim()}`;
