@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burger da Praça — cardápio digital (demonstração)</title>
+<style>
+  :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;--texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--vermelho:#dc2626;--amarelo:#d97706}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select,textarea{font:inherit;color:inherit}
+  header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.4rem 1.25rem}
+  header .inner{max-width:1060px;margin:0 auto}
+  header h1{font-size:1.5rem} header p{opacity:.92;font-size:.92rem;margin-top:.2rem}
+  .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
+  nav.abas{position:sticky;top:0;background:rgba(250,247,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);z-index:10}
+  nav.abas .inner{max-width:1060px;margin:0 auto;display:flex;gap:.5rem;overflow-x:auto;padding:.7rem 1.25rem;scrollbar-width:none}
+  nav.abas button{flex:none;background:var(--cartao);border:1px solid var(--linha);padding:.55rem 1rem;border-radius:999px;font-weight:700}
+  nav.abas button.ativa{background:var(--cor);border-color:var(--cor);color:#fff}
+  main{max-width:1060px;margin:0 auto;padding:1.3rem 1.25rem 4rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.4rem}
+  .kpi{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:1rem}
+  .kpi small{color:var(--muted);font-weight:700;text-transform:uppercase;font-size:.7rem;letter-spacing:.05em}
+  .kpi strong{display:block;font-size:1.45rem;margin-top:.3rem}
+  .bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:1.1rem;margin-bottom:1.1rem}
+  .bloco h2{font-size:1.1rem;margin-bottom:.8rem}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--linha);vertical-align:middle}
+  th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+  .qtd{display:inline-flex;align-items:center;gap:.5rem}
+  .qtd button{width:30px;height:30px;border-radius:10px;background:var(--cor-suave);color:var(--cor-escura);font-weight:800}
+  .tag{font-size:.72rem;font-weight:800;padding:.2rem .55rem;border-radius:999px}
+  .tag.ok{background:#dcfce7;color:#166534}.tag.baixo{background:#fef3c7;color:#92400e}.tag.zero{background:#fee2e2;color:#991b1b}
+  .tag.novo{background:#dbeafe;color:#1e40af}.tag.preparando{background:#fef3c7;color:#92400e}
+  .tag.saiu{background:#ede9fe;color:#5b21b6}.tag.concluido{background:#dcfce7;color:#166534}.tag.cancelado{background:#fee2e2;color:#991b1b}
+  .btn{background:var(--cor);color:#fff;border-radius:12px;padding:.65rem 1.1rem;font-weight:800}
+  .btn.sec{background:var(--texto)} .btn.suave{background:var(--cor-suave);color:var(--cor-escura)}
+  .linha-form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
+  .campo{display:grid;gap:.35rem}.campo label{font-size:.8rem;font-weight:700}
+  input,select,textarea{border:1px solid var(--linha);border-radius:12px;padding:.65rem .8rem;background:#fff}
+  input[type=number]{width:90px}
+  .muted{color:var(--muted);font-size:.88rem;line-height:1.5}
+  .acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+  .oculto{display:none}
+  @media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div id="demoBar"></div>
+<header><div class="inner">
+  <h1 id="tituloPainel">Painel do lojista</h1>
+  <p>Estoque, promoções, pedidos e cardápio — os dados ficam neste aparelho, com backup exportável.</p>
+</div></header>
+<nav class="abas"><div class="inner" id="abas">
+  <button data-aba="resumo" class="ativa">📊 Resumo</button>
+  <button data-aba="pedidos">🧾 Pedidos</button>
+  <button data-aba="estoque">📦 Estoque</button>
+  <button data-aba="promocoes">🏷️ Promoções</button>
+  <button data-aba="cardapio">🍽️ Cardápio</button>
+  <button data-aba="backup">💾 Backup</button>
+</div></nav>
+<main id="conteudo"></main>
+
+<script>
+"use strict";
+const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}, {"id": "link-provedor", "tipo": "link_pagamento", "label": "Cartão online (link de pagamento)", "ativo": false, "provedor": "Mercado Pago", "linkPagamento": ""}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999"}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
+const $ = s => document.querySelector(s);
+const moeda = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHAVE = "painel-loja-" + (CONFIG_BASE.loja.nome||"loja").toLowerCase().replace(/\W+/g,"-");
+
+function estadoInicial(){
+  return { config: JSON.parse(JSON.stringify(CONFIG_BASE)), pedidos: [], seqPedido: 1 };
+}
+let estado;
+try { estado = JSON.parse(localStorage.getItem(CHAVE)) || estadoInicial(); }
+catch { estado = estadoInicial(); }
+if (!estado.config) estado = estadoInicial();
+const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
+const cfg = () => estado.config;
+const itensTodos = () => cfg().categorias.flatMap(c => c.itens.map(i => ({...i, categoria:c.titulo, categoriaId:c.id})));
+const acharItem = id => { for (const c of cfg().categorias){ const i = c.itens.find(x=>x.id===id); if (i) return i; } };
+
+document.documentElement.style.setProperty("--cor", cfg().loja.corPrimaria || "#e8590c");
+document.documentElement.style.setProperty("--cor-escura", cfg().loja.corSecundaria || "#c2410c");
+document.documentElement.style.setProperty("--cor-suave", cfg().loja.corSuave || "#fff4ec");
+$("#tituloPainel").textContent = "Painel — " + cfg().loja.nome;
+if (CONFIG_BASE.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja e dados fictícios. Nada aqui é de um cliente real.</div>';
+
+/* dados de demonstração para prints (?demo=pedidos|estoque|promocoes) */
+(function seedDemo(){
+  const q = new URLSearchParams(location.search).get("demo");
+  if (!q || !CONFIG_BASE.demo || estado.pedidos.length) return;
+  const itens = itensTodos().filter(i=>!i.esgotado && i.estoque!==0);
+  const hoje = new Date(); const iso = (h,m)=>{ const d=new Date(hoje); d.setHours(h,m,0,0); return d.toISOString(); };
+  const mk = (n,nome,itensPed,pagamento,status,h,m)=>({id:n,nome,itens:itensPed,pagamento,status,criadoEm:iso(h,m),
+    total: itensPed.reduce((s,x)=>s+x.preco*x.qtd,0)});
+  estado.pedidos = [
+    mk(1,"Maria (demo)",[{nome:itens[0].nome,qtd:2,preco:itens[0].preco||itens[0].variacoes[0].preco}],"Pix","concluido",19,12),
+    mk(2,"João (demo)",[{nome:itens[1].nome,qtd:1,preco:itens[1].preco||itens[1].variacoes[0].preco}],"Cartão na entrega","saiu",19,47),
+    mk(3,"Ana (demo)",[{nome:itens[2].nome,qtd:1,preco:itens[2].preco||itens[2].variacoes[0].preco}],"Pix","preparando",20,5),
+    mk(4,"Carlos (demo)",[{nome:itens[0].nome,qtd:1,preco:itens[0].preco||itens[0].variacoes[0].preco}],"Dinheiro","novo",20,21),
+  ];
+  estado.seqPedido = 5; salvar();
+  setTimeout(()=>trocarAba(q), 0);
+})();
+
+let abaAtual = "resumo";
+function trocarAba(aba){
+  abaAtual = aba;
+  document.querySelectorAll("#abas button").forEach(b=>b.classList.toggle("ativa", b.dataset.aba===aba));
+  ({resumo:renderResumo, pedidos:renderPedidos, estoque:renderEstoque,
+    promocoes:renderPromocoes, cardapio:renderCardapio, backup:renderBackup})[aba]();
+}
+document.querySelectorAll("#abas button").forEach(b => b.onclick = () => trocarAba(b.dataset.aba));
+
+const hojeISO = () => new Date().toISOString().slice(0,10);
+const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO() && p.status !== "cancelado");
+
+function renderResumo(){
+  const hoje = pedidosHoje();
+  const faturamento = hoje.reduce((s,p)=>s+p.total,0);
+  const porPagamento = {};
+  hoje.forEach(p => porPagamento[p.pagamento] = (porPagamento[p.pagamento]||0) + p.total);
+  const baixos = itensTodos().filter(i => typeof i.estoque === "number" && i.estoque <= 5);
+  $("#conteudo").innerHTML = `
+    <div class="cards">
+      <div class="kpi"><small>Pedidos hoje</small><strong>${hoje.length}</strong></div>
+      <div class="kpi"><small>Faturamento hoje</small><strong>${moeda(faturamento)}</strong></div>
+      <div class="kpi"><small>Ticket médio</small><strong>${hoje.length?moeda(faturamento/hoje.length):"—"}</strong></div>
+      <div class="kpi"><small>Estoque baixo/zerado</small><strong>${baixos.length}</strong></div>
+    </div>
+    <div class="bloco"><h2>Recebido por forma de pagamento (hoje)</h2>
+      ${Object.keys(porPagamento).length
+        ? `<table>${Object.entries(porPagamento).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><strong>${moeda(v)}</strong></td></tr>`).join("")}</table>`
+        : '<p class="muted">Nenhum pedido registrado hoje ainda. Registre em Pedidos quando um pedido chegar pelo WhatsApp.</p>'}
+    </div>
+    ${baixos.length?`<div class="bloco"><h2>⚠️ Precisa repor</h2>
+      <table>${baixos.map(i=>`<tr><td>${esc(i.emoji||"")} ${esc(i.nome)}</td><td>${esc(i.categoria)}</td>
+        <td><span class="tag ${i.estoque===0?"zero":"baixo"}">${i.estoque===0?"esgotado":i.estoque+" un."}</span></td></tr>`).join("")}</table></div>`:""}`;
+}
+
+const STATUS = {novo:"Novo",preparando:"Preparando",saiu:"Saiu p/ entrega",concluido:"Concluído",cancelado:"Cancelado"};
+function renderPedidos(){
+  const itens = itensTodos().filter(i=>!i.esgotado && i.estoque!==0);
+  $("#conteudo").innerHTML = `
+    <div class="bloco"><h2>Registrar pedido que chegou</h2>
+      <div class="linha-form">
+        <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
+        <div class="campo"><label>Item</label><select id="pItem">${itens.map(i=>`<option value="${esc(i.id)}">${esc(i.nome)} — ${moeda(i.preco ?? i.variacoes[0].preco)}</option>`).join("")}</select></div>
+        <div class="campo"><label>Qtd.</label><input id="pQtd" type="number" value="1" min="1"></div>
+        <div class="campo"><label>Pagamento</label><select id="pPag">
+          ${(cfg().loja.pagamentos||[]).filter(p=>p.ativo!==false).map(p=>`<option>${esc(p.label||p)}</option>`).join("")}</select></div>
+        <button class="btn" id="pAdd">Registrar</button>
+      </div>
+      <p class="muted" style="margin-top:.6rem">Ao registrar, o estoque do item baixa automaticamente.</p>
+    </div>
+    <div class="bloco"><h2>Pedidos</h2>
+      ${estado.pedidos.length?`<table><tr><th>#</th><th>Cliente / itens</th><th>Pagamento</th><th>Total</th><th>Status</th></tr>
+      ${[...estado.pedidos].reverse().map(p=>`<tr>
+        <td>${p.id}</td>
+        <td><strong>${esc(p.nome||"—")}</strong><br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}<br>${new Date(p.criadoEm).toLocaleString("pt-BR")}</span></td>
+        <td>${esc(p.pagamento)}</td><td><strong>${moeda(p.total)}</strong></td>
+        <td><span class="tag ${p.status}">${STATUS[p.status]}</span><br>
+          <select data-status="${p.id}" style="margin-top:.4rem;padding:.35rem">
+            ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===p.status?"selected":""}>${v}</option>`).join("")}
+          </select></td></tr>`).join("")}</table>`
+      : '<p class="muted">Nenhum pedido registrado ainda.</p>'}
+    </div>`;
+  $("#pAdd").onclick = () => {
+    const item = acharItem($("#pItem").value);
+    const qtd = Math.max(1, +$("#pQtd").value || 1);
+    const preco = item.preco ?? item.variacoes[0].preco;
+    estado.pedidos.push({id:estado.seqPedido++, nome:$("#pNome").value.trim(),
+      itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento:$("#pPag").value,
+      status:"novo", criadoEm:new Date().toISOString(), total:preco*qtd});
+    if (typeof item.estoque === "number") item.estoque = Math.max(0, item.estoque - qtd);
+    salvar(); renderPedidos();
+  };
+  document.querySelectorAll("[data-status]").forEach(sel => sel.onchange = () => {
+    const p = estado.pedidos.find(x=>x.id===+sel.dataset.status);
+    const antes = p.status; p.status = sel.value;
+    if (sel.value === "cancelado" && antes !== "cancelado")
+      p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
+        if (item && typeof item.estoque === "number") item.estoque += i.qtd; });
+    salvar(); renderPedidos();
+  });
+}
+
+function renderEstoque(){
+  $("#conteudo").innerHTML = `<div class="bloco"><h2>Estoque por item</h2>
+    <p class="muted" style="margin-bottom:.8rem">Zerou, o item aparece como esgotado no cardápio gerado. Até 5 un., o cardápio mostra “últimas unidades”.</p>
+    <table><tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
+    ${itensTodos().map(i=>`<tr>
+      <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong></td><td>${esc(i.categoria)}</td>
+      <td>${moeda(i.preco ?? i.variacoes[0].preco)}</td>
+      <td><span class="qtd"><button data-est-menos="${esc(i.id)}">−</button><strong>${i.estoque ?? "∞"}</strong>
+      <button data-est-mais="${esc(i.id)}">+</button></span></td>
+      <td>${typeof i.estoque!=="number"?'<span class="tag ok">sem controle</span>'
+           : i.estoque===0?'<span class="tag zero">esgotado</span>'
+           : i.estoque<=5?'<span class="tag baixo">estoque baixo</span>'
+           : '<span class="tag ok">ok</span>'}</td></tr>`).join("")}
+    </table></div>`;
+  document.querySelectorAll("[data-est-menos]").forEach(b=>b.onclick=()=>{
+    const i=acharItem(b.dataset.estMenos); i.estoque=Math.max(0,(i.estoque??0)-1); salvar(); renderEstoque(); });
+  document.querySelectorAll("[data-est-mais]").forEach(b=>b.onclick=()=>{
+    const i=acharItem(b.dataset.estMais); i.estoque=(i.estoque??0)+1; salvar(); renderEstoque(); });
+}
+
+function renderPromocoes(){
+  const promos = cfg().promocoes || (cfg().promocoes = []);
+  const cupons = cfg().cupons || (cfg().cupons = []);
+  $("#conteudo").innerHTML = `
+    <div class="bloco"><h2>Promoções automáticas</h2>
+      ${promos.length?`<table><tr><th>Promoção</th><th>Desconto</th><th>Quando</th><th>Ativa</th></tr>
+      ${promos.map((p,i)=>`<tr><td><strong>${esc(p.label||p.tipo)}</strong></td><td>${p.percentual}%</td>
+        <td>${p.tipo==="happy_hour"?`${esc(p.inicio)}–${esc(p.fim)}`:"sempre"}</td>
+        <td><button class="btn suave" data-promo="${i}">${p.ativo===false?"Ligar":"Desligar"}</button></td></tr>`).join("")}</table>`
+      :'<p class="muted">Nenhuma promoção cadastrada.</p>'}
+      <div class="linha-form" style="margin-top:1rem">
+        <div class="campo"><label>Nome</label><input id="prNome" placeholder="Ex.: Terça do burger"></div>
+        <div class="campo"><label>Categoria</label><select id="prCat">${cfg().categorias.map(c=>`<option value="${esc(c.id)}">${esc(c.titulo)}</option>`).join("")}</select></div>
+        <div class="campo"><label>% desconto</label><input id="prPct" type="number" value="10" min="1" max="90"></div>
+        <button class="btn" id="prAdd">Adicionar</button>
+      </div></div>
+    <div class="bloco"><h2>Cupons de desconto</h2>
+      ${cupons.length?`<table><tr><th>Código</th><th>Desconto</th><th></th></tr>
+      ${cupons.map((c,i)=>`<tr><td><strong>${esc(c.codigo)}</strong></td>
+        <td>${c.tipo==="percentual"?c.valor+"%":moeda(c.valor)}</td>
+        <td><button class="btn suave" data-cupom="${i}">Remover</button></td></tr>`).join("")}</table>`
+      :'<p class="muted">Nenhum cupom cadastrado.</p>'}
+      <div class="linha-form" style="margin-top:1rem">
+        <div class="campo"><label>Código</label><input id="cpCodigo" placeholder="Ex.: VOLTA10" style="text-transform:uppercase"></div>
+        <div class="campo"><label>% desconto</label><input id="cpPct" type="number" value="10" min="1" max="90"></div>
+        <button class="btn" id="cpAdd">Criar cupom</button>
+      </div>
+      <p class="muted" style="margin-top:.7rem">Promoções e cupons valem no cardápio depois de exportar a configuração e republicar a página (Backup → Exportar configuração).</p>
+    </div>`;
+  document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=()=>{
+    const p=promos[+b.dataset.promo]; p.ativo = p.ativo===false; salvar(); renderPromocoes(); });
+  $("#prAdd").onclick=()=>{ promos.push({id:"promo-"+Date.now(),tipo:"categoria",
+    label:$("#prNome").value.trim()||"Promoção", categoriaId:$("#prCat").value,
+    percentual:+$("#prPct").value||10, ativo:true}); salvar(); renderPromocoes(); };
+  document.querySelectorAll("[data-cupom]").forEach(b=>b.onclick=()=>{
+    cupons.splice(+b.dataset.cupom,1); salvar(); renderPromocoes(); });
+  $("#cpAdd").onclick=()=>{ const codigo=$("#cpCodigo").value.trim().toUpperCase(); if(!codigo) return;
+    cupons.push({codigo,tipo:"percentual",valor:+$("#cpPct").value||10}); salvar(); renderPromocoes(); };
+}
+
+function renderCardapio(){
+  $("#conteudo").innerHTML = `<div class="bloco"><h2>Editar cardápio</h2>
+    <p class="muted" style="margin-bottom:.8rem">Preço e disponibilidade editados aqui entram na configuração exportada; republicando a página, o cliente vê atualizado.</p>
+    <table><tr><th>Item</th><th>Categoria</th><th>Preço (R$)</th><th>Disponível</th></tr>
+    ${itensTodos().map(i=>`<tr><td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong></td><td>${esc(i.categoria)}</td>
+      <td>${i.variacoes?'<span class="muted">por tamanho</span>'
+        :`<input type="number" step="0.10" min="0" value="${i.preco}" data-preco="${esc(i.id)}">`}</td>
+      <td><button class="btn suave" data-disp="${esc(i.id)}">${i.esgotado?"Reativar":"Pausar"}</button></td></tr>`).join("")}
+    </table></div>`;
+  document.querySelectorAll("[data-preco]").forEach(inp=>inp.onchange=()=>{
+    acharItem(inp.dataset.preco).preco = Math.max(0, +inp.value||0); salvar(); });
+  document.querySelectorAll("[data-disp]").forEach(b=>b.onclick=()=>{
+    const i=acharItem(b.dataset.disp); i.esgotado=!i.esgotado; salvar(); renderCardapio(); });
+}
+
+function baixar(nome, conteudo, tipo="application/json"){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([conteudo],{type:tipo}));
+  a.download = nome; a.click(); URL.revokeObjectURL(a.href);
+}
+function renderBackup(){
+  $("#conteudo").innerHTML = `<div class="bloco"><h2>Backup e publicação</h2>
+    <p class="muted">Nesta versão (sem servidor), os dados do painel ficam <strong>neste aparelho</strong>.
+    Exporte o backup com frequência e guarde o arquivo. Para o cardápio público refletir
+    estoque/promoções/preços editados, exporte a configuração e gere a página de novo.</p>
+    <div class="acoes">
+      <button class="btn" id="expConfig">Exportar configuração da loja (JSON)</button>
+      <button class="btn sec" id="expBackup">Exportar backup completo</button>
+      <button class="btn suave" id="expCsv">Pedidos em CSV</button>
+    </div>
+    <div class="campo" style="margin-top:1.2rem"><label>Importar backup</label>
+      <input type="file" id="impBackup" accept="application/json"></div>
+  </div>`;
+  $("#expConfig").onclick=()=>baixar("loja.json", JSON.stringify(cfg(),null,2));
+  $("#expBackup").onclick=()=>baixar("backup-painel.json", JSON.stringify(estado,null,2));
+  $("#expCsv").onclick=()=>{
+    const linhas=[["id","data","cliente","itens","pagamento","status","total"]];
+    estado.pedidos.forEach(p=>linhas.push([p.id,p.criadoEm,p.nome||"",
+      p.itens.map(i=>i.qtd+"x "+i.nome).join("; "),p.pagamento,p.status,p.total.toFixed(2)]));
+    baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
+  };
+  $("#impBackup").onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    f.text().then(t=>{ const novo=JSON.parse(t);
+      if(!novo.config || !Array.isArray(novo.pedidos)) throw new Error("arquivo inválido");
+      estado=novo; salvar(); trocarAba("resumo"); alert("Backup importado ✓");
+    }).catch(()=>alert("Não consegui ler esse backup."));
+  };
+}
+
+trocarAba("resumo");
+</script>
+</body>
+</html>
