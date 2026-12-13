@@ -194,7 +194,7 @@
 
 <script>
 "use strict";
-const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "2 burgers da casa + batata média + 2 refrigerantes lata.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
+const CONFIG = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "id": "burger-casa", "nome": "Burger da Casa", "preco": 26.9, "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "estoque": 18}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "estoque": 7, "grupos": [{"id": "lanche", "nome": "Escolha o lanche", "obrigatorio": true, "min": 1, "max": 1, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}]}, {"id": "batata", "nome": "Escolha a batata", "obrigatorio": true, "min": 1, "max": 1, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}]}, {"id": "refri", "nome": "Escolha o refrigerante", "obrigatorio": true, "min": 1, "max": 2, "opcoes": [{"nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}]}, {"id": "sobremesa", "nome": "Sobremesa", "obrigatorio": false, "min": 0, "max": 1, "opcoes": [{"nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}]}]}], "subtitulo": "Os queridinhos da casa", "titulo": "Mais pedidos"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "estoque": 18}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9, "estoque": 7}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9, "estoque": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}], "estoque": 18}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9, "estoque": 7}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5, "estoque": 18}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9, "estoque": 7}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "id": "acai", "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}], "estoque": 25}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}], "cupons": [{"codigo": "PRIMEIRO10", "tipo": "percentual", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "nome": "Burger da Praça", "pagamentos": [{"id": "pix-loja", "tipo": "pix_proprio", "label": "Pix (chave da loja)", "ativo": true, "chavePix": "loja@exemplo.com.br", "nomeRecebedor": "BURGER DA PRAÇA", "cidade": "FRANCISCO MORATO"}, {"id": "cartao-entrega", "tipo": "maquininha", "label": "Cartão na entrega", "ativo": true}, {"id": "dinheiro", "tipo": "dinheiro", "label": "Dinheiro", "ativo": true}], "pedidoMinimo": 20.0, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "whatsapp": "5511999999999", "entrega": {"opcoes": [{"id": "retirada", "tipo": "retirada", "label": "Retirada no local", "ativo": true, "tempo": "pronto em 20 min", "quemPaga": "cliente"}, {"id": "motoboy-proprio", "tipo": "proprio", "label": "Motoboy da loja", "ativo": true, "tempo": "35–50 min", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "faixasCep": [{"inicio": "07910000", "fim": "07910999", "bairro": "Centro"}]}, {"id": "ifood-sob-demanda", "tipo": "ifood", "label": "Entregador iFood sob demanda", "ativo": true, "tempo": "30–45 min", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "modo": "simulacao"}, {"id": "99-entrega", "tipo": "99", "label": "99 Entrega sob demanda", "ativo": true, "tempo": "25–40 min", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "modo": "simulacao"}]}, "horariosSemana": [{"dia": 0, "ativo": true, "abre": "18:00", "fecha": "23:30"}, {"dia": 1, "ativo": false, "abre": "18:00", "fecha": "23:30"}, {"dia": 2, "ativo": true, "abre": "18:00", "fecha": "23:30"}, {"dia": 3, "ativo": true, "abre": "18:00", "fecha": "23:30"}, {"dia": 4, "ativo": true, "abre": "18:00", "fecha": "23:30"}, {"dia": 5, "ativo": true, "abre": "18:00", "fecha": "23:30"}, {"dia": 6, "ativo": true, "abre": "18:00", "fecha": "23:30"}], "mensagemFechada": "Estamos fechados agora."}, "promocoes": [{"id": "happy", "tipo": "happy_hour", "label": "Happy hour: 15% em bebidas", "percentual": 15, "categoriaId": "bebidas", "dias": [2, 3, 4], "inicio": "18:00", "fim": "20:00", "ativo": true}]};
 const $ = s => document.querySelector(s);
 const moeda = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const arredonda = v => Math.round((Number(v)||0)*100)/100;
@@ -207,9 +207,15 @@ const loja = CONFIG.loja;
 let carrinho = [];           // {chave,item,variacao,adicionais,obs,qtd,unitario}
 const CHAVE_CARRINHO = "carrinho-" + loja.nome.toLowerCase().replace(/\W+/g,"-");
 function salvarCarrinho(){ try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho.map(l=>({
-  chave:l.chave,itemId:l.item.id,variacao:l.variacao,adicionais:l.adicionais,obs:l.obs,qtd:l.qtd,unitario:l.unitario})))); }catch{} }
-function itemEsgotado(item){ return !item || item.esgotado || (typeof item.estoque === "number" && item.estoque <= 0); }
-function estoqueMax(item){ return typeof item?.estoque === "number" ? Math.max(0, Math.floor(item.estoque)) : 99; }
+  chave:l.chave,itemId:l.item.id,variacao:l.variacao,adicionais:l.adicionais,grupos:l.grupos||[],obs:l.obs,qtd:l.qtd,unitario:l.unitario})))); }catch{} }
+function itemPausado(item){ return !item || item.ativo === false; }
+function itemEsgotado(item){ return itemPausado(item) || item.esgotado || (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque <= 0); }
+function gruposItem(item){ return Array.isArray(item?.grupos) ? item.grupos.filter(g=>g && Array.isArray(g.opcoes) && g.opcoes.length) : []; }
+function minGrupo(g){ return Math.max(0, Math.floor(Number(g.min ?? (g.obrigatorio?1:0))||0)); }
+function maxGrupo(g){ const m=Math.floor(Number(g.max)||0); return m>0?Math.min(m,g.opcoes.length):g.opcoes.length; }
+function escolhasGrupoValidas(g,escolhas){ const n=(escolhas||[]).length; return n>=minGrupo(g) && n<=maxGrupo(g); }
+function precoGrupos(escolhas){ return (escolhas||[]).reduce((s,g)=>s+(g.opcoes||[]).reduce((a,o)=>a+(Number(o.preco)||0),0),0); }
+function estoqueMax(item){ return item?.controleEstoque !== false && typeof item?.estoque === "number" ? Math.max(0, Math.floor(item.estoque)) : 99; }
 function restaurarCarrinho(){ try{
   const salvos = JSON.parse(localStorage.getItem(CHAVE_CARRINHO)||"[]");
   const restaurado = [];
@@ -223,19 +229,28 @@ function restaurarCarrinho(){ try{
     }
     const adicionais = (Array.isArray(l.adicionais) ? l.adicionais : [])
       .map(a => (item.adicionais||[]).find(x => x.nome === a?.nome)).filter(Boolean);
+    const grupos = [];
+    let gruposOk = true;
+    for (const g of gruposItem(item)){
+      const salvo = (Array.isArray(l.grupos)?l.grupos:[]).find(x=>x.nome===g.nome);
+      const opcoes = (salvo?.opcoes||[]).map(o=>g.opcoes.find(x=>x.nome===o?.nome)).filter(Boolean);
+      if (!escolhasGrupoValidas(g,opcoes)) { gruposOk=false; break; }
+      if (opcoes.length) grupos.push({nome:g.nome,opcoes});
+    }
+    if (!gruposOk) continue; // combo incompleto não ressuscita
     const qtd = Math.min(estoqueMax(item), Math.max(0, Math.floor(Number(l.qtd)||0)));
     if (!qtd) continue;
     // preço sempre recalculado do cardápio atual, nunca o valor salvo antigo
-    const unitario = arredonda((variacao ? variacao.preco : item.preco) + adicionais.reduce((s,a)=>s+a.preco,0));
+    const unitario = arredonda((variacao ? variacao.preco : item.preco) + adicionais.reduce((s,a)=>s+a.preco,0) + precoGrupos(grupos));
     const obs = String(l.obs || "").slice(0,200);
-    const chave = [item.id, variacao?.nome||"", adicionais.map(a=>a.nome).join(","), obs].join("|");
+    const chave = [item.id, variacao?.nome||"", adicionais.map(a=>a.nome).join(","), grupos.map(g=>g.nome+":"+g.opcoes.map(o=>o.nome).join(",")).join(";"), obs].join("|");
     const existente = restaurado.find(x => x.chave === chave);
     if (existente) existente.qtd = Math.min(estoqueMax(item), existente.qtd + qtd);
-    else restaurado.push({chave, item, variacao, adicionais, obs, qtd, unitario});
+    else restaurado.push({chave, item, variacao, adicionais, grupos, obs, qtd, unitario});
   }
   carrinho = restaurado;
 }catch{ carrinho=[]; } }
-let itemAtual = null, selVar = 0, selAds = new Set(), qtdAtual = 1, obsAtual = "";
+let itemAtual = null, selVar = 0, selAds = new Set(), selGrupos = {}, qtdAtual = 1, obsAtual = "";
 let entregaOpcaoId = null, distanciaKm = 3, taxaMostrada = false;
 let cupomAplicado = null;
 let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = null;
@@ -250,32 +265,43 @@ $("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` 
 $("#lojaNome").textContent = loja.nome;
 $("#lojaSlogan").textContent = loja.slogan || "";
 
-function statusAberto(agora = new Date()){
-  const h = loja.horario; if(!h) return null;
+function horariosSemana(){
+  if (Array.isArray(loja.horariosSemana) && loja.horariosSemana.length)
+    return loja.horariosSemana;
+  const h = loja.horario; if (!h) return null;
   const dias = h.dias && h.dias.length ? h.dias : [0,1,2,3,4,5,6];
-  const [ah,am] = h.abre.split(":").map(Number), [fh,fm] = h.fecha.split(":").map(Number);
+  return [0,1,2,3,4,5,6].map(d=>({dia:d,ativo:dias.includes(d),abre:h.abre,fecha:h.fecha}));
+}
+function statusAberto(agora = new Date()){
+  const semana = horariosSemana(); if (!semana) return null;
   const mins = agora.getHours()*60 + agora.getMinutes();
-  const abre = ah*60+am; let fecha = fh*60+fm; if (fecha <= abre) fecha += 1440;
-  const viraMeiaNoite = fecha > 1440;
-  // depois da meia-noite, quem manda é o dia em que a loja abriu (ontem)
-  const aberto = (dias.includes(agora.getDay()) && mins >= abre && mins < Math.min(fecha,1440))
-    || (viraMeiaNoite && dias.includes((agora.getDay()+6)%7) && mins < fecha-1440);
-  if (aberto) return {aberto:true, texto:`Aberto até ${h.fecha}`};
+  const faixa = h => { if (!h || h.ativo === false || !h.abre || !h.fecha) return null;
+    const [ah,am]=h.abre.split(":").map(Number), [fh,fm]=h.fecha.split(":").map(Number);
+    if (![ah,am,fh,fm].every(Number.isFinite)) return null;
+    const abre=ah*60+am; let fecha=fh*60+fm; if (fecha<=abre) fecha+=1440;
+    return {abre,fecha,abreTxt:h.abre,fechaTxt:h.fecha}; };
+  const hoje = faixa(semana.find(h=>h.dia===agora.getDay()));
+  const ontem = faixa(semana.find(h=>h.dia===(agora.getDay()+6)%7));
+  if (hoje && mins>=hoje.abre && mins<Math.min(hoje.fecha,1440))
+    return {aberto:true, texto:`Aberto até ${hoje.fechaTxt}`};
+  if (ontem && ontem.fecha>1440 && mins<ontem.fecha-1440)
+    return {aberto:true, texto:`Aberto até ${ontem.fechaTxt}`};
   const nomesDias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-  for (let d = 0; d <= 7; d++){
-    const dia = (agora.getDay()+d)%7;
-    if (dias.includes(dia) && (d > 0 || mins < abre))
-      return {aberto:false, texto: d === 0 ? `Abre hoje às ${h.abre}`
-        : d === 1 ? `Abre amanhã às ${h.abre}` : `Abre ${nomesDias[dia]} às ${h.abre}`};
+  for (let d=0; d<=7; d++){
+    const dia=(agora.getDay()+d)%7, f=faixa(semana.find(h=>h.dia===dia));
+    if (f && (d>0 || mins<f.abre))
+      return {aberto:false, texto:(loja.mensagemFechada?loja.mensagemFechada+" ":"")+
+        (d===0?`Abre hoje às ${f.abreTxt}`:d===1?`Abre amanhã às ${f.abreTxt}`:`Abre ${nomesDias[dia]} às ${f.abreTxt}`)};
   }
-  return {aberto:false, texto:`Abre às ${h.abre}`};
+  return {aberto:false, texto:loja.mensagemFechada||"Loja fechada no momento."};
 }
 const lojaFechada = () => { const st = statusAberto(); return !!(st && !st.aberto); };
 (function meta(){
   const partes = [];
   const st = statusAberto();
   if (st) partes.push(`<span class="${st.aberto?"aberto":"fechado"}">${st.aberto?"🟢":"🔴"} ${st.texto}</span>`);
-  if (loja.horario) partes.push(`<span>🕒 ${esc(loja.horario.abre)} às ${esc(loja.horario.fecha)}</span>`);
+  const _hHoje=(horariosSemana()||[]).find(h=>h.dia===new Date().getDay());
+  if (_hHoje && _hHoje.ativo!==false) partes.push(`<span>🕒 Hoje ${esc(_hHoje.abre)} às ${esc(_hHoje.fecha)}</span>`);
   if (loja.tempoEntrega) partes.push(`<span>🛵 ${esc(loja.tempoEntrega)}</span>`);
   if ((loja.entrega?.opcoes || []).some(o => o.ativo !== false && o.tipo !== "retirada") || loja.aceitaEntrega !== false && !loja.entrega)
     partes.push(`<span>🚚 Taxa de entrega calculada pelo endereço</span>`);
@@ -296,7 +322,7 @@ function cardHTML(item){
   const foto = item.foto ? `<img src="${esc(item.foto)}" alt="" loading="lazy">` : esc(item.emoji || "🍽️");
   const esgotado = itemEsgotado(item);
   const badge = esgotado ? '<span class="badge esgotado-b">Esgotado</span>'
-              : (typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= 5) ? `<span class="badge">Últimas ${item.estoque} un.</span>`
+              : (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= 5) ? `<span class="badge">Últimas ${item.estoque} un.</span>`
               : item.destaque ? '<span class="badge">★ Destaque</span>' : "";
   const apartir = item.variacoes && item.variacoes.length > 1 ? "<small>a partir de </small>" : "";
   return `<button class="card ${esgotado?"esgotado":""}" data-item="${esc(item.id)}" ${esgotado?"disabled":""} aria-label="${esc(item.nome)}">
@@ -310,7 +336,8 @@ function renderMenu(filtro=""){
   const f = filtro.trim().toLowerCase();
   let html = "", algum = false;
   for (const cat of CONFIG.categorias){
-    const itens = cat.itens.filter(i => !f || (i.nome+" "+(i.descricao||"")+" "+cat.titulo).toLowerCase().includes(f));
+    if (cat.ativo === false) continue;
+    const itens = cat.itens.filter(i => !itemPausado(i) && (!f || (i.nome+" "+(i.descricao||"")+" "+cat.titulo).toLowerCase().includes(f)));
     if (!itens.length) continue;
     algum = true;
     html += `<section class="categoria" id="cat-${esc(cat.id)}">
@@ -321,7 +348,7 @@ function renderMenu(filtro=""){
   $("#vazio").style.display = algum ? "none" : "block";
   document.querySelectorAll("[data-item]").forEach(b => b.onclick = () => abrirItem(b.dataset.item));
 }
-$("#catsNav").innerHTML = CONFIG.categorias.map((c,i)=>
+$("#catsNav").innerHTML = CONFIG.categorias.filter(c=>c.ativo!==false).map((c,i)=>
   `<a href="#cat-${esc(c.id)}" class="${i===0?"ativa":""}">${esc(c.icone||"")} ${esc(c.titulo)}</a>`).join("");
 document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
   document.querySelectorAll("#catsNav a").forEach(x=>x.classList.remove("ativa")); a.classList.add("ativa");
@@ -343,12 +370,13 @@ function unitarioAtual(){
   const item = itemAtual;
   let v = item.variacoes && item.variacoes.length ? item.variacoes[selVar].preco : item.preco;
   (item.adicionais||[]).forEach((a,i)=>{ if (selAds.has(i)) v += a.preco; });
-  return v;
+  gruposItem(item).forEach((g,gi)=>{ (selGrupos[gi]||new Set()).forEach(oi=>{ v += Number(g.opcoes[oi]?.preco)||0; }); });
+  return arredonda(v);
 }
 function abrirItem(id){
   itemAtual = todosItens[id];
   if (itemEsgotado(itemAtual)) return;
-  selVar = 0; selAds = new Set(); qtdAtual = 1; obsAtual = "";
+  selVar = 0; selAds = new Set(); selGrupos = {}; qtdAtual = 1; obsAtual = "";
   renderItem(); abrirFolha("#folhaItem");
 }
 function renderItem(){
@@ -361,23 +389,41 @@ function renderItem(){
       `<button class="opcao ${i===selVar?"sel":""}" data-var="${i}"><span class="marca">${i===selVar?"✓":""}</span>
        <span class="nome">${esc(v.nome)}</span><span class="valor">${moeda(v.preco)}</span></button>`).join("") + `</div>`;
   }
+  gruposItem(item).forEach((g,gi)=>{
+    const sel = selGrupos[gi] || new Set(), min = minGrupo(g), max = maxGrupo(g);
+    const regra = g.obrigatorio || min>0
+      ? `obrigatório · escolha ${min===max?min:min+" a "+max}` : `opcional · até ${max}`;
+    h += `<div class="grupo"><h3>${esc(g.nome)} <small>(${regra})</small></h3>` + g.opcoes.map((o,oi)=>
+      `<button class="opcao ${sel.has(oi)?"sel":""}" data-grupo="${gi}" data-opcao="${oi}" aria-pressed="${sel.has(oi)}"><span class="marca">${sel.has(oi)?"✓":""}</span>
+       <span class="nome">${esc(o.nome)}</span><span class="valor">${Number(o.preco)>0?"+ "+moeda(o.preco):"incluso"}</span></button>`).join("") +
+      (sel.size<min?`<div class="alerta">Escolha ${min-sel.size} opção(ões) em “${esc(g.nome)}” para continuar.</div>`:"") + `</div>`;
+  });
   if (item.adicionais && item.adicionais.length){
     h += `<div class="grupo"><h3>Adicionais <small>(opcional)</small></h3>` + item.adicionais.map((a,i)=>
       `<button class="opcao ${selAds.has(i)?"sel":""}" data-ad="${i}"><span class="marca">${selAds.has(i)?"✓":""}</span>
        <span class="nome">${esc(a.nome)}</span><span class="valor">+ ${moeda(a.preco)}</span></button>`).join("") + `</div>`;
   }
-  if (typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= 5)
+  if (item.controleEstoque !== false && typeof item.estoque === "number" && item.estoque > 0 && item.estoque <= 5)
     h += `<div class="alerta">Últimas ${item.estoque} unidades deste item.</div>`;
   h += `<div class="grupo"><h3>Observação <small>(opcional)</small></h3>
         <textarea id="obsItem" rows="2" maxlength="200" placeholder="Ex.: sem cebola, ponto da carne, tirar a pimenta...">${esc(obsAtual)}</textarea></div>
         <div style="display:flex;gap:1rem;align-items:center;margin-top:1.2rem">
           <div class="qtd-ctrl"><button id="qMenos" aria-label="Diminuir">−</button><strong id="qVal">${qtdAtual}</strong>
           <button id="qMais" aria-label="Aumentar">+</button></div>
-          <button class="cta" id="btnAdd" style="flex:1"><span>Adicionar</span><span>${moeda(unitarioAtual()*qtdAtual)}</span></button>
+          <button class="cta" id="btnAdd" style="flex:1" ${gruposItem(item).every((g,gi)=>escolhasGrupoValidas(g,[...(selGrupos[gi]||[])]))?"":"disabled"}>
+          <span>${gruposItem(item).every((g,gi)=>escolhasGrupoValidas(g,[...(selGrupos[gi]||[])]))?"Adicionar":"Complete as escolhas obrigatórias"}</span><span>${moeda(unitarioAtual()*qtdAtual)}</span></button>
         </div>`;
   $("#folhaItemInner").innerHTML = h;
   const guardarObs = () => { obsAtual = $("#obsItem").value; };
   document.querySelectorAll("[data-var]").forEach(b => b.onclick = () => { guardarObs(); selVar = +b.dataset.var; renderItem(); });
+  document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => {
+    guardarObs();
+    const gi=+b.dataset.grupo, oi=+b.dataset.opcao, g=gruposItem(itemAtual)[gi];
+    const sel = selGrupos[gi] || (selGrupos[gi]=new Set());
+    if (sel.has(oi)) sel.delete(oi);
+    else if (maxGrupo(g)===1) { sel.clear(); sel.add(oi); }
+    else if (sel.size < maxGrupo(g)) sel.add(oi);
+    renderItem(); });
   document.querySelectorAll("[data-ad]").forEach(b => b.onclick = () => {
     guardarObs();
     const i = +b.dataset.ad; selAds.has(i) ? selAds.delete(i) : selAds.add(i); renderItem(); });
@@ -386,12 +432,15 @@ function renderItem(){
   $("#btnAdd").onclick = () => {
     guardarObs();
     const obs = obsAtual.trim();
+    if (!gruposItem(itemAtual).every((g,gi)=>escolhasGrupoValidas(g,[...(selGrupos[gi]||[])]))) return;
     const ads = [...selAds].map(i => itemAtual.adicionais[i]);
+    const grupos = gruposItem(itemAtual).map((g,gi)=>({nome:g.nome,
+      opcoes:[...(selGrupos[gi]||[])].sort((a,b)=>a-b).map(oi=>g.opcoes[oi])})).filter(g=>g.opcoes.length);
     const variacao = itemAtual.variacoes && itemAtual.variacoes.length ? itemAtual.variacoes[selVar] : null;
-    const chave = [itemAtual.id, variacao?.nome||"", ads.map(a=>a.nome).join(","), obs].join("|");
+    const chave = [itemAtual.id, variacao?.nome||"", ads.map(a=>a.nome).join(","), grupos.map(g=>g.nome+":"+g.opcoes.map(o=>o.nome).join(",")).join(";"), obs].join("|");
     const existente = carrinho.find(l => l.chave === chave);
     if (existente) existente.qtd = Math.min(estoqueMax(itemAtual), existente.qtd + qtdAtual);
-    else carrinho.push({chave, item:itemAtual, variacao, adicionais:ads, obs, qtd:Math.min(estoqueMax(itemAtual),qtdAtual), unitario:arredonda(unitarioAtual())});
+    else carrinho.push({chave, item:itemAtual, variacao, adicionais:ads, grupos, obs, qtd:Math.min(estoqueMax(itemAtual),qtdAtual), unitario:arredonda(unitarioAtual())});
     invalidarPagamento(); fecharFolhas(); salvarCarrinho(); atualizarBarra();
   };
 }
@@ -789,7 +838,7 @@ function validarClienteEntrega(){
 }
 function linhasHTML(editavel){
   return carrinho.map((l,i)=>{
-    const det = [l.variacao?.nome, ...l.adicionais.map(a=>"+ "+a.nome), l.obs ? "Obs.: "+l.obs : ""].filter(Boolean).join(" • ");
+    const det = [l.variacao?.nome, ...(l.grupos||[]).map(g=>g.nome+": "+g.opcoes.map(o=>o.nome).join(", ")), ...l.adicionais.map(a=>"+ "+a.nome), l.obs ? "Obs.: "+l.obs : ""].filter(Boolean).join(" • ");
     return `<div class="linha-carrinho"><div class="info"><h4>${esc(l.item.nome)}</h4>
       ${det?`<div class="detalhe">${esc(det)}</div>`:""}
       ${editavel?`<div class="mini-qtd"><button data-menos="${i}" aria-label="Diminuir">−</button><strong>${l.qtd}</strong>
@@ -1170,6 +1219,7 @@ function montarMensagem(){
   let m = `Olá, ${loja.nome}! Quero fazer um pedido pelo cardápio digital:\nCódigo do pedido: ${codigoPedido()}\n`;
   carrinho.forEach(l => {
     m += `\n${l.qtd}x ${l.item.nome}${l.variacao ? " ("+l.variacao.nome+")" : ""} — ${moeda(arredonda(l.unitario*l.qtd))}`;
+    (l.grupos||[]).forEach(g => m += `\n   ${g.nome}: ${g.opcoes.map(o=>o.nome+(Number(o.preco)>0?" (+"+moeda(o.preco)+")":"")).join(", ")}`);
     l.adicionais.forEach(a => m += `\n   + ${a.nome} (${moeda(a.preco)})`);
     if (l.obs) m += `\n   Obs.: ${l.obs}`;
   });
@@ -1235,7 +1285,7 @@ atualizarBarra();
   if (!estado || !CONFIG.demo) return;
   demoIgnoraHorario = true; // print não depende do relógio; loja real respeita o horário
   const primeiro = CONFIG.categorias[0].itens.find(i=>!itemEsgotado(i));
-  if (estado === "item"){ abrirItem(primeiro.id); return; }
+  if (estado === "item" || estado === "combo"){ const alvo = CONFIG.categorias.flatMap(c=>c.itens).find(i=>gruposItem(i).length && !itemEsgotado(i)) || primeiro; abrirItem(alvo.id); return; }
   const segundo = CONFIG.categorias.flatMap(c=>c.itens).find(i=>i.id!==primeiro.id && !itemEsgotado(i));
   carrinho = [];
   [primeiro, segundo].forEach((item,idx)=>{
