@@ -6,6 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
+<meta name="gc-versao" content="2026.12.13-2">
 <style>
   :root{
     --cor:#e8590c; --cor-escura:#c2410c; --cor-suave:#fff4ec;
@@ -413,9 +414,10 @@ const lojaFechada = () => { const st = statusAberto(); return !!(st && !st.abert
   if (loja.pedidoMinimo) partes.push(`<span>🧾 Pedido mínimo ${moeda(loja.pedidoMinimo)}</span>`);
   if (loja.endereco) partes.push(`<span>📍 ${esc(loja.endereco)}</span>`);
   $("#lojaMeta").innerHTML = partes.join("");
-  $("#rodape").textContent = CONFIG.demo
+  $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
-    : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`;
+    : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
+    + " · versão 2026.12.13-2";
 })();
 
 /* ---------- cardápio ---------- */
