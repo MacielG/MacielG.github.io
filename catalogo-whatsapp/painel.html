@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-7">
+<meta name="gc-versao" content="2026.12.13-8">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -195,7 +195,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-7</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-8</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -229,7 +229,7 @@
 
 <script>
 "use strict";
-const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "desconto": {"tipo": "valor", "valor": 6.0}}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Destaques da casa"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "novo": true}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}, {"ativo": false, "id": "link-provedor", "label": "Cartão online (link de pagamento)", "linkPagamento": "", "provedor": "Mercado Pago", "tipo": "link_pagamento"}], "painelDemoPin": "1234", "pedidoMinimo": 20.0, "recursos": {"gpsMotoboy": true}, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "tempoPreparoMin": 25, "whatsapp": "5511999999999", "backend": {"url": "https://catalogo-loja-api.macielgc.workers.dev/lojas/burger-da-praca"}}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
+const CONFIG_BASE = {"categorias": [{"icone": "⭐", "id": "destaques", "itens": [{"adicionais": [{"nome": "Bacon crocante", "preco": 6.0}, {"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}, {"nome": "Cebola caramelizada", "preco": 4.0}], "alergenos": ["glúten", "leite"], "descricao": "Blend 160g, queijo prato, alface, tomate e molho especial no pão brioche.", "destaque": true, "emoji": "🍔", "estoque": 18, "id": "burger-casa", "nome": "Burger da Casa", "peso": "blend de 160g", "preco": 26.9, "precoOriginal": 32.9, "serve": "1 pessoa", "variacoes": [{"nome": "Simples", "preco": 26.9}, {"nome": "Duplo (2 blends)", "preco": 36.9}], "desconto": {"tipo": "valor", "valor": 6.0}}, {"adicionais": [{"nome": "Trocar batata por onion rings", "preco": 6.0}], "comboPreco": "fixo", "descricao": "Monte seu combo: escolha o lanche, a batata e o refrigerante. Sobremesa é opcional.", "destaque": true, "emoji": "❤️", "estoque": 7, "grupos": [{"id": "lanche", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 0}, {"nome": "X-Bacon", "preco": 5.0}, {"nome": "Lanche de Frango Crocante", "preco": 0}], "tipo": "combo"}, {"id": "batata", "max": 1, "min": 1, "nome": "Escolha a batata", "obrigatorio": true, "opcoes": [{"nome": "Batata média", "preco": 0}, {"nome": "Batata grande", "preco": 7.0}, {"nome": "Onion rings", "preco": 6.0}], "tipo": "combo"}, {"id": "refri", "max": 2, "min": 1, "nome": "Escolha o refrigerante", "obrigatorio": true, "opcoes": [{"estoque": 24, "nome": "Coca-Cola lata", "preco": 0}, {"nome": "Guaraná lata", "preco": 0}, {"nome": "Fanta lata", "preco": 0}], "tipo": "combo"}, {"id": "sobremesa", "max": 2, "min": 0, "nome": "Sobremesa", "obrigatorio": false, "opcoes": [{"descricao": "fatia generosa, servida gelada", "estoque": 6, "nome": "Brownie", "preco": 9.9}, {"nome": "Açaí 300ml", "preco": 12.9}], "repetir": true, "tipo": "cross_sell"}], "id": "combo-casal", "nome": "Combo Casal", "preco": 64.9, "serve": "2 pessoas"}], "subtitulo": "Os queridinhos da casa", "titulo": "Destaques da casa"}, {"icone": "🍔", "id": "lanches", "itens": [{"adicionais": [{"nome": "Cheddar extra", "preco": 5.0}, {"nome": "Ovo", "preco": 3.5}], "descricao": "Blend 160g, muito bacon, queijo e maionese da casa.", "emoji": "🥓", "estoque": 18, "id": "x-bacon", "nome": "X-Bacon", "preco": 31.9, "novo": true}, {"descricao": "Filé de frango empanado, alface, tomate e molho de alho.", "emoji": "🍗", "estoque": 7, "id": "x-frango", "nome": "Lanche de Frango Crocante", "preco": 24.9}, {"descricao": "Hambúrguer de grão-de-bico, queijo, alface e tomate.", "emoji": "🥗", "esgotado": true, "estoque": 0, "id": "veggie", "nome": "Burger Veggie", "preco": 25.9}, {"comboPreco": "soma", "descricao": "Preço por soma: você paga só o que escolher, item a item.", "destaque": true, "emoji": "🧩", "estoque": 12, "grupos": [{"id": "lanche-soma", "max": 1, "min": 1, "nome": "Escolha o lanche", "obrigatorio": true, "opcoes": [{"nome": "Burger da Casa", "preco": 26.9}, {"nome": "X-Bacon", "preco": 31.9}, {"nome": "Lanche de Frango Crocante", "preco": 24.9}], "tipo": "combo"}, {"id": "acompanhamento", "max": 3, "min": 0, "nome": "Acompanhamento", "obrigatorio": false, "opcoes": [{"estoque": 20, "nome": "Batata média", "preco": 12.9}, {"descricao": "porção crocante", "nome": "Onion rings", "preco": 14.9}], "repetir": true, "tipo": "cross_sell"}, {"id": "bebida-soma", "max": 2, "min": 0, "nome": "Bebida", "obrigatorio": false, "opcoes": [{"nome": "Refrigerante lata", "preco": 6.5}, {"nome": "Suco natural 500ml", "preco": 11.9}], "tipo": "cross_sell"}], "id": "monte-seu-combo", "nome": "Monte seu combo", "preco": 0}], "subtitulo": "Montados na hora", "titulo": "Lanches"}, {"icone": "🍟", "id": "porcoes", "itens": [{"adicionais": [{"nome": "Cheddar e bacon", "preco": 9.0}], "descricao": "Crocante por fora, macia por dentro, com páprica defumada.", "emoji": "🍟", "estoque": 18, "id": "batata", "nome": "Batata Frita", "preco": 18.9, "variacoes": [{"nome": "Média (400g)", "preco": 18.9}, {"nome": "Grande (700g)", "preco": 27.9}]}, {"descricao": "Com alho frito e limão.", "emoji": "🍗", "estoque": 7, "id": "frango-passarinho", "nome": "Frango a Passarinho", "preco": 34.9}], "subtitulo": "Para dividir (ou não)", "titulo": "Porções"}, {"icone": "🥤", "id": "bebidas", "itens": [{"descricao": "Coca, Guaraná ou Fanta — avise na observação.", "emoji": "🥤", "estoque": 18, "id": "refri-lata", "nome": "Refrigerante lata 350ml", "preco": 6.5}, {"descricao": "Laranja, maracujá ou abacaxi com hortelã.", "emoji": "🧃", "estoque": 7, "id": "suco", "nome": "Suco natural 500ml", "preco": 11.9}, {"adicionais": [{"nome": "Morango", "preco": 5.0}, {"nome": "Nutella", "preco": 7.0}], "alergenos": ["leite"], "descricao": "Com leite ninho e granola.", "emoji": "🫐", "estoque": 25, "id": "acai", "limiteObservacao": 100, "nome": "Açaí no copo", "preco": 17.9, "variacoes": [{"nome": "300ml", "preco": 17.9}, {"nome": "500ml", "preco": 24.9}]}], "subtitulo": "Geladas para acompanhar", "titulo": "Bebidas e açaí"}, {"icone": "🍕", "id": "pizzas", "itens": [{"alergenos": ["glúten", "leite"], "descricao": "Escolha o tamanho, até 2 sabores e a borda. No meio a meio, vale o preço do maior sabor.", "emoji": "🍕", "estoque": 15, "grupos": [{"id": "tamanho", "max": 1, "min": 1, "nome": "Tamanho", "obrigatorio": true, "opcoes": [{"nome": "Média (6 fatias)", "preco": 0}, {"nome": "Grande (8 fatias)", "preco": 12}], "tipo": "especificacao"}, {"id": "sabores", "max": 2, "min": 1, "nome": "Sabores (1 ou 2)", "obrigatorio": true, "opcoes": [{"descricao": "molho de tomate, mussarela e orégano", "nome": "Mussarela", "preco": 42}, {"descricao": "calabresa fatiada, cebola e mussarela", "nome": "Calabresa", "preco": 48}, {"descricao": "presunto, ovo, cebola, ervilha e mussarela", "nome": "Portuguesa", "preco": 52}, {"descricao": "mussarela, provolone, parmesão e catupiry", "nome": "Quatro queijos", "preco": 56}], "precoRegra": "maior", "tipo": "sabores"}, {"id": "borda", "max": 1, "min": 0, "nome": "Borda recheada", "obrigatorio": false, "opcoes": [{"nome": "Catupiry", "preco": 9.9}, {"nome": "Cheddar", "preco": 9.9}, {"nome": "Chocolate", "preco": 11.9}], "tipo": "cross_sell"}], "id": "pizza-meio-a-meio", "nome": "Pizza meio a meio", "preco": 0, "serve": "3 a 4 pessoas"}], "subtitulo": "Inteira ou meio a meio, preço pelo maior sabor", "titulo": "Pizzas"}], "cupons": [{"codigo": "PRIMEIRO10", "pedidoMinimo": 30, "tipo": "percentual", "validade": "2027-02-28T23:59", "valor": 10}], "demo": true, "loja": {"aceitaEntrega": true, "corPrimaria": "#e8590c", "corSecundaria": "#c2410c", "corSuave": "#fff4ec", "emoji": "🍔", "endereco": "Praça Central, 100 — Francisco Morato/SP (fictício)", "entrega": {"opcoes": [{"ativo": true, "id": "retirada", "label": "Retirada no local", "quemPaga": "cliente", "tempo": "pronto em 20 min", "tipo": "retirada"}, {"aliasesBairro": {"Jd. Primavera": "Jardim Primavera", "Vila Nova Esperança": "Vila Nova"}, "ativo": true, "faixasCep": [{"bairro": "Centro", "fim": "07910999", "inicio": "07910000"}], "id": "motoboy-proprio", "label": "Motoboy da loja", "quemPaga": "cliente", "taxasPorBairro": {"Centro": 4.0, "Jardim Primavera": 6.0, "Vila Nova": 7.0}, "tempo": "35–50 min", "tipo": "proprio"}, {"ativo": true, "id": "ifood-sob-demanda", "label": "Entregador iFood sob demanda", "modo": "simulacao", "quemPaga": "cliente", "simulacao": {"base": 7.9, "porKm": 1.6}, "tempo": "30–45 min", "tipo": "ifood"}, {"ativo": true, "id": "99-entrega", "label": "99 Entrega sob demanda", "modo": "simulacao", "quemPaga": "dividido", "simulacao": {"base": 6.9, "porKm": 1.4}, "tempo": "25–40 min", "tipo": "99"}]}, "feriados": [{"data": "2026-12-25", "fechado": true, "nome": "Natal"}, {"data": "2026-12-31", "nome": "Véspera de Ano Novo", "turnos": [{"abre": "18:00", "fecha": "22:00"}]}], "horario": {"abre": "18:00", "dias": [0, 2, 3, 4, 5, 6], "fecha": "23:30"}, "horariosSemana": [{"ativo": true, "dia": 0, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}, {"ativo": false, "dia": 1, "turnos": []}, {"ativo": true, "dia": 2, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 3, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 4, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 5, "turnos": [{"abre": "18:00", "fecha": "23:30"}]}, {"ativo": true, "dia": 6, "turnos": [{"abre": "11:00", "fecha": "15:00"}, {"abre": "18:00", "fecha": "23:30"}]}], "mensagemFechada": "Estamos fechados agora.", "nome": "Burger da Praça", "pagamentos": [{"ativo": true, "chavePix": "loja@exemplo.com.br", "cidade": "FRANCISCO MORATO", "id": "pix-loja", "label": "Pix (chave da loja)", "nomeRecebedor": "BURGER DA PRAÇA", "tipo": "pix_proprio"}, {"ativo": true, "id": "cartao-entrega", "label": "Cartão na entrega", "tipo": "maquininha"}, {"ativo": true, "id": "dinheiro", "label": "Dinheiro", "tipo": "dinheiro"}, {"ativo": false, "id": "link-provedor", "label": "Cartão online (link de pagamento)", "linkPagamento": "", "provedor": "Mercado Pago", "tipo": "link_pagamento"}], "painelDemoPin": "1234", "pedidoMinimo": 20.0, "plano": {"correcoesAte": "2027-01-12", "hospedagemAte": "2027-12-13", "limiteItensIniciais": 40}, "privacidade": {"anonimizarAutomatico": true, "retencaoDias": 60}, "recursos": {"gpsMotoboy": true}, "slogan": "Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo", "taxaEntrega": 5.0, "tempoEntrega": "35–50 min", "tempoPreparoMin": 25, "whatsapp": "5511999999999", "backend": {"url": "https://catalogo-loja-api.macielgc.workers.dev/lojas/burger-da-praca"}}, "promocoes": [{"ativo": true, "categoriaId": "bebidas", "dias": [2, 3, 4], "fim": "20:00", "id": "happy", "inicio": "18:00", "label": "Happy hour: 15% em bebidas", "percentual": 15, "tipo": "happy_hour", "vigenciaFim": "2027-01-31T23:59", "vigenciaInicio": "2026-12-01T00:00"}]};
 const $ = s => document.querySelector(s);
 const moeda = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -468,10 +468,21 @@ function mostrarTrava(modo){
   setTimeout(() => { const i = $("#pinEntrada"); if (i) i.focus(); }, 50);
 }
 
+/* backup/exportação completa: configuração + pedidos + clientes num arquivo
+   só (clientes são derivados dos pedidos, mas vão explícitos para a loja
+   conferir/levar os dados dela sem depender deste painel). */
+function montarPacoteBackup(estadoAtual = estado){
+  const clientes = clientesDePedidos(estadoAtual.pedidos);
+  return {versao:1, exportadoEm:new Date().toISOString(),
+    checksum:checksum(JSON.stringify({estado:estadoAtual, clientes})),
+    estado:estadoAtual, clientes};
+}
 /* backup: mesma validação na importação e na recuperação de PIN */
 function validarPacoteBackup(pacote){
   const novo = pacote && pacote.estado ? pacote.estado : pacote;
-  if (pacote && pacote.checksum && checksum(JSON.stringify(novo)) !== pacote.checksum)
+  if (pacote && pacote.checksum &&
+      checksum(JSON.stringify({estado:novo, clientes:pacote.clientes || []})) !== pacote.checksum &&
+      checksum(JSON.stringify(novo)) !== pacote.checksum) // formato antigo
     throw new Error("checksum não confere");
   if (!novo || !novo.config || !novo.config.loja ||
       !Array.isArray(novo.config.categorias) || !Array.isArray(novo.pedidos))
@@ -479,7 +490,85 @@ function validarPacoteBackup(pacote){
   if (/"(access_?token|api_?key|client_?secret|webhook_?(secret|token)|senha|password)"\s*:\s*"[^"]+"/i
       .test(JSON.stringify(novo)))
     throw new Error("backup contém segredo");
+  if (pacote && Array.isArray(pacote.clientes)) novo.clientes = pacote.clientes;
   return novo;
+}
+
+/* ================= plano de escopo fechado + privacidade =================
+   loja.plano (opcional): {limiteItensIniciais, hospedagemAte, correcoesAte}.
+   loja.privacidade (opcional): {retencaoDias (padrão 60),
+   anonimizarAutomatico (padrão ligado)}. */
+const dataBR = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+function resumoPlano(){
+  const plano = cfg().loja.plano || {};
+  const itens = itensTodos().length;
+  const limite = Number.isInteger(plano.limiteItensIniciais) && plano.limiteItensIniciais > 0
+    ? plano.limiteItensIniciais : null;
+  return {itens, limite, acimaDoInicial: !!(limite && itens > limite),
+    hospedagemAte: plano.hospedagemAte || "", correcoesAte: plano.correcoesAte || ""};
+}
+function planoHTML(){
+  const p = resumoPlano();
+  return `<div class="bloco"><h2>🧾 Seu plano</h2>
+    <p class="muted">Escopo fechado, sem mensalidade e sem taxa por pedido. Incluído:</p>
+    <p>• Implantação da página e do painel, com o cardápio enviado pela loja<br>
+    • 1 rodada de ajustes após a entrega<br>
+    • Correções de implantação ${p.correcoesAte
+      ? "até <strong>" + esc(dataBR(p.correcoesAte)) + "</strong>"
+      : "por 30 dias a partir da entrega"} (erro nosso, item/preço cadastrado errado, link quebrado)<br>
+    • Hospedagem ${p.hospedagemAte
+      ? "até <strong>" + esc(dataBR(p.hospedagemAte)) + "</strong>"
+      : "por 12 meses a partir da entrega"}, com renovação combinada antes do vencimento — sem cobrança surpresa</p>
+    <p class="muted">Depois disso, você edita item, preço e horário aqui no painel, de graça.
+    Atualização feita pela GC Solutions é avulsa, com valor combinado e aprovado antes.
+    Não é suporte vitalício nem hospedagem para sempre.</p>
+    ${p.limite ? `<p>Itens cadastrados: <strong>${p.itens} de ${p.limite}</strong> iniciais.</p>
+    ${p.acimaDoInicial ? `<p class="muted">⚠️ O cardápio passou dos ${p.limite} itens iniciais
+      combinados. Nada quebra e você continua editando no painel; cadastro adicional feito
+      pela GC Solutions é combinado e aprovado antes, sem surpresa.</p>` : ""}` : ""}
+  </div>`;
+}
+function configPrivacidade(){
+  const p = cfg().loja.privacidade || {};
+  const dias = Number.isInteger(p.retencaoDias) && p.retencaoDias >= 1 && p.retencaoDias <= 3650
+    ? p.retencaoDias : 60;
+  return {retencaoDias: dias, anonimizarAutomatico: p.anonimizarAutomatico !== false};
+}
+const CAMPOS_PESSOAIS = ["telefone","endereco","rua","numero","complemento",
+  "referencia","cep","bairro","cidade","uf"];
+function anonimizarPedido(pedido){
+  pedido.nome = "Cliente anonimizado";
+  for (const campo of CAMPOS_PESSOAIS) if (campo in pedido) pedido[campo] = "";
+  for (const parte of [pedido.cliente, pedido.entrega]){
+    if (parte && typeof parte === "object"){
+      if ("nome" in parte) parte.nome = "Cliente anonimizado";
+      for (const campo of CAMPOS_PESSOAIS) if (campo in parte) parte[campo] = "";
+    }
+  }
+  pedido.anonimizadoEm = new Date().toISOString();
+  return pedido;
+}
+/* retenção curta: pedido concluído há mais de N dias perde nome/telefone/
+   endereço; valores, itens, pagamento e data ficam para os números da loja. */
+function anonimizarPedidosAntigos(pedidos, agora = new Date(), dias = 60, ativa = true){
+  if (!ativa) return 0;
+  const limite = agora.getTime() - dias * 86400000;
+  let n = 0;
+  for (const p of pedidos || []){
+    if (p.status !== "concluido" || p.anonimizadoEm) continue;
+    const criado = new Date(p.criadoEm).getTime();
+    if (!Number.isFinite(criado) || criado >= limite) continue;
+    anonimizarPedido(p); n++;
+  }
+  return n;
+}
+function aplicarRetencao(){
+  const c = configPrivacidade();
+  const n = anonimizarPedidosAntigos(estado.pedidos, new Date(),
+    c.retencaoDias, c.anonimizarAutomatico);
+  if (n) salvar();
+  return n;
 }
 
 /* ================= GPS do motoboy próprio (desbloqueável) ================= */
@@ -502,6 +591,7 @@ document.documentElement.style.setProperty("--cor-escura", cfg().loja.corSecunda
 document.documentElement.style.setProperty("--cor-suave", cfg().loja.corSuave || "#fff4ec");
 $("#tituloPainel").textContent = "Painel — " + cfg().loja.nome;
 if (CONFIG_BASE.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja e dados fictícios. Nada aqui é de um cliente real.</div>';
+aplicarRetencao(); // LGPD: anonimiza concluídos antigos ao abrir o painel
 
 /* dados de demonstração para prints (?demo=pedidos|estoque|promocoes) */
 (function seedDemo(){
@@ -596,7 +686,8 @@ function renderResumo(){ atualizarIndicadorConexao();
       ${alertasPreventivos().map(a=>`<p>• ${esc(a)}</p>`).join("")}</div>`:""}
     ${baixos.length?`<div class="bloco"><h2>⚠️ Precisa repor</h2>
       <table>${baixos.map(i=>`<tr><td>${esc(i.emoji||"")} ${esc(i.nome)}</td><td>${esc(i.categoria)}</td>
-        <td><span class="tag ${i.estoque===0?"zero":"baixo"}">${i.estoque===0?"esgotado":i.estoque+" un."}</span></td></tr>`).join("")}</table></div>`:""}`;
+        <td><span class="tag ${i.estoque===0?"zero":"baixo"}">${i.estoque===0?"esgotado":i.estoque+" un."}</span></td></tr>`).join("")}</table></div>`:""}
+    ${planoHTML()}`;
 }
 
 const STATUS = {novo:"Novo",preparando:"Preparando",saiu:"Saiu p/ entrega / pronto",
@@ -2586,7 +2677,7 @@ function renderBackup(){
     estoque/promoções/preços editados, exporte a configuração e gere a página de novo.</p>
     <div class="acoes">
       <button class="btn" id="expConfig">Exportar configuração da loja (JSON)</button>
-      <button class="btn sec" id="expBackup">Exportar backup completo</button>
+      <button class="btn sec" id="expBackup">Exportar tudo da loja (configuração + pedidos + clientes)</button>
       <button class="btn suave" id="expCsv">Pedidos em CSV</button>
     </div>
     <div class="campo" style="margin-top:1.2rem"><label>Importar backup</label>
@@ -2594,6 +2685,28 @@ function renderBackup(){
     ${localStorage.getItem(CHAVE+"-antes-importar")?`<div class="acoes">
       <button class="btn suave" id="restaurarAnterior">Restaurar estado de antes da última importação</button></div>`:""}
     <p class="muted" style="margin-top:.8rem">Antes de importar, o estado atual é guardado neste aparelho para desfazer. Backup com segredo/credencial é recusado.</p>
+  </div>
+  <div class="bloco"><h2>🧹 Privacidade: retenção curta dos pedidos</h2>
+    <p class="muted">Com a anonimização ligada, pedido <strong>concluído</strong> há mais de
+    <strong>${configPrivacidade().retencaoDias} dias</strong> perde nome, telefone e endereço
+    neste painel, automaticamente ao abrir. Valores, itens, pagamento e data ficam, para os
+    números da loja continuarem certos. É irreversível: exporte antes se precisar guardar.</p>
+    <label style="display:flex;gap:.6rem;align-items:center;min-height:48px">
+      <input type="checkbox" id="retencaoAtiva" ${configPrivacidade().anonimizarAutomatico?"checked":""}>
+      Anonimizar automaticamente (recomendado)</label>
+    <div class="campo"><label>Anonimizar concluídos após (dias)</label>
+      <input type="number" id="retencaoDias" min="1" max="3650" step="1"
+        value="${configPrivacidade().retencaoDias}"></div>
+    <div class="acoes"><button class="btn suave" id="salvarRetencao">Salvar retenção e aplicar agora</button>
+      <button class="btn suave" id="anonimizarTudo">Anonimizar todos os concluídos agora</button></div>
+    <p class="muted" style="margin-top:.8rem">A loja é a <strong>controladora</strong> dos dados
+    dos clientes e a GC Solutions é a <strong>operadora</strong> da página/painel a serviço da
+    loja. Os dados servem só para montar, preparar e entregar o pedido. Cliente pode pedir à
+    loja, pelo WhatsApp dela, exportação ou exclusão dos dados dele; a exportação completa
+    acima leva configuração, pedidos e clientes num arquivo só, e a exclusão se faz
+    anonimizando os pedidos concluídos aqui e apagando backups antigos que ainda tenham o
+    dado. Guarde o arquivo exportado em local privado:
+    quem tem o arquivo tem os dados da loja.</p>
   </div>
   <div class="bloco"><h2>🔒 Acesso do dono: PIN, link e recuperação</h2>${AJUDA_ACESSO}
     <div class="acoes"><button class="btn suave" id="trocarPin">Trocar o PIN do dono</button></div>
@@ -2612,10 +2725,24 @@ function renderBackup(){
   };
   $("#expConfig").onclick=()=>baixar("loja.json", JSON.stringify(cfg(),null,2));
   $("#expBackup").onclick=()=>{
-    const corpo = JSON.stringify(estado);
     baixar("backup-painel-" + new Date().toISOString().slice(0,10) + ".json",
-      JSON.stringify({versao:1, exportadoEm:new Date().toISOString(),
-        checksum:checksum(corpo), estado}, null, 2));
+      JSON.stringify(montarPacoteBackup(), null, 2));
+  };
+  $("#salvarRetencao").onclick=()=>{
+    const dias = Math.floor(Number($("#retencaoDias").value));
+    if (!Number.isInteger(dias) || dias < 1 || dias > 3650)
+      return alert("Retenção deve ser de 1 a 3650 dias. Nada foi alterado.");
+    cfg().loja.privacidade = {retencaoDias:dias,
+      anonimizarAutomatico: $("#retencaoAtiva").checked};
+    const n = aplicarRetencao(); salvar(); renderBackup();
+    alert("Retenção salva ✓ " + n + " pedido(s) concluído(s) antigo(s) anonimizado(s) agora.");
+  };
+  $("#anonimizarTudo").onclick=()=>{
+    if (!confirm("Anonimizar nome, telefone e endereço de TODOS os pedidos concluídos? Valores e itens ficam. Não dá para desfazer."))
+      return;
+    const n = anonimizarPedidosAntigos(estado.pedidos, new Date(), 0, true);
+    salvar(); renderBackup();
+    alert(n + " pedido(s) concluído(s) anonimizado(s) ✓");
   };
   $("#expCsv").onclick=()=>{
     const linhas=[["id","data","cliente","itens","pagamento","status","total"]];
@@ -2649,7 +2776,9 @@ globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegra
   otimizadorCardapio,clientesDePedidos,desempenhoItens,conciliacaoPagamentos,pedidosNoPeriodo,
   gerarCupomReativacao,respostaAvaliacao,textoComanda,mudarStatusPedido,
   estadoVigencia,construirPromocao,construirCupom,validarPerfilLoja,
-  filtrarPedidosHistorico,textoTempoEsperando,estado:()=>estado};
+  filtrarPedidosHistorico,textoTempoEsperando,resumoPlano,planoHTML,configPrivacidade,
+  anonimizarPedidosAntigos,aplicarRetencao,montarPacoteBackup,validarPacoteBackup,
+  estado:()=>estado};
 /* abertura: sessão válida entra; senão, trava por PIN (definir no 1º acesso) */
 if (desbloqueado) { /* prints da demonstração */ }
 else if (sessaoAtiva() && lerPin()) abrirSessao();

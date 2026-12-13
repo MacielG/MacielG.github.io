@@ -6,7 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-7">
+<meta name="gc-versao" content="2026.12.13-8">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -271,6 +271,36 @@
 <p class="vazio" id="vazio">Nada encontrado para essa busca. 🍽️</p>
 <section id="sobreLoja" class="sobre" aria-label="Sobre a loja"></section>
 <section id="avaliacoesLoja" style="max-width:var(--largura);margin:0 auto;padding:0 var(--margem) 3rem"></section>
+<section id="notasDemo" class="sobre" aria-label="Notas honestas da demonstração" hidden>
+  <div class="sobre-cartao">
+    <h2>Antes de testar, sem letra miúda</h2>
+    <p>• No fim, <strong>você ainda aperta “enviar” no WhatsApp</strong>: esta página monta a
+    mensagem organizada e somada, mas quem envia é você, na conversa da loja.</p>
+    <p>• O estoque mostrado aqui é o desta página e <strong>não sincroniza com o iFood</strong>
+    nem com outro aplicativo: item esgotado lá pode aparecer aqui, e vice-versa.</p>
+    <p>• Com o servidor da loja ligado, o <strong>total é conferido e validado no servidor</strong>
+    antes de o pedido valer; divergência recusa o pedido em vez de cobrar errado.
+    Isso <strong>não confirma pagamento Pix</strong>: quem confirma é a loja, ao ver o valor na conta dela.</p>
+  </div>
+</section>
+<section id="privacidade" class="sobre" aria-label="Privacidade e termos">
+  <div class="sobre-cartao">
+    <details>
+      <summary><strong>🔒 Privacidade e termos, em linguagem simples</strong></summary>
+      <p>Os dados que você digita aqui (nome, telefone e endereço) servem <strong>só para montar
+      e entregar o seu pedido</strong>. A <strong>loja é a controladora</strong> desses dados e a
+      GC Solutions é a <strong>operadora</strong> da página, a serviço da loja.</p>
+      <p>Não há cadastro nem rastreador de publicidade nesta página. O pedido vai para o WhatsApp
+      da loja e, quando a loja tem servidor ligado, fica registrado no painel dela para ela
+      preparar e entregar. Dados de pedidos concluídos são anonimizados no painel após o prazo
+      de retenção da loja (padrão: 60 dias), mantendo só valores e itens para os números dela.</p>
+      <p>Você pode pedir à loja, pelo WhatsApp dela, a <strong>exportação ou a exclusão</strong>
+      dos seus dados. Preços, itens, taxas e prazos são os exibidos nesta página; o pedido só
+      vale depois que você envia a mensagem no WhatsApp e a loja confirma na conversa.
+      Pagamento Pix vai direto para a chave da loja — confira o nome do recebedor antes de pagar.</p>
+    </details>
+  </div>
+</section>
 <footer id="rodape"></footer>
 
 <button class="barra-carrinho" id="barraCarrinho" aria-label="Ver carrinho">
@@ -301,6 +331,40 @@ const normalizarBairro = s => normalizar(s).replace(/[.,]/g," ").split(" ").filt
 const soDigitos = s => String(s ?? "").replace(/\D/g,"");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loja = CONFIG.loja;
+/* ---- demonstração parametrizada (?loja=Nome&segmento=adega) ----
+   Só em demo: injeta o nome da loja abordada em título/cabeçalho/sobre em
+   segundos, sem cadastrar cardápio — o cardápio continua o de exemplo e o
+   banner diz isso. O parâmetro é texto de quem monta o link: entra sempre
+   via textContent (renderCapa/renderSobre usam textContent/esc), nunca
+   innerHTML cru, e aqui ainda perde caracteres de controle e excesso. */
+const SEGMENTOS_DEMO = {
+  lanchonete: {emoji:"🍔", slogan:"Lanches artesanais e porções — peça pelo WhatsApp, sem taxa de aplicativo"},
+  adega: {emoji:"🍺", slogan:"Bebidas geladas e combos — peça pelo WhatsApp, sem taxa de aplicativo"},
+  pizzaria: {emoji:"🍕", slogan:"Pizzas e esfihas saindo do forno — peça pelo WhatsApp, sem taxa de aplicativo"}};
+function sanitizarNomeDemo(valor){
+  return String(valor ?? "").replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 60);
+}
+function parametrosDemo(busca){
+  if (!CONFIG.demo) return null;
+  const q = new URLSearchParams(busca ?? (typeof location !== "undefined" ? location.search : ""));
+  const nome = sanitizarNomeDemo(q.get("loja"));
+  const segmento = SEGMENTOS_DEMO[String(q.get("segmento") || "").toLowerCase()] || null;
+  return (nome || segmento) ? {nome, segmento} : null;
+}
+const DEMO_PARAM = parametrosDemo();
+function aplicarDemoParametrizada(){
+  if (!DEMO_PARAM) return false;
+  if (DEMO_PARAM.nome) loja.nome = DEMO_PARAM.nome;
+  if (DEMO_PARAM.segmento){
+    loja.emoji = DEMO_PARAM.segmento.emoji;
+    loja.slogan = DEMO_PARAM.segmento.slogan;
+    delete loja.logoUrl;
+  }
+  document.title = loja.nome + " — cardápio digital (demonstração)";
+  return true;
+}
+aplicarDemoParametrizada();
 let carrinho = [];           // {chave,item,variacao,adicionais,obs,qtd,unitario}
 const CHAVE_CARRINHO = "carrinho-" + loja.nome.toLowerCase().replace(/\W+/g,"-");
 function salvarCarrinho(){ try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho.map(l=>({
@@ -406,7 +470,14 @@ function renderCapa(){
   document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
   document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
   document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
-  if (CONFIG.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja, itens e preços fictícios. Nenhum pedido real é enviado.</div>';
+  if (CONFIG.demo){
+    // textContent, nunca innerHTML: o nome pode vir do parâmetro ?loja=
+    const barra = $("#demoBar");
+    barra.className = "demo-bar";
+    barra.textContent = "Demonstração" + (DEMO_PARAM?.nome ? " para " + DEMO_PARAM.nome : "") +
+      " — cardápio de exemplo, com itens e preços fictícios. O cardápio real da loja só entra depois do sim. Nenhum pedido real é enviado.";
+    const notas = $("#notasDemo"); if (notas) notas.hidden = false;
+  }
   $("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` : esc(loja.emoji || "🍽️");
   $("#lojaNome").textContent = loja.nome;
   $("#lojaSlogan").textContent = loja.slogan || "";
@@ -504,12 +575,13 @@ function renderMeta(){
   if (loja.endereco) partes.push(`<span>📍 ${esc(loja.endereco)}</span>`);
   if (window._mediaAvaliacoes) partes.push(`<span>⭐ ${window._mediaAvaliacoes.media.toFixed(1)} (${window._mediaAvaliacoes.quantidade} avaliação(ões) de clientes)</span>`);
   partes.push(`<a href="#sobreLoja">ℹ️ Sobre a loja</a>`);
+  partes.push(`<a href="#privacidade">🔒 Privacidade</a>`);
   $("#lojaMeta").innerHTML = partes.join("");
   renderSobre();
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-7";
+    + " · versão 2026.12.13-8";
 }
 renderMeta();
 
@@ -1742,6 +1814,7 @@ async function sincronizarConfigServidor(buscar=fetch){
   Object.assign(CONFIG, nova);
   for(const k of Object.keys(loja)) delete loja[k];
   Object.assign(loja, nova.loja);
+  aplicarDemoParametrizada(); // prévia ?loja= não é apagada pela config do servidor
   configVersaoServidor = Number(dados.versao)||null;
   reconstruirItens(); renderCapa(); renderMeta(); renderCatsNav();
   renderMenu($("#busca")?.value||""); restaurarCarrinho(); atualizarBarra();
