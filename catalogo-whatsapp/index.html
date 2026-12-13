@@ -6,7 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-8">
+<meta name="gc-versao" content="2026.12.13-9">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -165,6 +165,9 @@
     gap:var(--esp-2);font-size:1rem;line-height:1.25;text-align:left}
   .cta>*{min-width:0}
   .cta:disabled{opacity:.45;cursor:not-allowed}
+  /* honeypot anti-robô: humano não vê nem preenche; robô que preenche tudo se entrega */
+  .honeypot{position:absolute!important;left:-9999px;top:auto;width:1px;height:1px;
+    opacity:0;pointer-events:none;overflow:hidden}
   .cta.whats{background:var(--verde)}
   .linha-carrinho{display:flex;gap:.8rem;padding:.85rem 0;border-bottom:1px solid var(--linha)}
   .linha-carrinho .info{flex:1;min-width:0}
@@ -581,7 +584,7 @@ function renderMeta(){
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-8";
+    + " · versão 2026.12.13-9";
 }
 renderMeta();
 
@@ -845,7 +848,13 @@ function opcoesEntrega(){
   const lista = loja.entrega && loja.entrega.opcoes && loja.entrega.opcoes.length ? loja.entrega.opcoes
     : [{id:"entrega",tipo:"proprio",label:"Entrega",ativo:loja.aceitaEntrega!==false,taxaFixa:loja.taxaEntrega||0,tempo:loja.tempoEntrega||"",quemPaga:"cliente"},
        {id:"retirada",tipo:"retirada",label:"Retirada no local",ativo:true,quemPaga:"cliente"}];
-  return lista.filter(o=>o.ativo!==false);
+  const visiveis = lista.filter(o=>o.ativo!==false
+    && (!["ifood","99"].includes(o.tipo) || CONFIG.demo
+      || (o.modo!=="simulacao" && o.backendConfigurado===true
+        && /^https:\/\//.test(o.backendUrl||""))));
+  // nunca ficar sem forma de receber (configuração antiga/sincronizada errada)
+  return visiveis.length ? visiveis
+    : [{id:"retirada",tipo:"retirada",label:"Retirada no local",ativo:true,quemPaga:"cliente"}];
 }
 function opcaoEntrega(){ return opcoesEntrega().find(o=>o.id===entregaOpcaoId) || opcoesEntrega()[0]; }
 /* A taxa depende do endereço: ela só existe depois de rua, número e bairro.
@@ -932,7 +941,8 @@ function modulosPagamento(){
     : p).filter(p => p.ativo !== false
       && ["pix_proprio","dinheiro","maquininha","mercado_pago","asaas","link_pagamento"].includes(p.tipo)
       && (p.tipo !== "pix_proprio" || p.chavePix)
-      && (!["mercado_pago","asaas"].includes(p.tipo) || p.modo === "simulacao" || p.backendUrl));
+      && (!["mercado_pago","asaas"].includes(p.tipo)
+        || (p.modo === "simulacao" ? !!CONFIG.demo : !!p.backendUrl)));
 }
 function crc16(str){
   let crc = 0xFFFF;
@@ -1250,7 +1260,7 @@ $("#barraCarrinho").onclick = () => { if (etapa === 5) etapa = 1; renderCarrinho
 /* ---------- checkout em camadas: itens → entrega → pagamento → revisão ---------- */
 let etapa = 1, demoIgnoraHorario = false;
 const dadosCliente = {nome:"", telefone:"", cep:"", rua:"", numero:"", bairro:"",
-  cidade:"", uf:"", complemento:"", referencia:"", pagamentoId:null, troco:""};
+  cidade:"", uf:"", complemento:"", referencia:"", pagamentoId:null, troco:"", website:""};
 const ROTULOS_ETAPA = ["Itens","Entrega","Pagamento","Revisão"];
 
 function cabecalhoEtapa(titulo, subtitulo){
@@ -1264,7 +1274,8 @@ function totaisHTML(){
   const conhecida = taxaConhecida();
   const rotuloTaxa = op.tipo === "retirada" ? "Retirada no local"
     : esc(op.label) + (op.quemPaga==="loja" ? " (loja absorve)" : op.quemPaga==="dividido" ? " (taxa dividida)" : "")
-      + ((op.tipo==="ifood"||op.tipo==="99") ? " — valor estimado" : "");
+      + ((op.tipo==="ifood"||op.tipo==="99")
+          ? (CONFIG.demo ? " — simulação da demonstração" : " — valor estimado") : "");
   const leve = detalheLeve2Pague1();
   const fretePromo = promoFreteGratis();
   const economia = economiaFrete();
@@ -1435,7 +1446,7 @@ function etapaEntrega(el){
       return `<button class="opcao ${op.id===opAtual.id?"sel":""}" data-entrega-op="${esc(op.id)}">
       <span class="marca">${op.id===opAtual.id?"✓":""}</span>
       <span class="nome">${op.tipo==="retirada"?"🏪":op.tipo==="proprio"?"🛵":"📲"} ${esc(op.label)}
-        <br><small style="color:var(--muted);font-weight:500">${esc(op.tempo||"")} • ${rotuloQuemPaga(op)}${(op.tipo==="ifood"||op.tipo==="99")?" • valor estimado, cotado pela plataforma":""}</small></span>
+        <br><small style="color:var(--muted);font-weight:500">${esc(op.tempo||"")} • ${rotuloQuemPaga(op)}${(op.tipo==="ifood"||op.tipo==="99")?(CONFIG.demo?" • simulação da demonstração, valor fictício":" • valor estimado, cotado pela plataforma"):""}</small></span>
       <span class="valor">${valor}</span>
     </button>`;}).join("")}
   </div>`;
@@ -1444,6 +1455,8 @@ function etapaEntrega(el){
       <input type="text" id="nomeCliente" placeholder="Como a loja te chama?" autocomplete="name" value="${esc(dadosCliente.nome)}"></div>
     <div class="campo"><label for="telefoneCliente">Telefone (WhatsApp)</label>
       <input type="tel" id="telefoneCliente" placeholder="(11) 99999-9999" autocomplete="tel" inputmode="tel" value="${esc(dadosCliente.telefone)}"></div>
+    <div class="honeypot" aria-hidden="true"><label>Website
+      <input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></label></div>
   </div>`;
   if (!retirada){
     h += `<div class="grupo"><h3>Endereço de entrega</h3>
@@ -1480,7 +1493,7 @@ function etapaEntrega(el){
       h += conhecida ? `<div class="campo">
         <label for="distancia">Distância aproximada: <span id="distanciaVal">${distanciaKm} km</span></label>
         <input type="range" id="distancia" min="1" max="10" step="0.5" value="${distanciaKm}" style="width:100%">
-        <small style="color:var(--muted)">🧪 Valor estimado para comparar. Na loja real, a plataforma cota na hora pelo endereço e a taxa é dela — nunca nossa.</small></div>`
+        <small style="color:var(--muted)">🧪 ${CONFIG.demo?"Simulação da demonstração: valor fictício, só para comparar.":"Valor estimado para comparar."} Na loja real, a plataforma cota na hora pelo endereço e a taxa é dela — nunca nossa.</small></div>`
       : `<div class="alerta">Informe o endereço completo para estimar a taxa do entregador sob demanda.</div>`;
     if (fora){
       const temRetirada = opcoesEntrega().some(o=>o.tipo==="retirada");
@@ -1505,6 +1518,7 @@ function etapaEntrega(el){
   const guardar = () => {
     dadosCliente.nome = $("#nomeCliente").value;
     dadosCliente.telefone = $("#telefoneCliente").value;
+    const hp = $("#website"); if (hp) dadosCliente.website = hp.value;
     for (const campo of ["cep","rua","numero","bairro","cidade","uf","complemento","referencia"]){
       const input = $("#"+campo); if (input) dadosCliente[campo] = input.value;
     }
@@ -1576,7 +1590,7 @@ function etapaPagamento(el){
   let h = cabecalhoEtapa("Pagamento 💳", "O dinheiro vai direto para a loja — sem intermediário e sem taxa nossa.");
   h += pagamentos.map(p=>`<button class="opcao ${p.id===mod.id?"sel":""}" data-pagamento="${esc(p.id)}">
       <span class="marca">${p.id===mod.id?"✓":""}</span>
-      <span class="nome">${iconePagamento(p)} ${esc(rotuloPagamento(p))}</span>
+      <span class="nome">${iconePagamento(p)} ${esc(rotuloPagamento(p))}${p.modo==="simulacao"?" (simulação da demonstração)":""}</span>
       <span class="valor">${moeda(totalFinal())}</span></button>`).join("");
   if (mod.tipo === "pix_proprio" && mod.chavePix){
     const codigo = pixCopiaECola(mod, totalFinal());
@@ -1697,6 +1711,8 @@ function etapaRevisao(el){
   h += `<details style="margin:.6rem 0 1rem"><summary style="font-weight:700;cursor:pointer">Ver a mensagem que vai para a loja</summary>
         <div class="resumo-msg">${esc(montarMensagem())}</div></details>
     <div class="aviso" id="avisoPedido"></div>
+    <div class="honeypot" aria-hidden="true"><label>Website
+      <input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></label></div>
     <button class="cta whats" id="btnWhats"><span>Enviar pedido no WhatsApp</span><span>${moeda(totalFinal())}</span></button>
     <div class="seguranca"><span>💬</span><span>A loja recebe o pedido organizado e somado, e confirma com você na conversa. Se algo estiver errado, é só corrigir por lá — nada é cobrado antes da confirmação da loja.</span></div>`;
   el.innerHTML = h;
@@ -1857,9 +1873,29 @@ async function carregarAvaliacoes(buscar=fetch){
       </article>`).join("") : "";
   return {ok:true,quantidade:dados.quantidade,media:dados.media};
 }
+/* Idempotência: uma chave por tentativa de compra (mesma assinatura de
+   pedido). Clique duplo e retry de rede reusam a MESMA chave, então o
+   servidor reconhece que é o mesmo pedido e não duplica. Mudou o pedido,
+   muda a assinatura e nasce uma chave nova. */
+let _chaveIdempotencia=null, _assinaturaChaveIdempotencia=null, _enviandoPedido=false;
+function novaChaveIdempotencia(){
+  try{ if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch{}
+  return "ped-"+Date.now().toString(36)+"-"+
+    Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);
+}
+function chaveIdempotenciaPedido(){
+  const assinatura = assinaturaPedido()+"|"+(dadosCliente.pagamentoId||"")
+    +"|"+(dadosCliente.troco||"")+"|"+totalFinal();
+  if (!_chaveIdempotencia || _assinaturaChaveIdempotencia !== assinatura){
+    _chaveIdempotencia = novaChaveIdempotencia();
+    _assinaturaChaveIdempotencia = assinatura;
+  }
+  return _chaveIdempotencia;
+}
 function payloadPedidoBackend(){
   congelarPedido();
-  return {codigo:codigoPedido(),total:totalFinal(),subtotal:subtotal(),
+  return {codigo:codigoPedido(),chaveIdempotencia:chaveIdempotenciaPedido(),
+    website:dadosCliente.website||"",total:totalFinal(),subtotal:subtotal(),
     desconto:arredonda(descontoPromo()+descontoCupom()),taxa:taxa(),
     itens:carrinho.map(l=>({id:l.item.id,nome:l.item.nome,qtd:l.qtd,unitario:l.unitario,
       variacao:l.variacao?.nome||null,
@@ -1877,16 +1913,31 @@ function payloadPedidoBackend(){
 async function enviarPedidoBackend(buscar=fetch){
   const backend=backendLoja();
   if(!backend)return{ok:false,motivo:"sem-backend"};
-  let resp;
-  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
-    {method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify(payloadPedidoBackend())}); }
-  catch{ return{ok:false,motivo:"offline"}; }
-  if(resp.ok)return{ok:true};
-  if(resp.status===409||resp.status===422)return{ok:false,motivo:"recusado",status:resp.status};
-  return{ok:false,motivo:"erro",status:resp.status};
+  const chave=chaveIdempotenciaPedido();
+  const corpo=JSON.stringify(payloadPedidoBackend());
+  // uma retentativa em falha de rede/5xx, com a MESMA chave e o mesmo corpo:
+  // se a primeira chegou e a resposta se perdeu, o servidor devolve o mesmo
+  // pedido em vez de criar outro.
+  for(let tentativa=0; tentativa<2; tentativa++){
+    let resp;
+    try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
+      {method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":chave},
+       body:corpo}); }
+    catch{
+      if(tentativa===0){ await new Promise(r=>setTimeout(r,600)); continue; }
+      return{ok:false,motivo:"offline"};
+    }
+    if(resp.ok)return{ok:true};
+    if(resp.status===409||resp.status===422)return{ok:false,motivo:"recusado",status:resp.status};
+    if(resp.status>=500 && tentativa===0){ await new Promise(r=>setTimeout(r,600)); continue; }
+    return{ok:false,motivo:"erro",status:resp.status};
+  }
+  return{ok:false,motivo:"offline"};
 }
 async function enviarPedido(){
+  if (_enviandoPedido) return; // clique duplo não envia duas vezes
+  const hp = $("#website");
+  if (hp && typeof hp.value === "string" && hp.value) dadosCliente.website = hp.value;
   const st = statusAberto();
   if (st && !st.aberto && !demoIgnoraHorario)
     return erroEtapa(`A loja está fechada agora. ${st.texto}.`);
@@ -1904,24 +1955,35 @@ async function enviarPedido(){
     return erroEtapa("Este pedido já foi enviado com o código " + codigoPedido() + ". Se precisar mudar algo, fale com a loja na mesma conversa para não duplicar.");
   const numero = String(loja.whatsapp||"").replace(/\D/g,"");
   const urlWhats = `https://wa.me/${numero}?text=${encodeURIComponent(montarMensagem())}`;
-  // abre a aba já (pop-up) e só navega depois do servidor responder
-  const janela = backendLoja() ? window.open("", "_blank") : window.open(urlWhats, "_blank");
-  if (!janela)
-    return erroEtapa("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups para esta página e toque em enviar de novo — seu pedido continua aqui.");
-  if (backendLoja()){
-    const envio = await enviarPedidoBackend();
-    if (!envio.ok && envio.motivo === "recusado"){
-      janela.close();
-      return erroEtapa("O servidor da loja recusou este pedido (preço ou item mudou). Atualize a página e monte de novo — nada foi cobrado.");
+  _enviandoPedido = true;
+  const btnEnviar = $("#btnWhats");
+  const rotuloOriginal = btnEnviar ? btnEnviar.innerHTML : "";
+  if (btnEnviar){ btnEnviar.disabled = true;
+    btnEnviar.innerHTML = "<span>Enviando…</span><span></span>"; }
+  try {
+    // abre a aba já (pop-up) e só navega depois do servidor responder
+    const janela = backendLoja() ? window.open("", "_blank") : window.open(urlWhats, "_blank");
+    if (!janela)
+      return erroEtapa("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups para esta página e toque em enviar de novo — seu pedido continua aqui.");
+    if (backendLoja()){
+      const envio = await enviarPedidoBackend();
+      if (!envio.ok && envio.motivo === "recusado"){
+        janela.close();
+        return erroEtapa("O servidor da loja recusou este pedido (preço ou item mudou). Atualize a página e monte de novo — nada foi cobrado.");
+      }
+      // servidor fora do ar: WhatsApp continua sendo o caminho, pedido não se perde
+      janela.location = urlWhats;
     }
-    // servidor fora do ar: WhatsApp continua sendo o caminho, pedido não se perde
-    janela.location = urlWhats;
+    // pedido enviado: carrinho limpo para não duplicar ao reabrir
+    pedidoEnviadoAssinatura = assinaturaPedido();
+    carrinho = []; cupomAplicado = null; taxaMostrada = false; invalidarPagamento();
+    salvarCarrinho(); atualizarBarra();
+    etapa = 5; renderCarrinho();
+  } finally {
+    _enviandoPedido = false;
+    const btn = $("#btnWhats");
+    if (btn && etapa !== 5){ btn.disabled = false; btn.innerHTML = rotuloOriginal; }
   }
-  // pedido enviado: carrinho limpo para não duplicar ao reabrir
-  pedidoEnviadoAssinatura = assinaturaPedido();
-  carrinho = []; cupomAplicado = null; taxaMostrada = false; invalidarPagamento();
-  salvarCarrinho(); atualizarBarra();
-  etapa = 5; renderCarrinho();
 }
 
 atualizarBarra();

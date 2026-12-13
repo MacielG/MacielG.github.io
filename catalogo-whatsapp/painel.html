@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-8">
+<meta name="gc-versao" content="2026.12.13-9">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -57,7 +57,15 @@
   nav.abas button:active{background:var(--cor-suave)}
   .grupo-nav{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
     color:var(--muted);padding:var(--esp-4) .4rem .3rem}
-  .conexao{font-size:.82rem;font-weight:700;color:var(--muted);padding:.9rem .4rem .2rem;line-height:1.4}
+  .conexao{font-size:.82rem;font-weight:700;color:var(--muted);padding:.9rem .4rem .2rem;line-height:1.5;white-space:pre-line}
+  .conexao.ok{color:#166534}.conexao.perdido{color:var(--vermelho)}
+  /* alerta persistente de conexão perdida: fica até reconectar, em qualquer aba */
+  #alertaConexao{position:sticky;top:0;z-index:35;background:#fee2e2;color:#991b1b;
+    border-bottom:2px solid var(--vermelho);font-weight:700;font-size:.92rem;line-height:1.45;
+    padding:.8rem var(--margem) .8rem calc(52px + var(--margem) + .8rem)}
+  @media(min-width:980px){#alertaConexao{margin-left:var(--lateral);padding-left:var(--margem)}}
+  .status-conexao{font-weight:700;line-height:1.5;white-space:pre-line;min-width:0}
+  .status-conexao.perdido{color:var(--vermelho)}
   nav.abas button.ativa{background:var(--cor);border-color:var(--cor);color:#fff}
   #btnFecharMenu{position:absolute;top:.8rem;right:.8rem;width:var(--toque);height:var(--toque);min-height:var(--toque);
     justify-content:center;background:var(--cor-suave);color:var(--cor-escura);font-size:1.2rem}
@@ -91,6 +99,15 @@
   .alerta-estoque{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem;line-height:1.45}
   .tag.novo{background:#dbeafe;color:#1e40af}.tag.preparando{background:#fef3c7;color:#92400e}
   .tag.saiu{background:#ede9fe;color:#5b21b6}.tag.concluido{background:#dcfce7;color:#166534}.tag.cancelado{background:#fee2e2;color:#991b1b}
+  /* pedido fantasma: âmbar tracejado, impossível confundir com confirmado */
+  .tag.aguardando_whatsapp{background:#fef3c7;color:#92400e;border:1px dashed #d97706}
+  .tag.expirado{background:#e7e5e4;color:#57534e}
+  .coluna-aguardando{background:#fffbeb;border:2px dashed #d97706}
+  .cartao-aguardando{border:2px dashed #d97706;background:#fffbeb}
+  .aviso-aguardando{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:10px;
+    padding:.55rem .7rem;margin-top:.55rem;font-size:.85rem;font-weight:700;line-height:1.45}
+  .instrucao-coluna{font-size:.85rem;font-weight:700;color:#92400e;line-height:1.45;margin-bottom:.6rem}
+  .cartao-pedido .btn-confirmar{flex:1 1 100%}
   /* botão comum: mesma altura em todo o painel (48px), texto sempre centrado */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--toque);
     background:var(--cor);color:#fff;border-radius:var(--raio-p);padding:.65rem 1.1rem;font-weight:800;
@@ -195,7 +212,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-8</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-9</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -220,8 +237,10 @@
   <button data-aba="integracoes">🔌 Integrações</button>
   <button data-aba="backup">💾 Backup</button>
   <span id="indicadorConexao" class="conexao" title="Estado do servidor da loja"></span>
+  <button id="btnAtivarSom" title="Ativar o alerta sonoro de pedido novo">🔔 Ativar som dos pedidos</button>
   <button id="btnBloquear" title="Bloquear o painel agora">🔒 Bloquear</button>
 </div></nav>
+<div id="alertaConexao" role="alert" aria-live="assertive" hidden></div>
 <main id="conteudo"></main>
 <div id="comandaPrint" aria-hidden="true"></div>
 <div id="travaPin"></div>
@@ -354,6 +373,7 @@ function abrirSessao(){
   try { sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
   $("#travaPin").innerHTML = "";
   trocarAba(abaAtual || "resumo");
+  if (typeof sincronizarPedidosAgora === "function") sincronizarPedidosAgora();
 }
 function bloquearPainel(){
   desbloqueado = false;
@@ -609,11 +629,12 @@ aplicarRetencao(); // LGPD: anonimiza concluídos antigos ao abrir o painel
     mk(2,"João (demo)",[{nome:itens[1].nome,qtd:1,preco:itens[1].preco||itens[1].variacoes[0].preco}],"Cartão na entrega","saiu",19,47),
     mk(3,"Ana (demo)",[{nome:itens[2].nome,qtd:1,preco:itens[2].preco||itens[2].variacoes[0].preco}],"Pix","preparando",20,5),
     mk(4,"Carlos (demo)",[{nome:itens[0].nome,qtd:1,preco:itens[0].preco||itens[0].variacoes[0].preco}],"Dinheiro","novo",20,21,"(11) 99999-0004"),
+    mk(5,"Beatriz (demo)",[{nome:itens[1].nome,qtd:1,preco:itens[1].preco||itens[1].variacoes[0].preco}],"Pix","aguardando_whatsapp",new Date().getHours(),new Date().getMinutes()),
   ];
   estado.pedidos[0].telefone="(11) 99999-0001"; estado.pedidos[1].telefone="(11) 99999-0002";
   estado.pedidos[2].telefone="(11) 99999-0003";
   estado.avaliacoes=[]; // avaliação é do cliente, vem do servidor
-  estado.seqPedido = 5; salvar();
+  estado.seqPedido = 6; salvar();
   if (q==="editor"){
     cfg().categorias.forEach((cat,ci)=>cat.itens.forEach((item,ii)=>{
       if(item.comboPreco==="soma") window._editItem={cat:ci,indice:ii,
@@ -645,9 +666,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") abrirMenu(fa
 document.querySelectorAll("#abas button[data-aba]").forEach(b => b.onclick = () => {
   if (desbloqueado) { trocarAba(b.dataset.aba); abrirMenu(false); } });
 $("#btnBloquear").onclick = bloquearPainel;
+$("#btnAtivarSom").onclick = ativarSomPedidos;
 
 const hojeISO = () => new Date().toISOString().slice(0,10);
-const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO() && p.status !== "cancelado");
+const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO()
+  && !["cancelado","aguardando_whatsapp","expirado"].includes(p.status));
 
 function alertasPreventivos(){
   const alertas=[];
@@ -690,30 +713,78 @@ function renderResumo(){ atualizarIndicadorConexao();
     ${planoHTML()}`;
 }
 
-const STATUS = {novo:"Novo",preparando:"Preparando",saiu:"Saiu p/ entrega / pronto",
-  concluido:"Concluído",cancelado:"Cancelado"};
-const ORDEM_STATUS=["novo","preparando","saiu","concluido","cancelado"];
+const STATUS = {aguardando_whatsapp:"Aguardando WhatsApp",novo:"Novo confirmado",
+  preparando:"Preparando",saiu:"Saiu p/ entrega / pronto",
+  concluido:"Concluído",expirado:"Expirado (sem envio)",cancelado:"Cancelado"};
+/* fila ativa do quadro: expirado/cancelado saem da operação e ficam no histórico */
+const ORDEM_STATUS=["aguardando_whatsapp","novo","preparando","saiu","concluido"];
+const ORDEM_HISTORICO=["aguardando_whatsapp","novo","preparando","saiu","concluido","expirado","cancelado"];
+/* estoque só baixa quando o pedido é confirmado (sai do aguardando);
+   fantasma que expira nunca tocou no estoque */
+const STATUS_COM_ESTOQUE=["novo","preparando","saiu","concluido"];
 function mudarStatusPedido(p,novo){
   const antes=p.status;
-  if (novo === "cancelado" && antes !== "cancelado")
+  const tinhaEstoque = p.estoqueBaixado !== undefined
+    ? !!p.estoqueBaixado : STATUS_COM_ESTOQUE.includes(antes);
+  const teraEstoque = STATUS_COM_ESTOQUE.includes(novo);
+  if (tinhaEstoque && !teraEstoque){
     p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
       if (item && typeof item.estoque === "number") item.estoque += i.qtd; });
-  if (antes === "cancelado" && novo !== "cancelado"){
+    p.estoqueBaixado = false;
+  }
+  if (!tinhaEstoque && teraEstoque){
     const falta = p.itens.find(i => { const item = i.itemId && acharItem(i.itemId);
       return item && typeof item.estoque === "number" && item.estoque < i.qtd; });
-    if (falta) return false; // sem estoque, nao reativa nem cria estoque do nada
+    if (falta) return false; // sem estoque, nao confirma nem cria estoque do nada
     p.itens.forEach(i => { const item = i.itemId && acharItem(i.itemId);
       if (item && typeof item.estoque === "number") item.estoque -= i.qtd; });
+    p.estoqueBaixado = true;
   }
   p.status = novo;
   return true;
 }
-function tocarAlertaPedido(){
-  if (!estado.somPedidos) return false;
+/* aguardando há 30 min sem confirmação expira e sai da fila ativa */
+const EXPIRA_AGUARDANDO_MS = 30*60*1000;
+function expirarPedidosAguardando(agora=new Date()){
+  let expirados=0;
+  for (const p of estado.pedidos){
+    if (p.status !== "aguardando_whatsapp") continue;
+    const criado = new Date(p.criadoEm);
+    if (Number.isFinite(+criado) && agora-criado >= EXPIRA_AGUARDANDO_MS){
+      p.status = "expirado"; expirados++;
+    }
+  }
+  if (expirados) salvar();
+  return expirados;
+}
+function contadoresPedidos(){
+  expirarPedidosAguardando();
+  return {
+    aguardando: estado.pedidos.filter(p=>p.status==="aguardando_whatsapp").length,
+    emAndamento: estado.pedidos.filter(p=>["novo","preparando","saiu"].includes(p.status)).length,
+  };
+}
+let _somAtivado = false; // navegador só libera áudio depois de um toque do dono
+function ativarSomPedidos(){
+  estado.somPedidos = true; salvar();
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Ctx) return false;
     const ctx = tocarAlertaPedido._ctx || (tocarAlertaPedido._ctx = new Ctx());
+    if (ctx.resume) ctx.resume();
+    _somAtivado = true;
+    tocarAlertaPedido(); // bip de teste: o dono ouve que funcionou
+    atualizarIndicadorConexao();
+    return true;
+  } catch { return false; }
+}
+function tocarAlertaPedido(){
+  if (!estado.somPedidos || !_somAtivado) return false;
+  try {
+    const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!Ctx) return false;
+    const ctx = tocarAlertaPedido._ctx || (tocarAlertaPedido._ctx = new Ctx());
+    if (ctx.resume) ctx.resume();
     [880,1174].forEach((freq,i)=>{
       const osc=ctx.createOscillator(), gain=ctx.createGain();
       osc.frequency.value=freq; osc.type="sine";
@@ -728,51 +799,112 @@ function tocarAlertaPedido(){
 /* ---------- backend da loja: pedido cai sozinho no quadro ---------- */
 const CHAVE_BACKEND_PIN=()=>CHAVE+"-backend-pin";
 const pinBackend=()=>{ try{return sessionStorage.getItem(CHAVE_BACKEND_PIN())||"";}catch{return "";} };
+/* estado da conexão com o servidor: o painel nunca mostra "conectado"
+   com sincronização vencida — passou de 45s sem sincronizar, é perdido */
+let _ultimaSyncCompleta = 0;
+let _conexao = { estado:"inicial", motivo:"",
+  ultimaSync: estado.backendUltimaBusca ? Date.parse(estado.backendUltimaBusca)||null : null,
+  desde: Date.now() };
+function marcarConexao(estadoConexao, motivo=""){
+  _conexao.estado = estadoConexao; _conexao.motivo = motivo;
+  if (estadoConexao === "conectado") _conexao.ultimaSync = Date.now();
+  atualizarIndicadorConexao();
+}
 function normalizarPedidoBackend(bruto){
   const itens=(bruto.itens||[]).map(i=>({itemId:i.id||i.itemId||null,
     nome:i.nome||acharItem(i.id||i.itemId)?.nome||i.id||"Item",
     qtd:Math.max(1,Math.floor(Number(i.qtd)||1)),
     preco:Number(i.unitario??i.preco)||0}));
-  return {codigoBackend:bruto.codigo||null,
+  return {codigoBackend:bruto.codigo||(bruto.id!=null?String(bruto.id):null),
+    idBackend:bruto.id??bruto.pedidoId??null,
     nome:bruto.cliente?.nome||bruto.nome||"Cliente",
     telefone:bruto.cliente?.telefone||bruto.telefone||"",
     itens,pagamento:bruto.pagamento?.label||bruto.pagamento?.tipo||bruto.pagamento||"—",
-    status:ORDEM_STATUS.includes(bruto.status)?bruto.status:"novo",
+    /* status desconhecido NÃO vira confirmado: fica aguardando confirmação */
+    status:Object.prototype.hasOwnProperty.call(STATUS,bruto.status)?bruto.status:"aguardando_whatsapp",
     criadoEm:bruto.criadoEm||bruto.criado_em||new Date().toISOString(),
     total:Number(bruto.total)||itens.reduce((s,i)=>s+i.preco*i.qtd,0),
-    entrega:bruto.entrega||null,pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null};
+    entrega:bruto.entrega||null,pagamentoStatus:bruto.pagamentoStatus||bruto.pagamento_status||null,
+    estoqueBaixado:false};
 }
-async function buscarPedidosBackend(buscar=fetch){
+async function buscarPedidosBackend(buscar=fetch, opcoes={}){
   const backend=backendLoja();
-  if(!backend)return{ok:false,motivo:"sem-backend",novos:0};
+  if(!backend){ marcarConexao("sem-servidor"); return{ok:false,motivo:"sem-backend",novos:0,mudancas:0}; }
   const pin=pinBackend();
-  if(!pin)return{ok:false,motivo:"sem-pin",novos:0};
+  if(!pin){ marcarConexao("sem-pin"); return{ok:false,motivo:"sem-pin",novos:0,mudancas:0}; }
+  /* cursor: só pede o que chegou depois do último id visto (?desde=<id>);
+     sincronização completa (abrir, reconectar, botão, a cada 3 min) traz
+     também mudanças de status de pedidos antigos */
+  const cursor=estado.backendCursor;
+  const url=backend.url.replace(/\/$/,"")+"/pedidos"+
+    (!opcoes.completa && cursor!=null && cursor!==""
+      ? "?desde="+encodeURIComponent(cursor) : "");
   let resp;
-  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
-    {headers:{"X-Dono-Pin":pin,"Accept":"application/json"}}); }
-  catch{ return{ok:false,motivo:"offline",novos:0}; }
-  if(resp.status===401)return{ok:false,motivo:"pin-errado",novos:0};
-  if(!resp.ok)return{ok:false,motivo:"erro-"+resp.status,novos:0};
+  try{ resp=await buscar(url,{headers:{"X-Dono-Pin":pin,"Accept":"application/json"}}); }
+  catch{ marcarConexao("perdido","offline"); return{ok:false,motivo:"offline",novos:0,mudancas:0}; }
+  if(resp.status===401){ marcarConexao("perdido","pin-errado");
+    return{ok:false,motivo:"pin-errado",novos:0,mudancas:0}; }
+  if(!resp.ok){ marcarConexao("perdido","erro-"+resp.status);
+    return{ok:false,motivo:"erro-"+resp.status,novos:0,mudancas:0}; }
   const dados=await resp.json().catch(()=>null);
   const lista=Array.isArray(dados)?dados:(dados?.pedidos||[]);
-  let novos=0;
+  let novos=0, mudancas=0, novosConfirmados=0;
   for(const bruto of lista){
     const pedido=normalizarPedidoBackend(bruto);
     if(!pedido.codigoBackend)continue;
     const existente=estado.pedidos.find(x=>x.codigoBackend===pedido.codigoBackend);
-    if(existente){ existente.status=pedido.status;
-      existente.pagamentoStatus=pedido.pagamentoStatus; continue; }
+    if(existente){
+      if(pedido.idBackend!=null) existente.idBackend=pedido.idBackend;
+      existente.pagamentoStatus=pedido.pagamentoStatus;
+      if(existente.status!==pedido.status){
+        const antes=existente.status;
+        if(!mudarStatusPedido(existente,pedido.status)){
+          /* servidor confirmou mas o estoque local não cobre: o pedido é
+             real, entra confirmado sem baixar estoque que não existe */
+          existente.status=pedido.status;
+          existente.estoqueBaixado=!!existente.estoqueBaixado
+            && STATUS_COM_ESTOQUE.includes(pedido.status);
+        }
+        mudancas++;
+        if(antes==="aguardando_whatsapp"&&pedido.status==="novo") novosConfirmados++;
+      }
+      continue;
+    }
     pedido.id=estado.seqPedido++;
     estado.pedidos.push(pedido); novos++;
-    if(pedido.status!=="cancelado")pedido.itens.forEach(i=>{
-      const item=i.itemId&&acharItem(i.itemId); if(item)ajustarEstoque(item,-i.qtd); });
+    if(STATUS_COM_ESTOQUE.includes(pedido.status)){
+      /* já chegou confirmado: baixa o estoque agora. Aguardando WhatsApp
+         NÃO baixa — se expirar, o estoque nunca foi tocado */
+      pedido.itens.forEach(i=>{ const item=i.itemId&&acharItem(i.itemId);
+        if(item)ajustarEstoque(item,-i.qtd); });
+      pedido.estoqueBaixado=true;
+      if(pedido.status==="novo") novosConfirmados++;
+    }
   }
-  if(novos){ salvar(); tocarAlertaPedido();
-    if(cfg().loja.aceiteAutomatico)estado.pedidos
-      .filter(x=>x.codigoBackend&&x.status==="novo")
-      .forEach(x=>{x.status="preparando";enviarStatusBackend(x);}); }
-  estado.backendUltimaBusca=new Date().toISOString(); salvar();
-  return{ok:true,novos};
+  const cursorResposta=Array.isArray(dados)?null
+    :(dados?.proximoCursor??dados?.cursor??dados?.proximo_desde??null);
+  if(cursorResposta!=null) estado.backendCursor=cursorResposta;
+  else if(lista.length){
+    const ids=lista.map(b=>b.id??b.pedidoId).filter(v=>v!=null);
+    if(ids.length){
+      const numericos=ids.map(Number);
+      estado.backendCursor=numericos.every(Number.isFinite)
+        ? Math.max(...numericos,Number(estado.backendCursor)||0)
+        : ids[ids.length-1];
+    }
+  }
+  expirarPedidosAguardando();
+  if(cfg().loja.aceiteAutomatico)estado.pedidos
+    .filter(x=>x.codigoBackend&&x.status==="novo")
+    .forEach(x=>{x.status="preparando";enviarStatusBackend(x);});
+  /* som só para pedido confirmado novo: fantasma aguardando não apita
+     para ninguém sair preparando antes da mensagem no WhatsApp */
+  if(novosConfirmados) tocarAlertaPedido();
+  estado.backendUltimaBusca=new Date().toISOString();
+  if(opcoes.completa) _ultimaSyncCompleta=Date.now();
+  salvar();
+  marcarConexao("conectado");
+  return{ok:true,novos,mudancas};
 }
 async function enviarStatusBackend(pedido,buscar=fetch){
   const backend=backendLoja(), pin=pinBackend();
@@ -852,11 +984,69 @@ async function sincronizarConfigPainel(buscar=fetch){
     return {ok:true,versao:estado.configVersaoServidor};
   } finally { _sincronizandoConfig=false; }
 }
-setInterval(async()=>{ if(!desbloqueado||estado.backendAuto===false)return;
-  const r=await buscarPedidosBackend();
-  if(r.ok&&r.novos&&abaAtual==="pedidos")renderPedidos();
-  if(estado.configSujaServidor) sincronizarConfigPainel();
-},15000);
+/* ---------- polling confiável: 15–30s adaptativo com jitter ----------
+   Pedido novo/mudança acelera para 15s; silêncio relaxa até 30s; erro
+   fica em 30s. Aba oculta pausa TOTAL (nem timer roda); ao voltar,
+   sincroniza na hora. Reconectar (online) também sincroniza na hora e
+   a deduplicação por codigoBackend impede pedido duplicado na tela. */
+const POLLING_MIN_MS=15000, POLLING_MAX_MS=30000, SYNC_COMPLETA_MS=3*60*1000;
+let _timerPolling=null, _pollingEmCurso=false,
+    _intervaloPolling=POLLING_MIN_MS, _renderPedidosPendente=false;
+function proximoIntervaloPolling(baseMs, aleatorio=Math.random){
+  const base=Math.min(POLLING_MAX_MS,Math.max(POLLING_MIN_MS,baseMs||POLLING_MIN_MS));
+  return Math.round(Math.min(POLLING_MAX_MS,
+    Math.max(POLLING_MIN_MS, base*(0.9+aleatorio()*0.2))));
+}
+function digitandoNoPainel(){
+  const a=document.activeElement;
+  return !!(a && ["INPUT","TEXTAREA","SELECT"].includes(a.tagName));
+}
+function agendarPolling(delay){
+  clearTimeout(_timerPolling); _timerPolling=null;
+  if(document.hidden) return; // aba oculta: pausa total, sem gastar cota
+  _timerPolling=setTimeout(()=>executarSyncPedidos(false),
+    delay ?? proximoIntervaloPolling(_intervaloPolling));
+}
+async function executarSyncPedidos(completa){
+  if(_pollingEmCurso||!desbloqueado||estado.backendAuto===false||document.hidden)
+    return null;
+  _pollingEmCurso=true;
+  try{
+    const r=await buscarPedidosBackend(fetch,
+      {completa: completa || Date.now()-_ultimaSyncCompleta>=SYNC_COMPLETA_MS});
+    if(estado.configSujaServidor) sincronizarConfigPainel();
+    _intervaloPolling=!r.ok ? POLLING_MAX_MS
+      : (r.novos||r.mudancas) ? POLLING_MIN_MS
+      : Math.min(POLLING_MAX_MS,_intervaloPolling+5000);
+    if(r.ok&&(r.novos||r.mudancas)) _renderPedidosPendente=true;
+    if(_renderPedidosPendente&&abaAtual==="pedidos"&&!digitandoNoPainel()){
+      _renderPedidosPendente=false; renderPedidos();
+    } else atualizarIndicadorConexao();
+    return r;
+  } finally {
+    _pollingEmCurso=false;
+    agendarPolling();
+  }
+}
+function sincronizarPedidosAgora(){
+  clearTimeout(_timerPolling); _timerPolling=null;
+  return executarSyncPedidos(true);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ clearTimeout(_timerPolling); _timerPolling=null; }
+  else if(desbloqueado&&estado.backendAuto!==false) sincronizarPedidosAgora();
+});
+if(typeof addEventListener==="function"){
+  addEventListener("offline",()=>marcarConexao("perdido","offline"));
+  addEventListener("online",()=>{ if(desbloqueado) sincronizarPedidosAgora(); });
+}
+agendarPolling(1000);
+/* relógio da verdade: expira aguardando e derruba "conectado" vencido */
+setInterval(()=>{ if(!desbloqueado||document.hidden)return;
+  const expirados=expirarPedidosAguardando();
+  atualizarIndicadorConexao();
+  if(expirados&&abaAtual==="pedidos"&&!digitandoNoPainel()) renderPedidos();
+},5000);
 /* tempo esperando do kanban anda sozinho, sem re-renderizar (não perde
    o que o dono está digitando no registro manual/busca) */
 setInterval(()=>{ if(!desbloqueado||abaAtual!=="pedidos")return;
@@ -889,11 +1079,50 @@ function exportarPedidosCSV(lista){
   baixar("pedidos.csv", linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
 }
 function atualizarIndicadorConexao(){
-  const el=$("#indicadorConexao"); if(!el)return;
-  el.textContent=!backendLoja()?"○ sem servidor"
-    :estado.configConflitoServidor?"⚠ conflito de configuração — recarregue"
-    :estado.configSujaServidor?"◐ configuração pendente de enviar ao servidor"
-    :pinBackend()?"● servidor ligado":"◐ servidor: informe o PIN em Pedidos";
+  const cont=contadoresPedidos();
+  const backend=backendLoja(), pin=pinBackend();
+  const ultima=_conexao.ultimaSync;
+  const horaUltima=ultima?new Date(ultima).toLocaleTimeString("pt-BR"):"—";
+  const vencida=Date.now()-_conexao.desde>45000
+    && (!ultima || Date.now()-ultima>45000);
+  let texto, classe="", perdido=false;
+  if(!backend) texto="○ sem servidor\npedidos pelo WhatsApp/registro manual";
+  else if(estado.configConflitoServidor)
+    texto="⚠ conflito de configuração — recarregue\núltima sincronização: "+horaUltima;
+  else if(!pin) texto="◐ servidor: informe o PIN em Pedidos";
+  else if(estado.backendAuto===false)
+    texto="⏸ busca automática desligada\núltima sincronização: "+horaUltima;
+  else if(_conexao.estado==="perdido"||vencida){
+    perdido=true; classe="perdido";
+    texto="🔴 conexão perdida com o servidor\núltima sincronização: "+horaUltima;
+  }
+  else if(!ultima||_conexao.estado==="inicial") texto="◐ conectando ao servidor…";
+  else{
+    classe="ok";
+    texto="🟢 conectado ao servidor\núltima sincronização: "+horaUltima;
+    if(estado.configSujaServidor) texto+="\n◐ configuração pendente de enviar";
+  }
+  texto+="\n⏳ "+cont.aguardando+" aguardando WhatsApp · 🧾 "
+    +cont.emAndamento+" em andamento";
+  const el=$("#indicadorConexao");
+  if(el){ el.textContent=texto; el.className="conexao "+classe; }
+  const statusPedidos=$("#statusConexaoPedidos");
+  if(statusPedidos){ statusPedidos.textContent=texto;
+    statusPedidos.className="status-conexao "+classe; }
+  const banner=$("#alertaConexao");
+  if(banner){
+    banner.hidden=!perdido;
+    if(perdido) banner.textContent="🔴 Conexão com o servidor perdida — pedidos "
+      +"novos podem não aparecer aqui. Última sincronização às "+horaUltima
+      +". Tentando reconectar sozinho; enquanto isso, confira o WhatsApp da loja.";
+  }
+  const rotuloSom=_somAtivado
+    ? "🔔 Som ativado ✓ (tocar testa de novo)" : "🔔 Ativar som dos pedidos";
+  ["#btnAtivarSom","#btnAtivarSomPedidos"].forEach(sel=>{
+    const b=$(sel); if(b) b.textContent=rotuloSom; });
+  const backendStatus=$("#backendStatus");
+  if(backendStatus&&ultima)
+    backendStatus.textContent="Última sincronização: "+horaUltima;
 }
 /* tempo esperando no kanban, desde a criação do pedido */
 function textoTempoEsperando(criadoEm, agora=new Date()){
@@ -921,7 +1150,7 @@ function filtrarPedidosHistorico(pedidos, {busca="",periodo="tudo",status="todos
       p.itens.map(i=>i.nome).join(" ")+" "+p.pagamento).toLowerCase().includes(termo);
   });
 }
-function renderPedidos(){ atualizarIndicadorConexao();
+function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao();
   const itens = itensTodos().filter(i=>i.ativo!==false && !i.esgotado && !(i.controleEstoque!==false&&i.estoque===0));
   const busca=window._buscaPedidos||"";
   const periodo=window._filtroPeriodoPedidos||"tudo";
@@ -933,26 +1162,34 @@ function renderPedidos(){ atualizarIndicadorConexao();
     {busca,periodo,status:statusFiltro});
   const preparoMin=Number(cfg().loja.tempoPreparoMin)||0;
   const cartao=p=>{
-    const ativo=p.status!=="concluido"&&p.status!=="cancelado";
+    const aguardando=p.status==="aguardando_whatsapp";
+    const ativo=!["concluido","cancelado","expirado"].includes(p.status);
     const esperandoMin=ativo?Math.max(0,Math.floor((Date.now()-new Date(p.criadoEm))/60000)):0;
-    const atrasado=ativo&&preparoMin>0&&esperandoMin>preparoMin&&p.status!=="saiu";
-    return `<div class="cartao-pedido">
+    const atrasado=ativo&&!aguardando&&preparoMin>0&&esperandoMin>preparoMin&&p.status!=="saiu";
+    return `<div class="cartao-pedido${aguardando?" cartao-aguardando":""}">
       <strong>#${p.id} · ${esc(p.nome||"—")}</strong>
+      ${aguardando?`<br><span class="tag aguardando_whatsapp">⏳ aguardando envio no WhatsApp</span>`:""}
       ${ativo?`<br><span class="tag ${atrasado?"baixo":"novo"}" data-esperando="${esc(p.criadoEm)}" data-esperando-status="${esc(p.status)}">⏱ esperando ${textoTempoEsperando(p.criadoEm)}${atrasado?" · preparo ~"+preparoMin+" min":""}</span>`:""}
       <br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}
       <br>${new Date(p.criadoEm).toLocaleString("pt-BR")} · ${esc(p.pagamento)}</span>
       <br><strong>${moeda(p.total)}</strong>
+      ${aguardando?`<div class="aviso-aguardando">⚠️ Não prepare ainda: só prepare depois que a mensagem chegar no WhatsApp e você confirmar aqui. Sem confirmação em 30 min, este pedido expira.</div>`:""}
       <div class="acoes">
+        ${aguardando?`<button class="btn btn-confirmar" data-mover="${p.id}|1">✓ Confirmar — chegou no WhatsApp</button>`:""}
         ${ORDEM_STATUS.indexOf(p.status)>0?`<button class="btn suave" data-mover="${p.id}|-1">◀ Voltar</button>`:""}
-        ${p.status!=="concluido"&&p.status!=="cancelado"?`<button class="btn" data-mover="${p.id}|1">Avançar ▶</button>`:""}
-        ${p.status!=="cancelado"?`<button class="btn suave" data-cancelar="${p.id}">Cancelar</button>`
-          :`<button class="btn suave" data-reativar="${p.id}">Reativar</button>`}
+        ${!aguardando&&p.status!=="concluido"&&p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn" data-mover="${p.id}|1">Avançar ▶</button>`:""}
+        ${p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn suave" data-cancelar="${p.id}">Cancelar</button>`
+          :p.status==="cancelado"?`<button class="btn suave" data-reativar="${p.id}">Reativar</button>`:""}
         <button class="btn suave" data-comanda="${p.id}">🖨️ Comanda</button>
       </div></div>`; };
   $("#conteudo").innerHTML = `
     <div class="bloco"><h2>🧾 Operação — registrar pedido que chegou</h2>
+      <p class="status-conexao" id="statusConexaoPedidos"></p>
       ${backendLoja()?`<p class="muted">Servidor da loja configurado: pedido feito na página
-        cai neste quadro sozinho (conferência a cada 15s) com alerta sonoro. Informe o PIN do
+        cai neste quadro sozinho (conferência a cada 15–30s; pausa com a aba oculta e
+        sincroniza na hora ao voltar). Pedido novo entra como
+        <strong>aguardando WhatsApp</strong>: só prepare depois que a mensagem chegar
+        no WhatsApp e você confirmar no quadro. Informe o PIN do
         servidor uma vez por sessão — ele fica só nesta aba, nunca no backup/exportação.</p>
         <div class="linha-form" style="margin:.6rem 0">
           <div class="campo"><label>PIN do servidor</label>
@@ -960,7 +1197,7 @@ function renderPedidos(){ atualizarIndicadorConexao();
               placeholder="${pinBackend()?"PIN já informado nesta sessão":"PIN do dono no servidor"}"></div>
           <button class="btn" id="backendBuscar">Buscar pedidos agora</button>
           <label><input type="checkbox" id="backendAuto" ${estado.backendAuto!==false?"checked":""}>
-            Buscar sozinho a cada 15s</label>
+            Buscar sozinho (15–30s, pausa com aba oculta)</label>
           <span class="muted" id="backendStatus">${estado.backendUltimaBusca
             ?"Última busca: "+new Date(estado.backendUltimaBusca).toLocaleTimeString("pt-BR"):""}</span>
         </div>`
@@ -977,13 +1214,15 @@ function renderPedidos(){ atualizarIndicadorConexao();
         <div class="campo"><label>Pagamento</label><select id="pPag">
           ${(cfg().loja.pagamentos||[]).filter(p=>p.ativo!==false).map(p=>`<option>${esc(p.label||p)}</option>`).join("")}</select></div>
         <button class="btn" id="pAdd">Registrar pedido</button>
-        <label><input type="checkbox" id="somPedidos" ${estado.somPedidos?"checked":""}> 🔔 Alerta sonoro</label>
+        <button class="btn suave" id="btnAtivarSomPedidos">🔔 Ativar som dos pedidos</button>
+        <label><input type="checkbox" id="somPedidos" ${estado.somPedidos?"checked":""}> Alerta sonoro ligado</label>
       </div>
     </div>
     <div class="bloco"><h2>Quadro de pedidos</h2>
       <div class="kanban">
-      ${ORDEM_STATUS.map(st=>`<div class="coluna"><h3><span class="tag ${st}">${STATUS[st]}</span>
+      ${ORDEM_STATUS.map(st=>`<div class="coluna${st==="aguardando_whatsapp"?" coluna-aguardando":""}"><h3><span class="tag ${st}">${STATUS[st]}</span>
         <span>${visiveis.filter(p=>p.status===st).length}</span></h3>
+        ${st==="aguardando_whatsapp"?'<p class="instrucao-coluna">⚠️ Não prepare ainda: só depois que a mensagem chegar no WhatsApp e você confirmar. Sem confirmação em 30 min, expira e sai da fila.</p>':""}
         ${visiveis.filter(p=>p.status===st).slice().reverse().map(cartao).join("") ||
           '<p class="muted">Nenhum pedido aqui.</p>'}</div>`).join("")}
       </div>
@@ -998,7 +1237,7 @@ function renderPedidos(){ atualizarIndicadorConexao();
         </select></div>
         <div class="campo"><label>Status</label><select id="filtroStatusPedidos">
           <option value="todos" ${statusFiltro==="todos"?"selected":""}>Todos</option>
-          ${ORDEM_STATUS.map(st=>`<option value="${st}" ${statusFiltro===st?"selected":""}>${STATUS[st]}</option>`).join("")}
+          ${ORDEM_HISTORICO.map(st=>`<option value="${st}" ${statusFiltro===st?"selected":""}>${STATUS[st]}</option>`).join("")}
         </select></div>
         <button class="btn suave" id="expPedidosCsv">Exportar CSV</button>
         <button class="btn suave" id="expPedidosJson">Exportar JSON</button>
@@ -1008,16 +1247,17 @@ function renderPedidos(){ atualizarIndicadorConexao();
       ${[...historico].reverse().map(p=>`<tr><td>${p.id}</td>
         <td><strong>${esc(p.nome||"—")}</strong><br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}<br>${new Date(p.criadoEm).toLocaleString("pt-BR")}</span></td>
         <td>${esc(p.pagamento)}</td><td><strong>${moeda(p.total)}</strong></td>
-        <td><span class="tag ${p.status}">${STATUS[p.status]}</span></td></tr>`).join("")}</table>`
+        <td><span class="tag ${p.status}">${STATUS[p.status]||p.status}</span></td></tr>`).join("")}</table>`
       : '<p class="muted" style="margin-top:.8rem">Nenhum pedido encontrado.</p>'}
     </div>`;
+  atualizarIndicadorConexao();
   const btnBuscarBackend=$("#backendBuscar");
   if(btnBuscarBackend)btnBuscarBackend.onclick=async()=>{
     const pin=$("#backendPin").value.trim();
     if(pin)try{sessionStorage.setItem(CHAVE_BACKEND_PIN(),pin);}catch{}
     $("#backendStatus").textContent="Buscando...";
     await sincronizarConfigPainel();
-    const r=await buscarPedidosBackend();
+    const r=await buscarPedidosBackend(fetch,{completa:true});
     if(r.ok){ renderPedidos();
       if(!r.novos)alert("Servidor respondeu: nenhum pedido novo."); }
     else $("#backendStatus").textContent=r.motivo==="pin-errado"
@@ -1025,9 +1265,13 @@ function renderPedidos(){ atualizarIndicadorConexao();
       :r.motivo==="sem-pin"?"Informe o PIN do servidor para buscar."
       :"Servidor sem resposta agora. O quadro local continua funcionando."; };
   const chkBackendAuto=$("#backendAuto");
-  if(chkBackendAuto)chkBackendAuto.onchange=e=>{estado.backendAuto=e.target.checked;salvar();};
+  if(chkBackendAuto)chkBackendAuto.onchange=e=>{estado.backendAuto=e.target.checked;salvar();
+    if(estado.backendAuto) sincronizarPedidosAgora();
+    else { clearTimeout(_timerPolling); _timerPolling=null; atualizarIndicadorConexao(); } };
+  const btnSom=$("#btnAtivarSomPedidos");
+  if(btnSom)btnSom.onclick=()=>{ ativarSomPedidos(); renderPedidos(); };
   $("#somPedidos").onchange=e=>{ estado.somPedidos=e.target.checked; salvar();
-    if (estado.somPedidos) tocarAlertaPedido(); };
+    if (estado.somPedidos) ativarSomPedidos(); else atualizarIndicadorConexao(); };
   $("#buscaPedidos").oninput=e=>{ window._buscaPedidos=e.target.value;
     const pos=e.target.selectionStart; renderPedidos();
     const campo=$("#buscaPedidos"); campo.focus(); campo.setSelectionRange(pos,pos); };
@@ -1040,16 +1284,20 @@ function renderPedidos(){ atualizarIndicadorConexao();
   const aplicarStatus=(id,novo)=>{
     const p=estado.pedidos.find(x=>x.id===id);
     if (!p || !mudarStatusPedido(p,novo))
-      return alert("Não dá para reativar: o estoque atual não cobre este pedido. Repor o estoque antes.");
+      return alert("Não dá para confirmar/reativar: o estoque atual não cobre este pedido. Repor o estoque antes.");
     salvar(); renderPedidos(); enviarStatusBackend(p);
   };
   document.querySelectorAll("[data-mover]").forEach(b=>b.onclick=()=>{
     const [id,d]=b.dataset.mover.split("|").map(Number);
     const p=estado.pedidos.find(x=>x.id===id);
-    const alvo=ORDEM_STATUS[Math.min(3,Math.max(0,ORDEM_STATUS.indexOf(p.status)+d))];
+    const alvo=ORDEM_STATUS[Math.min(ORDEM_STATUS.length-1,Math.max(0,ORDEM_STATUS.indexOf(p.status)+d))];
     aplicarStatus(id,alvo); });
   document.querySelectorAll("[data-cancelar]").forEach(b=>b.onclick=()=>{
-    if (confirm("Cancelar este pedido? O estoque volta.")) aplicarStatus(+b.dataset.cancelar,"cancelado"); });
+    const p=estado.pedidos.find(x=>x.id===+b.dataset.cancelar);
+    const pergunta=p&&p.status==="aguardando_whatsapp"
+      ? "Cancelar este pedido aguardando WhatsApp? Ele ainda não baixou estoque."
+      : "Cancelar este pedido? O estoque volta.";
+    if (confirm(pergunta)) aplicarStatus(+b.dataset.cancelar,"cancelado"); });
   document.querySelectorAll("[data-reativar]").forEach(b=>b.onclick=()=>
     aplicarStatus(+b.dataset.reativar,"novo"));
   document.querySelectorAll("[data-comanda]").forEach(b=>b.onclick=()=>{
@@ -1072,7 +1320,7 @@ function renderPedidos(){ atualizarIndicadorConexao();
     window._ultimoRegistro = {assinatura, quando: agora};
     estado.pedidos.push({id:estado.seqPedido++, nome, telefone,
       itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento,
-      status:"novo", criadoEm:new Date().toISOString(), total:preco*qtd});
+      status:"novo", estoqueBaixado:true, criadoEm:new Date().toISOString(), total:preco*qtd});
     const baixa=ajustarEstoque(item,-qtd);
     salvar(); tocarAlertaPedido(); renderPedidos();
     if (baixa?.zerou) alert(`Estoque de “${item.nome}” zerou com este pedido — ele aparece esgotado.`);
@@ -2153,9 +2401,12 @@ function modoIntegracao(op){
   if (op.backendConfigurado===true && /^https:\/\//.test(op.backendUrl||""))
     return {rotulo:"Configurada (backend)",classe:"ok",
       detalhe:"Credencial fica no backend da loja. Use Testar conexão para conferir se ele responde."};
-  if (CONFIG_BASE.demo || op.modo==="simulacao")
+  if (op.modo==="simulacao" && CONFIG_BASE.demo)
     return {rotulo:"Simulação de demonstração",classe:"baixo",
       detalhe:"Valores fictícios para mostrar o fluxo. Não é cotação/cobrança real."};
+  if (op.modo==="simulacao")
+    return {rotulo:"Simulação fora da demo — não aparece para o cliente",classe:"zero",
+      detalhe:"Simulação só existe na demonstração. Configure o backend real ou desligue esta opção."};
   return {rotulo:"Não configurada",classe:"zero",
     detalhe:"Ligada na configuração, mas sem backend: não funciona de verdade ainda."};
 }
@@ -2231,8 +2482,10 @@ function renderEntrega(){
       return "Motoboy da loja"+(bairros?". Taxas por bairro: "+bairros
         :op.taxaFixa?". Taxa fixa "+moeda(op.taxaFixa):"")+"."; }
     return "Entregador da plataforma chamado pela conta da loja; taxa é da plataforma, nunca nossa."
-      +(op.backendConfigurado&&op.backendUrl?" Backend configurado."
-        :CONFIG_BASE.demo||op.modo==="simulacao"?" Cotação em simulação nesta demonstração."
+      +(op.modo==="simulacao"&&!CONFIG_BASE.demo
+          ?" Simulação fora da demonstração: não aparece para o cliente. Configure o backend real ou desligue."
+        :op.backendConfigurado&&op.backendUrl?" Backend configurado."
+        :CONFIG_BASE.demo?" Cotação em simulação nesta demonstração."
         :" Ainda sem backend: não chama entregador de verdade."); };
   $("#conteudo").innerHTML=`<div class="bloco"><h2>🛵 Entrega — configuração e estado de cada opção</h2>
     <p class="muted" style="margin-bottom:.8rem">A loja liga/desliga cada opção; o cliente compara
@@ -2421,12 +2674,13 @@ function renderOtimizador(){
 /* ---------- clientes, conciliação e desempenho ---------- */
 function pedidosNoPeriodo(dias,agora=new Date()){
   const limite=new Date(agora); limite.setDate(limite.getDate()-(dias-1)); limite.setHours(0,0,0,0);
-  return estado.pedidos.filter(p=>p.status!=="cancelado" && new Date(p.criadoEm)>=limite);
+  return estado.pedidos.filter(p=>!["cancelado","aguardando_whatsapp","expirado"].includes(p.status)
+    && new Date(p.criadoEm)>=limite);
 }
 function clientesDePedidos(pedidos){
   const mapa=new Map();
   for (const p of pedidos||estado.pedidos){
-    if (p.status==="cancelado") continue;
+    if (["cancelado","aguardando_whatsapp","expirado"].includes(p.status)) continue;
     const chave=((p.telefone||"").replace(/\D/g,"")||(p.nome||"").trim().toLowerCase());
     if (!chave) continue;
     const c=mapa.get(chave)||{nome:p.nome||"—",telefone:p.telefone||"",pedidos:0,total:0,ultimaCompra:p.criadoEm};
@@ -2778,7 +3032,9 @@ globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegra
   estadoVigencia,construirPromocao,construirCupom,validarPerfilLoja,
   filtrarPedidosHistorico,textoTempoEsperando,resumoPlano,planoHTML,configPrivacidade,
   anonimizarPedidosAntigos,aplicarRetencao,montarPacoteBackup,validarPacoteBackup,
-  estado:()=>estado};
+  proximoIntervaloPolling,contadoresPedidos,expirarPedidosAguardando,
+  ativarSomPedidos,atualizarIndicadorConexao,STATUS,ORDEM_STATUS,ORDEM_HISTORICO,
+  estadoConexao:()=>_conexao,estado:()=>estado};
 /* abertura: sessão válida entra; senão, trava por PIN (definir no 1º acesso) */
 if (desbloqueado) { /* prints da demonstração */ }
 else if (sessaoAtiva() && lerPin()) abrirSessao();

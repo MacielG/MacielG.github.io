@@ -165,8 +165,33 @@ $("#btnVer").onclick = () => {
 };
 window.addEventListener("storage", render);
 try { new BroadcastChannel("gps-" + slug).onmessage = render; } catch {}
-setInterval(render, 5000);
+/* conferência periódica adaptativa (15–30s com jitter): posição nova
+   acelera, silêncio relaxa. Aba oculta pausa total; ao voltar, atualiza
+   na hora. Storage/BroadcastChannel continuam avisando em tempo real. */
+let _timerAcompanhar = null, _intervaloAcompanhar = 15000, _ultimaPosicaoVista = "";
+function agendarAcompanhar(){
+  clearTimeout(_timerAcompanhar); _timerAcompanhar = null;
+  if (document.hidden) return;
+  const jitter = 0.9 + Math.random() * 0.2;
+  const espera = Math.round(Math.min(30000, Math.max(15000, _intervaloAcompanhar * jitter)));
+  _timerAcompanhar = setTimeout(cicloAcompanhar, espera);
+}
+function cicloAcompanhar(){
+  if (document.hidden) return;
+  const antes = _ultimaPosicaoVista;
+  render();
+  const pos = codigo ? lerPosicao() : null;
+  _ultimaPosicaoVista = pos ? String(pos.atualizadoEm || "") : "";
+  _intervaloAcompanhar = _ultimaPosicaoVista !== antes
+    ? 15000 : Math.min(30000, _intervaloAcompanhar + 5000);
+  agendarAcompanhar();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden){ clearTimeout(_timerAcompanhar); _timerAcompanhar = null; }
+  else { _intervaloAcompanhar = 15000; cicloAcompanhar(); }
+});
 render();
+agendarAcompanhar();
 </script>
 </body>
 </html>
