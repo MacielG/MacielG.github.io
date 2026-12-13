@@ -114,6 +114,32 @@
   .aviso.erro{display:block;background:#fee2e2;color:#991b1b}
   .aviso.ok{display:block;background:#dcfce7;color:#166534}
   .resumo-msg{background:#e7f6ec;border:1px solid #bbf7d0;border-radius:16px;padding:1rem;white-space:pre-wrap;font-size:.9rem;line-height:1.55;margin:1rem 0}
+  .confianca{max-width:1060px;margin:1rem auto 0;padding:0 1.25rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .confianca div{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:.7rem .6rem;text-align:center;font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.35}
+  .confianca b{display:block;font-size:1.05rem;margin-bottom:.2rem}
+  .etapas{display:flex;gap:.35rem;margin:.2rem 0 .5rem;padding-right:2.6rem}
+  .etapa-rotulos{padding-right:2.6rem}
+  .etapas span{flex:1;height:5px;border-radius:99px;background:var(--linha)}
+  .etapas span.feita{background:var(--cor)}
+  .etapa-rotulos{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:1rem}
+  .etapa-rotulos .atual{color:var(--cor-escura)}
+  .voltar{display:inline-flex;align-items:center;gap:.3rem;font-weight:700;color:var(--cor-escura);padding:.3rem 0;margin-bottom:.4rem}
+  .subtitulo{color:var(--muted);font-size:.9rem;line-height:1.5;margin:.25rem 0 1rem}
+  .seguranca{display:flex;gap:.55rem;align-items:flex-start;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:14px;padding:.75rem .9rem;font-size:.83rem;line-height:1.45;margin:1rem 0}
+  .pix-tela{text-align:center;background:linear-gradient(180deg,#f0fdf4,#fff);border:1px solid #bbf7d0;border-radius:20px;padding:1.3rem 1.1rem;margin:1rem 0}
+  .pix-tela .rotulo{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#15803d}
+  .pix-valor{font-size:2.2rem;font-weight:900;letter-spacing:-.02em;margin:.2rem 0}
+  .pix-qr{width:208px;height:208px;margin:.8rem auto;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:10px}
+  .pix-qr svg{width:100%;height:100%;display:block}
+  .pix-recebedor{font-size:.9rem;color:var(--muted);line-height:1.5}
+  .pix-recebedor b{color:var(--texto)}
+  .pix-codigo{display:flex;gap:.5rem;margin-top:1rem}
+  .pix-codigo input{flex:1;font-size:.78rem;color:var(--muted)}
+  .pix-codigo button{background:var(--verde);color:#fff;border-radius:14px;padding:0 1.2rem;font-weight:800;flex:none}
+  .pix-passos{text-align:left;margin:1rem auto 0;max-width:340px;font-size:.88rem;line-height:1.5;color:var(--muted);padding-left:1.2rem}
+  .pix-passos b{color:var(--texto)}
+  .confirmacao{text-align:center;padding:1rem 0}
+  .confirmacao .selo{width:76px;height:76px;margin:0 auto 1rem;border-radius:50%;background:#dcfce7;color:#15803d;display:grid;place-items:center;font-size:2.2rem;font-weight:900}
   @media(min-width:760px){.folha{bottom:2rem;border-radius:24px}}
 </style>
 </head>
@@ -133,6 +159,11 @@
 </header>
 <div class="busca-wrap">
   <label class="busca">🔎<input id="busca" type="search" placeholder="Buscar no cardápio..." aria-label="Buscar no cardápio"></label>
+</div>
+<div class="confianca" aria-label="Como funciona">
+  <div><b>💬</b>Pedido confirmado no WhatsApp da loja</div>
+  <div><b>🔒</b>Pix direto na chave da loja, sem intermediário</div>
+  <div><b>⚡</b>Página leve: abre rápido, mesmo no 4G fraco</div>
 </div>
 <nav class="cats" aria-label="Categorias"><div class="cats-inner" id="catsNav"></div></nav>
 <main id="menu"></main>
@@ -205,7 +236,7 @@ function statusAberto(){
   $("#lojaMeta").innerHTML = partes.join("");
   $("#rodape").textContent = CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
-    : `${loja.nome} • Pedido pelo WhatsApp, sem taxa de plataforma.`;
+    : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`;
 })();
 
 /* ---------- cardápio ---------- */
@@ -368,6 +399,133 @@ function pixCopiaECola(mod, valor){
     + campo("62", campo("05","***")) + "6304";
   return payload + crc16(payload);
 }
+/* QR Code próprio enxuto (modo byte, correção M, versões 1–10): sem biblioteca.
+   Se o texto não couber, retorna "" e a tela usa só o copia-e-cola. */
+function qrSvg(texto){
+  const bytes=[...new TextEncoder().encode(texto)];
+  const TABELA=[ // [totalCodewords, ecPorBloco, [[blocos, dadosPorBloco],...]]
+    [26,10,[[1,16]]],[44,16,[[1,28]]],[70,26,[[1,44]]],[100,18,[[2,32]]],
+    [134,24,[[2,43]]],[172,16,[[4,27]]],[196,18,[[4,31]]],[242,22,[[2,38],[2,39]]],
+    [292,22,[[3,36],[2,37]]],[346,26,[[4,43],[1,44]]]];
+  const ALINHA=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const VERSAO_INFO=[0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3];
+  let versao=0, dadosTotal=0;
+  for(let v=1;v<=10;v++){
+    const dt=TABELA[v-1][2].reduce((s,[n,d])=>s+n*d,0);
+    if(4+(v<10?8:16)+bytes.length*8<=dt*8){versao=v;dadosTotal=dt;break;}
+  }
+  if(!versao) return "";
+  const bits=[];
+  const poe=(valor,n)=>{for(let i=n-1;i>=0;i--)bits.push((valor>>>i)&1);};
+  poe(0b0100,4); poe(bytes.length,versao<10?8:16);
+  bytes.forEach(b=>poe(b,8));
+  poe(0,Math.min(4,dadosTotal*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  const dados=[];
+  for(let i=0;i<bits.length;i+=8)dados.push(bits.slice(i,i+8).reduce((s,b)=>(s<<1)|b,0));
+  for(let i=0;dados.length<dadosTotal;i++)dados.push(i%2?0x11:0xEC);
+  // Reed–Solomon sobre GF(256)
+  const EXP=new Array(512),LOG=new Array(256);
+  for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11D;}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const ecN=TABELA[versao-1][1];
+  let gerador=[1];
+  for(let i=0;i<ecN;i++){
+    const novo=new Array(gerador.length+1).fill(0);
+    gerador.forEach((c,j)=>{novo[j]^=mul(c,EXP[i]);novo[j+1]^=c;});
+    gerador=novo;
+  }
+  const blocos=[];let pos=0;
+  for(const [n,d] of TABELA[versao-1][2])for(let k=0;k<n;k++){
+    const bloco=dados.slice(pos,pos+d);pos+=d;
+    const divisor=gerador.slice(0,ecN).reverse();
+    const resto=new Array(ecN).fill(0);
+    bloco.forEach(byte=>{
+      const fator=byte^resto.shift();resto.push(0);
+      if(fator)divisor.forEach((c,j)=>{resto[j]^=mul(c,fator);});
+    });
+    blocos.push({dados:bloco,ec:resto});
+  }
+  const finais=[];
+  const maior=Math.max(...blocos.map(b=>b.dados.length));
+  for(let i=0;i<maior;i++)blocos.forEach(b=>{if(i<b.dados.length)finais.push(b.dados[i]);});
+  for(let i=0;i<ecN;i++)blocos.forEach(b=>finais.push(b.ec[i]));
+  // matriz
+  const tam=versao*4+17, mod=Array.from({length:tam},()=>new Array(tam).fill(null));
+  const poeMod=(x,y,v)=>{if(x>=0&&x<tam&&y>=0&&y<tam)mod[y][x]=v;};
+  const localizador=(cx,cy)=>{
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const d=Math.max(Math.abs(dx),Math.abs(dy));
+      poeMod(cx+dx,cy+dy,d!==2&&d!==4?1:0);
+    }};
+  localizador(3,3);localizador(tam-4,3);localizador(3,tam-4);
+  for(let i=8;i<tam-8;i++){poeMod(i,6,i%2?0:1);poeMod(6,i,i%2?0:1);}
+  const centros=ALINHA[versao-1];
+  for(const cy of centros)for(const cx of centros){
+    const canto=(cx===centros[0]||cx===centros[centros.length-1])&&(cy===centros[0]||cy===centros[centros.length-1])
+      &&!(cx===centros[centros.length-1]&&cy===centros[centros.length-1]);
+    if(canto)continue;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      poeMod(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0);
+  }
+  // reserva formato/versão
+  for(let i=0;i<9;i++){if(mod[8][i]===null)mod[8][i]=0;if(mod[i][8]===null)mod[i][8]=0;}
+  for(let i=0;i<8;i++){mod[8][tam-1-i]=0;mod[tam-1-i][8]=0;}
+  mod[tam-8][8]=1;
+  if(versao>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){mod[i][tam-11+j]=0;mod[tam-11+j][i]=0;}
+  // dados em zigue-zague com máscara 2 (válida; leitor aceita qualquer máscara)
+  const mascara=(x,y)=>x%3===0;
+  let bitPos=0;const totalBits=finais.length*8;
+  let subindo=true;
+  for(let direita=tam-1;direita>=1;direita-=2){
+    if(direita===6)direita=5;
+    for(let vertical=0;vertical<tam;vertical++)for(let j=0;j<2;j++){
+      const x=direita-j;
+      const y=subindo?tam-1-vertical:vertical;
+      if(mod[y][x]!==null)continue;
+      let bit=0;
+      if(bitPos<totalBits)bit=(finais[bitPos>>3]>>>(7-(bitPos&7)))&1;
+      bitPos++;
+      mod[y][x]=mascara(x,y)?bit^1:bit;
+    }
+    subindo=!subindo;
+  }
+  // formato: nível M (00) + máscara 2, BCH + máscara fixa
+  const fmtDados=(0b00<<3)|2;
+  let restoFmt=fmtDados;
+  for(let i=0;i<10;i++)restoFmt=(restoFmt<<1)^(((restoFmt>>>9)&1)?0x537:0);
+  const formato=((fmtDados<<10)|(restoFmt&0x3FF))^0x5412;
+  const bitFmt=i=>(formato>>>i)&1;
+  for(let i=0;i<=5;i++)mod[8][i]=bitFmt(i);
+  mod[8][7]=bitFmt(6);mod[8][8]=bitFmt(7);mod[7][8]=bitFmt(8);
+  for(let i=9;i<15;i++)mod[14-i][8]=bitFmt(i);
+  for(let i=0;i<8;i++)mod[tam-1-i][8]=bitFmt(i);
+  for(let i=8;i<15;i++)mod[8][tam-15+i]=bitFmt(i);
+  mod[tam-8][8]=1;
+  if(versao>=7){
+    const info=VERSAO_INFO[versao-1];
+    for(let i=0;i<18;i++){
+      const b=(info>>>i)&1;
+      mod[Math.floor(i/3)][tam-11+(i%3)]=b;
+      mod[tam-11+(i%3)][Math.floor(i/3)]=b;
+    }
+  }
+  let caminho="";
+  mod.forEach((linha,y)=>{let inicio=-1;
+    for(let x=0;x<=tam;x++){
+      if(x<tam&&linha[x]===1){if(inicio<0)inicio=x;}
+      else if(inicio>=0){caminho+=`M${inicio} ${y}h${x-inicio}v1h${inicio-x}z`;inicio=-1;}
+    }});
+  return `<svg viewBox="0 0 ${tam} ${tam}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><rect width="${tam}" height="${tam}" fill="#fff"/><path d="${caminho}" fill="#1c1917"/></svg>`;
+}
+function mascaraChave(chave){
+  const c=String(chave||"");
+  if(c.includes("@")){const [u,d]=c.split("@");return (u.slice(0,2)||"")+"•••@"+d;}
+  const digitos=c.replace(/\D/g,"");
+  if(digitos.length>=8)return "•••"+digitos.slice(-4);
+  return c.length>4?c.slice(0,2)+"•••"+c.slice(-2):c;
+}
 
 /* ---------- carrinho ---------- */
 const subtotal = () => carrinho.reduce((s,l)=>s+l.unitario*l.qtd,0);
@@ -409,24 +567,100 @@ function atualizarBarra(){
   $("#barraQtd").textContent = qtd;
   $("#barraTotal").textContent = moeda(subtotal());
 }
-$("#barraCarrinho").onclick = () => { renderCarrinho(); abrirFolha("#folhaCarrinho"); };
+$("#barraCarrinho").onclick = () => { if (etapa === 5) etapa = 1; renderCarrinho(); abrirFolha("#folhaCarrinho"); };
 
-function renderCarrinho(){
-  const el = $("#folhaCarrinhoInner");
-  if (!carrinho.length){ el.innerHTML = `<h2>Seu pedido</h2><p style="color:var(--muted);margin-top:.6rem">Carrinho vazio. Escolha algo gostoso no cardápio. 🍽️</p>`; return; }
-  let h = `<h2>Seu pedido</h2>`;
-  h += carrinho.map((l,i)=>{
+/* ---------- checkout em camadas: itens → entrega → pagamento → revisão ---------- */
+let etapa = 1;
+const dadosCliente = {nome:"", endereco:"", pagamentoId:null, troco:""};
+const ROTULOS_ETAPA = ["Itens","Entrega","Pagamento","Revisão"];
+
+function cabecalhoEtapa(titulo, subtitulo){
+  return `${etapa>1?'<button class="voltar" id="btnVoltar">← Voltar</button>':""}
+  <div class="etapas">${ROTULOS_ETAPA.map((_,i)=>`<span class="${i<etapa?"feita":""}"></span>`).join("")}</div>
+  <div class="etapa-rotulos">${ROTULOS_ETAPA.map((r,i)=>`<span class="${i+1===etapa?"atual":""}">${r}</span>`).join("")}</div>
+  <h2>${titulo}</h2>${subtitulo?`<p class="subtitulo">${subtitulo}</p>`:""}`;
+}
+function totaisHTML(rotuloEntrega){
+  const op = opcaoEntrega();
+  return `<div class="totais">
+    <div><span>Subtotal</span><span>${moeda(subtotal())}</span></div>
+    ${descontoPromo()?`<div class="desconto"><span>Promoção</span><span>− ${moeda(descontoPromo())}</span></div>`:""}
+    ${descontoCupom()?`<div class="desconto"><span>Cupom ${esc(cupomAplicado.codigo)}</span><span>− ${moeda(descontoCupom())}</span></div>`:""}
+    <div><span>${rotuloEntrega || (op.tipo==="retirada"?"Retirada":esc(op.label))}</span><span>${taxa()?moeda(taxa()):"Grátis"}</span></div>
+    <div class="total"><span>Total</span><span>${moeda(total())}</span></div></div>`;
+}
+function linhasHTML(editavel){
+  return carrinho.map((l,i)=>{
     const det = [l.variacao?.nome, ...l.adicionais.map(a=>"+ "+a.nome), l.obs ? "Obs.: "+l.obs : ""].filter(Boolean).join(" • ");
     return `<div class="linha-carrinho"><div class="info"><h4>${esc(l.item.nome)}</h4>
       ${det?`<div class="detalhe">${esc(det)}</div>`:""}
-      <div class="mini-qtd"><button data-menos="${i}" aria-label="Diminuir">−</button><strong>${l.qtd}</strong>
-      <button data-mais="${i}" aria-label="Aumentar">+</button></div></div>
-      <strong>${moeda(l.unitario*l.qtd)}</strong></div>`;
+      ${editavel?`<div class="mini-qtd"><button data-menos="${i}" aria-label="Diminuir">−</button><strong>${l.qtd}</strong>
+      <button data-mais="${i}" aria-label="Aumentar">+</button></div>`:`<div class="detalhe">${l.qtd} un.</div>`}
+      </div><strong>${moeda(l.unitario*l.qtd)}</strong></div>`;
   }).join("");
+}
+function ligarVoltar(){
+  const b = $("#btnVoltar");
+  if (b) b.onclick = () => { etapa = Math.max(1, etapa-1); renderCarrinho(); };
+}
+function erroEtapa(texto){
+  const aviso = $("#avisoPedido");
+  if (aviso){ aviso.className="aviso erro"; aviso.textContent=texto;
+    aviso.scrollIntoView({behavior:"smooth",block:"center"}); }
+}
 
+function renderCarrinho(){
+  const el = $("#folhaCarrinhoInner");
+  if (!carrinho.length && etapa < 5){
+    el.innerHTML = `<h2>Seu pedido</h2><p class="subtitulo">Carrinho vazio. Escolha algo gostoso no cardápio. 🍽️</p>`;
+    return;
+  }
+  el.scrollTop = 0;
+  if (etapa === 1) return etapaItens(el);
+  if (etapa === 2) return etapaEntrega(el);
+  if (etapa === 3) return etapaPagamento(el);
+  if (etapa === 4) return etapaRevisao(el);
+  return etapaConfirmacao(el);
+}
+
+function etapaItens(el){
+  let h = cabecalhoEtapa("Seu pedido 🧺", "Confira os itens. O pedido só é confirmado na conversa com a loja, no WhatsApp.");
+  h += linhasHTML(true);
+  if (CONFIG.cupons && CONFIG.cupons.length)
+    h += `<div class="campo" style="margin-top:1rem"><label for="cupom">Cupom de desconto</label>
+          <div class="cupom"><input type="text" id="cupom" placeholder="Digite o cupom" style="text-transform:uppercase">
+          <button id="btnCupom">Aplicar</button></div><div class="aviso" id="avisoCupom"></div></div>`;
+  h += totaisHTML("Entrega (próxima etapa)");
+  h += `<div class="aviso" id="avisoPedido"></div>
+    <button class="cta" id="btnContinuar"><span>Continuar para entrega</span><span>${moeda(total())}</span></button>
+    <div class="seguranca"><span>🔒</span><span>Sem cadastro e sem taxa de aplicativo. Você revisa tudo antes de enviar e a loja confirma no WhatsApp.</span></div>`;
+  el.innerHTML = h;
+  document.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => {
+    const l = carrinho[+b.dataset.menos]; l.qtd--; if (l.qtd <= 0) carrinho.splice(+b.dataset.menos,1);
+    salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
+  document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => {
+    carrinho[+b.dataset.mais].qtd++; salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
+  const btnCupom = $("#btnCupom");
+  if (btnCupom) btnCupom.onclick = () => {
+    const codigo = $("#cupom").value.trim().toUpperCase();
+    const achado = (CONFIG.cupons||[]).find(c => c.codigo.toUpperCase() === codigo);
+    if (achado){ cupomAplicado = achado; renderCarrinho();
+      const a2 = $("#avisoCupom"); if (a2){ a2.className="aviso ok"; a2.textContent="Cupom aplicado! 🎉"; } }
+    else { cupomAplicado = null; const aviso=$("#avisoCupom");
+      aviso.className="aviso erro"; aviso.textContent="Cupom não encontrado."; }
+  };
+  $("#btnContinuar").onclick = () => {
+    if (loja.pedidoMinimo && subtotal() < loja.pedidoMinimo)
+      return erroEtapa(`Pedido mínimo de ${moeda(loja.pedidoMinimo)}. Faltam ${moeda(loja.pedidoMinimo-subtotal())}.`);
+    etapa = 2; renderCarrinho();
+  };
+}
+
+function etapaEntrega(el){
   const opAtual = opcaoEntrega(); entregaOpcaoId = opAtual.id;
   const temSimulacao = opcoesEntrega().some(o=>o.tipo==="ifood"||o.tipo==="99");
-  h += `<div class="grupo" id="grupoEntrega"><h3>Como você quer receber? Compare:</h3>
+  let h = cabecalhoEtapa("Como você quer receber? 🛵", "Compare as opções da loja: custo, tempo e quem paga a taxa.");
+  h += `<div class="grupo" id="grupoEntrega" style="margin-top:0">
     ${opcoesEntrega().map(op=>`<button class="opcao ${op.id===opAtual.id?"sel":""}" data-entrega-op="${esc(op.id)}">
       <span class="marca">${op.id===opAtual.id?"✓":""}</span>
       <span class="nome">${op.tipo==="retirada"?"🏪":op.tipo==="proprio"?"🛵":"📲"} ${esc(op.label)}
@@ -440,83 +674,143 @@ function renderCarrinho(){
       <input type="range" id="distancia" min="1" max="10" step="0.5" value="${distanciaKm}" style="width:100%">
       <small style="color:var(--muted)">🧪 Simulação com valores fictícios para comparar. Na loja real, o valor é cotado na hora pela plataforma escolhida e a taxa é dela — nunca nossa.</small></div>`:""}
   </div>`;
-
   h += `<div class="campo"><label for="nomeCliente">Seu nome</label>
-        <input type="text" id="nomeCliente" placeholder="Como a loja te chama?" autocomplete="name"></div>`;
-  if (opcaoEntrega().tipo !== "retirada")
+        <input type="text" id="nomeCliente" placeholder="Como a loja te chama?" autocomplete="name" value="${esc(dadosCliente.nome)}"></div>`;
+  if (opAtual.tipo !== "retirada")
     h += `<div class="campo"><label for="endereco">Endereço de entrega</label>
-          <textarea id="endereco" rows="2" placeholder="Rua, número, bairro e ponto de referência"></textarea></div>`;
+          <textarea id="endereco" rows="2" placeholder="Rua, número, bairro e ponto de referência">${esc(dadosCliente.endereco)}</textarea></div>`;
+  h += totaisHTML();
+  h += `<div class="aviso" id="avisoPedido"></div>
+    <button class="cta" id="btnContinuar"><span>Continuar para pagamento</span><span>${moeda(total())}</span></button>`;
+  el.innerHTML = h;
+  ligarVoltar();
+  const guardar = () => { dadosCliente.nome = $("#nomeCliente").value;
+    const end = $("#endereco"); if (end) dadosCliente.endereco = end.value; };
+  document.querySelectorAll("[data-entrega-op]").forEach(b => b.onclick = () => {
+    guardar(); entregaOpcaoId = b.dataset.entregaOp; renderCarrinho(); });
+  const selBairro = $("#bairro"); if (selBairro) selBairro.onchange = () => { guardar(); bairroSel = selBairro.value; renderCarrinho(); };
+  const rngDist = $("#distancia"); if (rngDist) rngDist.oninput = () => { guardar(); distanciaKm = +rngDist.value; renderCarrinho(); };
+  $("#btnContinuar").onclick = () => {
+    guardar();
+    if (!dadosCliente.nome.trim()) return erroEtapa("Conta pra loja o seu nome 🙂");
+    if (opcaoEntrega().tipo !== "retirada" && !dadosCliente.endereco.trim())
+      return erroEtapa("Falta o endereço de entrega.");
+    etapa = 3; renderCarrinho();
+  };
+}
 
+function iconePagamento(mod){
+  return mod.tipo==="pix_proprio" ? "◆" : mod.tipo==="dinheiro" ? "💵" : mod.tipo==="link_pagamento" ? "🔗" : "💳";
+}
+function etapaPagamento(el){
   const pagamentos = modulosPagamento();
-  h += `<div class="campo"><label for="pagamento">Forma de pagamento</label>
-        <select id="pagamento">${pagamentos.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("")}</select></div>
-        <div id="pixBox"></div>
-        <div class="campo" id="campoTroco" style="display:none"><label for="troco">Troco para quanto?</label>
-        <input type="tel" id="troco" placeholder="Ex.: 100"></div>`;
+  if (!pagamentos.some(p=>p.id===dadosCliente.pagamentoId)) dadosCliente.pagamentoId = pagamentos[0]?.id;
+  const mod = pagamentos.find(p=>p.id===dadosCliente.pagamentoId) || {};
+  let h = cabecalhoEtapa("Pagamento 💳", "O dinheiro vai direto para a loja — sem intermediário e sem taxa nossa.");
+  h += pagamentos.map(p=>`<button class="opcao ${p.id===mod.id?"sel":""}" data-pagamento="${esc(p.id)}">
+      <span class="marca">${p.id===mod.id?"✓":""}</span>
+      <span class="nome">${iconePagamento(p)} ${esc(p.label)}</span>
+      <span class="valor">${moeda(total())}</span></button>`).join("");
+  if (mod.tipo === "pix_proprio" && mod.chavePix){
+    const codigo = pixCopiaECola(mod, total());
+    const qr = qrSvg(codigo);
+    h += `<div class="pix-tela">
+      <div class="rotulo">Pague com Pix</div>
+      <div class="pix-valor">${moeda(total())}</div>
+      ${qr?`<div class="pix-qr">${qr}</div>
+      <p class="pix-recebedor">Aponte a câmera do app do seu banco<br>ou use o código copia-e-cola abaixo.</p>`
+      :`<p class="pix-recebedor">Use o código copia-e-cola abaixo no app do seu banco.</p>`}
+      <p class="pix-recebedor" style="margin-top:.7rem">Recebedor: <b>${esc(mod.nomeRecebedor||loja.nome)}</b><br>
+      Chave: ${esc(mascaraChave(mod.chavePix))} • Confira o nome antes de confirmar</p>
+      <div class="pix-codigo">
+        <input type="text" readonly value="${esc(codigo)}" id="pixCodigo" aria-label="Pix copia e cola">
+        <button type="button" id="btnCopiarPix">Copiar código</button>
+      </div>
+      <ol class="pix-passos">
+        <li>Abra o app do banco e escolha <b>Pix → Ler QR Code</b> ou <b>Pix copia-e-cola</b>.</li>
+        <li>Confira o valor e o nome <b>${esc(mod.nomeRecebedor||loja.nome)}</b>.</li>
+        <li>Envie o comprovante na conversa do WhatsApp com a loja.</li>
+      </ol>
+    </div>
+    <div class="seguranca"><span>🔒</span><span>O Pix cai direto na conta da loja. Esta página não recebe nem guarda o seu pagamento.</span></div>`;
+  } else if (mod.tipo === "dinheiro"){
+    h += `<div class="campo" style="margin-top:1rem"><label for="troco">Troco para quanto? (opcional)</label>
+      <input type="tel" id="troco" placeholder="Ex.: 100" value="${esc(dadosCliente.troco)}"></div>
+      <div class="seguranca"><span>💵</span><span>Você paga na entrega ou na retirada, direto para a loja.</span></div>`;
+  } else if (mod.tipo === "link_pagamento"){
+    h += `<div class="seguranca" style="margin-top:1rem"><span>🔗</span><span>Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}: a loja envia o link seguro na conversa do WhatsApp. A taxa, se houver, é do provedor — nunca nossa.</span></div>`;
+  } else {
+    h += `<div class="seguranca" style="margin-top:1rem"><span>💳</span><span>Cartão na maquininha, na entrega ou na retirada. Confira o valor na tela da maquininha antes de digitar a senha.</span></div>`;
+  }
+  h += totaisHTML();
+  h += `<div class="aviso" id="avisoPedido"></div>
+    <button class="cta" id="btnContinuar"><span>Revisar pedido</span><span>${moeda(total())}</span></button>`;
+  el.innerHTML = h;
+  ligarVoltar();
+  document.querySelectorAll("[data-pagamento]").forEach(b => b.onclick = () => {
+    const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value;
+    dadosCliente.pagamentoId = b.dataset.pagamento; renderCarrinho(); });
+  const btnCopiar = $("#btnCopiarPix");
+  if (btnCopiar) btnCopiar.onclick = async () => {
+    const codigo = $("#pixCodigo").value;
+    try { await navigator.clipboard.writeText(codigo); }
+    catch { $("#pixCodigo").select(); document.execCommand("copy"); }
+    btnCopiar.textContent = "Copiado ✓";
+    setTimeout(()=>{ btnCopiar.textContent = "Copiar código"; }, 2500);
+  };
+  $("#btnContinuar").onclick = () => {
+    const troco = $("#troco"); if (troco) dadosCliente.troco = troco.value;
+    etapa = 4; renderCarrinho();
+  };
+}
 
-  if (CONFIG.cupons && CONFIG.cupons.length)
-    h += `<div class="campo"><label for="cupom">Cupom de desconto</label>
-          <div class="cupom"><input type="text" id="cupom" placeholder="Digite o cupom" style="text-transform:uppercase">
-          <button id="btnCupom">Aplicar</button></div><div class="aviso" id="avisoCupom"></div></div>`;
-
-  h += `<div class="totais">
-    <div><span>Subtotal</span><span>${moeda(subtotal())}</span></div>
-    ${descontoPromo()?`<div class="desconto"><span>Promoção</span><span>− ${moeda(descontoPromo())}</span></div>`:""}
-    ${descontoCupom()?`<div class="desconto"><span>Cupom ${esc(cupomAplicado.codigo)}</span><span>− ${moeda(descontoCupom())}</span></div>`:""}
-    <div><span>${opcaoEntrega().tipo==="retirada"?"Retirada":esc(opcaoEntrega().label)}</span><span>${taxa()?moeda(taxa()):"Grátis"}</span></div>
-    <div class="total"><span>Total</span><span>${moeda(total())}</span></div></div>
+function etapaRevisao(el){
+  const op = opcaoEntrega();
+  const mod = modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId) || {};
+  let h = cabecalhoEtapa("Tudo certo? ✅", "Confira antes de enviar. Ao tocar no botão, o WhatsApp abre com o pedido já escrito — é só apertar enviar lá.");
+  h += linhasHTML(false);
+  h += `<div class="grupo">
+    <div class="linha-carrinho"><div class="info"><h4>${op.tipo==="retirada"?"🏪 Retirada no local":"🛵 "+esc(op.label)}</h4>
+      <div class="detalhe">${esc(dadosCliente.nome)}${op.tipo!=="retirada"?" • "+esc(dadosCliente.endereco):""}</div></div></div>
+    <div class="linha-carrinho"><div class="info"><h4>${iconePagamento(mod)} ${esc(mod.label||"")}</h4>
+      <div class="detalhe">${mod.tipo==="pix_proprio"?"Envie o comprovante na conversa com a loja."
+        : mod.tipo==="dinheiro"&&dadosCliente.troco.trim()?"Troco para R$ "+esc(dadosCliente.troco.trim())+"."
+        : mod.tipo==="link_pagamento"?"A loja envia o link seguro na conversa."
+        : "Pague na entrega ou na retirada."}</div></div></div>
+  </div>`;
+  h += totaisHTML();
+  h += `<details style="margin:.6rem 0 1rem"><summary style="font-weight:700;cursor:pointer">Ver a mensagem que vai para a loja</summary>
+        <div class="resumo-msg">${esc(montarMensagem())}</div></details>
     <div class="aviso" id="avisoPedido"></div>
     <button class="cta whats" id="btnWhats"><span>Enviar pedido no WhatsApp</span><span>${moeda(total())}</span></button>
-    <p style="color:var(--muted);font-size:.82rem;text-align:center;margin-top:.7rem">Você confirma o pedido na conversa com a loja. Sem taxa de plataforma.</p>`;
+    <div class="seguranca"><span>💬</span><span>A loja recebe o pedido organizado e somado, e confirma com você na conversa. Se algo estiver errado, é só corrigir por lá — nada é cobrado antes da confirmação da loja.</span></div>`;
   el.innerHTML = h;
-
-  document.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => {
-    const l = carrinho[+b.dataset.menos]; l.qtd--; if (l.qtd <= 0) carrinho.splice(+b.dataset.menos,1);
-    salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
-  document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => {
-    carrinho[+b.dataset.mais].qtd++; salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
-  document.querySelectorAll("[data-entrega-op]").forEach(b => b.onclick = () => { entregaOpcaoId = b.dataset.entregaOp; renderCarrinho(); });
-  const selBairro = $("#bairro"); if (selBairro) selBairro.onchange = () => { bairroSel = selBairro.value; renderCarrinho(); };
-  const rngDist = $("#distancia"); if (rngDist) rngDist.oninput = () => { distanciaKm = +rngDist.value; renderCarrinho(); };
-  const selPag = $("#pagamento");
-  const sincronizaPagamento = () => {
-    const mod = modulosPagamento().find(p=>p.id===selPag.value) || {};
-    $("#campoTroco").style.display = mod.tipo === "dinheiro" ? "block" : "none";
-    const box = $("#pixBox");
-    if (mod.tipo === "pix_proprio" && mod.chavePix){
-      const codigo = pixCopiaECola(mod, total());
-      box.innerHTML = `<div class="aviso ok" style="display:block">Pague no Pix da loja e envie o comprovante na conversa.
-        <div style="display:flex;gap:.5rem;margin-top:.6rem">
-          <input type="text" readonly value="${esc(codigo)}" id="pixCodigo" aria-label="Pix copia e cola">
-          <button type="button" id="btnCopiarPix" style="background:var(--texto);color:#fff;border-radius:14px;padding:0 1rem;font-weight:700">Copiar</button>
-        </div><small>Chave: ${esc(mod.chavePix)} • ${esc(mod.nomeRecebedor||loja.nome)}</small></div>`;
-      $("#btnCopiarPix").onclick = async () => {
-        try { await navigator.clipboard.writeText(codigo); $("#btnCopiarPix").textContent = "Copiado ✓"; }
-        catch { $("#pixCodigo").select(); document.execCommand("copy"); $("#btnCopiarPix").textContent = "Copiado ✓"; }
-      };
-    } else if (mod.tipo === "link_pagamento"){
-      box.innerHTML = `<div class="aviso ok" style="display:block">Pagamento online via ${esc(mod.provedor||"provedor escolhido pela loja")}: a loja envia o link seguro na conversa (a taxa, se houver, é do provedor — nunca nossa).</div>`;
-    } else box.innerHTML = "";
-  };
-  selPag.onchange = sincronizaPagamento; sincronizaPagamento();
-  const btnCupom = $("#btnCupom");
-  if (btnCupom) btnCupom.onclick = () => {
-    const codigo = $("#cupom").value.trim().toUpperCase();
-    const achado = (CONFIG.cupons||[]).find(c => c.codigo.toUpperCase() === codigo);
-    const aviso = $("#avisoCupom");
-    if (achado){ cupomAplicado = achado; renderCarrinho();
-      const a2 = $("#avisoCupom"); if (a2){ a2.className="aviso ok"; a2.textContent="Cupom aplicado! 🎉"; } }
-    else { cupomAplicado = null; aviso.className="aviso erro"; aviso.textContent="Cupom não encontrado."; }
-  };
+  ligarVoltar();
   $("#btnWhats").onclick = enviarPedido;
 }
 
+function etapaConfirmacao(el){
+  el.innerHTML = `<div class="confirmacao">
+    <div class="selo">✓</div>
+    <h2>Pedido a caminho do WhatsApp da loja</h2>
+    <p class="subtitulo">Se o WhatsApp abriu, aperte <b>enviar</b> na conversa para a loja receber.
+    ${modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId)?.tipo==="pix_proprio"
+      ? "Depois, mande o comprovante do Pix na mesma conversa." : ""}
+    A loja confirma o pedido com você por lá.</p>
+    <button class="cta" id="btnNovoPedido"><span>Voltar ao cardápio</span><span></span></button>
+  </div>`;
+  $("#btnNovoPedido").onclick = () => {
+    carrinho = []; cupomAplicado = null; etapa = 1;
+    salvarCarrinho(); atualizarBarra(); fecharFolhas();
+  };
+}
+
 function montarMensagem(){
-  const nome = $("#nomeCliente")?.value.trim();
-  const endereco = $("#endereco")?.value.trim();
-  const modPag = modulosPagamento().find(p=>p.id===$("#pagamento")?.value) || {};
+  const nome = dadosCliente.nome.trim();
+  const endereco = dadosCliente.endereco.trim();
+  const modPag = modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId) || {};
   const pagamento = modPag.label;
-  const troco = $("#troco")?.value.trim();
+  const troco = dadosCliente.troco.trim();
   let m = `Olá, ${loja.nome}! Quero fazer um pedido pelo cardápio digital:\n`;
   carrinho.forEach(l => {
     m += `\n${l.qtd}x ${l.item.nome}${l.variacao ? " ("+l.variacao.nome+")" : ""} — ${moeda(l.unitario*l.qtd)}`;
@@ -531,57 +825,48 @@ function montarMensagem(){
      : `\nEntrega (${opEnt.label}${bairroSel&&opEnt.tipo==="proprio"?" — "+bairroSel:""}): ${taxa()?moeda(taxa()):"grátis"}${opEnt.quemPaga==="loja"?" (loja absorve)":opEnt.quemPaga==="dividido"?" (taxa dividida)":""}`;
   m += `\n*Total: ${moeda(total())}*`;
   if (nome) m += `\n\nNome: ${nome}`;
-  if (opcaoEntrega().tipo !== "retirada" && endereco) m += `\nEndereço: ${endereco}`;
+  if (opEnt.tipo !== "retirada" && endereco) m += `\nEndereço: ${endereco}`;
   if (pagamento) m += `\nPagamento: ${pagamento}${modPag.tipo==="dinheiro" && troco ? " (troco para R$ "+troco+")" : ""}`;
   if (modPag.tipo === "pix_proprio") m += `\nVou pagar no Pix da loja e mando o comprovante aqui.`;
   if (modPag.tipo === "link_pagamento") m += `\nPode me enviar o link de pagamento, por favor.`;
   return m;
 }
 function enviarPedido(){
-  const aviso = $("#avisoPedido");
-  const erro = t => { aviso.className="aviso erro"; aviso.textContent=t; aviso.scrollIntoView({behavior:"smooth",block:"center"}); };
   if (loja.pedidoMinimo && subtotal() < loja.pedidoMinimo)
-    return erro(`Pedido mínimo de ${moeda(loja.pedidoMinimo)}. Faltam ${moeda(loja.pedidoMinimo-subtotal())}.`);
-  if (!$("#nomeCliente").value.trim()) return erro("Conta pra loja o seu nome 🙂");
-  if (opcaoEntrega().tipo !== "retirada" && !$("#endereco").value.trim()) return erro("Falta o endereço de entrega.");
+    return erroEtapa(`Pedido mínimo de ${moeda(loja.pedidoMinimo)}. Faltam ${moeda(loja.pedidoMinimo-subtotal())}.`);
+  if (!dadosCliente.nome.trim()){ etapa = 2; renderCarrinho(); return erroEtapa("Conta pra loja o seu nome 🙂"); }
+  if (opcaoEntrega().tipo !== "retirada" && !dadosCliente.endereco.trim()){
+    etapa = 2; renderCarrinho(); return erroEtapa("Falta o endereço de entrega."); }
   const numero = String(loja.whatsapp||"").replace(/\D/g,"");
   window.open(`https://wa.me/${numero}?text=${encodeURIComponent(montarMensagem())}`, "_blank");
+  etapa = 5; renderCarrinho();
 }
 
 atualizarBarra();
-/* estados de demonstração para prints (?demo=item|carrinho|resumo) */
+/* estados de demonstração para prints (?demo=item|carrinho|entrega|pix|revisao) */
 (function demoEstados(){
   const estado = new URLSearchParams(location.search).get("demo");
   if (!estado || !CONFIG.demo) return;
   const primeiro = CONFIG.categorias[0].itens.find(i=>!i.esgotado);
   if (estado === "item"){ abrirItem(primeiro.id); return; }
   const segundo = CONFIG.categorias.flatMap(c=>c.itens).find(i=>i.id!==primeiro.id && !i.esgotado);
+  carrinho = [];
   [primeiro, segundo].forEach((item,idx)=>{
     const variacao = item.variacoes?.[0] || null;
     const ads = (item.adicionais||[]).slice(0, idx===0?2:0);
     const unitario = (variacao?variacao.preco:item.preco) + ads.reduce((s,a)=>s+a.preco,0);
     carrinho.push({chave:item.id, item, variacao, adicionais:ads, obs: idx===0?"sem cebola":"", qtd: idx===0?2:1, unitario});
   });
+  dadosCliente.nome = "Maria (demonstração)";
+  dadosCliente.endereco = "Rua das Flores, 123 — Centro (demonstração)";
+  const motoboy = opcoesEntrega().find(o=>o.tipo==="proprio");
+  if (motoboy) entregaOpcaoId = motoboy.id;
+  bairroSel = "Centro";
+  const pix = modulosPagamento().find(p=>p.tipo==="pix_proprio");
+  if (pix) dadosCliente.pagamentoId = pix.id;
+  etapa = {carrinho:1, entrega:2, pix:3, pagamento:3, revisao:4, resumo:4}[estado] || 1;
   atualizarBarra(); renderCarrinho(); abrirFolha("#folhaCarrinho");
-  if (estado === "entrega"){
-    $("#barraCarrinho").style.display = "none";
-    $("#folhaCarrinhoInner").innerHTML =
-      `<h2>Entrega do seu jeito 🛵</h2>
-       <p style="color:var(--muted);margin:.4rem 0 1rem">Retirada, motoboy da loja ou entregador sob demanda — o cliente compara custo e tempo antes de fechar.</p>`
-      + document.getElementById("grupoEntrega").outerHTML
-      + `<div class="totais"><div class="total"><span>Total do pedido</span><span>${moeda(total())}</span></div></div>`;
-    return;
-  }
-  if (estado === "resumo"){
-    $("#nomeCliente").value = "Maria (demonstração)";
-    const end = $("#endereco"); if (end) end.value = "Rua das Flores, 123 — Centro (demonstração)";
-    $("#barraCarrinho").style.display = "none";
-    $("#folhaCarrinhoInner").innerHTML =
-      `<h2>Pedido pronto ✅</h2>
-       <p style="color:var(--muted);margin:.4rem 0 1rem">Um toque e o pedido chega organizado e somado no WhatsApp da loja — sem digitar item por item.</p>
-       <div class="resumo-msg">${esc(montarMensagem())}</div>
-       <button class="cta whats"><span>Enviar pedido no WhatsApp</span><span>${moeda(total())}</span></button>`;
-  }
+  $("#barraCarrinho").style.display = "none";
 })();
 </script>
 </body>
