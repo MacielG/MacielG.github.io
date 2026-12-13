@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-14">
+<meta name="gc-versao" content="2026.12.13-15">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -12,7 +12,7 @@
      Navegação/menu 52px · Ícones +/- 40px · Campo: altura 48px, fonte 16px (sem zoom no iOS)
      Margem da página: --margem (20px; 16px no celular) · Largura máxima: --largura */
   :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;
-    --texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--vermelho:#dc2626;--amarelo:#d97706;
+    --texto:#1c1917;--muted:#6f6a66;--linha:#ece5db;--verde:#15803d;--vermelho:#dc2626;--amarelo:#d97706;
     --esp-1:.25rem;--esp-2:.5rem;--esp-3:.75rem;--esp-4:1rem;--esp-5:1.25rem;--esp-6:1.5rem;
     --raio-p:12px;--raio-m:14px;--raio-g:18px;
     --toque:48px;--toque-compacto:40px;--toque-grande:56px;--toque-nav:52px;
@@ -31,6 +31,7 @@
     border:1px solid var(--linha);border-radius:var(--raio-p);padding:.65rem .8rem;background:#fff;outline:none}
   textarea{min-height:5.5rem;resize:vertical}
   input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--cor)}
+  label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer;line-height:1.4}
   input[type=file]{padding:.55rem .8rem}
   input:focus,select:focus,textarea:focus{border-color:var(--cor);box-shadow:0 0 0 3px var(--cor-suave)}
   button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
@@ -39,6 +40,7 @@
     padding:1.4rem var(--margem) 1.4rem calc(52px + var(--margem) + .8rem)}
   header .inner{max-width:var(--largura);margin:0 auto;min-width:0}
   header h1{font-size:clamp(1.3rem,5vw,1.5rem);line-height:1.2} header p{opacity:.92;font-size:.92rem;margin-top:.2rem}
+  header .muted{color:#fff;opacity:.88} /* versão legível sobre o gradiente */
   .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
   /* barra lateral retrátil: agrupada por área, alvo de toque confortável */
   #btnMenu{position:fixed;top:.8rem;left:.8rem;z-index:45;width:var(--toque-nav);height:var(--toque-nav);
@@ -148,6 +150,10 @@
   .menu-acoes .menu-itens button.perigo{color:var(--vermelho)}
   .linha-item{display:flex;align-items:center;gap:.7rem;padding:.85rem 0;border-bottom:1px solid var(--linha)}
   .linha-item .info{flex:1 1 auto;min-width:0}
+  .linha-item .massa-check{flex:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+  @media(max-width:560px){.linha-item{flex-wrap:wrap}
+    .linha-item .info{flex:1 1 calc(100% - 64px)}
+    .linha-item .btn-editar{margin-left:auto}}
   .btn-editar{min-height:var(--toque);padding:.65rem 1.1rem;flex:none}
   .acoes-topo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:var(--esp-4)}
   .acoes-topo .btn{min-height:var(--toque-grande);font-size:1.02rem;width:100%}
@@ -216,7 +222,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-14</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-15</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -1120,8 +1126,23 @@ function linksGps(base, codigo, destino, token){
   };
 }
 
-document.documentElement.style.setProperty("--cor", cfg().loja.corPrimaria || "#e8590c");
-document.documentElement.style.setProperty("--cor-escura", cfg().loja.corSecundaria || "#c2410c");
+/* mesma regra da página do cliente: cor da loja escurece até o texto
+   branco do botão primário atingir contraste 4.5:1 */
+function corContrastePainel(cor, padrao){
+  const m = /^#([0-9a-f]{6})$/i.exec(String(cor || "").trim());
+  if (!m) return padrao;
+  let rgb = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const lum = c => { const f = v => { v /= 255;
+      return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  for (let i = 0; i < 40 && 1.05 / (lum(rgb) + .05) < 4.5; i++)
+    rgb = rgb.map(v => Math.round(v * .88));
+  return "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+document.documentElement.style.setProperty("--cor",
+  corContrastePainel(cfg().loja.corPrimaria, "#c2410c"));
+document.documentElement.style.setProperty("--cor-escura",
+  corContrastePainel(cfg().loja.corSecundaria, "#9a3412"));
 document.documentElement.style.setProperty("--cor-suave", cfg().loja.corSuave || "#fff4ec");
 $("#tituloPainel").textContent = "Painel — " + cfg().loja.nome;
 if (CONFIG_BASE.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja e dados fictícios. Nada aqui é de um cliente real.</div>';
@@ -2788,8 +2809,8 @@ function renderCardapio(){
         </div>
       </div>
       ${itens.map(i=>{const ii=cat.itens.indexOf(i);return `<div class="linha-item">
-        <input type="checkbox" data-massa-item="${esc(i.id)}" ${window._selMassa?.has(i.id)?"checked":""}
-          aria-label="Selecionar ${esc(i.nome)}" style="width:26px;height:26px">
+        <label class="massa-check"><input type="checkbox" data-massa-item="${esc(i.id)}" ${window._selMassa?.has(i.id)?"checked":""}
+          aria-label="Selecionar ${esc(i.nome)}"></label>
         <div class="info">${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>
           ${i.novo?' <span class="tag novo">Novo</span>':""}${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
           <br><span class="muted">${i.variacoes?.length?"preço por opção":moeda(i.preco)}
