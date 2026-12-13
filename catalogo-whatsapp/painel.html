@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-2">
+<meta name="gc-versao" content="2026.12.13-5">
 <style>
   :root{--cor:#e8590c;--cor-escura:#c2410c;--cor-suave:#fff4ec;--fundo:#faf7f2;--cartao:#fff;--texto:#1c1917;--muted:#78716c;--linha:#ece5db;--verde:#16a34a;--vermelho:#dc2626;--amarelo:#d97706}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -16,13 +16,35 @@
   header .inner{max-width:1060px;margin:0 auto}
   header h1{font-size:1.5rem} header p{opacity:.92;font-size:.92rem;margin-top:.2rem}
   .demo-bar{background:#1c1917;color:#fde68a;text-align:center;font-size:.8rem;font-weight:600;padding:.5rem 1rem}
-  nav.abas{position:sticky;top:0;background:rgba(250,247,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);z-index:10}
-  nav.abas .inner{max-width:1060px;margin:0 auto;display:flex;gap:.5rem;overflow-x:auto;padding:.7rem 1.25rem;scrollbar-width:none}
-  nav.abas button{flex:none;background:var(--cartao);border:1px solid var(--linha);padding:.55rem 1rem;border-radius:999px;font-weight:700}
-  .grupo-nav{flex:none;align-self:center;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 .15rem 0 .7rem}
-  .conexao{flex:none;align-self:center;font-size:.78rem;font-weight:700;color:var(--muted)}
+  /* barra lateral retrátil: agrupada por área, alvo de toque confortável */
+  #btnMenu{position:fixed;top:.8rem;left:.8rem;z-index:45;width:52px;height:52px;border-radius:16px;
+    background:var(--cor);color:#fff;font-size:1.5rem;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  #veuMenu{position:fixed;inset:0;background:rgba(28,25,23,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+  #veuMenu.visivel{opacity:1;pointer-events:auto}
+  nav.abas{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:44;background:#fffdf9;
+    border-right:1px solid var(--linha);box-shadow:12px 0 36px rgba(0,0,0,.18);
+    transform:translateX(-105%);transition:transform .22s ease;overflow-y:auto}
+  nav.abas.aberta{transform:translateX(0)}
+  nav.abas .inner{display:flex;flex-direction:column;gap:.35rem;padding:4.6rem 1rem 1.4rem}
+  nav.abas button{display:flex;align-items:center;gap:.6rem;width:100%;min-height:52px;text-align:left;
+    background:transparent;border:1px solid transparent;padding:.8rem 1rem;border-radius:14px;
+    font-weight:700;font-size:1rem}
+  nav.abas button:active{background:var(--cor-suave)}
+  .grupo-nav{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted);padding:1rem .4rem .3rem}
+  .conexao{font-size:.82rem;font-weight:700;color:var(--muted);padding:.9rem .4rem .2rem;line-height:1.4}
   nav.abas button.ativa{background:var(--cor);border-color:var(--cor);color:#fff}
+  #btnFecharMenu{position:absolute;top:.8rem;right:.8rem;width:48px;height:48px;min-height:48px;
+    justify-content:center;background:var(--cor-suave);color:var(--cor-escura);font-size:1.2rem}
+  header{padding-left:5.2rem}
   main{max-width:1060px;margin:0 auto;padding:1.3rem 1.25rem 4rem}
+  @media(min-width:980px){
+    nav.abas{transform:none;box-shadow:none}
+    #btnMenu,#veuMenu,#btnFecharMenu{display:none}
+    header{padding-left:calc(300px + 1.25rem)}
+    main{margin-left:300px}
+    nav.abas .inner{padding-top:1.2rem}
+  }
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.4rem}
   .kpi{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:1rem}
   .kpi small{color:var(--muted);font-weight:700;text-transform:uppercase;font-size:.7rem;letter-spacing:.05em}
@@ -48,6 +70,23 @@
   .muted{color:var(--muted);font-size:.88rem;line-height:1.5}
   .acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
   .oculto{display:none}
+  .menu-acoes{position:relative;display:inline-block}
+  .menu-acoes summary{list-style:none;cursor:pointer;width:52px;height:52px;display:grid;
+    place-items:center;border-radius:14px;background:var(--cor-suave);color:var(--cor-escura);
+    font-size:1.4rem;font-weight:900}
+  .menu-acoes summary::-webkit-details-marker{display:none}
+  .menu-acoes .menu-itens{position:absolute;right:0;top:56px;z-index:20;min-width:230px;
+    background:#fff;border:1px solid var(--linha);border-radius:16px;padding:.5rem;
+    box-shadow:0 18px 44px rgba(0,0,0,.18);display:grid;gap:.25rem}
+  .menu-acoes .menu-itens button{min-height:52px;text-align:left;padding:.8rem 1rem;
+    border-radius:12px;font-weight:700;width:100%}
+  .menu-acoes .menu-itens button:active{background:var(--cor-suave)}
+  .menu-acoes .menu-itens button.perigo{color:var(--vermelho)}
+  .linha-item{display:flex;align-items:center;gap:.7rem;padding:.85rem 0;border-bottom:1px solid var(--linha)}
+  .linha-item .info{flex:1;min-width:0}
+  .btn-editar{min-height:52px;padding:.8rem 1.2rem}
+  .acoes-topo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
+  .acoes-topo .btn{min-height:58px;font-size:1.02rem}
   .trava{position:fixed;inset:0;background:rgba(28,25,23,.72);backdrop-filter:blur(6px);
     display:flex;align-items:center;justify-content:center;padding:1.25rem;z-index:50}
   .trava .cartao{background:var(--cartao);border-radius:22px;padding:1.6rem;max-width:420px;width:100%;
@@ -95,9 +134,13 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-2</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-5</span></p>
 </div></header>
-<nav class="abas"><div class="inner" id="abas">
+<button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
+<div id="veuMenu"></div>
+<nav class="abas" id="barraLateral" aria-label="Navegação do painel">
+  <button id="btnFecharMenu" aria-label="Fechar menu">✕</button>
+  <div class="inner" id="abas">
   <span class="grupo-nav">Operação</span>
   <button data-aba="resumo" class="ativa">📊 Resumo</button>
   <button data-aba="pedidos">🧾 Pedidos</button>
@@ -143,7 +186,9 @@ estado.avaliacoes = Array.isArray(estado.avaliacoes) ? estado.avaliacoes : [];
 estado.conciliacao = estado.conciliacao || {};
 if (estado.somPedidos === undefined) estado.somPedidos = true;
 let _avisoSalvar = false;
-const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); return true; }
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado));
+    if (typeof agendarSyncConfig === "function") agendarSyncConfig();
+    return true; }
   catch { if (!_avisoSalvar){ _avisoSalvar = true;
     alert("Não consegui salvar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora em Backup para não perder pedidos/estoque."); }
     return false; } };
@@ -416,11 +461,7 @@ if (CONFIG_BASE.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstra
   ];
   estado.pedidos[0].telefone="(11) 99999-0001"; estado.pedidos[1].telefone="(11) 99999-0002";
   estado.pedidos[2].telefone="(11) 99999-0003";
-  if (!estado.avaliacoes.length) estado.avaliacoes=[
-    {id:1,nome:"Maria (demo)",nota:5,texto:"Lanche chegou quentinho e rápido (avaliação fictícia da demonstração).",
-     data:new Date().toISOString().slice(0,10),resposta:""},
-    {id:2,nome:"João (demo)",nota:3,texto:"Estava bom, mas demorou um pouco (avaliação fictícia da demonstração).",
-     data:new Date().toISOString().slice(0,10),resposta:""}];
+  estado.avaliacoes=[]; // avaliação é do cliente, vem do servidor
   estado.seqPedido = 5; salvar();
   if (q==="editor"){
     cfg().categorias.forEach((cat,ci)=>cat.itens.forEach((item,ii)=>{
@@ -441,8 +482,17 @@ function trocarAba(aba){
     configuracoes:renderConfiguracoes, integracoes:renderIntegracoes,
     gps:renderGPS, backup:renderBackup})[aba]();
 }
+function abrirMenu(abrir){
+  $("#barraLateral").classList.toggle("aberta", abrir);
+  $("#veuMenu").classList.toggle("visivel", abrir);
+  $("#btnMenu").setAttribute("aria-expanded", String(abrir));
+}
+$("#btnMenu").onclick = () => abrirMenu(true);
+$("#btnFecharMenu").onclick = () => abrirMenu(false);
+$("#veuMenu").onclick = () => abrirMenu(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") abrirMenu(false); });
 document.querySelectorAll("#abas button[data-aba]").forEach(b => b.onclick = () => {
-  if (desbloqueado) trocarAba(b.dataset.aba); });
+  if (desbloqueado) { trocarAba(b.dataset.aba); abrirMenu(false); } });
 $("#btnBloquear").onclick = bloquearPainel;
 
 const hojeISO = () => new Date().toISOString().slice(0,10);
@@ -458,7 +508,7 @@ function alertasPreventivos(){
   if(hoje.length+cancelados>=5&&cancelados/(hoje.length+cancelados)>0.1)
     alertas.push("Cancelamentos de hoje acima de 10% ("+cancelados+" de "+
       (hoje.length+cancelados)+"). Vale olhar o motivo.");
-  const semResposta=(estado.avaliacoes||[]).filter(a=>a.nota<=3&&!a.resposta).length;
+  const semResposta=(estado.avaliacoesServidor||[]).filter(a=>a.visivel!==false&&a.nota<=3&&!a.resposta).length;
   if(semResposta)alertas.push(semResposta+" avaliação(ões) baixa(s) sem resposta em Avaliações.");
   if(!backendLoja())alertas.push("Servidor da loja não configurado: pedido ainda entra pelo WhatsApp/registro manual.");
   return alertas;
@@ -581,9 +631,79 @@ async function enviarStatusBackend(pedido,buscar=fetch){
      body:JSON.stringify({status:pedido.status})});
     return resp.ok; }catch{ return false; }
 }
+/* ---------- configuração admin -> cliente pelo servidor ----------
+   Salvou no painel, grava no servidor com versão otimista; a página do
+   cliente lê a configuração atual ao abrir, sem republicação manual.
+   Conflito com outro aparelho: 409, nada é sobrescrito e o dono é avisado.
+   Sem servidor/PIN ou offline: fica neste aparelho, marcado como pendente. */
+let _timerSyncConfig=null, _hashConfigSincronizada=null, _sincronizandoConfig=false;
+const hashConfigAtual=()=>checksum(JSON.stringify(estado.config));
+function agendarSyncConfig(){
+  if(_hashConfigSincronizada===null) _hashConfigSincronizada=hashConfigAtual();
+  if(hashConfigAtual()===_hashConfigSincronizada && !estado.configSujaServidor) return;
+  estado.configSujaServidor=true;
+  clearTimeout(_timerSyncConfig);
+  _timerSyncConfig=setTimeout(()=>sincronizarConfigPainel(),800);
+}
+async function sincronizarConfigPainel(buscar=fetch){
+  const backend=backendLoja();
+  if(!backend) return {ok:false,motivo:"sem-backend"};
+  const pin=pinBackend();
+  if(!pin) return {ok:false,motivo:"sem-pin"};
+  if(_sincronizandoConfig) return {ok:false,motivo:"ocupado"};
+  _sincronizandoConfig=true;
+  try{
+    const base=backend.url.replace(/\/$/,"");
+    // primeira conexão ou sem edição pendente: adota a versão do servidor
+    if(!estado.configVersaoServidor || !estado.configSujaServidor){
+      let resp;
+      try{ resp=await buscar(base+"/config",{headers:{"Accept":"application/json"}}); }
+      catch{ return {ok:false,motivo:"offline"}; }
+      if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+      const dados=await resp.json().catch(()=>null);
+      if(!dados?.config) return {ok:false,motivo:"config-invalida"};
+      if(!estado.configSujaServidor && dados.versao!==estado.configVersaoServidor){
+        estado.config=dados.config;
+        estado.configVersaoServidor=dados.versao;
+        _hashConfigSincronizada=hashConfigAtual();
+        try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
+        if(desbloqueado) trocarAba(abaAtual||"resumo");
+        return {ok:true,adotou:true,versao:dados.versao};
+      }
+      if(!estado.configVersaoServidor) estado.configVersaoServidor=dados.versao;
+      if(!estado.configSujaServidor) return {ok:true,versao:dados.versao};
+    }
+    let resp;
+    try{ resp=await buscar(base+"/config",{method:"PUT",
+      headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
+      body:JSON.stringify({config:estado.config,
+        versao_esperada:estado.configVersaoServidor})}); }
+    catch{ return {ok:false,motivo:"offline"}; }
+    if(resp.status===409){
+      const dados=await resp.json().catch(()=>null);
+      estado.configConflitoServidor=true;
+      try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
+      alert("A configuração foi alterada em outro aparelho (versão "+
+        (dados?.versao_atual||"?")+" no servidor). Nada foi sobrescrito: "+
+        "recarregue o painel para ver a versão atual antes de salvar de novo.");
+      return {ok:false,motivo:"conflito",versaoAtual:dados?.versao_atual};
+    }
+    if(resp.status===401) return {ok:false,motivo:"pin-errado"};
+    if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+    const dados=await resp.json().catch(()=>null);
+    estado.configVersaoServidor=dados?.versao||estado.configVersaoServidor+1;
+    estado.configSujaServidor=false;
+    estado.configConflitoServidor=false;
+    _hashConfigSincronizada=hashConfigAtual();
+    try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch{}
+    atualizarIndicadorConexao();
+    return {ok:true,versao:estado.configVersaoServidor};
+  } finally { _sincronizandoConfig=false; }
+}
 setInterval(async()=>{ if(!desbloqueado||estado.backendAuto===false)return;
   const r=await buscarPedidosBackend();
   if(r.ok&&r.novos&&abaAtual==="pedidos")renderPedidos();
+  if(estado.configSujaServidor) sincronizarConfigPainel();
 },15000);
 function textoComanda(p){
   const linhas=[cfg().loja.nome.toUpperCase(),"COMANDA DO PEDIDO #"+p.id,
@@ -609,6 +729,8 @@ function exportarPedidosCSV(lista){
 function atualizarIndicadorConexao(){
   const el=$("#indicadorConexao"); if(!el)return;
   el.textContent=!backendLoja()?"○ sem servidor"
+    :estado.configConflitoServidor?"⚠ conflito de configuração — recarregue"
+    :estado.configSujaServidor?"◐ configuração pendente de enviar ao servidor"
     :pinBackend()?"● servidor ligado":"◐ servidor: informe o PIN em Pedidos";
 }
 function renderPedidos(){ atualizarIndicadorConexao();
@@ -687,6 +809,7 @@ function renderPedidos(){ atualizarIndicadorConexao();
     const pin=$("#backendPin").value.trim();
     if(pin)try{sessionStorage.setItem(CHAVE_BACKEND_PIN(),pin);}catch{}
     $("#backendStatus").textContent="Buscando...";
+    await sincronizarConfigPainel();
     const r=await buscarPedidosBackend();
     if(r.ok){ renderPedidos();
       if(!r.novos)alert("Servidor respondeu: nenhum pedido novo."); }
@@ -968,9 +1091,9 @@ function ligarExportarImportar(){
     .catch(err=>alert("Não importei: configuração inválida ("+err.message+"). Nada foi alterado."));
   };
 }
-const AVISO_PUBLICAR=`<p class="muted" style="margin:.6rem 0">As edições ficam salvas
-  <strong>neste aparelho</strong>. Para o cliente ver na página pública, exporte o JSON da loja
-  e a GC Solutions republica — até o backend sincronizar sozinho, publicar é republicação.</p>
+const AVISO_PUBLICAR=`<p class="muted" style="margin:.6rem 0">Salvou aqui, a edição vai para o
+  <strong>servidor da loja</strong> e o cliente vê ao abrir a página, sem republicação manual.
+  Sem servidor/PIN ou offline, fica neste aparelho como pendente — o indicador no menu avisa.</p>
   <div class="acoes"><button class="btn" id="expConfig2">Exportar JSON da loja</button>
   <button class="btn suave" id="previaCardapio">👀 Prévia local</button>
   <label class="btn suave" style="cursor:pointer">Importar configuração
@@ -1005,51 +1128,70 @@ function renderCardapio(){
       <div class="campo" style="flex:1;min-width:200px"><label>Buscar item ou categoria</label>
         <input id="buscaCardapio" value="${esc(window._buscaCardapio||"")}" placeholder="Ex.: burger, bebidas..."></div>
     </div>
-    <div class="acoes" style="align-items:center">
-      <strong>Ações em massa:</strong>
-      <span class="muted" id="massaContagem">${(window._selMassa?.size||0)} item(ns) selecionado(s)</span>
-      <button class="btn suave" data-massa="pausar">Pausar selecionados</button>
-      <button class="btn suave" data-massa="reativar">Reativar selecionados</button>
-      <button class="btn suave" data-massa="excluir">Excluir selecionados</button>
+    <div class="acoes-topo">
+      <button class="btn" id="btnNovaCategoria">＋ Nova categoria</button>
+      <button class="btn" id="btnNovoItemTopo">＋ Novo item</button>
     </div>
-    <div class="linha-form" style="margin-top:.8rem">
-      <div class="campo"><label>Nova categoria</label><input id="novaCatTitulo" placeholder="Ex.: Sobremesas"></div>
+    <div id="formNovaCategoria" class="linha-form" style="margin-top:.9rem" hidden>
+      <div class="campo" style="flex:1;min-width:180px"><label>Nome da nova categoria</label>
+        <input id="novaCatTitulo" placeholder="Ex.: Sobremesas"></div>
       <div class="campo"><label>Ícone</label><input id="novaCatIcone" placeholder="🍰" style="width:70px"></div>
-      <button class="btn suave" id="addCategoria">+ Categoria</button>
-    </div></div>`;
+      <button class="btn" id="addCategoria">Criar categoria</button>
+    </div>
+    <details style="margin-top:1rem"><summary style="cursor:pointer;font-weight:800;min-height:48px">
+      Ações em massa <span class="muted" id="massaContagem">(${(window._selMassa?.size||0)} selecionado(s))</span></summary>
+      <div class="acoes">
+        <button class="btn suave" data-massa="pausar">Pausar selecionados</button>
+        <button class="btn suave" data-massa="reativar">Reativar selecionados</button>
+        <button class="btn suave" data-massa="excluir">🗑️ Excluir selecionados</button>
+      </div></details></div>`;
   cfg().categorias.forEach((cat,ci)=>{
     const itens=cat.itens.filter(i=>!busca||(i.nome+" "+cat.titulo).toLowerCase().includes(busca));
     if (busca && !itens.length && !cat.titulo.toLowerCase().includes(busca)) return;
-    h+=`<div class="bloco"><div class="linha-form">
-      <div class="campo"><label>Ícone</label><input data-cat-icone="${ci}" value="${esc(cat.icone||"")}" style="width:70px"></div>
-      <div class="campo" style="flex:1;min-width:160px"><label>Categoria</label>
-        <input data-cat-titulo="${ci}" value="${esc(cat.titulo)}"></div>
-      <div class="campo" style="flex:1;min-width:160px"><label>Subtítulo</label>
-        <input data-cat-sub="${ci}" value="${esc(cat.subtitulo||"")}"></div>
-      <button class="btn suave" data-cat-salvar="${ci}">Salvar</button>
-      <button class="btn suave" data-cat-mover="${ci}|-1" aria-label="Subir categoria">↑</button>
-      <button class="btn suave" data-cat-mover="${ci}|1" aria-label="Descer categoria">↓</button>
-      <button class="btn suave" data-cat-pausar="${ci}">${cat.ativo===false?"Reativar":"Pausar"}</button>
-      <button class="btn suave" data-cat-excluir="${ci}">Excluir</button></div>
+    h+=`<div class="bloco">
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <h2 style="flex:1;margin:0">${esc(cat.icone||"🍽️")} ${esc(cat.titulo)}
+          ${cat.ativo===false?'<span class="tag zero">pausada</span>':""}</h2>
+        <details class="menu-acoes"><summary aria-label="Mais ações da categoria ${esc(cat.titulo)}">⋮</summary>
+          <div class="menu-itens">
+            <button data-cat-editar="${ci}">✏️ Editar nome e ícone</button>
+            <button data-cat-mover="${ci}|-1">⬆️ Mover para cima</button>
+            <button data-cat-mover="${ci}|1">⬇️ Mover para baixo</button>
+            <button data-cat-pausar="${ci}">${cat.ativo===false?"▶️ Reativar categoria":"⏸️ Pausar categoria"}</button>
+            <button class="perigo" data-cat-excluir="${ci}">🗑️ Excluir categoria</button>
+          </div></details>
+      </div>
+      ${cat.subtitulo?`<p class="muted">${esc(cat.subtitulo)}</p>`:""}
       ${cat.ativo===false?'<p class="muted">Categoria pausada: não aparece para o cliente.</p>':""}
-      <table style="margin-top:.8rem"><tr><th></th><th>Item</th><th>Preço</th><th>Estoque</th><th>Situação</th><th>Ações</th></tr>
-      ${itens.map(i=>{const ii=cat.itens.indexOf(i);return `<tr>
-        <td><input type="checkbox" data-massa-item="${ci}|${ii}" ${window._selMassa?.has(ci+"|"+ii)?"checked":""} aria-label="Selecionar ${esc(i.nome)}"></td>
-        <td>${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>${i.novo?' <span class="tag novo">Novo</span>':""}${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
-          ${(i.grupos||[]).length?`<br><span class="muted">combo: ${i.grupos.map(g=>esc(g.nome)).join(", ")}</span>`:""}</td>
-        <td>${i.variacoes?.length?"por opção":moeda(i.preco)}</td>
-        <td>${estoqueControlado(i)?i.estoque+" un.":"sem controle"}</td>
-        <td>${i.ativo===false?'<span class="tag zero">pausado</span>'
-          :i.controleEstoque!==false&&i.estoque===0?'<span class="tag zero">esgotado</span>'
-          :'<span class="tag ok">ativo</span>'}</td>
-        <td><div class="acoes" style="margin:0">
-          <button class="btn suave" data-item-editar="${ci}|${ii}">Editar</button>
-          <button class="btn suave" data-item-mover="${ci}|${ii}|-1" aria-label="Subir item">↑</button>
-          <button class="btn suave" data-item-mover="${ci}|${ii}|1" aria-label="Descer item">↓</button>
-          <button class="btn suave" data-item-pausar="${ci}|${ii}">${i.ativo===false?"Reativar":"Pausar"}</button>
-          <button class="btn suave" data-item-excluir="${ci}|${ii}">Excluir</button></div></td></tr>`;}).join("")}
-      </table>
-      <div class="acoes"><button class="btn" data-item-novo="${ci}">+ Novo item em ${esc(cat.titulo)}</button></div>
+      <div id="formCat-${ci}" hidden>
+        <div class="linha-form" style="margin-top:.8rem">
+          <div class="campo"><label>Ícone</label><input data-cat-icone="${ci}" value="${esc(cat.icone||"")}" style="width:70px"></div>
+          <div class="campo" style="flex:1;min-width:160px"><label>Categoria</label>
+            <input data-cat-titulo="${ci}" value="${esc(cat.titulo)}"></div>
+          <div class="campo" style="flex:1;min-width:160px"><label>Subtítulo</label>
+            <input data-cat-sub="${ci}" value="${esc(cat.subtitulo||"")}"></div>
+          <button class="btn" data-cat-salvar="${ci}">Salvar categoria</button>
+        </div>
+      </div>
+      ${itens.map(i=>{const ii=cat.itens.indexOf(i);return `<div class="linha-item">
+        <input type="checkbox" data-massa-item="${ci}|${ii}" ${window._selMassa?.has(ci+"|"+ii)?"checked":""}
+          aria-label="Selecionar ${esc(i.nome)}" style="width:26px;height:26px">
+        <div class="info">${esc(i.emoji||"")} <strong>${esc(i.nome)}</strong>
+          ${i.novo?' <span class="tag novo">Novo</span>':""}${i.destaque?' <span class="tag baixo">★ destaque</span>':""}
+          <br><span class="muted">${i.variacoes?.length?"preço por opção":moeda(i.preco)}
+          · ${estoqueControlado(i)?i.estoque+" un. em estoque":"sem controle de estoque"}
+          · ${i.ativo===false?"pausado":i.controleEstoque!==false&&i.estoque===0?"esgotado":"ativo"}</span>
+          ${(i.grupos||[]).length?`<br><span class="muted">combo: ${i.grupos.map(g=>esc(g.nome)).join(", ")}</span>`:""}</div>
+        <button class="btn btn-editar" data-item-editar="${ci}|${ii}">Editar</button>
+        <details class="menu-acoes"><summary aria-label="Mais ações de ${esc(i.nome)}">⋮</summary>
+          <div class="menu-itens">
+            <button data-item-mover="${ci}|${ii}|-1">⬆️ Mover para cima</button>
+            <button data-item-mover="${ci}|${ii}|1">⬇️ Mover para baixo</button>
+            <button data-item-pausar="${ci}|${ii}">${i.ativo===false?"▶️ Reativar item":"⏸️ Pausar item"}</button>
+            <button class="perigo" data-item-excluir="${ci}|${ii}">🗑️ Excluir item</button>
+          </div></details>
+      </div>`;}).join("")}
+      <div class="acoes"><button class="btn" style="min-height:56px;flex:1" data-item-novo="${ci}">＋ Novo item em ${esc(cat.titulo)}</button></div>
     </div>`;
     if (edit && edit.cat===ci) h+=formItemHTML(cat,edit);
   });
@@ -1059,7 +1201,7 @@ function renderCardapio(){
     window._selMassa=window._selMassa||new Set();
     c.checked?window._selMassa.add(c.dataset.massaItem):window._selMassa.delete(c.dataset.massaItem);
     const rotulo=$("#massaContagem");
-    if(rotulo)rotulo.textContent=window._selMassa.size+" item(ns) selecionado(s)"; });
+    if(rotulo)rotulo.textContent="("+window._selMassa.size+" selecionado(s))"; });
   document.querySelectorAll("[data-massa]").forEach(b=>b.onclick=()=>{
     const acao=b.dataset.massa, total=window._selMassa?.size||0;
     if(!total)return alert("Selecione pelo menos um item na caixinha ao lado do nome.");
@@ -1071,6 +1213,15 @@ function renderCardapio(){
   $("#buscaCardapio").oninput=e=>{window._buscaCardapio=e.target.value;
     const pos=e.target.selectionStart; renderCardapio();
     const campo=$("#buscaCardapio"); campo.focus(); campo.setSelectionRange(pos,pos);};
+  $("#btnNovaCategoria").onclick=()=>{
+    const f=$("#formNovaCategoria"); f.hidden=!f.hidden;
+    if(!f.hidden)$("#novaCatTitulo").focus(); };
+  $("#btnNovoItemTopo").onclick=()=>{
+    const alvo=document.querySelector("[data-item-novo]");
+    if(alvo){ alvo.scrollIntoView({behavior:"smooth",block:"center"}); alvo.focus(); } };
+  document.querySelectorAll("[data-cat-editar]").forEach(b=>b.onclick=()=>{
+    const f=document.querySelector("#formCat-"+b.dataset.catEditar);
+    if(f){ f.hidden=!f.hidden; b.closest("details")?.removeAttribute("open"); } });
   $("#addCategoria").onclick=()=>{
     const titulo=$("#novaCatTitulo").value.trim();
     if(!titulo) return alert("Dê um nome à categoria.");
@@ -2004,7 +2155,9 @@ function renderClientes(){
   };
 }
 
-/* ---------- avaliações registradas pelo dono ---------- */
+/* ---------- avaliações dos clientes (servidor) ----------
+   Quem avalia é o cliente, ligado ao pedido. O dono NÃO altera nota,
+   média nem texto: só oculta/reexibe (com registro no servidor) e responde. */
 function respostaAvaliacao(av){
   const primeiro=(av.nome||"").trim().split(/\s+/)[0];
   const oi=primeiro?"Oi, "+primeiro+"! ":"Oi! ";
@@ -2015,53 +2168,83 @@ function respostaAvaliacao(av){
   return oi+"Sentimos muito que sua experiência não foi boa e agradecemos por avisar. "+
     "Queremos entender o que aconteceu e corrigir: pode nos contar mais detalhes por aqui? — "+cfg().loja.nome;
 }
+async function buscarAvaliacoesServidor(buscar=fetch){
+  const backend=backendLoja(), pin=pinBackend();
+  if(!backend) return {ok:false,motivo:"sem-backend"};
+  if(!pin) return {ok:false,motivo:"sem-pin"};
+  let resp;
+  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes?incluir_ocultas=1",
+    {headers:{"X-Dono-Pin":pin,"Accept":"application/json"}}); }
+  catch{ return {ok:false,motivo:"offline"}; }
+  if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+  const dados=await resp.json().catch(()=>null);
+  if(!dados||!Array.isArray(dados.avaliacoes)) return {ok:false,motivo:"invalida"};
+  estado.avaliacoesServidor=dados.avaliacoes;
+  estado.mediaAvaliacoes=dados.media; estado.qtdAvaliacoes=dados.quantidade;
+  salvar();
+  return {ok:true,quantidade:dados.quantidade,media:dados.media};
+}
+async function moderarAvaliacaoServidor(codigo, corpo, buscar=fetch){
+  const backend=backendLoja(), pin=pinBackend();
+  if(!backend||!pin) return {ok:false,motivo:!backend?"sem-backend":"sem-pin"};
+  let resp;
+  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes/"+
+      encodeURIComponent(codigo),
+    {method:"PATCH",headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
+     body:JSON.stringify(corpo)}); }
+  catch{ return {ok:false,motivo:"offline"}; }
+  if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+  return {ok:true};
+}
 function renderAvaliacoes(){
-  const lista=estado.avaliacoes;
-  const media=lista.length?lista.reduce((s,a)=>s+a.nota,0)/lista.length:null;
+  const lista=estado.avaliacoesServidor||[];
+  const media=estado.mediaAvaliacoes, qtd=estado.qtdAvaliacoes||0;
   $("#conteudo").innerHTML=`
-  <div class="bloco"><h2>⭐ Avaliações</h2>
-    <p class="muted">Registre aqui a avaliação que o cliente mandou de verdade (WhatsApp, Google,
-    presencial). O painel não inventa avaliação nem nota pública: a média abaixo é só interna,
-    para você acompanhar. A resposta é preparada para você ler, ajustar e enviar.</p>
-    ${media!=null?`<p style="margin-top:.7rem">Média interna: <strong>${media.toFixed(1)} de 5</strong>
-      em ${lista.length} avaliação(ões) registrada(s).</p>`:""}
-    <div class="linha-form" style="margin-top:.9rem">
-      <div class="campo"><label>Cliente</label><input id="avNome" placeholder="Nome"></div>
-      <div class="campo"><label>Nota</label><select id="avNota">
-        ${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)} ${n}</option>`).join("")}</select></div>
-      <div class="campo" style="flex:1;min-width:220px"><label>O que o cliente escreveu</label>
-        <input id="avTexto" placeholder="Texto da avaliação"></div>
-      <button class="btn" id="avAdd">Registrar avaliação</button>
-    </div>
+  <div class="bloco"><h2>⭐ Avaliações dos clientes</h2>
+    <p class="muted">Quem avalia é o cliente, ligado ao pedido dele. Você não altera nota,
+    média nem o texto que a pessoa escreveu — pode <strong>ocultar/reexibir</strong> uma
+    avaliação (fica registrado) e <strong>responder</strong>. A média exibida na página da
+    loja é calculada pelo sistema só das avaliações visíveis.</p>
+    ${media!=null?`<p style="margin-top:.7rem">Média exibida ao cliente:
+      <strong>${Number(media).toFixed(1)} de 5</strong> em ${qtd} avaliação(ões) visível(is).</p>`:""}
+    ${backendLoja()?`<div class="acoes"><button class="btn" id="avBuscar">Buscar avaliações do servidor</button>
+      <span class="muted" id="avStatus">${pinBackend()?"":"Informe o PIN do servidor em Pedidos para buscar."}</span></div>`
+    :`<p class="muted" style="margin-top:.7rem"><strong>Sem servidor configurado:</strong>
+      avaliação do cliente entra quando o backend da loja estiver no ar.</p>`}
   </div>
-  ${lista.slice().reverse().map(av=>`<div class="bloco">
+  ${lista.map(av=>`<div class="bloco" style="${av.visivel===false?"opacity:.65":""}">
     <strong>${"★".repeat(av.nota)}${"☆".repeat(5-av.nota)} · ${esc(av.nome||"Cliente")}</strong>
-    <span class="muted"> · ${new Date(av.data+"T12:00:00").toLocaleDateString("pt-BR")}</span>
+    <span class="muted"> · pedido ${esc(av.codigo)}${av.visivel===false?" · OCULTA":""}</span>
     <p style="margin:.5rem 0">${esc(av.texto||"")}</p>
-    <div class="campo"><label>Resposta preparada (edite antes de enviar)</label>
-      <textarea rows="3" data-av-resposta="${av.id}">${esc(av.resposta||respostaAvaliacao(av))}</textarea></div>
+    <div class="campo"><label>Resposta da loja (não altera a avaliação)</label>
+      <textarea rows="3" data-av-resposta="${esc(av.codigo)}">${esc(av.resposta||respostaAvaliacao(av))}</textarea></div>
     <div class="acoes">
-      <button class="btn suave" data-av-copiar="${av.id}">Copiar resposta</button>
-      <button class="btn suave" data-av-excluir="${av.id}">Excluir registro</button>
+      <button class="btn suave" data-av-responder="${esc(av.codigo)}">Publicar resposta</button>
+      <button class="btn suave" data-av-visibilidade="${esc(av.codigo)}">
+        ${av.visivel===false?"Reexibir avaliação":"Ocultar avaliação"}</button>
     </div></div>`).join("")}`;
-  $("#avAdd").onclick=()=>{
-    const texto=$("#avTexto").value.trim();
-    if (!texto) return alert("Escreva o texto da avaliação que o cliente mandou.");
-    lista.push({id:Date.now(),nome:$("#avNome").value.trim(),nota:+$("#avNota").value,
-      texto,data:new Date().toISOString().slice(0,10),resposta:""});
-    salvar(); renderAvaliacoes();
+  const btnBuscar=$("#avBuscar");
+  if(btnBuscar)btnBuscar.onclick=async()=>{
+    $("#avStatus").textContent="Buscando...";
+    const r=await buscarAvaliacoesServidor();
+    if(r.ok)renderAvaliacoes();
+    else $("#avStatus").textContent=r.motivo==="sem-pin"
+      ?"Informe o PIN do servidor em Pedidos para buscar."
+      :"Servidor sem resposta agora.";
   };
-  document.querySelectorAll("[data-av-copiar]").forEach(b=>b.onclick=async()=>{
-    const av=lista.find(a=>a.id===+b.dataset.avCopiar);
-    const campo=document.querySelector(`[data-av-resposta="${av.id}"]`);
-    av.resposta=campo.value; salvar();
-    try { await navigator.clipboard.writeText(campo.value); alert("Resposta copiada ✓ Envie pelo canal onde a avaliação chegou."); }
-    catch { campo.select(); }
+  document.querySelectorAll("[data-av-responder]").forEach(b=>b.onclick=async()=>{
+    const codigo=b.dataset.avResponder;
+    const campo=document.querySelector(`[data-av-resposta="${codigo}"]`);
+    const r=await moderarAvaliacaoServidor(codigo,{resposta:campo.value});
+    if(r.ok){ await buscarAvaliacoesServidor(); renderAvaliacoes(); }
+    else alert("Não consegui publicar a resposta agora ("+r.motivo+").");
   });
-  document.querySelectorAll("[data-av-excluir]").forEach(b=>b.onclick=()=>{
-    if (!confirm("Excluir este registro de avaliação?")) return;
-    estado.avaliacoes=lista.filter(a=>a.id!==+b.dataset.avExcluir);
-    salvar(); renderAvaliacoes();
+  document.querySelectorAll("[data-av-visibilidade]").forEach(b=>b.onclick=async()=>{
+    const codigo=b.dataset.avVisibilidade;
+    const av=lista.find(a=>a.codigo===codigo);
+    const r=await moderarAvaliacaoServidor(codigo,{visivel:av.visivel===false});
+    if(r.ok){ await buscarAvaliacoesServidor(); renderAvaliacoes(); }
+    else alert("Não consegui mudar a visibilidade agora ("+r.motivo+").");
   });
 }
 
@@ -2133,7 +2316,7 @@ function renderBackup(){
 
 globalThis.__painelTeste={validarItemEditado,modoIntegracao,testarConexaoIntegracao,
   estoqueControlado,limiteEstoqueBaixo,estoqueBaixo,ajustarEstoque,ligarControleEstoque,
-  desligarControleEstoque,aplicarDescontoItem,fotoValida,backendLoja,normalizarPedidoBackend,
+  desligarControleEstoque,aplicarDescontoItem,fotoValida,backendLoja,normalizarPedidoBackend,sincronizarConfigPainel,
   buscarPedidosBackend,alertasPreventivos,horariosPico,acharItem,
   estadoHorarioAgora,horariosEditaveis,moverNaLista,validarConfigImportada,previaCardapioHTML,
   aplicarAcaoMassa,gruposCopiaveis,linhasOpcoes,textoOpcoes,cfg,parseFeriados,textoFeriados,

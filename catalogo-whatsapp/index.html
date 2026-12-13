@@ -6,7 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-2">
+<meta name="gc-versao" content="2026.12.13-5">
 <style>
   :root{
     --cor:#e8590c; --cor-escura:#c2410c; --cor-suave:#fff4ec;
@@ -186,6 +186,7 @@
 <nav class="cats" aria-label="Categorias"><div class="cats-inner" id="catsNav"></div></nav>
 <main id="menu"></main>
 <p class="vazio" id="vazio">Nada encontrado para essa busca. 🍽️</p>
+<section id="avaliacoesLoja" style="max-width:1060px;margin:0 auto;padding:0 1.25rem 3rem"></section>
 <footer id="rodape"></footer>
 
 <button class="barra-carrinho" id="barraCarrinho" aria-label="Ver carrinho">
@@ -317,13 +318,16 @@ let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = nu
 let cepStatus = "";
 
 /* ---------- tema e capa ---------- */
-document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
-document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
-document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
-if (CONFIG.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja, itens e preços fictícios. Nenhum pedido real é enviado.</div>';
-$("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` : esc(loja.emoji || "🍽️");
-$("#lojaNome").textContent = loja.nome;
-$("#lojaSlogan").textContent = loja.slogan || "";
+function renderCapa(){
+  document.documentElement.style.setProperty("--cor", loja.corPrimaria || "#e8590c");
+  document.documentElement.style.setProperty("--cor-escura", loja.corSecundaria || "#c2410c");
+  document.documentElement.style.setProperty("--cor-suave", loja.corSuave || "#fff4ec");
+  if (CONFIG.demo) $("#demoBar").innerHTML = '<div class="demo-bar">Demonstração — loja, itens e preços fictícios. Nenhum pedido real é enviado.</div>';
+  $("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` : esc(loja.emoji || "🍽️");
+  $("#lojaNome").textContent = loja.nome;
+  $("#lojaSlogan").textContent = loja.slogan || "";
+}
+renderCapa();
 
 function turnosDoDia(h){
   if (!h || h.ativo === false) return [];
@@ -401,7 +405,7 @@ function statusAberto(agora = new Date()){
       (proxima?"Abre "+textoReabertura(proxima,agora):"Sem próximo horário cadastrado.")};
 }
 const lojaFechada = () => { const st = statusAberto(); return !!(st && !st.aberto); };
-(function meta(){
+function renderMeta(){
   const partes = [];
   const st = statusAberto();
   if (st) partes.push(`<span class="${st.aberto?"aberto":"fechado"}">${st.aberto?"🟢":"🔴"} ${st.texto}</span>`);
@@ -413,16 +417,22 @@ const lojaFechada = () => { const st = statusAberto(); return !!(st && !st.abert
     partes.push(`<span>🚚 Taxa de entrega calculada pelo endereço</span>`);
   if (loja.pedidoMinimo) partes.push(`<span>🧾 Pedido mínimo ${moeda(loja.pedidoMinimo)}</span>`);
   if (loja.endereco) partes.push(`<span>📍 ${esc(loja.endereco)}</span>`);
+  if (window._mediaAvaliacoes) partes.push(`<span>⭐ ${window._mediaAvaliacoes.media.toFixed(1)} (${window._mediaAvaliacoes.quantidade} avaliação(ões) de clientes)</span>`);
   $("#lojaMeta").innerHTML = partes.join("");
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-2";
-})();
+    + " · versão 2026.12.13-5";
+}
+renderMeta();
 
 /* ---------- cardápio ---------- */
 const todosItens = {};
-CONFIG.categorias.forEach(c => c.itens.forEach(i => todosItens[i.id] = {...i, categoria:c.titulo, categoriaId:c.id}));
+function reconstruirItens(){
+  for (const k of Object.keys(todosItens)) delete todosItens[k];
+  CONFIG.categorias.forEach(c => c.itens.forEach(i => todosItens[i.id] = {...i, categoria:c.titulo, categoriaId:c.id}));
+}
+reconstruirItens();
 
 function precoBase(item){ return precoMinimoItem(item); }
 function textoServePeso(item){
@@ -471,11 +481,14 @@ function renderMenu(filtro=""){
   $("#vazio").style.display = algum ? "none" : "block";
   document.querySelectorAll("[data-item]").forEach(b => b.onclick = () => abrirItem(b.dataset.item));
 }
-$("#catsNav").innerHTML = CONFIG.categorias.filter(c=>c.ativo!==false).map((c,i)=>
-  `<a href="#cat-${esc(c.id)}" class="${i===0?"ativa":""}">${esc(c.icone||"")} ${esc(c.titulo)}</a>`).join("");
-document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
-  document.querySelectorAll("#catsNav a").forEach(x=>x.classList.remove("ativa")); a.classList.add("ativa");
-});
+function renderCatsNav(){
+  $("#catsNav").innerHTML = CONFIG.categorias.filter(c=>c.ativo!==false).map((c,i)=>
+    `<a href="#cat-${esc(c.id)}" class="${i===0?"ativa":""}">${esc(c.icone||"")} ${esc(c.titulo)}</a>`).join("");
+  document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
+    document.querySelectorAll("#catsNav a").forEach(x=>x.classList.remove("ativa")); a.classList.add("ativa");
+  });
+}
+renderCatsNav();
 $("#busca").addEventListener("input", e => renderMenu(e.target.value));
 renderMenu();
 restaurarCarrinho();
@@ -1411,9 +1424,36 @@ function etapaConfirmacao(el){
     ${modulosPagamento().find(p=>p.id===dadosCliente.pagamentoId)?.tipo==="pix_proprio"
       ? "Depois, mande o comprovante do Pix na mesma conversa." : ""}
     A loja confirma o pedido com você por lá.</p>
+    ${backendLoja() ? `<div style="text-align:left;margin-top:1.2rem">
+      <h3>Como foi seu pedido? ⭐</h3>
+      <p class="subtitulo">Sua avaliação fica ligada a este pedido e aparece na página da loja.
+      A loja pode responder, mas não altera sua nota nem seu texto.</p>
+      <div class="campo"><label>Nota</label><select id="avNota">
+        ${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)} ${n}</option>`).join("")}</select></div>
+      <div class="campo"><label>Seu nome (opcional)</label><input id="avNome" value="${esc(dadosCliente.nome||"")}"></div>
+      <div class="campo"><label>O que você achou?</label>
+        <textarea id="avTexto" rows="3" maxlength="1000" placeholder="Conte como foi"></textarea></div>
+      <div class="aviso" id="avAviso"></div>
+      <button class="cta" id="btnAvaliar"><span>Enviar avaliação</span><span></span></button>
+    </div>` : ""}
     <button class="cta" id="btnNovoPedido"><span>Voltar ao cardápio</span><span></span></button>
   </div>`;
   $("#btnNovoPedido").onclick = () => { etapa = 1; fecharFolhas(); };
+  const btnAv = $("#btnAvaliar");
+  if (btnAv) btnAv.onclick = async () => {
+    const aviso = $("#avAviso");
+    btnAv.disabled = true;
+    const r = await enviarAvaliacao({ codigo: codigoPedido(),
+      nota: +$("#avNota").value, nome: $("#avNome").value.trim(),
+      texto: $("#avTexto").value.trim() });
+    if (r.ok){ aviso.className="aviso ok";
+      aviso.textContent="Avaliação enviada. Obrigado! ⭐"; btnAv.remove();
+      carregarAvaliacoes(); }
+    else { btnAv.disabled = false; aviso.className="aviso erro";
+      aviso.textContent = r.motivo==="ja-avaliado"
+        ? "Este pedido já foi avaliado."
+        : "Não consegui enviar agora. Tente de novo em instantes."; }
+  };
 }
 
 function montarMensagem(){
@@ -1457,6 +1497,73 @@ function montarMensagem(){
 const backendLoja=()=>{ const b=loja.backend||{};
   return (b.ativo!==false&&/^https:\/\//.test(b.url||""))||
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(b.url||"")?b:null; };
+/* configuração atual do servidor ao abrir: o que o dono salvou no
+   painel aparece aqui sem republicação. Servidor fora do ar ou sem
+   servidor: fica a configuração embutida, com aviso honesto. */
+let configVersaoServidor = null;
+async function sincronizarConfigServidor(buscar=fetch){
+  const backend=backendLoja();
+  if(!backend) return {ok:false,motivo:"sem-backend"};
+  let resp;
+  try{
+    const controle = typeof AbortController!=="undefined" ? new AbortController() : null;
+    const timer = controle ? setTimeout(()=>controle.abort(), 4000) : null;
+    resp = await buscar(backend.url.replace(/\/$/,"")+"/config",
+      {headers:{"Accept":"application/json"}, signal:controle?.signal});
+    if(timer) clearTimeout(timer);
+  }catch{ return {ok:false,motivo:"offline"}; }
+  if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+  const dados = await resp.json().catch(()=>null);
+  const nova = dados?.config;
+  if(!nova || typeof nova!=="object" || !nova.loja || !Array.isArray(nova.categorias))
+    return {ok:false,motivo:"config-invalida"};
+  // troca no lugar: referências existentes (loja, CONFIG) continuam válidas
+  for(const k of Object.keys(CONFIG)) delete CONFIG[k];
+  Object.assign(CONFIG, nova);
+  for(const k of Object.keys(loja)) delete loja[k];
+  Object.assign(loja, nova.loja);
+  configVersaoServidor = Number(dados.versao)||null;
+  reconstruirItens(); renderCapa(); renderMeta(); renderCatsNav();
+  renderMenu($("#busca")?.value||""); restaurarCarrinho(); atualizarBarra();
+  return {ok:true, versao:configVersaoServidor};
+}
+/* avaliações: quem avalia é o cliente, ligado ao pedido; média e lista
+   vêm do servidor só com as visíveis. */
+async function enviarAvaliacao(avaliacao, buscar=fetch){
+  const backend=backendLoja();
+  if(!backend) return {ok:false,motivo:"sem-backend"};
+  let resp;
+  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes",
+    {method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify(avaliacao)}); }
+  catch{ return {ok:false,motivo:"offline"}; }
+  if(resp.ok) return {ok:true};
+  if(resp.status===409) return {ok:false,motivo:"ja-avaliado"};
+  return {ok:false,motivo:"erro-"+resp.status};
+}
+async function carregarAvaliacoes(buscar=fetch){
+  const backend=backendLoja(); const secao=$("#avaliacoesLoja");
+  if(!backend||!secao) return {ok:false,motivo:"sem-backend"};
+  let resp;
+  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes",
+    {headers:{"Accept":"application/json"}}); }
+  catch{ return {ok:false,motivo:"offline"}; }
+  if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
+  const dados=await resp.json().catch(()=>null);
+  if(!dados||!Array.isArray(dados.avaliacoes)) return {ok:false,motivo:"invalida"};
+  window._mediaAvaliacoes = dados.quantidade
+    ? {media:Number(dados.media),quantidade:dados.quantidade} : null;
+  renderMeta();
+  secao.innerHTML = dados.quantidade ? `<h2>⭐ ${Number(dados.media).toFixed(1)} de 5
+      <small>(${dados.quantidade} avaliação(ões) de clientes)</small></h2>` +
+    dados.avaliacoes.map(a=>`<article style="background:#fff;border:1px solid #ece5db;
+      border-radius:16px;padding:1rem;margin-top:.8rem">
+      <strong>${"★".repeat(a.nota)}${"☆".repeat(5-a.nota)} · ${esc(a.nome||"Cliente")}</strong>
+      <p style="margin:.5rem 0">${esc(a.texto||"")}</p>
+      ${a.resposta?`<p class="subtitulo"><b>Resposta da loja:</b> ${esc(a.resposta)}</p>`:""}
+      </article>`).join("") : "";
+  return {ok:true,quantidade:dados.quantidade,media:dados.media};
+}
 function payloadPedidoBackend(){
   congelarPedido();
   return {codigo:codigoPedido(),total:totalFinal(),subtotal:subtotal(),
@@ -1525,6 +1632,15 @@ async function enviarPedido(){
 }
 
 atualizarBarra();
+carregarAvaliacoes();
+sincronizarConfigServidor().then(r=>{
+  if(!r.ok && r.motivo!=="sem-backend" && !CONFIG.demo){
+    const aviso=document.createElement("div");
+    aviso.className="demo-bar";
+    aviso.textContent="Não consegui buscar a configuração atual da loja agora; mostrando a última versão publicada. Se algo parecer diferente, confirme no WhatsApp da loja.";
+    document.body.prepend(aviso);
+  }
+});
 /* estados de demonstração para prints
    (?demo=item|carrinho|endereco|entrega|pix|revisao) */
 (function demoEstados(){
