@@ -163,6 +163,13 @@ const moeda = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loja = CONFIG.loja;
 let carrinho = [];           // {chave,item,variacao,adicionais,obs,qtd,unitario}
+const CHAVE_CARRINHO = "carrinho-" + loja.nome.toLowerCase().replace(/\W+/g,"-");
+function salvarCarrinho(){ try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho.map(l=>({
+  chave:l.chave,itemId:l.item.id,variacao:l.variacao,adicionais:l.adicionais,obs:l.obs,qtd:l.qtd,unitario:l.unitario})))); }catch{} }
+function restaurarCarrinho(){ try{
+  const salvos = JSON.parse(localStorage.getItem(CHAVE_CARRINHO)||"[]");
+  carrinho = salvos.filter(l=>todosItens[l.itemId]).map(l=>({...l,item:todosItens[l.itemId]}));
+}catch{ carrinho=[]; } }
 let itemAtual = null, selVar = 0, selAds = new Set(), qtdAtual = 1;
 let entregaOpcaoId = null, bairroSel = null, distanciaKm = 3;
 let cupomAplicado = null;
@@ -242,6 +249,7 @@ document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
 });
 $("#busca").addEventListener("input", e => renderMenu(e.target.value));
 renderMenu();
+restaurarCarrinho();
 
 /* ---------- folhas ---------- */
 function abrirFolha(id){ $("#veu").classList.add("visivel"); $(id).classList.add("visivel"); document.body.style.overflow="hidden"; }
@@ -298,7 +306,7 @@ function renderItem(){
     const existente = carrinho.find(l => l.chave === chave);
     if (existente) existente.qtd += qtdAtual;
     else carrinho.push({chave, item:itemAtual, variacao, adicionais:ads, obs, qtd:qtdAtual, unitario:unitarioAtual()});
-    fecharFolhas(); atualizarBarra();
+    fecharFolhas(); salvarCarrinho(); atualizarBarra();
   };
 }
 
@@ -464,9 +472,9 @@ function renderCarrinho(){
 
   document.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => {
     const l = carrinho[+b.dataset.menos]; l.qtd--; if (l.qtd <= 0) carrinho.splice(+b.dataset.menos,1);
-    atualizarBarra(); renderCarrinho(); });
+    salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => {
-    carrinho[+b.dataset.mais].qtd++; atualizarBarra(); renderCarrinho(); });
+    carrinho[+b.dataset.mais].qtd++; salvarCarrinho(); atualizarBarra(); renderCarrinho(); });
   document.querySelectorAll("[data-entrega-op]").forEach(b => b.onclick = () => { entregaOpcaoId = b.dataset.entregaOp; renderCarrinho(); });
   const selBairro = $("#bairro"); if (selBairro) selBairro.onchange = () => { bairroSel = selBairro.value; renderCarrinho(); };
   const rngDist = $("#distancia"); if (rngDist) rngDist.oninput = () => { distanciaKm = +rngDist.value; renderCarrinho(); };
@@ -540,6 +548,7 @@ function enviarPedido(){
   window.open(`https://wa.me/${numero}?text=${encodeURIComponent(montarMensagem())}`, "_blank");
 }
 
+atualizarBarra();
 /* estados de demonstração para prints (?demo=item|carrinho|resumo) */
 (function demoEstados(){
   const estado = new URLSearchParams(location.search).get("demo");
