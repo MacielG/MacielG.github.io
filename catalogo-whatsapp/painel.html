@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.13-9">
+<meta name="gc-versao" content="2026.12.13-10">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -212,7 +212,7 @@
 <div id="demoBar"></div>
 <header><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-9</span></p>
+  <p>Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. <span class="muted">Versão 2026.12.13-10</span></p>
 </div></header>
 <button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button>
 <div id="veuMenu"></div>
@@ -368,16 +368,20 @@ function registrarErroPin(agora){
   return t;
 }
 let desbloqueado = false;
-function abrirSessao(){
+function abrirSessao(pin){
   desbloqueado = true;
   try { sessionStorage.setItem(CHAVE_SESSAO, String(Date.now() + SESSAO_MS)); } catch {}
+  /* o PIN que destrava o painel é o mesmo do servidor: sem guardar aqui,
+     salvar horário/preço ficava só neste aparelho e o cliente nunca via */
+  if (pin) try { sessionStorage.setItem(CHAVE + "-backend-pin", pin); } catch {}
   $("#travaPin").innerHTML = "";
   trocarAba(abaAtual || "resumo");
   if (typeof sincronizarPedidosAgora === "function") sincronizarPedidosAgora();
 }
 function bloquearPainel(){
   desbloqueado = false;
-  try { sessionStorage.removeItem(CHAVE_SESSAO); } catch {}
+  try { sessionStorage.removeItem(CHAVE_SESSAO);
+        sessionStorage.removeItem(CHAVE + "-backend-pin"); } catch {}
   $("#conteudo").innerHTML = "";
   mostrarTrava();
 }
@@ -452,7 +456,7 @@ function mostrarTrava(modo){
       if (pin !== $("#pinConfirma").value.trim())
         return erro("Os dois PINs não conferem. Digite de novo.");
       await definirPin(pin);
-      return abrirSessao();
+      return abrirSessao(pin);
     }
     const t = lerTentativas();
     if (t.bloqueadoAte > Date.now())
@@ -460,7 +464,7 @@ function mostrarTrava(modo){
         Math.ceil((t.bloqueadoAte - Date.now()) / 1000) + "s e tente de novo.");
     if (await conferirPin(pin)){
       try { localStorage.removeItem(CHAVE_TENTATIVAS); } catch {}
-      return abrirSessao();
+      return abrirSessao(pin);
     }
     const depois = registrarErroPin(Date.now());
     erro(depois.bloqueadoAte > Date.now()
@@ -477,10 +481,12 @@ function mostrarTrava(modo){
   if (inpBackup) inpBackup.onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     f.text().then(t => {
-      estado = validarPacoteBackup(JSON.parse(t));
+      const novoEstado = validarPacoteBackup(JSON.parse(t));
+      try { localStorage.setItem(CHAVE+"-antes-importar",
+        JSON.stringify(estado)); } catch {}
+      estado = novoEstado;
       if (!estado.seqPedido) estado.seqPedido = estado.pedidos.length + 1;
       salvar();
-      try { localStorage.removeItem(CHAVE_PIN); } catch {}
       mostrarTrava("definir");
       erro("Backup restaurado ✓ Agora defina o PIN novo.");
     }).catch(() => erro("Backup inválido, adulterado ou com segredo. Nada foi alterado."));
@@ -668,8 +674,9 @@ document.querySelectorAll("#abas button[data-aba]").forEach(b => b.onclick = () 
 $("#btnBloquear").onclick = bloquearPainel;
 $("#btnAtivarSom").onclick = ativarSomPedidos;
 
-const hojeISO = () => new Date().toISOString().slice(0,10);
-const pedidosHoje = () => estado.pedidos.filter(p => p.criadoEm.slice(0,10) === hojeISO()
+const hojeISO = (d=new Date()) => d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pedidosHoje = () => estado.pedidos.filter(p => hojeISO(new Date(p.criadoEm)) === hojeISO()
   && !["cancelado","aguardando_whatsapp","expirado"].includes(p.status));
 
 function alertasPreventivos(){
@@ -678,7 +685,7 @@ function alertasPreventivos(){
   if(baixos.length)alertas.push(baixos.length+" item(ns) em estoque baixo/zerado: "+
     baixos.map(i=>i.nome).join(", ")+".");
   const hoje=pedidosHoje(), cancelados=estado.pedidos.filter(p=>
-    p.criadoEm.slice(0,10)===hojeISO()&&p.status==="cancelado").length;
+    hojeISO(new Date(p.criadoEm))===hojeISO()&&p.status==="cancelado").length;
   if(hoje.length+cancelados>=5&&cancelados/(hoje.length+cancelados)>0.1)
     alertas.push("Cancelamentos de hoje acima de 10% ("+cancelados+" de "+
       (hoje.length+cancelados)+"). Vale olhar o motivo.");
@@ -856,7 +863,11 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
     if(existente){
       if(pedido.idBackend!=null) existente.idBackend=pedido.idBackend;
       existente.pagamentoStatus=pedido.pagamentoStatus;
-      if(existente.status!==pedido.status){
+      if(existente.statusPendenteServidor&&existente.status!==pedido.status){
+        /* mudança local ainda não aceita pelo servidor: não reverte em
+           silêncio — reenvia e mantém o que o dono fez */
+        enviarStatusBackend(existente,buscar);
+      } else if(existente.status!==pedido.status){
         const antes=existente.status;
         if(!mudarStatusPedido(existente,pedido.status)){
           /* servidor confirmou mas o estoque local não cobre: o pedido é
@@ -908,12 +919,15 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
 }
 async function enviarStatusBackend(pedido,buscar=fetch){
   const backend=backendLoja(), pin=pinBackend();
-  if(!backend||!pin||!pedido.codigoBackend)return false;
+  if(!backend||!pedido.codigoBackend)return true; // sem servidor: local manda
+  if(!pin){ pedido.statusPendenteServidor=true; return false; }
   try{ const resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos/"+
       encodeURIComponent(pedido.codigoBackend),
     {method:"PATCH",headers:{"X-Dono-Pin":pin,"Content-Type":"application/json"},
      body:JSON.stringify({status:pedido.status})});
-    return resp.ok; }catch{ return false; }
+    pedido.statusPendenteServidor=!resp.ok;
+    return resp.ok; }
+  catch{ pedido.statusPendenteServidor=true; return false; }
 }
 /* ---------- configuração admin -> cliente pelo servidor ----------
    Salvou no painel, grava no servidor com versão otimista; a página do
@@ -922,12 +936,21 @@ async function enviarStatusBackend(pedido,buscar=fetch){
    Sem servidor/PIN ou offline: fica neste aparelho, marcado como pendente. */
 let _timerSyncConfig=null, _hashConfigSincronizada=null, _sincronizandoConfig=false;
 const hashConfigAtual=()=>checksum(JSON.stringify(estado.config));
+/* linha de base ANTES de qualquer edição: inicializar no primeiro salvar
+   marcava a config já editada como "sincronizada" e nada subia */
+_hashConfigSincronizada=hashConfigAtual();
 function agendarSyncConfig(){
   if(_hashConfigSincronizada===null) _hashConfigSincronizada=hashConfigAtual();
   if(hashConfigAtual()===_hashConfigSincronizada && !estado.configSujaServidor) return;
   estado.configSujaServidor=true;
   clearTimeout(_timerSyncConfig);
-  _timerSyncConfig=setTimeout(()=>sincronizarConfigPainel(),800);
+  _timerSyncConfig=setTimeout(async()=>{
+    const r=await sincronizarConfigPainel();
+    if(!r.ok&&r.motivo!=="ocupado"&&r.motivo!=="conflito")
+      alert("Salvo neste aparelho, mas NÃO enviado ao servidor ("+r.motivo+"). "+
+        "A página do cliente continua com a versão anterior até sincronizar — "+
+        "confira a conexão/PIN; o painel tenta de novo ao salvar ou reconectar.");
+  },800);
 }
 async function sincronizarConfigPainel(buscar=fetch){
   const backend=backendLoja();
@@ -941,7 +964,8 @@ async function sincronizarConfigPainel(buscar=fetch){
     // primeira conexão ou sem edição pendente: adota a versão do servidor
     if(!estado.configVersaoServidor || !estado.configSujaServidor){
       let resp;
-      try{ resp=await buscar(base+"/config",{headers:{"Accept":"application/json"}}); }
+      try{ resp=await buscar(base+"/config",{headers:{"Accept":"application/json"},
+        cache:"no-cache"}); }
       catch{ return {ok:false,motivo:"offline"}; }
       if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
       const dados=await resp.json().catch(()=>null);
@@ -1209,7 +1233,9 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       <div class="linha-form" style="margin-top:.7rem">
         <div class="campo"><label>Cliente</label><input id="pNome" placeholder="Nome"></div>
         <div class="campo"><label>Telefone (p/ clientes)</label><input id="pTelefone" placeholder="(11) 99999-9999"></div>
-        <div class="campo"><label>Item</label><select id="pItem">${itens.map(i=>`<option value="${esc(i.id)}">${esc(i.nome)} — ${moeda(i.preco ?? i.variacoes[0].preco)}</option>`).join("")}</select></div>
+        <div class="campo"><label>Item</label><select id="pItem">${itens.flatMap(i=>(i.variacoes||[]).length
+          ? i.variacoes.map((v,vi)=>`<option value="${esc(i.id)}|${vi}">${esc(i.nome)} — ${esc(v.nome)} — ${moeda(v.preco)}</option>`)
+          : [`<option value="${esc(i.id)}">${esc(i.nome)} — ${moeda(i.preco ?? 0)}</option>`]).join("")}</select></div>
         <div class="campo"><label>Qtd.</label><input id="pQtd" type="number" value="1" min="1"></div>
         <div class="campo"><label>Pagamento</label><select id="pPag">
           ${(cfg().loja.pagamentos||[]).filter(p=>p.ativo!==false).map(p=>`<option>${esc(p.label||p)}</option>`).join("")}</select></div>
@@ -1285,7 +1311,10 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
     const p=estado.pedidos.find(x=>x.id===id);
     if (!p || !mudarStatusPedido(p,novo))
       return alert("Não dá para confirmar/reativar: o estoque atual não cobre este pedido. Repor o estoque antes.");
-    salvar(); renderPedidos(); enviarStatusBackend(p);
+    salvar(); renderPedidos();
+    enviarStatusBackend(p).then(ok=>{ salvar();
+      if(!ok) alert("Status mudou aqui, mas NÃO chegou ao servidor. "+
+        "Ele fica marcado como pendente e o painel reenvia ao sincronizar."); });
   };
   document.querySelectorAll("[data-mover]").forEach(b=>b.onclick=()=>{
     const [id,d]=b.dataset.mover.split("|").map(Number);
@@ -1304,9 +1333,15 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
     const p=estado.pedidos.find(x=>x.id===+b.dataset.comanda);
     if (p) imprimirComanda(p); });
   $("#pAdd").onclick = () => {
-    const item = acharItem($("#pItem").value);
+    const [itemIdSel,varSel] = $("#pItem").value.split("|");
+    const item = acharItem(itemIdSel);
     const qtd = Math.max(1, Math.floor(+$("#pQtd").value || 1));
-    const preco = item.preco ?? item.variacoes[0].preco;
+    const variacao = varSel!==undefined ? (item.variacoes||[])[+varSel] : null;
+    const preco = variacao ? variacao.preco : item.preco;
+    if (!(Number.isFinite(preco)&&preco>0))
+      return alert("“"+item.nome+"” é combo montado por escolhas e não tem preço único: "+
+        "registre pelo pedido da página/WhatsApp ou ajuste o total no balcão — "+
+        "não vou registrar total R$ 0.");
     const nome = $("#pNome").value.trim(), pagamento = $("#pPag").value;
     const telefone = $("#pTelefone").value.trim();
     if (item.controleEstoque!==false && typeof item.estoque === "number" && qtd > item.estoque)
@@ -1319,7 +1354,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       return;
     window._ultimoRegistro = {assinatura, quando: agora};
     estado.pedidos.push({id:estado.seqPedido++, nome, telefone,
-      itens:[{itemId:item.id,nome:item.nome,qtd,preco}], pagamento,
+      itens:[{itemId:item.id,nome:item.nome+(variacao?" — "+variacao.nome:""),qtd,preco}], pagamento,
       status:"novo", estoqueBaixado:true, criadoEm:new Date().toISOString(), total:preco*qtd});
     const baixa=ajustarEstoque(item,-qtd);
     salvar(); tocarAlertaPedido(); renderPedidos();
@@ -1698,7 +1733,7 @@ function ligarExportarImportar(){
   const imp=$("#impConfig"); if(imp) imp.onchange=e=>{
     const f=e.target.files[0]; if(!f)return;
     f.text().then(t=>{ estado.config=validarConfigImportada(JSON.parse(t)); salvar();
-      alert("Configuração importada ✓ Confira a prévia e exporte para republicar."); trocarAba(abaAtual); })
+      alert("Configuração importada ✓ Ela sincroniza com o servidor e o cliente vê ao abrir."); trocarAba(abaAtual); })
     .catch(err=>alert("Não importei: configuração inválida ("+err.message+"). Nada foi alterado."));
   };
 }
@@ -1820,7 +1855,7 @@ function renderCardapio(){
     if(!confirm(`${verbo} ${total} item(ns) selecionado(s)?`))return;
     aplicarAcaoMassa(acao,window._selMassa);
     window._selMassa=new Set(); window._editItem=null; salvar(); renderCardapio();
-    alert("Ação em massa aplicada neste aparelho ✓ Exporte o JSON para republicar."); });
+    alert("Ação em massa aplicada ✓"); });
   $("#buscaCardapio").oninput=e=>{window._buscaCardapio=e.target.value;
     const pos=e.target.selectionStart; renderCardapio();
     const campo=$("#buscaCardapio"); campo.focus(); campo.setSelectionRange(pos,pos);};
@@ -2094,7 +2129,7 @@ function ligarFormItem(){
     if (!d.desconto) delete d.desconto;
     if (d.limiteObservacao===140) delete d.limiteObservacao;
     window._editItem=null; salvar(); renderCardapio();
-    alert("Item salvo neste aparelho ✓ Exporte o JSON para republicar a página.");
+    alert("Item salvo ✓");
   };
 }
 
@@ -2244,7 +2279,7 @@ function renderConfiguracoes(){
     <p class="muted">Prévia com os horários salvos: <strong>${estadoAgora.aberto?"🟢":"🔴"} ${esc(estadoAgora.texto)}</strong>.
     Cada dia pode ter mais de um turno, por exemplo almoço 11:00–15:00 e jantar 18:00–23:00.
     Fecha depois da meia-noite? Ponha abre 18:00 e fecha 02:00 — a virada é entendida.
-    O aberto/fechado da página do cliente muda após exportar e republicar.</p>
+    O aberto/fechado da página do cliente muda ao salvar, sem republicar.</p>
     ${semana.map(h=>`<div class="grupo-form" style="margin-top:.7rem">
       <div class="linha-form">
         <strong style="min-width:90px">${DIAS_SEMANA[h.dia]}</strong>
@@ -2358,24 +2393,27 @@ function renderConfiguracoes(){
     if(inicio)loja.pausaProgramada={inicio,fim,motivo:$("#cfgPausaMotivo").value.trim()};
     else delete loja.pausaProgramada;
     loja.mensagemFechada=$("#cfgMensagemFechada").value.trim();
-    salvar(); renderConfiguracoes(); alert("Horários, pausa e feriados salvos neste aparelho ✓");
+    salvar(); renderConfiguracoes(); alert("Horários, pausa e feriados salvos ✓");
   };
   $("#salvarPedidos").onclick=()=>{
     const minimo=parsePrecoBR($("#cfgPedidoMinimo").value);
     if(!(Number.isFinite(minimo)&&minimo>=0))return alert("Pedido mínimo inválido.");
+    let novasTaxas=null;
+    if (proprio){
+      novasTaxas={};
+      for (const linha of linhasOpcoes($("#cfgBairros").value)){
+        if(!linha.nome||!(Number.isFinite(linha.preco)&&linha.preco>=0))
+          return alert("Confira os bairros: cada linha é “Bairro | taxa”, taxa maior ou igual a zero. Nada foi salvo.");
+        if (linha.nome in novasTaxas)
+          return alert("Bairro repetido: “"+linha.nome+"”. Deixe uma linha por bairro. Nada foi salvo.");
+        novasTaxas[linha.nome]=linha.preco;
+      }
+    }
     loja.pedidoMinimo=minimo; // tempo de entrega fica no Perfil da loja
     loja.tempoPreparoMin=$("#cfgTempoPreparo").value===""?null:Math.max(0,Math.floor(+$("#cfgTempoPreparo").value||0));
     loja.aceiteAutomatico=$("#cfgAceiteAutomatico").checked;
-    if (proprio){
-      const novas={};
-      for (const linha of linhasOpcoes($("#cfgBairros").value)){
-        if(!linha.nome||!(Number.isFinite(linha.preco)&&linha.preco>=0))
-          return alert("Confira os bairros: cada linha é “Bairro | taxa”, taxa maior ou igual a zero.");
-        novas[linha.nome]=linha.preco;
-      }
-      if (Object.keys(novas).length) proprio.taxasPorBairro=novas;
-    }
-    salvar(); renderConfiguracoes(); alert("Configurações salvas neste aparelho ✓");
+    if (proprio) proprio.taxasPorBairro=novasTaxas; // vazio limpa de verdade
+    salvar(); renderConfiguracoes(); alert("Configurações salvas ✓");
   };
   $("#salvarFormas").onclick=()=>{
     const pags=(loja.pagamentos||[]).map((p,i)=>document.querySelector(`[data-cfg-pag="${i}"]`).checked);
@@ -2384,7 +2422,7 @@ function renderConfiguracoes(){
     if(!ents.some(Boolean)){$("#cfgErro").textContent="Ligue pelo menos uma forma de receber.";return;}
     (loja.pagamentos||[]).forEach((p,i)=>p.ativo=pags[i]);
     ((loja.entrega||{}).opcoes||[]).forEach((o,i)=>o.ativo=ents[i]);
-    salvar(); renderConfiguracoes(); alert("Formas ligadas salvas ✓ Exporte para republicar.");
+    salvar(); renderConfiguracoes(); alert("Formas ligadas salvas ✓");
   };
 }
 
@@ -2648,7 +2686,7 @@ function renderOtimizador(){
   $("#conteudo").innerHTML=`
   <div class="bloco"><h2>🎯 Otimizador de cardápio</h2>
     <p class="muted">Nota do cardápio como o cliente enxerga. Cada item da lista é uma
-    melhoria concreta — faça, exporte o JSON e republica.</p>
+    melhoria concreta — faça e salve; o cliente vê ao abrir a página.</p>
     <div style="display:flex;gap:1.2rem;align-items:center;margin:1rem 0">
       <div class="score">${score}<small style="font-size:1rem;color:var(--muted)">/100</small></div>
       <div style="flex:1;background:var(--cor-suave);border-radius:999px;height:16px;overflow:hidden">
@@ -2666,7 +2704,7 @@ function renderOtimizador(){
          style="text-decoration:none">Abrir página pública da loja</a>
     </div>
     <p class="muted" style="margin-top:.6rem">A prévia mostra o cardápio editado neste aparelho;
-    a página pública muda depois de exportar o JSON e republicar.</p>
+    a página pública muda ao salvar no painel, sem republicar.</p>
   </div>`;
   $("#previaLoja").onclick=abrirPrevia;
 }
@@ -2801,7 +2839,7 @@ function renderClientes(){
       ? `https://wa.me/${digitos.startsWith("55")?digitos:"55"+digitos}?text=${encodeURIComponent(texto)}` : "";
     $("#cupomReativacao").innerHTML=`<div class="grupo-form" style="margin-top:.9rem">
       <strong>Cupom ${esc(codigo)} criado</strong> <span class="muted">(10%, válido por 30 dias;
-      exporte o JSON para ele valer na página pública)</span>
+      ele já vale na página pública ao salvar)</span>
       <textarea rows="3" id="textoReativacao" style="margin-top:.6rem">${esc(texto)}</textarea>
       <div class="acoes">
         <button class="btn suave" id="copiarReativacao">Copiar texto</button>
@@ -2974,8 +3012,21 @@ function renderBackup(){
     if (!pinValido(novo.trim())) return alert("PIN deve ter 4 a 6 dígitos, só números.");
     if (novo.trim() !== (prompt("Repita o novo PIN:") || "").trim())
       return alert("Os dois PINs não conferem. Nada foi alterado.");
+    const backend=backendLoja();
+    if (backend){
+      try{
+        const resp=await fetch(backend.url.replace(/\/$/,"")+"/pin",
+          {method:"PUT",headers:{"X-Dono-Pin":atual.trim(),
+           "Content-Type":"application/json"},
+           body:JSON.stringify({novo_pin:novo.trim()})});
+        if(!resp.ok) return alert("O servidor recusou a troca do PIN ("+
+          resp.status+"). Nada foi alterado, nem aqui nem lá.");
+      }catch{ return alert("Sem conexão com o servidor: PIN NÃO trocado. "+
+        "Trocar só aqui quebraria a sincronização."); }
+    }
     await definirPin(novo.trim());
-    alert("PIN trocado ✓");
+    try{ sessionStorage.setItem(CHAVE+"-backend-pin",novo.trim()); }catch{}
+    alert("PIN trocado ✓"+(backend?" (painel e servidor)":""));
   };
   $("#expConfig").onclick=()=>baixar("loja.json", JSON.stringify(cfg(),null,2));
   $("#expBackup").onclick=()=>{

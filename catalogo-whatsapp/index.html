@@ -6,7 +6,7 @@
 <title>Burger da Praça — cardápio digital (demonstração)</title>
 <meta name="description" content="Lanches artesanais, porções e açaí — peça pelo WhatsApp, sem taxa de aplicativo">
 <meta name="theme-color" content="#1c1917">
-<meta name="gc-versao" content="2026.12.13-9">
+<meta name="gc-versao" content="2026.12.13-10">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -465,7 +465,8 @@ function restaurarCarrinho(){ try{
 let itemAtual = null, selVar = 0, selAds = new Set(), selGrupos = {}, qtdAtual = 1, obsAtual = "";
 let entregaOpcaoId = null, distanciaKm = 3, taxaMostrada = false;
 let cupomAplicado = null;
-let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = null;
+let pedidoCongelado = null, pagamentoGerado = null, pedidoEnviadoAssinatura = null,
+    codigoPedidoEnviado = null;
 let cepStatus = "";
 
 /* ---------- tema e capa ---------- */
@@ -478,7 +479,7 @@ function renderCapa(){
     const barra = $("#demoBar");
     barra.className = "demo-bar";
     barra.textContent = "Demonstração" + (DEMO_PARAM?.nome ? " para " + DEMO_PARAM.nome : "") +
-      " — cardápio de exemplo, com itens e preços fictícios. O cardápio real da loja só entra depois do sim. Nenhum pedido real é enviado.";
+      " — cardápio de exemplo, com itens e preços fictícios. O cardápio real da loja só entra depois do sim. Pedido aqui é de teste: vai para o WhatsApp fictício e o painel de demonstração, nenhuma loja real recebe.";
     const notas = $("#notasDemo"); if (notas) notas.hidden = false;
   }
   $("#logo").innerHTML = loja.logoUrl ? `<img src="${esc(loja.logoUrl)}" alt="">` : esc(loja.emoji || "🍽️");
@@ -584,7 +585,7 @@ function renderMeta(){
   $("#rodape").textContent = (CONFIG.demo
     ? "Página de demonstração com dados fictícios, feita pela GC Solutions. Na versão da sua loja entram nome, cardápio, preços e WhatsApp reais."
     : `${loja.nome} • Pedido confirmado no WhatsApp da loja, pagamento direto para a loja e sem taxa de plataforma.`)
-    + " · versão 2026.12.13-9";
+    + " · versão 2026.12.13-10";
 }
 renderMeta();
 
@@ -663,12 +664,12 @@ function cardHTML(item){
     <span class="add" aria-hidden="true">+</span></span></span></button>`;
 }
 function renderMenu(filtro=""){
-  const f = filtro.trim().toLowerCase();
+  const f = normalizar(filtro);
   let html = "", algum = false;
   for (const cat of CONFIG.categorias){
     if (cat.ativo === false) continue;
     const itens = cat.itens.filter(i => !itemPausado(i) && (!f ||
-      (i.nome+" "+(i.descricao||"")+" "+cat.titulo+" "+textoServePeso(i)+" "+textoAlergenos(i)).toLowerCase().includes(f)))
+      normalizar(i.nome+" "+(i.descricao||"")+" "+cat.titulo+" "+textoServePeso(i)+" "+textoAlergenos(i)).includes(f)))
       .slice().sort((a,b)=>(b.destaque?1:0)-(a.destaque?1:0));
     if (!itens.length) continue;
     algum = true;
@@ -681,7 +682,8 @@ function renderMenu(filtro=""){
   document.querySelectorAll("[data-item]").forEach(b => b.onclick = () => abrirItem(b.dataset.item));
 }
 function renderCatsNav(){
-  $("#catsNav").innerHTML = CONFIG.categorias.filter(c=>c.ativo!==false).map((c,i)=>
+  $("#catsNav").innerHTML = CONFIG.categorias
+    .filter(c=>c.ativo!==false && c.itens.some(i=>!itemPausado(i))).map((c,i)=>
     `<a href="#cat-${esc(c.id)}" class="${i===0?"ativa":""}">${esc(c.icone||"")} ${esc(c.titulo)}</a>`).join("");
   document.querySelectorAll("#catsNav a").forEach(a => a.onclick = () => {
     document.querySelectorAll("#catsNav a").forEach(x=>x.classList.remove("ativa")); a.classList.add("ativa");
@@ -1466,7 +1468,7 @@ function etapaEntrega(el){
         <div class="campo"><label>&nbsp;</label>
           <button type="button" class="opcao" id="btnBuscarCep" style="justify-content:center"><span class="nome">Buscar endereço pelo CEP</span></button></div>
       </div>
-      ${cepStatus?`<div class="aviso" style="margin:.2rem 0 .8rem">${esc(cepStatus)}</div>`:""}
+      ${cepStatus?`<div class="aviso ok" style="margin:.2rem 0 .8rem">${esc(cepStatus)}</div>`:""}
       <small style="color:var(--muted)">A busca envia só o CEP para o ViaCEP. Sem internet ou se falhar, é só digitar o endereço manualmente.</small>
       <div class="grade2" style="margin-top:.8rem">
         <div class="campo"><label for="rua">Rua</label>
@@ -1649,9 +1651,12 @@ function etapaPagamento(el){
   const btnCopiar = $("#btnCopiarPix");
   if (btnCopiar) btnCopiar.onclick = async () => {
     const codigo = $("#pixCodigo").value;
-    try { await navigator.clipboard.writeText(codigo); }
-    catch { $("#pixCodigo").select(); document.execCommand("copy"); }
-    btnCopiar.textContent = "Copiado ✓";
+    let copiou = false;
+    try { await navigator.clipboard.writeText(codigo); copiou = true; }
+    catch { $("#pixCodigo").select();
+      try { copiou = document.execCommand("copy"); } catch {} }
+    btnCopiar.textContent = copiou ? "Copiado ✓"
+      : "Selecione e copie manualmente";
     setTimeout(()=>{ btnCopiar.textContent = "Copiar código"; }, 2500);
   };
   const btnGerar = $("#btnGerarPagamento");
@@ -1742,12 +1747,12 @@ function etapaConfirmacao(el){
     </div>` : ""}
     <button class="cta" id="btnNovoPedido"><span>Voltar ao cardápio</span><span></span></button>
   </div>`;
-  $("#btnNovoPedido").onclick = () => { etapa = 1; fecharFolhas(); };
+  $("#btnNovoPedido").onclick = () => { etapa = 1; pedidoEnviadoAssinatura = null; fecharFolhas(); };
   const btnAv = $("#btnAvaliar");
   if (btnAv) btnAv.onclick = async () => {
     const aviso = $("#avAviso");
     btnAv.disabled = true;
-    const r = await enviarAvaliacao({ codigo: codigoPedido(),
+    const r = await enviarAvaliacao({ codigo: codigoPedidoEnviado || codigoPedido(),
       nota: +$("#avNota").value, nome: $("#avNome").value.trim(),
       texto: $("#avTexto").value.trim() });
     if (r.ok){ aviso.className="aviso ok";
@@ -1817,7 +1822,8 @@ async function sincronizarConfigServidor(buscar=fetch){
     const controle = typeof AbortController!=="undefined" ? new AbortController() : null;
     const timer = controle ? setTimeout(()=>controle.abort(), 4000) : null;
     resp = await buscar(backend.url.replace(/\/$/,"")+"/config",
-      {headers:{"Accept":"application/json"}, signal:controle?.signal});
+      {headers:{"Accept":"application/json"}, signal:controle?.signal,
+       cache:"no-cache"}); // revalida pelo ETag: recarregar já vê o que o dono salvou
     if(timer) clearTimeout(timer);
   }catch{ return {ok:false,motivo:"offline"}; }
   if(!resp.ok) return {ok:false,motivo:"erro-"+resp.status};
@@ -1842,9 +1848,13 @@ async function enviarAvaliacao(avaliacao, buscar=fetch){
   const backend=backendLoja();
   if(!backend) return {ok:false,motivo:"sem-backend"};
   let resp;
-  try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes",
+  try{
+    const controle = typeof AbortController!=="undefined" ? new AbortController() : null;
+    const timer = controle ? setTimeout(()=>controle.abort(),8000) : null;
+    resp=await buscar(backend.url.replace(/\/$/,"")+"/avaliacoes",
     {method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify(avaliacao)}); }
+     signal:controle?.signal, body:JSON.stringify(avaliacao)});
+    if(timer) clearTimeout(timer); }
   catch{ return {ok:false,motivo:"offline"}; }
   if(resp.ok) return {ok:true};
   if(resp.status===409) return {ok:false,motivo:"ja-avaliado"};
@@ -1920,9 +1930,13 @@ async function enviarPedidoBackend(buscar=fetch){
   // pedido em vez de criar outro.
   for(let tentativa=0; tentativa<2; tentativa++){
     let resp;
-    try{ resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
+    try{
+      const controle = typeof AbortController!=="undefined" ? new AbortController() : null;
+      const timer = controle ? setTimeout(()=>controle.abort(),8000) : null;
+      resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos",
       {method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":chave},
-       body:corpo}); }
+       signal:controle?.signal, body:corpo});
+      if(timer) clearTimeout(timer); }
     catch{
       if(tentativa===0){ await new Promise(r=>setTimeout(r,600)); continue; }
       return{ok:false,motivo:"offline"};
@@ -1976,6 +1990,7 @@ async function enviarPedido(){
     }
     // pedido enviado: carrinho limpo para não duplicar ao reabrir
     pedidoEnviadoAssinatura = assinaturaPedido();
+    codigoPedidoEnviado = codigoPedido();
     carrinho = []; cupomAplicado = null; taxaMostrada = false; invalidarPagamento();
     salvarCarrinho(); atualizarBarra();
     etapa = 5; renderCarrinho();
