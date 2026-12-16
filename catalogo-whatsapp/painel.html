@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Burger da Praça — cardápio digital (demonstração)</title>
-<meta name="gc-versao" content="2026.12.15-23">
+<meta name="gc-versao" content="2026.12.15-24">
 <style>
   /* ===== Sistema de layout GC Solutions (mesmo nos 4 templates) =====
      Espaçamento: --esp-1..6 (4/8/12/16/20/24px) · Raio: --raio-p/m/g
@@ -313,7 +313,7 @@
 <div id="demoBar"></div>
 <header><button id="btnMenu" aria-label="Abrir menu do painel" aria-expanded="false">☰</button><div class="inner">
   <h1 id="tituloPainel">Painel do lojista</h1>
-  <p><span class="header-desc">Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. </span><span class="muted">Versão 2026.12.15-23</span></p>
+  <p><span class="header-desc">Operação e gestão num app só: pedidos, cardápio, clientes e números — os dados ficam neste aparelho, com backup exportável. </span><span class="muted">Versão 2026.12.15-24</span></p>
 </div></header>
 <div id="veuMenu"></div>
 <nav class="abas" id="barraLateral" aria-label="Navegação do painel">
@@ -1657,6 +1657,8 @@ function normalizarPedidoBackend(bruto){
     nome:bruto.cliente?.nome||bruto.nome||"Cliente",
     telefone:bruto.cliente?.telefone||bruto.telefone||"",
     itens,pagamento:bruto.pagamento?.label||bruto.pagamento?.tipo||bruto.pagamento||"—",
+    pagamentoTipo:(bruto.pagamento && typeof bruto.pagamento==="object")
+      ? (bruto.pagamento.tipo||null) : null,
     /* status desconhecido NÃO vira confirmado: fica aguardando confirmação */
     status:Object.prototype.hasOwnProperty.call(STATUS,bruto.status)?bruto.status:"aguardando_whatsapp",
     criadoEm:bruto.criadoEm||bruto.criado_em||new Date().toISOString(),
@@ -1700,7 +1702,17 @@ async function buscarPedidosBackend(buscar=fetch, opcoes={}){
     const existente=estado.pedidos.find(x=>x.codigoBackend===pedido.codigoBackend);
     if(existente){
       if(pedido.idBackend!=null) existente.idBackend=pedido.idBackend;
-      existente.pagamentoStatus=pedido.pagamentoStatus;
+      if(existente.pagamentoPendenteServidor
+          && existente.pagamentoStatus==="pago"
+          && pedido.pagamentoStatus!=="pago"){
+        /* confirmação de pagamento local ainda não aceita pelo
+           servidor: não reverte em silêncio — reenvia e mantém */
+        enviarPagamentoBackend(existente,buscar);
+      } else {
+        existente.pagamentoStatus=pedido.pagamentoStatus;
+        if(pedido.pagamentoStatus==="pago")
+          existente.pagamentoPendenteServidor=false;
+      }
       if (pedido.agendadoPara) existente.agendadoPara=pedido.agendadoPara;
       if (pedido.trocoPara!=null) existente.trocoPara=pedido.trocoPara;
       if (pedido.cupom) existente.cupom=pedido.cupom;
@@ -1778,6 +1790,23 @@ async function enviarStatusBackend(pedido,buscar=fetch){
     pedido.statusPendenteServidor=!resp.ok;
     return resp.ok; }
   catch{ pedido.statusPendenteServidor=true; return false; }
+}
+/* Confirmação manual de pagamento (Pix na chave da loja): o dono
+   confirma no cartão e o servidor grava pagamento_status=pago —
+   é o que a página do cliente mostra na tela de confirmação. */
+async function enviarPagamentoBackend(pedido,buscar=fetch){
+  const backend=backendLoja(), pin=pinBackend();
+  if(!backend||!pedido.codigoBackend)return true; // sem servidor: local manda
+  if(!temCredencialOperacao()){ pedido.pagamentoPendenteServidor=true; return false; }
+  try{ const resp=await buscar(backend.url.replace(/\/$/,"")+"/pedidos/"+
+      encodeURIComponent(pedido.codigoBackend),
+    {method:"PATCH",headers:cabecalhosOperacao({"Content-Type":"application/json"}),
+     body:JSON.stringify({pagamento_status:pedido.pagamentoStatus})});
+    pedido.pagamentoPendenteServidor=!resp.ok;
+    if(resp.ok){ const d=await resp.json().catch(()=>null);
+      if(d&&d.pagamento_status) pedido.pagamentoStatus=d.pagamento_status; }
+    return resp.ok; }
+  catch{ pedido.pagamentoPendenteServidor=true; return false; }
 }
 /* ---------- configuração admin -> cliente pelo servidor ----------
    Salvou no painel, grava no servidor com versão otimista; a página do
@@ -2231,6 +2260,10 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       ${ativo?`<br><span class="tag ${atrasado?"baixo":"novo"}" data-esperando="${esc(p.criadoEm)}" data-esperando-status="${esc(p.status)}">⏱ esperando ${textoTempoEsperando(p.criadoEm)}${atrasado?" · preparo ~"+preparoMin+" min":""}</span>`:""}
       <br><span class="muted">${p.itens.map(i=>i.qtd+"x "+esc(i.nome)).join(", ")}
       <br>${new Date(p.criadoEm).toLocaleString("pt-BR")} · ${esc(p.pagamento)}</span>
+      ${p.pagamentoTipo==="pix_proprio"?(p.pagamentoStatus==="pago"
+        ?`<br><span class="tag novo">✅ Pix confirmado</span>`
+        :`<br><span class="tag aguardando_whatsapp">💰 Pix: aguardando confirmação do pagamento</span>`):""}
+      ${p.pagamentoPendenteServidor?`<div class="aviso-aguardando">⏳ Confirmação de pagamento feita aqui, mas ainda não chegou ao servidor — o painel reenvia ao sincronizar.</div>`:""}
       <br><strong>${moeda(p.total)}</strong>
       ${aguardando?`<div class="aviso-aguardando">⚠️ Não prepare ainda — confirme aqui quando a mensagem chegar no WhatsApp. ${p.agendadoPara?"Agendado: não expira antes do horário marcado.":"Sem confirmação em 30 min, expira."}</div>`:""}
       ${p.statusPendenteServidor?`<div class="aviso-aguardando">⏳ Status mudou aqui, mas ainda não chegou ao servidor — o painel reenvia ao sincronizar; outro aparelho pode mostrar o status antigo até lá.</div>`:""}
@@ -2243,6 +2276,7 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
       ${p.pendenteManualServidor?`<div class="aviso-aguardando">⏳ Pedido manual ainda NÃO subiu ao servidor${p.motivoPendenteManual?" ("+esc(p.motivoPendenteManual)+")":""} — outro aparelho não vê este pedido até reenviar.</div>`:""}
       <div class="acoes">
         ${aguardando?`<button class="btn btn-confirmar" data-mover="${p.id}|1">✓ Confirmar — chegou no WhatsApp</button>`:""}
+        ${p.pagamentoTipo==="pix_proprio"&&p.pagamentoStatus!=="pago"?`<button class="btn" data-confirmar-pagamento="${p.id}">✓ Confirmar pagamento (Pix)</button>`:""}
         ${ORDEM_STATUS.indexOf(p.status)>0?`<button class="btn suave" data-mover="${p.id}|-1">◀ Voltar</button>`:""}
         ${!aguardando&&p.status!=="concluido"&&p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn" data-mover="${p.id}|1">Avançar ▶</button>`:""}
         ${p.status!=="cancelado"&&p.status!=="expirado"?`<button class="btn suave" data-cancelar="${p.id}">Cancelar</button>`
@@ -2375,6 +2409,17 @@ function renderPedidos(){ expirarPedidosAguardando(); atualizarIndicadorConexao(
   document.querySelectorAll("[data-comanda]").forEach(b=>b.onclick=()=>{
     const p=estado.pedidos.find(x=>x.id===+b.dataset.comanda);
     if (p) imprimirComanda(p); });
+  document.querySelectorAll("[data-confirmar-pagamento]").forEach(b=>b.onclick=async()=>{
+    const p=estado.pedidos.find(x=>x.id===+b.dataset.confirmarPagamento);
+    if (!p) return;
+    if (!await confirmarSistema("Confirmar que o Pix deste pedido foi pago? Confira o comprovante/código do pedido no seu banco antes.",
+      {confirmar: "Confirmar pagamento"})) return;
+    p.pagamentoStatus="pago";
+    salvar(); renderPedidos();
+    enviarPagamentoBackend(p).then(ok=>{ salvar();
+      if(!ok) alert("Pagamento confirmado aqui, mas NÃO chegou ao servidor. "+
+        "Ele fica marcado como pendente e o painel reenvia ao sincronizar."); });
+  });
   ligarManualFB();
   document.querySelectorAll("[data-reenviar-manual]").forEach(b=>b.onclick=()=>{
     const p=estado.pedidos.find(x=>x.id===+b.dataset.reenviarManual);
@@ -5601,6 +5646,7 @@ function htmlManualFB(){
       <div class="campo"><label>Pagamento</label><select id="pPag">
         ${pagamentos.map(p => `<option value="${esc(p.id || p.tipo)}">${esc(p.label || p.tipo)}</option>`).join("")}
       </select></div>
+      <p class="muted" id="pPagDica" style="flex:1 1 100%;display:none;margin:.2rem 0 0"></p>
       <div class="campo"><label>Troco para (R$, dinheiro)</label>
         <input id="pTroco" inputmode="decimal" placeholder="Ex.: 50,00"></div>
       <div class="campo"><label>Cupom (opcional)</label><input id="pCupom" placeholder="Ex.: PRIMEIRO10" style="text-transform:uppercase"></div>
@@ -5749,6 +5795,35 @@ function ligarManualFB(){
     if (campo) campo.addEventListener("input", atualizarTotaisManualFB);
     if (campo) campo.addEventListener("change", atualizarTotaisManualFB);
   });
+  /* Pagamento × entrega também no manual (correção 15/12/2026):
+     entrega por parceiro (iFood/99) filtra dinheiro/maquininha do
+     select — o entregador da plataforma não recebe pela loja. */
+  const filtrarPagManualFB = () => {
+    const entregas = ((cfg().loja.entrega || {}).opcoes || [])
+      .filter(o => o.ativo !== false);
+    const pagamentos = (cfg().loja.pagamentos || [])
+      .filter(p => p.ativo !== false);
+    const selEntrega = $("#pEntrega"), sel = $("#pPag");
+    if (!selEntrega || !sel) return;
+    const entregaOp = entregas.find(o => (o.id || o.tipo) === selEntrega.value);
+    const parceiro = !!entregaOp && ["ifood","99"].includes(entregaOp.tipo);
+    const visiveis = parceiro
+      ? pagamentos.filter(p => !["dinheiro","maquininha"].includes(p.tipo))
+      : pagamentos;
+    const atual = sel.value;
+    sel.innerHTML = visiveis.map(p =>
+      `<option value="${esc(p.id || p.tipo)}">${esc(p.label || p.tipo)}</option>`).join("");
+    if (visiveis.some(p => (p.id || p.tipo) === atual)) sel.value = atual;
+    const dica = $("#pPagDica");
+    if (dica){ dica.style.display = parceiro ? "" : "none";
+      dica.textContent = parceiro
+        ? "Entrega por parceiro: dinheiro e maquininha não valem (o entregador da plataforma não recebe pela loja) — pagamento só Pix/online."
+        : ""; }
+    atualizarTotaisManualFB();
+  };
+  const selEntregaFB = $("#pEntrega");
+  if (selEntregaFB) selEntregaFB.addEventListener("change", filtrarPagManualFB);
+  filtrarPagManualFB();
   atualizarTotaisManualFB();
   $("#pAdd").onclick = async () => {
     const erro = msg => { $("#pErroManual").textContent = msg; alert(msg); };
@@ -5759,6 +5834,9 @@ function ligarManualFB(){
     if (!d.linhas.length) return erro("Adicione pelo menos um item ao pedido (botão “Adicionar item ao pedido”).");
     if (!d.entregaOp) return erro("Nenhuma forma de entrega/retirada ligada. Ligue uma em Entrega.");
     if (!d.pagamentoOp) return erro("Nenhum pagamento ligado. Ligue um em Configurações.");
+    if (["ifood","99"].includes(d.entregaOp.tipo)
+        && ["dinheiro","maquininha"].includes(d.pagamentoOp.tipo))
+      return erro("Dinheiro/maquininha não combinam com entrega por parceiro (iFood/99): o entregador da plataforma não recebe pela loja. Escolha Pix ou pagamento online.");
     if (d.entregaOp.tipo !== "retirada" && d.endereco.length < 5)
       return erro("Informe o endereço de entrega (rua e número).");
     if (d.entregaOp.tipo === "proprio" && d.entregaOp.taxasPorBairro
@@ -6042,7 +6120,10 @@ function htmlCadastroEntregaFB(){
     configuração e sincroniza com o servidor (o cliente vê ao abrir a página).
     iFood/99 criados aqui nascem <strong>sem backend</strong>: só chamam entregador de
     verdade com a conta da loja homologada e credencial no backend — nada de simulação
-    disfarçada de online.</p></div></details>
+    disfarçada de online. <strong>Pagamento:</strong> nas entregas por parceiro (iFood/99),
+    o cliente só consegue pagar <strong>online</strong> (Pix ou cartão online) — dinheiro e
+    maquininha não aparecem para essas entregas, porque o entregador da plataforma não
+    recebe pela loja.</p></div></details>
     <div class="linha-form" style="margin-top:.7rem">
       <div class="campo"><label>Editar opção existente</label>
         <select id="entEditar"><option value="">— nova opção —</option>
