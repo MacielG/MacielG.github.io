@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vídeo curto para redes sociais — produção e edição (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .palco{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;margin-top:18px}
+  .palco video{width:min(340px,88vw);border-radius:18px;border:1px solid var(--linha);background:#000}
+  .palco .lado{flex:1;min-width:280px}
+  .cena{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--linha)}
+  .cena:last-child{border-bottom:none}
+  .cena .tempo{font-weight:800;color:#8ea2ff;min-width:74px;font-size:13.5px;padding-top:2px}
+  .cena p{margin:0;font-size:14px;line-height:1.6;color:#c9ccce}
+  .cena b{color:var(--texto)}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Vídeo e edição <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>Trinta segundos que dão vontade de entrar na loja.</h1>
+  <p class="lead">Vídeo vertical <b>produzido de verdade</b> para a padaria fictícia <b>Pão Dourado</b>: roteiro, cenas geradas a partir dele, montagem com legendas, trilha gerada por código (zero risco de direitos autorais) e cartão final com a chamada para ação. Aperte o play — o vídeo abaixo é o arquivo final, não uma promessa.</p>
+
+  <div class="palco">
+    <video class="revela" id="videoDemo" controls preload="metadata" playsinline></video>
+    <div class="lado">
+      <h3 style="margin:4px 0 8px;color:var(--texto)">Estrutura de cenas</h3>
+      <div class="cena"><span class="tempo">0–10 s</span><p><b>A fornada.</b> Pães saindo do forno — gancho visual + prova de frescor. Legenda: "Fornada fresca, todo dia a partir das 6h".</p></div>
+      <div class="cena"><span class="tempo">10–20 s</span><p><b>O processo.</b> Massa sendo sovada à mão — o diferencial artesanal. Legenda: "Fermentação lenta, massa feita à mão".</p></div>
+      <div class="cena"><span class="tempo">20–30 s</span><p><b>O desejo.</b> Café e croissant no balcão — a experiência que o cliente compra. Legenda: "Café passado e pão quentinho te esperando".</p></div>
+      <div class="cena"><span class="tempo">30–33 s</span><p><b>A marca.</b> Cartão final com nome, segmento e CTA: "Peça pelo WhatsApp e retire quentinho".</p></div>
+      <div class="btns">
+        <a class="btn magnetico" data-forca="18" href="roteiro.md" download><span>Baixar o pacote de produção (.md)</span></a>
+      </div>
+      <p class="sub">O pacote traz a tabela de cenas, a ficha técnica e o mapa de trocas rápidas (nome, horário, produto-herói, CTA) — personalizar é preencher o mapa, não refazer o vídeo.</p>
+    </div>
+  </div>
+
+  <h2 class="secao" data-linhas>O fluxo de produção.</h2>
+  <div class="grid">
+    <div class="panel revela"><h3>1 · Roteiro antes de imagem</h3><p>Cada cena tem função (gancho, processo, desejo, marca) e legenda definida antes de qualquer geração. Vídeo bonito sem estrutura não vende; estrutura sem beleza não segura o dedo. Os dois, nesta ordem.</p></div>
+    <div class="panel revela"><h3>2 · Cenas geradas ou filmadas</h3><p>Neste modelo, as cenas foram geradas por IA a partir do roteiro. Para o cliente, o mesmo roteiro aceita filmagem real do negócio — a montagem não muda.</p></div>
+    <div class="panel revela"><h3>3 · Montagem repetível</h3><p>Legendas queimadas no vídeo (a maioria assiste sem som), trilha própria e cartão final seguem um processo documentado: trocar nome, preço e CTA leva minutos.</p></div>
+  </div>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> a produção com o seu negócio — roteiro com seus produtos e preços reais, filmagem no seu espaço ou geração dirigida das suas cenas, locução quando o formato pede, os cortes por canal (15 s/30 s/60 s, vertical e horizontal) e as rodadas de revisão. O vídeo acima é completo, mas é de uma padaria fictícia: ele prova o fluxo e o acabamento; a sua versão é o serviço.</div>
+
+  <div class="insight revela"><b>Transparência:</b> "Pão Dourado" é fictícia e as cenas foram geradas por IA (não é filmagem de uma padaria real). A trilha é um pad de acordes sintetizado por código, sem material de terceiros. Nenhum resultado de visualização ou venda é prometido.</div>
+
+  <p class="foot">Demonstração de produção de vídeo curto — GC Solutions. Negócio e oferta 100% fictícios. <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+<script src="parte00.js"></script>
+<script src="parte01.js"></script>
+<script src="parte02.js"></script>
+<script src="parte03.js"></script>
+<script src="parte04.js"></script>
+<script src="parte05.js"></script>
+<script src="parte06.js"></script>
+<script src="parte07.js"></script>
+<script src="parte08.js"></script>
+<script src="parte09.js"></script>
+<script src="parte10.js"></script>
+<script src="parte11.js"></script>
+<script src="parte12.js"></script>
+<script>
+// O MP4 viaja em partes de texto (o canal de publicação aceita só texto);
+// aqui as partes são reunidas e o vídeo é montado como Blob no navegador.
+(function(){
+  var b64 = (window.__vid || []).join("");
+  if (!b64) return;
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  document.getElementById("videoDemo").src = URL.createObjectURL(new Blob([bytes], {type: "video/mp4"}));
+})();
+</script>
+</body>
+</html>
