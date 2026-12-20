@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ia_scientist — laboratório de IA científica — GC Solutions</title>
+<meta name="description" content="ia_scientist: laboratório de IA científica em português — memória vetorial FAISS, validação cruzada de fontes e correções de conceitos. Vitrine científica. Função provada no núcleo em 20/12/2026, incluindo a correção de um bug real de indexação: o ID era o hash dos 50 primeiros caracteres e colidia (8 itens, 7 IDs); com o MD5 do texto completo, o reteste fechou 8/8/8 com a busca certa no topo.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>ia_scientist — laboratório de IA científica</h1>
+    <p class="apr-frase">Laboratório de inteligência artificial científica em português: uma memória vetorial que guarda conhecimento, busca por significado — não por palavra-chave —, aceita correções e persiste o estado. Vitrine de pesquisa, não produto de prateleira.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Vitrine científica — pesquisa</span>
+      <span class="apr-selo">Função provada no núcleo · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/ia_scientist" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é um laboratório local em Python. A demonstração dele é o teste do núcleo executado — a evidência está abaixo, incluindo o bug real que o teste expôs e a correção.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>fundacionais: 4 | FAISS ntotal: 4
+após adds: 6 | FAISS ntotal: 6
+retrieve top1: A fotossíntese converte luz solar em energia química nas pla | score: 0.644
+itens: 8 | ids únicos: 8 | id_to_item: 8
+correções registradas: 1
+save_state OK</span>
+        <figcaption>As linhas finais do teste do núcleo, sem edição: a memória indexa, busca com reranking (o fato da fotossíntese no topo, score 0,644), aplica a correção e salva o estado — com a contagem fechando em 8 itens, 8 IDs únicos, 8 no mapa.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>antes:  id = hash(texto[:50]) → 8 itens, 7 ids únicos (1 item inalcançável)
+depois: id = MD5 do texto completo → 8 itens, 8 ids únicos, 8 no mapa</span>
+        <figcaption>O bug de indexação em duas linhas: antes e depois da correção, medidos no mesmo teste.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O projeto é um laboratório: ele junta memória vetorial, validação de fontes e aprendizado contínuo para guardar conhecimento científico de forma que dá para buscar, corrigir e auditar. O núcleo provado nesta rodada é a memória — o resto do desenho está no README do repositório, com o embasamento de cada escolha.</p>
+    <ul>
+      <li>Memória vetorial com FAISS: cada conhecimento vira embedding e é recuperado por significado, com reranking dos resultados.</li>
+      <li>Correções de conceitos: a base aceita retificar um fato e mantém o registro da correção.</li>
+      <li>Persistência do estado científico (salvar e recarregar a memória) e grafo de conhecimento entre conceitos.</li>
+      <li>Desenho de validação cruzada de fontes — Wikipedia, arXiv, Semantic Scholar, web e PDFs — e modelo de embeddings em português (GPT2-small-portuguese, leve, roda em CPU).</li>
+    </ul>
+    <p>Para rodar o núcleo (com Python instalado):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/ia_scientist
+pip install -r requirements.txt</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada no núcleo offline · teste executado em 20/12/2026</p>
+      <p>O núcleo testável offline — a memória FAISS — foi executado de ponta a ponta: indexação dos conhecimentos fundacionais (4 itens, FAISS com 4), dois acréscimos (6/6), busca com reranking devolvendo no topo o fato certo (a fotossíntese, score 0,644), uma correção aplicada e registrada, e o estado salvo e recarregável (save_state OK).</p>
+      <p>O bug que a rodada corrigiu era sério e silencioso: o ID de cada item era hash(text[:50]) — o hash dos 50 primeiros caracteres do texto. Dois problemas medidos: textos que começam igual colidem (no teste, 8 itens geraram só 7 IDs — um conhecimento ficava inalcançável na busca) e o hash() de string do Python muda a cada processo, então o mesmo item ganhava outro ID a cada execução. A correção usa o MD5 do texto completo como ID; o reteste fechou 8 itens, 8 IDs únicos e 8 no mapa de itens.</p>
+      <p>Mais uma peça: o requirements.txt estava incompleto (networkx, joblib, scikit-learn, umap, requests e Pillow não declarados — uma instalação limpa quebrava no import) e foi completado, com o import provado em ambiente limpo.</p>
+      <p>Ressalva honesta do teste: os embeddings foram gerados por um dublê determinístico injetado no lugar do modelo — o teste prova a lógica da memória (indexação, busca, reranking, correções, persistência), não a qualidade dos embeddings do GPT-2 em português. Baixar o modelo real (~500 MB) e validar as consultas ao vivo às fontes externas (Wikipedia, arXiv, Semantic Scholar) é a camada seguinte, registrada — não uma promessa silenciosa.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-ia-scientist.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
