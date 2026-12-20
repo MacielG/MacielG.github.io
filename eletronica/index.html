@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irrigação automática com ESP32 — eletrônica/embedded (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .sim{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:22px;margin-top:16px}
+  .sim-topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end}
+  .estado{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .chip{border:1px solid var(--linha);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:650}
+  .chip.ligada{border-color:var(--azul);background:var(--azul);color:#fff}
+  .chip.seco{border-color:rgba(255,217,122,.5);color:var(--amarelo)}
+  canvas{width:100%;height:190px;background:var(--fundo-profundo);border:1px solid var(--linha);border-radius:12px;margin-top:16px}
+  #log{background:var(--fundo-profundo);border:1px solid var(--linha);border-radius:12px;padding:13px 15px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#a7f3d0;height:150px;overflow-y:auto;margin-top:14px;white-space:pre-wrap}
+  input[type=range]{padding:0}
+  .diagrama{width:100%;border:1px solid var(--linha);border-radius:18px;margin-top:14px;background:#1C1D20}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Eletrônica / embedded <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>A planta rega a si mesma.</h1>
+  <p class="lead">Projeto-modelo de automação com <b>ESP32</b>: um sensor capacitivo lê a umidade do solo, a placa decide e aciona uma bomba pelo relé — com média anti-ruído, histerese e trava de segurança. Abaixo, um <b>simulador que roda a mesma lógica do sketch</b>, para você ver o sistema pensando sem precisar do hardware.</p>
+  <div class="btns">
+    <a class="btn principal magnetico" data-forca="20" href="irrigacao-demo.ino" download><span>Baixar o sketch de demonstração (.ino)</span></a>
+    <a class="btn" href="diagrama.svg" target="_blank" rel="noopener"><span>Ver o diagrama de ligação</span></a>
+  </div>
+
+  <h2 class="secao" data-linhas>O simulador.</h2>
+  <p class="sub">Arraste a umidade, mexa no limiar e observe: é o mesmo ciclo do código — medir, comparar com o limiar, ligar a bomba por tempo limitado e esperar a pausa de segurança. No modo automático, o solo seca sozinho com o tempo.</p>
+  <div class="sim revela">
+    <div class="sim-topo">
+      <div><label for="umidade">Umidade do solo (valor do sensor: alto = seco)</label>
+        <input type="range" id="umidade" min="800" max="2600" value="1500" step="10">
+        <span class="sub" id="umidadeVal"></span></div>
+      <div><label for="limiar">Limiar de "solo seco" (LIMIAR_SECO)</label>
+        <input type="range" id="limiar" min="1200" max="2400" value="1800" step="20">
+        <span class="sub" id="limiarVal"></span></div>
+      <div><label for="auto">Passagem do tempo</label>
+        <select id="auto"><option value="on">Automática (o solo seca sozinho)</option><option value="off">Manual (só pelo controle acima)</option></select></div>
+    </div>
+    <div class="estado">
+      <span class="chip" id="chipBomba">💧 Bomba: desligada</span>
+      <span class="chip" id="chipSolo">Solo: —</span>
+      <span class="chip" id="chipCiclo">Ciclos de rega: 0</span>
+    </div>
+    <canvas id="grafico" width="1000" height="190"></canvas>
+    <div id="log" aria-label="Registro do sistema"></div>
+  </div>
+
+  <h2 class="secao" data-linhas>O hardware do projeto-modelo.</h2>
+  <img class="diagrama revela" src="diagrama.svg" alt="Diagrama de ligação: ESP32 ligado ao sensor capacitivo, ao módulo relé e à mini bomba, com fonte de 5V">
+  <table class="revela">
+    <tr><th>Componente</th><th>Função no sistema</th><th>Por que este</th></tr>
+    <tr><td>ESP32 DevKit</td><td>Lê o sensor, roda a lógica e aciona o relé</td><td>Barato, com Wi-Fi de reserva para a versão conectada e ADC de 12 bits</td></tr>
+    <tr><td>Sensor capacitivo de umidade</td><td>Mede a umidade do solo sem contato elétrico com a terra</td><td>Não corrói como o sensor resistivo comum — dura anos enterrado</td></tr>
+    <tr><td>Módulo relé 5V (1 canal)</td><td>Liga/desliga a bomba isolando a placa da carga</td><td>O ESP32 nunca encosta na corrente da bomba: segurança e vida útil</td></tr>
+    <tr><td>Mini bomba submersa 5–12V</td><td>Leva a água do reservatório até a planta</td><td>Suficiente para vasos e canteiros pequenos; dimensiona-se por projeto</td></tr>
+    <tr><td>Fonte 5V + mangueira de silicone</td><td>Alimentação e caminho da água</td><td>Itens comuns, reposição fácil em qualquer loja de eletrônica</td></tr>
+  </table>
+
+  <h2 class="secao" data-linhas>A lógica, em três regras.</h2>
+  <div class="grid">
+    <div class="panel revela"><h3>1 · Medir sem ruído</h3><p>Cada medição é a média de 10 leituras do sensor. Valor alto = solo seco; valor baixo = solo úmido (o sensor capacitivo trabalha "ao contrário" do que a intuição sugere — e o código deixa isso comentado).</p></div>
+    <div class="panel revela"><h3>2 · Decidir com histerese</h3><p>A bomba liga ao cruzar o limiar de seco e só desliga no limiar de úmido, bem abaixo. Sem essa faixa morta, o sistema ficaria ligando e desligando a cada oscilação da leitura.</p></div>
+    <div class="panel revela"><h3>3 · Segurança antes de tudo</h3><p>Tempo máximo de bomba por ciclo (8 s) e pausa mínima entre ciclos (30 s) ficam no bloco de configuração: mesmo se o sensor falhar, a bomba não inunda a planta nem queima por funcionamento contínuo.</p></div>
+  </div>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> o firmware de produção para o seu hardware e o seu solo — calibração dos limiares com medições reais, conectividade (Wi-Fi/MQTT com alertas no celular), registro de dados, proteções elétricas do circuito final, montagem física e testes de bancada com a sua bomba. O sketch publicado é a versão de demonstração da lógica; o sistema instalado e calibrado na sua planta/estufa é o serviço.</div>
+
+  <div class="insight revela"><b>Transparência:</b> esta demonstração <b>não foi testada em bancada</b> — não há hardware neste ambiente. O sketch segue a API padrão do ESP32/Arduino (analogRead, digitalWrite, millis) e o simulador acima reproduz fielmente a lógica escrita nele, mas a prova física faz parte da entrega de um projeto real.</div>
+
+  <p class="foot">Demonstração de projeto de eletrônica/embedded — GC Solutions. Projeto-modelo genérico, sem cliente real envolvido. <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+<script>
+/* =====================================================================
+   SIMULADOR — reproduz a lógica do sketch irrigacao-demo.ino
+   (mesmos parâmetros do bloco CONFIG do .ino, aqui ajustáveis).
+   ===================================================================== */
+const SIM = { LIMIAR_MOLHADO: 1200, TEMPO_BOMBA_TICKS: 8, ESPERA_TICKS: 12, SECAGEM: 14, REGA: 95 };
+const $ = id => document.getElementById(id);
+let umidade = 1500, bomba = false, ticksBomba = 0, espera = 0, ciclos = 0;
+const historico = [];
+const logEl = $("log");
+function log(msg) {
+  const t = new Date().toLocaleTimeString("pt-BR");
+  logEl.textContent += "[" + t + "] " + msg + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function desenhar() {
+  const cv = $("grafico"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, limiar = Number($("limiar").value);
+  ctx.clearRect(0, 0, W, H);
+  const y = v => H - ((v - 700) / (2800 - 700)) * H;
+  ctx.strokeStyle = "rgba(255,217,122,.55)"; ctx.setLineDash([6, 5]); ctx.beginPath();
+  ctx.moveTo(0, y(limiar)); ctx.lineTo(W, y(limiar)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffd97a"; ctx.font = "12px sans-serif"; ctx.fillText("limiar de seco", 8, y(limiar) - 6);
+  ctx.strokeStyle = "#8ea2ff"; ctx.lineWidth = 2; ctx.beginPath();
+  historico.forEach((v, i) => {
+    const x = (i / Math.max(1, 119)) * W;
+    i === 0 ? ctx.moveTo(x, y(v)) : ctx.lineTo(x, y(v));
+  });
+  ctx.stroke(); ctx.lineWidth = 1;
+}
+function tick() {
+  const limiar = Number($("limiar").value);
+  if ($("auto").value === "on" && !bomba) umidade = Math.min(2600, umidade + SIM.SECAGEM + Math.random() * 8);
+  if (bomba) {
+    umidade = Math.max(820, umidade - SIM.REGA - Math.random() * 20);
+    ticksBomba++;
+    if (umidade <= SIM.LIMIAR_MOLHADO) { bomba = false; espera = SIM.ESPERA_TICKS; ciclos++; log("Bomba DESLIGADA — solo úmido o suficiente."); }
+    else if (ticksBomba >= SIM.TEMPO_BOMBA_TICKS) { bomba = false; espera = SIM.ESPERA_TICKS; ciclos++; log("Bomba DESLIGADA — tempo máximo do ciclo (segurança)."); }
+  } else {
+    if (espera > 0) espera--;
+    else if (umidade >= limiar) { bomba = true; ticksBomba = 0; log("Solo seco detectado (" + Math.round(umidade) + " ≥ " + limiar + ") — bomba LIGADA."); }
+  }
+  if ($("auto").value === "off") umidade = Number($("umidade").value);
+  else $("umidade").value = Math.round(umidade);
+  historico.push(umidade); if (historico.length > 120) historico.shift();
+  $("umidadeVal").textContent = "valor atual: " + Math.round(umidade);
+  $("limiarVal").textContent = "regar quando passar de " + limiar;
+  const chipB = $("chipBomba"), chipS = $("chipSolo");
+  chipB.textContent = bomba ? "💧 Bomba: LIGADA (regando)" : "💧 Bomba: desligada";
+  chipB.classList.toggle("ligada", bomba);
+  const seco = umidade >= limiar;
+  chipS.textContent = "Solo: " + (seco ? "seco" : umidade <= SIM.LIMIAR_MOLHADO ? "úmido" : "quase seco");
+  chipS.classList.toggle("seco", seco);
+  $("chipCiclo").textContent = "Ciclos de rega: " + ciclos;
+  desenhar();
+}
+$("umidade").addEventListener("input", () => { if ($("auto").value === "off") umidade = Number($("umidade").value); });
+log("Sistema iniciado — mesma lógica do sketch de demonstração.");
+setInterval(tick, 600);
+tick();
+</script>
+</body>
+</html>

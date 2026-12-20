@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Diagrama de ligação — ESP32, sensor de umidade, relé e bomba">
+  <style>
+    .caixa { fill: #232529; stroke: rgba(255,255,255,.25); stroke-width: 2; }
+    .titulo { font-family: Verdana, Geneva, sans-serif; font-size: 25px; font-weight: bold; fill: #FFFFFF; }
+    .txt { font-family: Verdana, Geneva, sans-serif; font-size: 19px; fill: #E9EAEB; }
+    .peq { font-family: Verdana, Geneva, sans-serif; font-size: 16px; fill: #999D9E; }
+    .fio { stroke-width: 4; fill: none; }
+    .sinal { stroke: #455CE9; } .vcc { stroke: #e05d5d; } .gnd { stroke: #888; } .potencia { stroke: #E8A33D; }
+    .rot { font-family: Verdana, Geneva, sans-serif; font-size: 16px; font-weight: bold; }
+  </style>
+  <rect width="1200" height="640" fill="#1C1D20"/>
+
+  <!-- ESP32 -->
+  <rect class="caixa" x="60" y="200" width="300" height="240" rx="16"/>
+  <text class="titulo" x="210" y="258" text-anchor="middle">ESP32 DevKit</text>
+  <text class="txt" x="210" y="300" text-anchor="middle">GPIO 34 ← sensor (ADC)</text>
+  <text class="txt" x="210" y="336" text-anchor="middle">GPIO 26 → relé (saída)</text>
+  <text class="txt" x="210" y="372" text-anchor="middle">3V3 / GND · alimentação</text>
+  <text class="peq" x="210" y="412" text-anchor="middle">o "cérebro": lê, decide, aciona</text>
+
+  <!-- Sensor -->
+  <rect class="caixa" x="560" y="80" width="330" height="150" rx="16"/>
+  <text class="titulo" x="725" y="135" text-anchor="middle">Sensor capacitivo</text>
+  <text class="txt" x="725" y="172" text-anchor="middle">de umidade do solo</text>
+  <text class="peq" x="725" y="202" text-anchor="middle">enterrado junto à planta</text>
+
+  <!-- Relé -->
+  <rect class="caixa" x="560" y="330" width="330" height="150" rx="16"/>
+  <text class="titulo" x="725" y="385" text-anchor="middle">Módulo relé 5V</text>
+  <text class="txt" x="725" y="422" text-anchor="middle">1 canal — isola a bomba</text>
+  <text class="peq" x="725" y="452" text-anchor="middle">o ESP32 nunca encosta na carga</text>
+
+  <!-- Bomba -->
+  <rect class="caixa" x="960" y="330" width="200" height="150" rx="16"/>
+  <text class="titulo" x="1060" y="385" text-anchor="middle">Mini bomba</text>
+  <text class="txt" x="1060" y="422" text-anchor="middle">5–12V submersa</text>
+  <text class="peq" x="1060" y="452" text-anchor="middle">reservatório → planta</text>
+
+  <!-- Fonte -->
+  <rect class="caixa" x="960" y="80" width="200" height="150" rx="16"/>
+  <text class="titulo" x="1060" y="135" text-anchor="middle">Fonte 5V</text>
+  <text class="txt" x="1060" y="172" text-anchor="middle">USB / bancada</text>
+  <text class="peq" x="1060" y="202" text-anchor="middle">alimenta o conjunto</text>
+
+  <!-- Fios -->
+  <path class="fio sinal" d="M560,155 L470,155 L470,290 L360,290"/>
+  <text class="rot" x="430" y="140" fill="#8ea2ff">sinal</text>
+  <path class="fio sinal" d="M360,345 L470,345 L470,405 L560,405"/>
+  <text class="rot" x="415" y="330" fill="#8ea2ff">controle</text>
+  <path class="fio potencia" d="M890,405 L960,405"/>
+  <text class="rot" x="895" y="388" fill="#E8A33D">carga</text>
+  <path class="fio vcc" d="M1060,230 L1060,290 L725,290 L725,230"/>
+  <text class="rot" x="900" y="278" fill="#e05d5d">5V</text>
+  <path class="fio gnd" d="M210,440 L210,540 L1060,540 L1060,480"/>
+  <text class="rot" x="600" y="528" fill="#aaa">GND comum</text>
+  <path class="fio vcc" d="M960,155 L470,155" opacity="0"/>
+</svg>
