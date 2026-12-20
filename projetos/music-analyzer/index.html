@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MusicAnalyzer — áudio virando MIDI e cifra — GC Solutions</title>
+<meta name="description" content="MusicAnalyzer: ferramenta open source em Python que separa áudio em stems, transcreve notas para MIDI e gera cifras de violão — API FastAPI, interface Streamlit e tarefas assíncronas. Função provada na lógica e na API em 20/12/2026 (20 testes passando); o teste de upload pede um servidor Redis, ressalva dita na página.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>MusicAnalyzer</h1>
+    <p class="apr-frase">Ferramenta de código aberto que transforma gravação em material de estudo: separa a música em trilhas (stems), transcreve as notas para MIDI e gera as cifras de violão — o trabalho de horas de transcrição manual virando pipeline.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Vitrine — expertise técnica</span>
+      <span class="apr-selo">Função provada na lógica e na API · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/MusicAnalyzer" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é um pipeline local (API FastAPI + interface Streamlit). A demonstração dele é a suíte de testes executada — a evidência está abaixo, com os comandos e os resultados reais.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>pytest tests/test_utils.py tests/test_sanitization.py tests/test_chord_diagram.py -q
+.........  [100%]
+9 passed in 0.84s</span>
+        <figcaption>Utilidades, sanitização de nomes e diagramas de acordes: 9 testes, todos passando.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>pytest tests/test_chord_forms.py tests/test_voicings.py tests/test_tab_heuristic.py -q
+........  [100%]
+8 passed in 0.63s</span>
+        <figcaption>O coração musical — formas de acordes, voicings e a heurística que monta a tablatura: 8 testes, todos passando.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>pytest tests/test_db.py tests/test_api.py -q
+3 passed, 1 failed — test_upload_track: o broker (Redis) não responde</span>
+        <figcaption>Banco de dados e API FastAPI: 3 passando. A única falha é o teste de upload, que exige um servidor Redis no ar (o broker da fila Celery) — a pilha do erro mostra o serviço faltando, não um defeito do código.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O projeto recebe um áudio e devolve o material para estudar a música: as trilhas separadas, as notas transcritas e a cifra montada. Por dentro, é um sistema completo — núcleo de análise, API, fila de tarefas assíncronas e interface web — não um script solto.</p>
+    <ul>
+      <li>Separação de stems (vocais e acompanhamento) com Spleeter.</li>
+      <li>Transcrição de notas em MIDI com Basic Pitch.</li>
+      <li>Cifras e dedilhados com Music21, com detecção de BPM e análise harmônica.</li>
+      <li>API REST com FastAPI e processamento assíncrono com Celery + Redis.</li>
+      <li>Interface web com Streamlit e metadados em PostgreSQL.</li>
+    </ul>
+    <p>Para rodar (resumo do README; o passo a passo completo está em docs/INSTALL.md no repositório):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/MusicAnalyzer
+poetry install
+podman-compose up
+streamlit run src/ui/app.py</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada na lógica e na API · teste executado em 20/12/2026</p>
+      <p>A suíte do projeto foi executada em camadas, com as dependências declaradas no Poetry: 20 testes passando — 9 de utilidades, sanitização e diagramas de acordes, 8 do núcleo musical (formas de acordes, voicings e heurística de tablatura) e 3 de banco de dados e API, com a API respondendo pelo cliente de teste do FastAPI.</p>
+      <p>Ressalva nomeada: o teste de upload da API não passa neste ambiente porque ele conversa com um servidor Redis de verdade (o broker da fila Celery) e não há Redis aqui — a pilha do erro, com o kombu tentando reconectar, mostra que é o serviço faltando. O pipeline pesado de áudio (separar stems e transcrever com Spleeter/Basic Pitch) também não foi executado nesta rodada: o que está provado é a lógica, as cifras e a API — não a qualidade da transcrição de um áudio real.</p>
+      <p>Duas peças de vitrine foram corrigidas pela frente de repos nesta rodada: o repositório não tinha README na raiz (só dentro de docs/) — quem abria o projeto não via nada — e arquivos de cobertura de teste estavam versionados por engano; foram removidos e o .gitignore foi corrigido.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-music-analyzer.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
