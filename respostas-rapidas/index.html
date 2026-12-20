@@ -37,8 +37,9 @@
   .rotina .hora{font-size:12px;font-weight:800;color:#047857;letter-spacing:.03em}
   .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc" data-gc-loader="short">
 <div class="wrap">
   <h1>Kit de respostas rápidas — atendimento e operações</h1>
   <p class="sub">Prévia com 10 das 15 respostas do pacote, em textos de exemplo. Na entrega, cada resposta é adaptada aos seus produtos, prazos e políticas reais — e vem acompanhada da planilha de pedidos e do roteiro de rotina abaixo.</p>
@@ -128,5 +129,6 @@ document.getElementById("pedidos").innerHTML = pedidos.map(p =>
   `<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td class="num">${brl(p[3])}</td>
    <td><span class="tag ${p[5]}">${p[4]}</span></td><td>${p[6]}</td><td>${p[7]}</td><td>${p[8]}</td></tr>`).join("");
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

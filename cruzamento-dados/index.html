@@ -31,8 +31,9 @@
   .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
   .scroll{overflow-x:auto}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc" data-gc-loader="short">
 <div class="wrap">
   <h1>Cruzamento de planilhas com relatório de divergências</h1>
   <p class="sub">Prévia do formato de entrega, com dados fictícios: duas bases de pessoas cruzadas pela chave de e-mail normalizado, mostrando quem está nas duas, o que diverge campo a campo, quem só existe de um lado e as duplicidades dentro de cada base.</p>
@@ -126,5 +127,6 @@ document.getElementById("baixar").addEventListener("click", () => {
   URL.revokeObjectURL(a.href);
 });
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

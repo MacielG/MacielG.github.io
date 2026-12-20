@@ -37,8 +37,9 @@
   .scroll{overflow-x:auto}
   .empty{color:#5b6b7c;padding:18px 8px;font-size:14px}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc" data-gc-loader="short">
 <div class="wrap">
   <h1>Teste de site com registro de erros</h1>
   <p class="sub">Prévia do modelo de entrega, com erros fictícios de exemplo. Na entrega real, cada erro vai registrado assim na sua planilha — dispositivo, navegador, página, passos para reproduzir, resultado esperado e obtido, severidade e evidência — acompanhado de um resumo com os prioritários.</p>
@@ -145,5 +146,6 @@ document.getElementById("filtros").addEventListener("click", ev => {
 });
 render("todas");
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

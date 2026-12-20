@@ -91,8 +91,9 @@
   .sheet .fechar{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;
     border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc" data-gc-loader="short">
 <header>
   <p class="kicker">Arquitetura de interiores</p>
   <h1>Ateliê Casa Amostra</h1>
@@ -382,5 +383,6 @@ document.getElementById("enviar").onclick=()=>{
   window.open("https://wa.me/5511999999999?text="+encodeURIComponent(texto),"_blank");
 };
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

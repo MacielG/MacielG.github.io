@@ -5,43 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard de vendas — impressão 3D (demo)</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#1C1D20;color:#EDEEF0}
   .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
   h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
-  .sub{color:#94a3b8;font-size:14px;line-height:1.55;max-width:760px}
+  .sub{color:#999D9E;font-size:14px;line-height:1.55;max-width:760px}
   .filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
-  .filtros label{font-size:12.5px;color:#94a3b8;display:flex;flex-direction:column;gap:5px;text-transform:uppercase;letter-spacing:.04em}
-  select{padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:14px;text-transform:none;letter-spacing:0}
+  .filtros label{font-size:12.5px;color:#999D9E;display:flex;flex-direction:column;gap:5px;text-transform:uppercase;letter-spacing:.04em}
+  select{padding:9px 12px;border-radius:10px;border:1px solid #3a3b41;background:#242529;color:#EDEEF0;font-size:14px;text-transform:none;letter-spacing:0}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
-  .card .label{font-size:11.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+  .card{background:#242529;border:1px solid #3a3b41;border-radius:14px;padding:16px}
+  .card .label{font-size:11.5px;color:#999D9E;text-transform:uppercase;letter-spacing:.05em}
   .card .value{font-size:27px;font-weight:800;margin-top:6px}
-  .card .delta{font-size:12.5px;margin-top:4px;color:#94a3b8}
+  .card .delta{font-size:12.5px;margin-top:4px;color:#999D9E}
   .delta b.up{color:#34d399}.delta b.down{color:#f87171}
   .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
-  .panel{background:#16213a;border:1px solid #334155;border-radius:14px;padding:18px;margin-bottom:12px}
-  .panel h2{font-size:15px;margin:0 0 4px}.panel .hint{color:#94a3b8;font-size:12.5px;margin:0 0 14px}
+  .panel{background:#1e1f22;border:1px solid #3a3b41;border-radius:14px;padding:18px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 4px}.panel .hint{color:#999D9E;font-size:12.5px;margin:0 0 14px}
   .cols{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
   .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
-  .col .bar{width:100%;max-width:56px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#38bdf8,#0284c7);transition:height .4s;min-height:3px}
-  .col .val{font-size:11.5px;color:#cbd5e1;white-space:nowrap}
-  .col .mes{font-size:12px;color:#94a3b8}
+  .col .bar{width:100%;max-width:56px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#455CE9,#334BD3);transition:height .4s;min-height:3px}
+  .col .val{font-size:11.5px;color:#c6c8cb;white-space:nowrap}
+  .col .mes{font-size:12px;color:#999D9E}
   .bar-row{display:grid;grid-template-columns:118px 1fr 86px;gap:9px;align-items:center;margin:10px 0;font-size:13.5px}
-  .track{background:#0b1224;border-radius:6px;height:15px;overflow:hidden}
+  .track{background:#141517;border-radius:6px;height:15px;overflow:hidden}
   .fill{height:100%;border-radius:6px;transition:width .4s}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #334155}
-  th{color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #3a3b41}
+  th{color:#999D9E;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
   td.num,th.num{text-align:right}
   .pill{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#064e3b;color:#a7f3d0}
   .pill.warn{background:#713f12;color:#fde68a}
-  .insight{background:#0c2a3a;border:1px solid #155e75;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6}
-  .insight b{color:#7dd3fc}
-  .foot{color:#94a3b8;font-size:12.5px;margin-top:16px;line-height:1.6}
+  .insight{background:#22242f;border:1px solid #455CE9;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6}
+  .insight b{color:#aebfff}
+  .foot{color:#999D9E;font-size:12.5px;margin-top:16px;line-height:1.6}
   .scroll{overflow-x:auto}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc page-dark" data-gc-loader="short" data-gc-words="h1">
 <div class="wrap">
   <h1>Dashboard de vendas — impressão 3D</h1>
   <p class="sub">Prévia com dados fictícios na escala de uma operação real. Na entrega, o painel é ligado à sua planilha de pedidos e os indicadores atualizam conforme você lança novas vendas — sem digitar número nenhum duas vezes.</p>
@@ -135,7 +136,7 @@ meses.forEach((mes, mi) => {
 const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pct = v => v.toFixed(1).replace(".",",") + "%";
 const $ = id => document.getElementById(id);
-const coresCanal = {"Loja própria":"#38bdf8","Marketplace":"#f59e0b","Instagram":"#e879f9"};
+const coresCanal = {"Loja própria":"#455CE9","Marketplace":"#f59e0b","Instagram":"#e879f9"};
 
 function filtrar(miMin){
   const canal = $("canal").value, categoria = $("categoria").value;
@@ -197,10 +198,10 @@ function render(){
   const ranking = Object.entries(porProduto).sort((a,b) => b[1].fat - a[1].fat);
   $("ranking").innerHTML = ranking.map(([nome, d]) => {
     const m = d.fat ? d.lucro / d.fat * 100 : 0;
-    return `<tr><td><b>${nome}</b></td><td style="color:#94a3b8">${d.categoria}</td>
+    return `<tr><td><b>${nome}</b></td><td style="color:#999D9E">${d.categoria}</td>
       <td class="num">${d.n}</td><td class="num">${brl(d.fat)}</td><td class="num">${brl(d.lucro)}</td>
       <td class="num"><span class="pill ${m < 35 ? "warn" : ""}">${pct(m)}</span></td></tr>`;
-  }).join("") || `<tr><td colspan="6" style="color:#94a3b8">Nenhum pedido neste recorte.</td></tr>`;
+  }).join("") || `<tr><td colspan="6" style="color:#999D9E">Nenhum pedido neste recorte.</td></tr>`;
 
   // Leitura automática simples
   if (ranking.length) {
@@ -217,5 +218,6 @@ function render(){
 ["periodo","canal","categoria"].forEach(id => $(id).addEventListener("change", render));
 render();
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

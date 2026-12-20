@@ -5,41 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pacote de social media — calendário e peças (demo)</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#1C1D20;color:#EDEEF0}
   .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
   h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
   h2{font-size:19px;margin:30px 0 6px}
-  .sub{color:#94a3b8;font-size:14px;line-height:1.55;max-width:800px}
-  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#1e293b;border:1px solid #334155;color:#7dd3fc;text-transform:uppercase;letter-spacing:.04em}
+  .sub{color:#999D9E;font-size:14px;line-height:1.55;max-width:800px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#242529;border:1px solid #3a3b41;color:#aebfff;text-transform:uppercase;letter-spacing:.04em}
   .tag.reels{background:#3b0764;color:#e9d5ff;border-color:#6d28d9}
   .tag.feed{background:#172554;color:#bfdbfe;border-color:#1d4ed8}
   .tag.stories{background:#451a03;color:#fed7aa;border-color:#9a3412}
   .tag.carrossel{background:#052e16;color:#bbf7d0;border-color:#15803d}
   table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
-  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #334155;vertical-align:top}
-  th{color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #3a3b41;vertical-align:top}
+  th{color:#999D9E;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
   .scroll{overflow-x:auto}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
-  .panel{background:#16213a;border:1px solid #334155;border-radius:14px;padding:18px}
+  .panel{background:#1e1f22;border:1px solid #3a3b41;border-radius:14px;padding:18px}
   .panel h3{font-size:15.5px;margin:0 0 4px}
-  .panel .meta{color:#94a3b8;font-size:12.5px;margin:0 0 12px}
-  .panel p,.panel li{font-size:13.5px;line-height:1.6;color:#cbd5e1}
+  .panel .meta{color:#999D9E;font-size:12.5px;margin:0 0 12px}
+  .panel p,.panel li{font-size:13.5px;line-height:1.6;color:#c6c8cb}
   .panel ul{margin:6px 0 0;padding-left:18px}
-  .legenda{background:#0b1224;border:1px dashed #334155;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre-line}
+  .legenda{background:#141517;border:1px dashed #3a3b41;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.65;color:#EDEEF0;white-space:pre-line}
   .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
-  .passo{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
-  .passo .n{font-size:22px;font-weight:800;color:#38bdf8}
+  .passo{background:#242529;border:1px solid #3a3b41;border-radius:14px;padding:16px}
+  .passo .n{font-size:22px;font-weight:800;color:#455CE9}
   .passo b{display:block;margin:6px 0 4px;font-size:15px}
-  .passo span{color:#94a3b8;font-size:13px;line-height:1.55;display:block}
+  .passo span{color:#999D9E;font-size:13px;line-height:1.55;display:block}
   .inclui{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
-  .item{background:#16213a;border:1px solid #334155;border-radius:14px;padding:15px;font-size:13.5px;line-height:1.55}
+  .item{background:#1e1f22;border:1px solid #3a3b41;border-radius:14px;padding:15px;font-size:13.5px;line-height:1.55}
   .item b{display:block;margin-bottom:4px}
-  .insight{background:#0c2a3a;border:1px solid #155e75;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:26px}
-  .insight b{color:#7dd3fc}
-  .foot{color:#94a3b8;font-size:12.5px;margin-top:16px;line-height:1.6}
+  .insight{background:#22242f;border:1px solid #455CE9;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:26px}
+  .insight b{color:#aebfff}
+  .foot{color:#999D9E;font-size:12.5px;margin-top:16px;line-height:1.6}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc page-dark" data-gc-loader="short" data-gc-words="h1">
 <div class="wrap">
   <h1>Pacote de social media — Padaria Pão Dourado (demo)</h1>
   <p class="sub">Amostra de pacote vendável para um negócio-modelo fictício: uma padaria de bairro. Abaixo estão uma semana de calendário pronta, três peças completas como sairiam para aprovação e o processo de trabalho. É assim que o serviço é entregue: calendário fechado antes, peças para aprovar antes de publicar, e leitura de resultado no fim do ciclo — sem postar "quando dá tempo".</p>
@@ -118,5 +119,6 @@ Sai do forno às 6h30 e às 17h. Se quiser garantir o seu, chama no WhatsApp pel
 
   <p class="foot">Demonstração com negócio, produtos, preços e horários 100% fictícios, criada como modelo de pacote. Nenhum cliente, métrica ou resultado é exibido ou prometido — o que esta página prova é o método e o padrão de entrega.</p>
 </div>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>

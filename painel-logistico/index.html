@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de Produção Logística — Demonstração</title>
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--card2:#16213a;--txt:#f1f5f9;--mut:#94a3b8;--acc:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--line:#334155}
+  :root{--bg:#1C1D20;--card:#242529;--card2:#1e1f22;--txt:#EDEEF0;--mut:#999D9E;--acc:#455CE9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--line:#3a3b41}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:16px;max-width:1080px;margin:0 auto}
   header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
@@ -15,7 +15,7 @@
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   select,input[type=search]{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
   input[type=search]{flex:1;min-width:160px}
-  button{background:var(--acc);color:#082f49;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
   button.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -26,8 +26,8 @@
   .panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
   .panel h2{font-size:16px;margin-bottom:12px}
   .bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin-bottom:9px;font-size:14px}
-  .bar-track{background:#0b1224;border-radius:6px;height:16px;overflow:hidden}
-  .bar{height:100%;background:linear-gradient(90deg,#0284c7,var(--acc));border-radius:6px;transition:width .35s}
+  .bar-track{background:#141517;border-radius:6px;height:16px;overflow:hidden}
+  .bar{height:100%;background:linear-gradient(90deg,#334BD3,var(--acc));border-radius:6px;transition:width .35s}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
   th{color:var(--mut);font-weight:600}
@@ -38,8 +38,9 @@
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ok);color:#052e22;font-weight:700;padding:11px 18px;border-radius:12px;transition:transform .3s;z-index:9}
   #toast.show{transform:translateX(-50%) translateY(0)}
 </style>
+<link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body>
+<body class="gc page-dark" data-gc-loader="short" data-gc-words="h1">
 <header>
   <h1>Painel de Produção Logística</h1>
   <span class="badge">demonstração · dados fictícios</span>
@@ -158,5 +159,6 @@ $("arquivo").addEventListener("change", e=>{
 });
 render();
 </script>
+<script src="../assets/gc.js" defer></script>
 </body>
 </html>
