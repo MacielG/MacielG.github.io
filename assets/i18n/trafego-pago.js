@@ -6,6 +6,7 @@
    traduzido pelo motor (PRE é ignorado) e não entra aqui. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "CPM · CTR · Conversão · ROAS · Cenários ·": ["CPM · CTR · Conversion · ROAS · Scenarios ·", "CPM · CTR · Conversión · ROAS · Escenarios ·"],
     "__title__": ["Campaign planner — paid traffic funnel (demo)", "Planificador de campaña — embudo de tráfico pago (demo)"],
     "Tráfego pago": ["Paid traffic", "Tráfico pago"],
     "Demo funcional": ["Working demo", "Demo funcional"],

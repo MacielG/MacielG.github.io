@@ -18,30 +18,37 @@
   .status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2c3a75;color:#cdd7ff}
   td .mini{margin-right:6px}
   .vazio{color:var(--suave);font-size:14px;padding:16px 4px}
+  /* marca VISUAL da baixa (Rico+ lote 5): selo temporário sobre a célula
+     de estoque dos produtos com pedidos ativos — só apresentação,
+     nenhum dado muda e nada é gravado */
+  td.est-baixa{position:relative;box-shadow:inset 0 0 0 999px rgba(69,92,233,.12)}
+  .est-baixa-marca{position:absolute;top:-9px;right:6px;background:var(--azul);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:est-baixa-sobe .5s var(--pouso);z-index:2}
+  @keyframes est-baixa-sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.est-baixa-marca{animation:none}}
 </style>
 </head>
-<body>
+<body data-est-ricoplus>
 <div class="wrap conteudo-nasce" id="app">
   <p class="eyebrow">GC Solutions <span class="ponto">·</span> Sistemas sob demanda <span class="ponto">·</span> Demo funcional</p>
   <h1 class="display" data-linhas>Um sistema de verdade, em módulos.</h1>
   <p class="lead">Módulo funcional de <b>pedidos e estoque</b> rodando 100% no navegador: cadastra, edita, exclui e busca produtos; lança pedidos que baixam o estoque; acompanha status; totaliza e exporta CSV. É a fatia-modelo do formato "sistema sob demanda em módulos" — cada módulo novo entra ao lado dos que já existem. Dados fictícios da <b>Distribuidora Vale Verde</b>, salvos só no seu navegador.</p>
 
-  <nav class="abas">
-    <button class="aba ativa" data-aba="produtos" type="button">Produtos</button>
-    <button class="aba" data-aba="pedidos" type="button">Pedidos</button>
-    <button class="aba" data-aba="resumo" type="button">Resumo e exportação</button>
+  <nav class="abas" data-est-draw>
+    <button class="aba ativa" data-aba="produtos" type="button"><span class="est-ico-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8 L12 4 L21 8 V16 L12 20 L3 16 Z" pathLength="1"/><path d="M3 8 L12 12 L21 8" pathLength="1"/><line x1="12" y1="12" x2="12" y2="20" pathLength="1"/></svg></span>Produtos</button>
+    <button class="aba" data-aba="pedidos" type="button"><span class="est-ico-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2" pathLength="1"/><line x1="9" y1="10" x2="15" y2="10" pathLength="1"/><line x1="9" y1="14" x2="15" y2="14" pathLength="1"/></svg></span>Pedidos</button>
+    <button class="aba" data-aba="resumo" type="button"><span class="est-ico-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="20" x2="19" y2="20" pathLength="1"/><line x1="8" y1="20" x2="8" y2="13" pathLength="1"/><line x1="12" y1="20" x2="12" y2="9" pathLength="1"/><line x1="16" y1="20" x2="16" y2="15" pathLength="1"/></svg></span>Resumo e exportação</button>
   </nav>
 
   <!-- ======================= MÓDULO: PRODUTOS (interface) ======================= -->
   <section class="secao-sistema ativa" id="sec-produtos">
-    <form class="form-sistema" id="formProduto">
+    <form class="form-sistema est-halo" id="formProduto" data-est-tilt="1">
       <input type="hidden" id="pId">
       <div><label for="pNome">Produto</label><input id="pNome" required placeholder="Ex.: Arroz tipo 1 — 5 kg"></div>
       <div><label for="pCategoria">Categoria</label><input id="pCategoria" placeholder="Ex.: Mercearia"></div>
       <div><label for="pPreco">Preço (R$)</label><input id="pPreco" type="number" min="0" step="0.01" required></div>
       <div><label for="pEstoque">Estoque (un.)</label><input id="pEstoque" type="number" min="0" step="1" required></div>
       <div style="display:flex;align-items:flex-end;gap:8px">
-        <button class="btn principal" type="submit"><span id="pBotao">Adicionar</span></button>
+        <button class="btn principal" type="submit" data-est-pulso><span id="pBotao">Adicionar</span></button>
         <button class="btn" type="button" id="pCancelar" style="display:none"><span>Cancelar</span></button>
       </div>
     </form>
@@ -51,7 +58,7 @@
 
   <!-- ======================= MÓDULO: PEDIDOS (interface) ======================= -->
   <section class="secao-sistema" id="sec-pedidos">
-    <form class="form-sistema" id="formPedido">
+    <form class="form-sistema est-halo" id="formPedido" data-est-tilt="1">
       <div><label for="oCliente">Cliente</label><input id="oCliente" required placeholder="Ex.: Mercadinho Bom Preço"></div>
       <div><label for="oProduto">Produto</label><select id="oProduto" required></select></div>
       <div><label for="oQtd">Quantidade</label><input id="oQtd" type="number" min="1" step="1" value="1" required></div>
@@ -60,7 +67,7 @@
       </div>
     </form>
     <p class="sub" id="avisoPedido"></p>
-    <div id="listaPedidos"></div>
+    <div id="listaPedidos" data-est-grow="seq" data-est-seq-items="table tr"></div>
   </section>
 
   <!-- ======================= MÓDULO: RESUMO (interface) ======================= -->
@@ -76,6 +83,8 @@
       <div class="panel revela"><h3>O que muda na versão do cliente</h3><p>A lógica de negócio (cadastros, baixa de estoque, status, relatórios) é a mesma. O que entra na produção é a camada que esta demo não tem: servidor, banco de dados compartilhado, login por usuário e backup — ver a caixa abaixo.</p></div>
     </div>
   </section>
+
+  <div class="est-letreiro" aria-hidden="true"><div class="est-letreiro-trilha"><span>Produtos · Pedidos · Estoque · CSV · Módulos ·</span><span>Produtos · Pedidos · Estoque · CSV · Módulos ·</span></div></div>
 
   <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> a camada de produção — banco de dados no servidor, acesso multiusuário com login e permissões, backup automático, relatórios fiscais e integração com outros sistemas. Aqui tudo roda no seu navegador, com dados fictícios limitados, para você testar a lógica funcionando. O sistema da sua empresa, acessível pela equipe inteira, é o serviço.</div>
 
@@ -317,6 +326,62 @@ if (typeof document !== "undefined" && document.getElementById("app")) {
   });
   renderTudo();
 }
+</script>
+<script>
+/* =====================================================================
+   Rico+ (lote 5) — a baixa de estoque se MOSTRA: na primeira abertura
+   da aba Pedidos (só no modo rico, sem movimento reduzido), os produtos
+   com pedidos ativos ganham um selo temporário "−N un. em pedidos"
+   sobre a célula de estoque, na aba Produtos. É SÓ APRESENTAÇÃO:
+   nenhum dado muda, nada é gravado, o estado do visitante não é
+   tocado — o selo some sozinho em 6 s e não volta na mesma visita.
+   ===================================================================== */
+(function () {
+  var feito = false;
+  function ricoAtivo() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (document.documentElement.classList.contains("gc-lite")) return false;
+    if (window.__gcPerf && window.__gcPerf.mode === "lite") return false;
+    return true;
+  }
+  function mostrar() {
+    if (feito || !ricoAtivo() || typeof estado === "undefined" || !estado) return;
+    feito = true;
+    var porProduto = {};
+    estado.pedidos.forEach(function (o) {
+      if (o.status !== "Cancelado") porProduto[o.produtoId] = (porProduto[o.produtoId] || 0) + o.qtd;
+    });
+    setTimeout(function () {
+      if (!ricoAtivo()) return;
+      document.querySelectorAll("#listaProdutos table tr").forEach(function (tr) {
+        var primeira = tr.querySelector("td");
+        if (!primeira) return;
+        var nome = primeira.textContent.trim();
+        var prod = null;
+        for (var i = 0; i < estado.produtos.length; i++) {
+          if (estado.produtos[i].nome === nome) { prod = estado.produtos[i]; break; }
+        }
+        if (!prod || !porProduto[prod.id]) return;
+        var td = tr.querySelectorAll("td")[3];
+        if (!td || td.querySelector(".est-baixa-marca")) return;
+        td.classList.add("est-baixa");
+        var marca = document.createElement("span");
+        marca.className = "est-baixa-marca";
+        marca.textContent = "−" + porProduto[prod.id] + " un. em pedidos";
+        td.appendChild(marca);
+        setTimeout(function () {
+          if (marca.parentNode) marca.parentNode.removeChild(marca);
+          td.classList.remove("est-baixa");
+        }, 6000);
+      });
+    }, 1400);
+  }
+  document.querySelectorAll(".aba").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("data-aba") === "pedidos") setTimeout(mostrar, 60);
+    });
+  });
+})();
 </script>
 </body>
 </html>

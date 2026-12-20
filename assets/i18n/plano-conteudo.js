@@ -5,6 +5,10 @@
    lojas fictícias (dado de exemplo); cabeçalho/linhas do CSV baixado. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Pilares · Temas · Formatos · CTAs · 30 dias ·": [
+      "Pillars · Topics · Formats · CTAs · 30 days ·",
+      "Pilares · Temas · Formatos · CTA · 30 días ·"
+    ],
     "__title__": [
       "Content plan generator — organic marketing (demo)",
       "Generador de plan de contenido — marketing orgánico (demo)"

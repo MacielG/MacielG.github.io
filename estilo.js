@@ -265,6 +265,212 @@
   }
   // nas demos, a.cortina-link é um link comum: volta ao portfólio direto.
 
+  /* ---------- Pacote Rico+ · família estilo (expansão aprovada por ele
+     em 20/12/2026 ~10:17 — "pacote inteiro no portfólio inteiro";
+     LOTE 5: plano-conteudo, trafego-pago, sistema-pedidos, eletronica)
+     Espelho da seção Rico+ do gc.js, com os nomes DESTE sistema:
+     os 6 itens adaptados por página, SÓ no modo rico, opt-in pela
+     página (body[data-est-ricoplus]) e por elemento:
+       data-est-grow="seq"       artefato vivo em sequência: os itens
+                                 pousam um a um (filhos diretos, ou as
+                                 linhas da tabela de data-est-seq-items)
+       data-est-draw             ícones SVG / fios do diagrama se
+                                 desenham ao rolar
+       data-est-tilt="graus"     inclinação 3D leve (após a entrada)
+       data-est-pulso            pulso único quando entra na tela
+       .est-halo / .est-letreiro brilho ambiente / letreiro (CSS puro)
+     Entrada em cascata: atraso por posição entre irmãos revelados.
+     No leve (na largada ou aceito no meio), nada disto instala — e o
+     que já instalou se desfaz pelos cleanups ao aceitar o leve.
+     Com prefers-reduced-motion, o pacote não instala (o CSS pousa
+     tudo no estado final). O crescimento é da ENTRADA: re-renderizar
+     um artefato já crescido mostra o estado final direto. */
+  if (body.hasAttribute("data-est-ricoplus") && !lite() && !reduz) {
+    docEl.classList.add("est-anim");
+
+    /* cascata da entrada: atraso escalonado entre irmãos revelados */
+    var revsE = Array.prototype.slice.call(document.querySelectorAll(".revela"));
+    var porPaiE = new Map();
+    revsE.forEach(function (el) {
+      var p = el.parentElement;
+      if (!p) return;
+      if (!porPaiE.has(p)) porPaiE.set(p, []);
+      porPaiE.get(p).push(el);
+    });
+    porPaiE.forEach(function (lista) {
+      lista.forEach(function (el, i) {
+        el.style.transitionDelay = Math.min(i * 70, 420) + "ms";
+      });
+    });
+    var limpaAtrasosE = setTimeout(function () {
+      revsE.forEach(function (el) { el.style.transitionDelay = ""; });
+    }, 3200);
+    cleanups.push(function () {
+      clearTimeout(limpaAtrasosE);
+      revsE.forEach(function (el) { el.style.transitionDelay = ""; });
+    });
+
+    /* artefato vivo em sequência: os itens pousam um a um ao entrar
+       na tela — calendário se preenchendo, funil e cenários se
+       montando, linhas de pedidos pousando */
+    function crescerE(c) {
+      if (c.classList.contains("est-grown")) return;
+      var selItens = c.getAttribute("data-est-seq-items");
+      var itens = selItens
+        ? Array.prototype.slice.call(c.querySelectorAll(selItens))
+        : Array.prototype.slice.call(c.children);
+      var passo = 230, teto = 2600;
+      itens.forEach(function (b, i) {
+        b.style.transitionDelay = Math.min(i * passo, teto) + "ms";
+      });
+      c.classList.add("est-animando", "est-grown");
+      setTimeout(function () {
+        c.classList.remove("est-animando");
+        itens.forEach(function (b) { b.style.transitionDelay = ""; });
+      }, Math.min(itens.length * passo + 900, 3800));
+    }
+    var crescElsE = Array.prototype.slice.call(document.querySelectorAll("[data-est-grow]"));
+    if (crescElsE.length) {
+      if ("IntersectionObserver" in window) {
+        var gioE = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { crescerE(en.target); gioE.unobserve(en.target); }
+          });
+        }, { threshold: 0.25 });
+        crescElsE.forEach(function (c) { gioE.observe(c); });
+        var segGrowE = setTimeout(function () { crescElsE.forEach(crescerE); }, 4500);
+        cleanups.push(function () {
+          clearTimeout(segGrowE);
+          gioE.disconnect();
+          crescElsE.forEach(crescerE);
+        });
+      } else {
+        crescElsE.forEach(crescerE);
+      }
+    }
+
+    /* ícones e fios que se desenham ao rolar */
+    var drawElsE = Array.prototype.slice.call(document.querySelectorAll("[data-est-draw]"));
+    if (drawElsE.length) {
+      if ("IntersectionObserver" in window) {
+        var dioE = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("est-drew"); dioE.unobserve(en.target); }
+          });
+        }, { threshold: 0.2 });
+        drawElsE.forEach(function (el) { dioE.observe(el); });
+        var segDrawE = setTimeout(function () {
+          drawElsE.forEach(function (el) { el.classList.add("est-drew"); });
+        }, 4500);
+        cleanups.push(function () {
+          clearTimeout(segDrawE);
+          dioE.disconnect();
+          drawElsE.forEach(function (el) { el.classList.add("est-drew"); });
+        });
+      } else {
+        drawElsE.forEach(function (el) { el.classList.add("est-drew"); });
+      }
+    }
+
+    /* brilho ambiente: o halo acende quando o artefato entra na tela */
+    var haloElsE = Array.prototype.slice.call(document.querySelectorAll(".est-halo"));
+    if (haloElsE.length) {
+      if ("IntersectionObserver" in window) {
+        var hioE = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("est-in"); hioE.unobserve(en.target); }
+          });
+        }, { threshold: 0.2 });
+        haloElsE.forEach(function (el) { hioE.observe(el); });
+        cleanups.push(function () {
+          hioE.disconnect();
+          haloElsE.forEach(function (el) { el.classList.add("est-in"); });
+        });
+      } else {
+        haloElsE.forEach(function (el) { el.classList.add("est-in"); });
+      }
+    }
+
+    /* inclinação 3D leve: só com ponteiro fino, só depois da entrada,
+       e desfeita na hora se o visitante aceitar o leve */
+    if (fino) {
+      document.querySelectorAll("[data-est-tilt]").forEach(function (el) {
+        var max = parseFloat(el.getAttribute("data-est-tilt")) || 2;
+        var raf = null, ativado = false, espera = null;
+        function ativar() {
+          if (lite()) return;
+          ativado = true;
+          el.style.transitionDelay = "";
+          el.classList.add("est-tilt-on");
+        }
+        var tio = null;
+        if ("IntersectionObserver" in window) {
+          tio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                tio.unobserve(el);
+                espera = setTimeout(ativar, 1150);
+              }
+            });
+          }, { threshold: 0.15 });
+          tio.observe(el);
+        } else {
+          ativar();
+        }
+        function onMove(ev) {
+          if (!ativado || lite()) return;
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var px = (ev.clientX - r.left) / r.width - 0.5;
+          var py = (ev.clientY - r.top) / r.height - 0.5;
+          if (!raf) raf = requestAnimationFrame(function () {
+            el.style.setProperty("--est-rx", (-py * 2 * max).toFixed(2) + "deg");
+            el.style.setProperty("--est-ry", (px * 2 * max).toFixed(2) + "deg");
+            raf = null;
+          });
+        }
+        function onLeave() {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          el.style.setProperty("--est-rx", "0deg");
+          el.style.setProperty("--est-ry", "0deg");
+        }
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerleave", onLeave);
+        cleanups.push(function () {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerleave", onLeave);
+          if (tio) tio.disconnect();
+          if (espera) clearTimeout(espera);
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          ativado = false;
+          el.classList.remove("est-tilt-on");
+          el.style.removeProperty("--est-rx");
+          el.style.removeProperty("--est-ry");
+        });
+      });
+    }
+
+    /* pulso único no CTA quando ele entra na tela */
+    var pulsoElsE = Array.prototype.slice.call(document.querySelectorAll("[data-est-pulso]"));
+    if (pulsoElsE.length && "IntersectionObserver" in window) {
+      var pioE = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            pioE.unobserve(en.target);
+            var alvo = en.target;
+            alvo.classList.add("est-pulso");
+            setTimeout(function () { alvo.classList.remove("est-pulso"); }, 2000);
+          }
+        });
+      }, { threshold: 0.4 });
+      pulsoElsE.forEach(function (el) { pioE.observe(el); });
+      cleanups.push(function () {
+        pioE.disconnect();
+        pulsoElsE.forEach(function (el) { el.classList.remove("est-pulso"); });
+      });
+    }
+  }
+
   // exposto para diagnóstico/teste
   window.__gcPerf = Perf;
 })();

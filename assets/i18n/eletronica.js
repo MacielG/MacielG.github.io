@@ -4,6 +4,10 @@
    canvas ("limiar de seco"), o .ino externo e nomes de componentes/marca. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "ESP32 · Sensores · Histerese · Trava de segurança ·": [
+      "ESP32 · Sensors · Hysteresis · Safety lock ·",
+      "ESP32 · Sensores · Histéresis · Traba de seguridad ·"
+    ],
     "__title__": [
       "Automatic irrigation with ESP32 — electronics/embedded (demo)",
       "Riego automático con ESP32 — electrónica/embedded (demo)"

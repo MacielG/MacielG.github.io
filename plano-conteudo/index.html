@@ -11,7 +11,7 @@
   .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 </style>
 </head>
-<body>
+<body data-est-ricoplus>
 <div class="wrap conteudo-nasce">
   <p class="eyebrow">GC Solutions <span class="ponto">·</span> Marketing orgânico <span class="ponto">·</span> Demo funcional</p>
   <h1 class="display" data-linhas>Trinta dias de conteúdo, gerados na hora.</h1>
@@ -51,12 +51,12 @@
     <div><label for="inicio">Começa em</label>
       <input type="date" id="inicio"></div>
     <div style="display:flex;align-items:flex-end">
-      <button class="btn principal magnetico" data-forca="18" id="btnGerar" type="button"><span>Gerar plano de 30 dias</span></button>
+      <button class="btn principal magnetico" data-forca="18" data-est-pulso id="btnGerar" type="button"><span>Gerar plano de 30 dias</span></button>
     </div>
   </form>
 
   <div class="resumo" id="resumo"></div>
-  <div id="calendario"></div>
+  <div id="calendario" class="est-halo" data-est-grow="seq" data-est-seq-items="table tr" data-est-tilt="1.2"></div>
 
   <div class="acoes">
     <button class="btn magnetico" id="btnCsv" type="button"><span>Baixar prévia em CSV (semana 1)</span></button>
@@ -64,11 +64,13 @@
   </div>
   <p class="sub">A prévia em CSV traz os 7 primeiros dias. É de propósito: a demo prova o motor de geração; o plano completo exportável faz parte do serviço (ver caixa abaixo).</p>
 
+  <div class="est-letreiro" aria-hidden="true"><div class="est-letreiro-trilha"><span>Pilares · Temas · Formatos · CTAs · 30 dias ·</span><span>Pilares · Temas · Formatos · CTAs · 30 dias ·</span></div></div>
+
   <h2 class="secao" data-linhas>Como o gerador decide.</h2>
   <div class="grid">
-    <div class="panel revela"><h3>Pilares na proporção do objetivo</h3><p>Cada objetivo pesa os pilares (educar, mostrar bastidor, apresentar produto, prova social, oferta) de um jeito: "vender mais" dobra oferta e produto; "autoridade" dobra o educativo. Nada de postar só promoção — nem só dica.</p></div>
-    <div class="panel revela"><h3>Temas sem repetir</h3><p>O banco de temas de cada nicho gira sem repetir até esgotar, e o formato (Reels, carrossel, foto, stories, live) alterna para o feed não ficar monótono. O tom escolhido ajusta a chamada de cada post.</p></div>
-    <div class="panel revela"><h3>Personalização é configuração, não reconstrução</h3><p>Nichos, temas, formatos, CTAs e pesos ficam num único bloco <b>CONFIG</b> no topo do código desta página. Trocar o banco de temas por o de um cliente real é editar uma lista — o motor continua o mesmo.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7" pathLength="1"/><circle cx="9" cy="7" r="2.2" pathLength="1"/><line x1="4" y1="17" x2="20" y2="17" pathLength="1"/><circle cx="15" cy="17" r="2.2" pathLength="1"/></svg></span>Pilares na proporção do objetivo</h3><p>Cada objetivo pesa os pilares (educar, mostrar bastidor, apresentar produto, prova social, oferta) de um jeito: "vender mais" dobra oferta e produto; "autoridade" dobra o educativo. Nada de postar só promoção — nem só dica.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" pathLength="1"/><polyline points="20 3 20 8 15 8" pathLength="1"/></svg></span>Temas sem repetir</h3><p>O banco de temas de cada nicho gira sem repetir até esgotar, e o formato (Reels, carrossel, foto, stories, live) alterna para o feed não ficar monótono. O tom escolhido ajusta a chamada de cada post.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 3 22 8 12 13 2 8" pathLength="1"/><polyline points="2 13 12 18 22 13" pathLength="1"/></svg></span>Personalização é configuração, não reconstrução</h3><p>Nichos, temas, formatos, CTAs e pesos ficam num único bloco <b>CONFIG</b> no topo do código desta página. Trocar o banco de temas por o de um cliente real é editar uma lista — o motor continua o mesmo.</p></div>
   </div>
 
   <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> o plano completo de 30 dias exportável em planilha/CSV, o calendário montado com as datas e os produtos reais do seu negócio, os roteiros e legendas escritos de cada peça, e o agendamento das publicações. A demo gera a pauta-modelo com dados fictícios; a produção do seu mês, com o seu negócio, é o serviço.</div>

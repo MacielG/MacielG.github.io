@@ -6,6 +6,10 @@
    mantêm o formato pt-BR gerado pelo script. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Produtos · Pedidos · Estoque · CSV · Módulos ·": [
+      "Products · Orders · Stock · CSV · Modules ·",
+      "Productos · Pedidos · Inventario · CSV · Módulos ·"
+    ],
     "__title__": [
       "Order and inventory system — web module (demo)",
       "Sistema de pedidos e inventario — módulo web (demo)"
@@ -268,6 +272,12 @@
     ]
   },
   rules: [
+    [
+      "^−(\\d+) un\\. em pedidos$",
+      "",
+      "−$1 un. in orders",
+      "−$1 un. en pedidos"
+    ],
     [
       "^⚠ Estoque insuficiente: há (\\d+) un\\. de (.+)\\.$",
       "",
