@@ -133,6 +133,8 @@ const max = Math.max(...mrr.map(m => m[1]));
 document.getElementById("grafico").innerHTML = mrr.map(([mes, v]) =>
   `<div class="col"><span class="val">${brl(v).replace(",00","").replace("R$","")}</span><div class="bar" style="height:${Math.max(3, v/max*112)}px"></div><span class="mes">${mes}</span></div>`).join("");
 </script>
+<script src="../assets/i18n/power-bi.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
 <script src="../assets/gc.js" defer></script>
 </body>
 </html>

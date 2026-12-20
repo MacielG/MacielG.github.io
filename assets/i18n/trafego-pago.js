@@ -1,0 +1,72 @@
+/* GC Solutions — dicionário PT→EN/ES da demo "trafego-pago".
+   A calculadora é interface: tudo traduz, inclusive as strings geradas
+   por JS (funil, tabela de cenários). Valores em R$ NÃO são convertidos;
+   os nós dinâmicos "CPC de R$ …", "ROAS de …×" e "Custo por …: R$ …"
+   são cobertos pelas rules. O bloco <pre> da campanha-modelo nunca é
+   traduzido pelo motor (PRE é ignorado) e não entra aqui. */
+(window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
+  strings: {
+    "__title__": ["Campaign planner — paid traffic funnel (demo)", "Planificador de campaña — embudo de tráfico pago (demo)"],
+    "Tráfego pago": ["Paid traffic", "Tráfico pago"],
+    "Demo funcional": ["Working demo", "Demo funcional"],
+    "Quanto o orçamento rende, antes de gastar.": ["What your budget delivers, before you spend it.", "Cuánto rinde el presupuesto, antes de gastarlo."],
+    "Calculadora de funil de tráfego pago (Meta Ads): a partir do orçamento e das taxas do segmento, ela projeta impressões, cliques, leads/vendas e custo por resultado em três cenários. Abaixo está a": ["Paid traffic funnel calculator (Meta Ads): from your budget and segment rates, it projects impressions, clicks, leads/sales and cost per result across three scenarios. Below is the", "Calculadora de embudo de tráfico pago (Meta Ads): a partir del presupuesto y las tasas del segmento, proyecta impresiones, clics, leads/ventas y costo por resultado en tres escenarios. Abajo está la"],
+    "campanha-modelo documentada": ["documented model campaign", "campaña modelo documentada"],
+    "— a arquitetura de conjuntos, públicos e criativos pronta para replicar. Exemplo com a loja fictícia": ["— the ad set, audience and creative architecture, ready to replicate. Example using the fictional store", "— la arquitectura de conjuntos, públicos y creativos lista para replicar. Ejemplo con la tienda ficticia"],
+    "Orçamento mensal (R$)": ["Monthly budget (R$)", "Presupuesto mensual (R$)"],
+    "CPM — custo por mil impressões (R$)": ["CPM — cost per thousand impressions (R$)", "CPM — costo por mil impresiones (R$)"],
+    "CTR — % de quem vê e clica": ["CTR — % of viewers who click", "CTR — % de quienes ven y hacen clic"],
+    "Conversão da página — %": ["Landing page conversion — %", "Conversión de la página — %"],
+    "Ticket médio / valor do lead (R$)": ["Average order value / lead value (R$)", "Ticket promedio / valor del lead (R$)"],
+    "Objetivo": ["Objective", "Objetivo"],
+    "Vendas no site": ["Website sales", "Ventas en el sitio web"],
+    "Leads (WhatsApp/cadastro)": ["Leads (WhatsApp/sign-up)", "Leads (WhatsApp/registro)"],
+    "Três cenários. A mesma verba, três realidades.": ["Three scenarios. The same budget, three realities.", "Tres escenarios. El mismo presupuesto, tres realidades."],
+    "Tráfego não se promete: se projeta com margem. O cenário conservador corta as taxas em 30%, o otimista sobe 30% — a decisão de investir se faz olhando o pior caso, não o melhor.": ["Traffic is never promised: it is projected with a margin. The conservative scenario cuts the rates by 30%, the optimistic one raises them by 30% — the decision to invest is made by looking at the worst case, not the best.", "El tráfico no se promete: se proyecta con margen. El escenario conservador recorta las tasas un 30% y el optimista las sube un 30%: la decisión de invertir se toma mirando el peor caso, no el mejor."],
+    "A campanha-modelo.": ["The model campaign.", "La campaña modelo."],
+    "Estrutura usada como ponto de partida para lojas locais e e-commerces pequenos. Nomenclatura padronizada para qualquer pessoa da equipe entender a conta em 1 minuto.": ["Structure used as a starting point for local stores and small e-commerce businesses. Standardized naming so anyone on the team can understand the account in 1 minute.", "Estructura usada como punto de partida para tiendas locales y pequeños e-commerce. Nomenclatura estandarizada para que cualquier persona del equipo entienda la cuenta en 1 minuto."],
+    "Públicos, em ordem de prioridade": ["Audiences, in priority order", "Públicos, en orden de prioridad"],
+    "Remarketing": ["Remarketing", "Remarketing"],
+    "— quem já visitou ou abandonou carrinho (converte mais barato)": ["— people who already visited or abandoned a cart (cheaper to convert)", "— quienes ya visitaron o abandonaron el carrito (convierten más barato)"],
+    "Base própria": ["Your own list", "Base propia"],
+    "— lista de clientes e semelhantes (lookalike)": ["— customer list and lookalikes", "— lista de clientes y similares (lookalike)"],
+    "Interesses + raio local": ["Interests + local radius", "Intereses + radio local"],
+    "— prospecção fria, sempre com verba menor": ["— cold prospecting, always with a smaller budget", "— prospección fría, siempre con menor presupuesto"],
+    "Criativos mínimos para começar": ["Minimum creatives to get started", "Creativos mínimos para empezar"],
+    "1 vídeo curto do produto/serviço em uso real": ["1 short video of the product/service in real use", "1 video corto del producto/servicio en uso real"],
+    "1 carrossel com as 3 ofertas principais": ["1 carousel with the 3 main offers", "1 carrusel con las 3 ofertas principales"],
+    "1 peça de prova social (depoimento real, com autorização)": ["1 social-proof piece (real testimonial, with permission)", "1 pieza de prueba social (testimonio real, con autorización)"],
+    "1 peça de oferta direta com CTA para o WhatsApp": ["1 direct-offer piece with a WhatsApp CTA", "1 pieza de oferta directa con CTA a WhatsApp"],
+    "Como se lê o resultado": ["How to read the results", "Cómo se leen los resultados"],
+    "CTR abaixo de 0,8%: o problema é o criativo, não a verba": ["CTR below 0.8%: the problem is the creative, not the budget", "CTR por debajo del 0,8%: el problema es el creativo, no el presupuesto"],
+    "Cliques bons e venda zero: o problema é a página/oferta": ["Good clicks and zero sales: the problem is the page/offer", "Buenos clics y cero ventas: el problema es la página/oferta"],
+    "Custo por resultado subindo 7 dias seguidos: trocar o criativo": ["Cost per result rising 7 days in a row: swap the creative", "Costo por resultado subiendo 7 días seguidos: cambiar el creativo"],
+    "O que esta demo NÃO entrega (fica atrás do contrato):": ["What this demo does NOT include (it sits behind the contract):", "Lo que esta demo NO entrega (queda detrás del contrato):"],
+    "a criação e configuração das campanhas dentro da sua conta de anúncios, a definição dos públicos com os seus dados reais (listas de clientes, pixel, catálogo), a produção dos criativos e a otimização semanal com relatórios. A calculadora projeta com taxas que você informa e a campanha-modelo mostra a arquitetura — montar e operar a sua conta é o serviço.": ["creating and setting up the campaigns inside your ad account, defining audiences with your real data (customer lists, pixel, catalog), producing the creatives and weekly optimization with reports. The calculator projects using the rates you enter and the model campaign shows the architecture — building and running your account is the service.", "la creación y configuración de las campañas dentro de tu cuenta de anuncios, la definición de los públicos con tus datos reales (listas de clientes, píxel, catálogo), la producción de los creativos y la optimización semanal con informes. La calculadora proyecta con las tasas que ingresas y la campaña modelo muestra la arquitectura: montar y operar tu cuenta es el servicio."],
+    "Transparência:": ["Transparency:", "Transparencia:"],
+    "projeção não é promessa. Os números saem das taxas digitadas por você (os valores iniciais são referências típicas de comércio local, não resultados de clientes). Nenhuma campanha real foi criada nesta demonstração.": ["a projection is not a promise. The numbers come from the rates you enter (the starting values are typical local-commerce references, not client results). No real campaign was created in this demo.", "una proyección no es una promesa. Los números salen de las tasas que ingresas (los valores iniciales son referencias típicas del comercio local, no resultados de clientes). En esta demostración no se creó ninguna campaña real."],
+    "Demonstração funcional de arquitetura de anúncios — GC Solutions. Negócio, públicos e valores 100% fictícios/exemplificativos.": ["Working demo of ad architecture — GC Solutions. Business, audiences and figures are 100% fictional/illustrative.", "Demostración funcional de arquitectura de anuncios — GC Solutions. Negocio, públicos y valores 100% ficticios/ilustrativos."],
+    "← Voltar ao portfólio": ["← Back to portfolio", "← Volver al portafolio"],
+    "Impressões": ["Impressions", "Impresiones"],
+    "vezes o anúncio aparece": ["times the ad is shown", "veces que aparece el anuncio"],
+    "Cliques": ["Clicks", "Clics"],
+    "Vendas estimadas": ["Estimated sales", "Ventas estimadas"],
+    "Custo por venda": ["Cost per sale", "Costo por venta"],
+    "Leads estimados": ["Estimated leads", "Leads estimados"],
+    "Custo por lead": ["Cost per lead", "Costo por lead"],
+    "Receita projetada": ["Projected revenue", "Ingresos proyectados"],
+    "Cenário": ["Scenario", "Escenario"],
+    "CPC": ["CPC", "CPC"],
+    "Receita": ["Revenue", "Ingresos"],
+    "ROAS": ["ROAS", "ROAS"],
+    "Conservador": ["Conservative", "Conservador"],
+    "Base": ["Base", "Base"],
+    "Otimista": ["Optimistic", "Optimista"]
+  },
+  rules: [
+    ["^CPC de (.+)$", "", "CPC of $1", "CPC de $1"],
+    ["^ROAS de (.+)$", "", "ROAS of $1", "ROAS de $1"],
+    ["^Custo por venda: (.+)$", "", "Cost per sale: $1", "Costo por venta: $1"],
+    ["^Custo por lead: (.+)$", "", "Cost per lead: $1", "Costo por lead: $1"]
+  ]
+});

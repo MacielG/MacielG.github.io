@@ -838,6 +838,8 @@ abrirAcompanhamentoDaUrl();function assinaturaTempo(){const st=statusAberto();re
 let _assinaturaTempo=assinaturaTempo();function revalidarTempo(){const nova=assinaturaTempo();if(nova===_assinaturaTempo)return false;_assinaturaTempo=nova;renderMeta();renderMenu($("#busca")?.value||"");atualizarBarra();if(_folhaAbertaId==="#folhaCarrinho"&&etapa===1){const cupomDigitado=document.querySelector("#cupom")?.value;renderCarrinho();const campo=document.querySelector("#cupom");if(campo&&cupomDigitado&&!cupomAplicado)campo.value=cupomDigitado}else if(_folhaAbertaId==="#folhaCarrinho"&&etapa>=3){invalidarPagamento()}
 anunciar("Horário ou promoção da loja mudou. Confira o total antes de enviar.");return true}
 setInterval(revalidarTempo,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){revalidarTempo();tickPollingConfig()}});if(typeof window.addEventListener==="function")window.addEventListener("storage",e=>{if(!e||e.key!==CHAVE_CARRINHO)return;restaurarCarrinho();atualizarBarra();if(_folhaAbertaId==="#folhaCarrinho"&&etapa===1)renderCarrinho();anunciar("Carrinho atualizado em outra aba.")});sincronizarConfigServidor().then(r=>{iniciarPollingConfig();if(!r.ok&&r.motivo!=="sem-backend"&&!CONFIG.demo){const aviso=document.createElement("div");aviso.className="demo-bar";aviso.textContent="Não busquei a configuração atual; mostrando a última publicada. Dúvida? Confirme no WhatsApp da loja.";document.body.prepend(aviso)}});</script>
+<script src="../assets/i18n/catalogo-whatsapp.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
 <script src="../assets/gc.js" defer></script>
 </body>
 </html>
