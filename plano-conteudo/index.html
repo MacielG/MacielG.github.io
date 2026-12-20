@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de plano de conteúdo — marketing orgânico (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .pilar{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:#2c3a75;color:#cdd7ff;white-space:nowrap}
+  td.semana{background:#1a2340;color:#8ea2ff;font-weight:700}
+  .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Marketing orgânico <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>Trinta dias de conteúdo, gerados na hora.</h1>
+  <p class="lead">Ferramenta funcional: você escolhe o nicho, o objetivo, a frequência e o tom — e o gerador monta o calendário de 30 dias com tema, formato e chamada para ação de cada post, girando os pilares de conteúdo na proporção certa para o objetivo. Já abre rodando com o exemplo da padaria fictícia <b>Pão Dourado</b>.</p>
+
+  <form class="painel revela" id="formPlano" onsubmit="return false">
+    <div><label for="nicho">Nicho do negócio</label>
+      <select id="nicho">
+        <option value="padaria">Padaria / confeitaria</option>
+        <option value="moda">Loja de roupas / moda</option>
+        <option value="academia">Academia / estúdio fitness</option>
+        <option value="petshop">Pet shop / banho e tosa</option>
+        <option value="beleza">Salão de beleza / barbearia</option>
+      </select></div>
+    <div><label for="objetivo">Objetivo do mês</label>
+      <select id="objetivo">
+        <option value="vender">Vender mais</option>
+        <option value="engajar">Engajar e crescer</option>
+        <option value="autoridade">Virar referência (autoridade)</option>
+        <option value="misto" selected>Equilibrado (misto)</option>
+      </select></div>
+    <div><label for="freq">Posts por semana</label>
+      <select id="freq">
+        <option value="2">2 posts</option>
+        <option value="3" selected>3 posts</option>
+        <option value="4">4 posts</option>
+        <option value="5">5 posts</option>
+        <option value="7">7 posts (todo dia)</option>
+      </select></div>
+    <div><label for="tom">Tom da marca</label>
+      <select id="tom">
+        <option value="acolhedor">Acolhedor e próximo</option>
+        <option value="divertido">Divertido e leve</option>
+        <option value="tecnico">Técnico e direto</option>
+        <option value="premium">Premium e elegante</option>
+      </select></div>
+    <div><label for="inicio">Começa em</label>
+      <input type="date" id="inicio"></div>
+    <div style="display:flex;align-items:flex-end">
+      <button class="btn principal magnetico" data-forca="18" id="btnGerar" type="button"><span>Gerar plano de 30 dias</span></button>
+    </div>
+  </form>
+
+  <div class="resumo" id="resumo"></div>
+  <div id="calendario"></div>
+
+  <div class="acoes">
+    <button class="btn magnetico" id="btnCsv" type="button"><span>Baixar prévia em CSV (semana 1)</span></button>
+    <button class="btn" id="btnExemplo" type="button"><span>Recarregar exemplo: Padaria Pão Dourado</span></button>
+  </div>
+  <p class="sub">A prévia em CSV traz os 7 primeiros dias. É de propósito: a demo prova o motor de geração; o plano completo exportável faz parte do serviço (ver caixa abaixo).</p>
+
+  <h2 class="secao" data-linhas>Como o gerador decide.</h2>
+  <div class="grid">
+    <div class="panel revela"><h3>Pilares na proporção do objetivo</h3><p>Cada objetivo pesa os pilares (educar, mostrar bastidor, apresentar produto, prova social, oferta) de um jeito: "vender mais" dobra oferta e produto; "autoridade" dobra o educativo. Nada de postar só promoção — nem só dica.</p></div>
+    <div class="panel revela"><h3>Temas sem repetir</h3><p>O banco de temas de cada nicho gira sem repetir até esgotar, e o formato (Reels, carrossel, foto, stories, live) alterna para o feed não ficar monótono. O tom escolhido ajusta a chamada de cada post.</p></div>
+    <div class="panel revela"><h3>Personalização é configuração, não reconstrução</h3><p>Nichos, temas, formatos, CTAs e pesos ficam num único bloco <b>CONFIG</b> no topo do código desta página. Trocar o banco de temas por o de um cliente real é editar uma lista — o motor continua o mesmo.</p></div>
+  </div>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> o plano completo de 30 dias exportável em planilha/CSV, o calendário montado com as datas e os produtos reais do seu negócio, os roteiros e legendas escritos de cada peça, e o agendamento das publicações. A demo gera a pauta-modelo com dados fictícios; a produção do seu mês, com o seu negócio, é o serviço.</div>
+
+  <div class="insight revela"><b>Transparência:</b> negócio, temas e números desta página são fictícios e servem para demonstrar o motor de geração funcionando de verdade no seu navegador — nenhum resultado de cliente é prometido ou inventado.</div>
+
+  <p class="foot">Demonstração funcional de marketing orgânico — GC Solutions. O plano-modelo foi gerado por esta própria ferramenta com o exemplo fictício "Padaria Pão Dourado". <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+<script>
+
+/* =====================================================================
+   CONFIG — bloco único de personalização.
+   Para adaptar a um cliente: troque os bancos de temas/CTA e os pesos.
+   O motor de geração (abaixo) não muda.
+   ===================================================================== */
+const CONFIG = {
+  formatos: ["Reels (vídeo curto)","Carrossel","Foto + legenda","Stories (sequência)","Foto de bastidor","Live / vídeo longo"],
+  pilares: {
+    educativo:  {nome:"Educar",   formatos:["Carrossel","Reels (vídeo curto)","Live / vídeo longo"]},
+    bastidor:   {nome:"Bastidor", formatos:["Foto de bastidor","Stories (sequência)","Reels (vídeo curto)"]},
+    produto:    {nome:"Produto",  formatos:["Foto + legenda","Reels (vídeo curto)","Carrossel"]},
+    prova:      {nome:"Prova social", formatos:["Foto + legenda","Stories (sequência)","Carrossel"]},
+    oferta:     {nome:"Oferta",   formatos:["Foto + legenda","Stories (sequência)","Reels (vídeo curto)"]}
+  },
+  pesos: { // quantas vezes cada pilar aparece num ciclo de 10 posts, por objetivo
+    vender:     {educativo:2, bastidor:1, produto:3, prova:1, oferta:3},
+    engajar:    {educativo:3, bastidor:3, produto:1, prova:2, oferta:1},
+    autoridade: {educativo:5, bastidor:1, produto:1, prova:2, oferta:1},
+    misto:      {educativo:3, bastidor:2, produto:2, prova:1, oferta:2}
+  },
+  tons: {
+    acolhedor: {prefixo:"Vem cá que eu te conto: ", sufixo:" — feito com carinho, todo dia."},
+    divertido: {prefixo:"Segura essa: ", sufixo:" 😄 Marca quem precisa ver isso!"},
+    tecnico:   {prefixo:"Na prática: ", sufixo:" — direto ao ponto, sem enrolação."},
+    premium:   {prefixo:"", sufixo:" — uma experiência pensada nos detalhes."}
+  },
+  ctas: {
+    educativo: ["Salva esse post pra consultar depois","Compartilha com quem também precisa saber","Comenta sua dúvida que eu respondo"],
+    bastidor:  ["Acompanha os stories pra ver o dia a dia","Comenta o que você quer ver por aqui"],
+    produto:   ["Chama no WhatsApp e garante o seu","Passa na loja e experimenta","Pede pelo link da bio"],
+    prova:     ["Vem fazer parte dessa história também","Chama no direct e agenda o seu"],
+    oferta:    ["Só até durar o estoque — chama no WhatsApp","Aproveita e já reserva o seu","Corre que é por tempo limitado"]
+  },
+  nichos: {
+    padaria: { nome:"Padaria Pão Dourado (fictícia)", temas:{
+      educativo:["Como saber se o pão está fresco de verdade","A diferença entre fermentação natural e fermento biológico","Por que o pão do dia seguinte rende uma torrada perfeita","3 erros que estragam o bolo caseiro","O que significa 'pão de longa fermentação'"],
+      bastidor:["A primeira fornada do dia, às 5h da manhã","Quem é o padeiro por trás das receitas","Como organizamos a vitrine antes de abrir","O caminho do trigo até a sua mesa"],
+      produto:["Nosso pão de fermentação natural, em detalhes","O bolo de cenoura com cobertura que sai toda sexta","Cesta de café da manhã para presentear","Sonho recheado: o queridinho da casa"],
+      prova:["Cliente que vem todo dia há 3 anos conta por quê","Antes e depois: a vitrine de domingo de manhã","Os pedidos de encomenda do fim de semana"],
+      oferta:["Combo café da tarde com preço especial","Leve 3, pague 2 nos pães artesanais","Encomenda de bolo de aniversário com desconto na semana"]
+    }},
+    moda: { nome:"Loja Exemplo Modas (fictícia)", temas:{
+      educativo:["Como montar 3 looks com a mesma calça","O tecido certo para cada estação","Guia de medidas: compre online sem errar","Como cuidar da peça para durar anos"],
+      bastidor:["Como escolhemos as peças da coleção","Um dia de fotos da nova coleção","Organizando o estoque para a troca de estação"],
+      produto:["A peça curinga que combina com tudo","Lançamento da semana, em detalhes","O vestido que veste todos os corpos"],
+      prova:["Clientes reais montando looks na loja","As peças mais vendidas do mês, segundo vocês"],
+      oferta:["Liquidação de troca de coleção","Frete grátis acima de um valor na semana","Combo 2 peças com desconto"]
+    }},
+    academia: { nome:"Estúdio Corpo Livre (fictício)", temas:{
+      educativo:["Execução certa do agachamento, passo a passo","Treino não é castigo: o papel do descanso","O que comer antes de treinar (sem terrorismo nutricional)","Como progredir carga sem se machucar"],
+      bastidor:["Como montamos a planilha de cada aluno","A aula das 6h, por dentro","Manutenção dos equipamentos: o que ninguém vê"],
+      produto:["Como funciona a avaliação física gratuita","Planos e o que cada um inclui, sem letra miúda","A aula experimental: o que esperar"],
+      prova:["Evolução de aluno em 90 dias (com autorização)","Depoimento de quem nunca tinha treinado"],
+      oferta:["Semana de aula experimental gratuita","Plano trimestral com avaliação inclusa","Indique um amigo e os dois ganham"]
+    }},
+    petshop: { nome:"Petshop Amigo Fiel (fictício)", temas:{
+      educativo:["De quanto em quanto tempo o banho é saudável","Sinais de que a ração não está fazendo bem","Escovação em casa: o guia sem estresse","Por que a tosa higiênica importa"],
+      bastidor:["Um dia no banho e tosa, por dentro","Como acalmamos pets ansiosos no banho","Os produtos que usamos e por quê"],
+      produto:["Nosso banho com hidratação, em detalhes","A tosa da estação, passo a passo","Pacote mensal de banhos: como funciona"],
+      prova:["Antes e depois das tosas da semana","Clientes de quatro patas que já são da família"],
+      oferta:["Primeiro banho com desconto","Pacote de 4 banhos com o 5º grátis","Terça do banho: preço especial"]
+    }},
+    beleza: { nome:"Salão Brilho & Corte (fictício)", temas:{
+      educativo:["Cronograma capilar explicado sem mistério","O corte certo para cada formato de rosto","Por que seu cabelo quebra (e como parar)","Barba desenhada: manutenção em casa"],
+      bastidor:["Um dia de salão cheio, por dentro","Como preparamos cada atendimento","Os produtos profissionais que usamos"],
+      produto:["Nosso corte + tratamento, em detalhes","A coloração que não agride o fio","Pacote noiva/evento: o que inclui"],
+      prova:["Antes e depois da semana (com autorização)","Cliente fiel há 5 anos conta a experiência"],
+      oferta:["Terça e quarta com preço especial no corte","Combo corte + tratamento","Primeira visita com avaliação gratuita"]
+    }}
+  }
+};
+/* ===================== FIM DO CONFIG ===================== */
+
+const $ = id => document.getElementById(id);
+let planoAtual = [];
+
+function diasDePostagem(freq){
+  // distribui os dias da semana (0=segunda) conforme a frequência
+  const padroes = {2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],7:[0,1,2,3,4,5,6]};
+  return padroes[freq] || padroes[3];
+}
+function sequenciaPilares(objetivo, total){
+  const pesos = CONFIG.pesos[objetivo], ciclo = [];
+  Object.keys(pesos).forEach(p => { for(let i=0;i<pesos[p];i++) ciclo.push(p); });
+  // embaralha o ciclo de forma estável (intercala para não agrupar iguais)
+  const seq = [];
+  let resto = ciclo.slice();
+  let ultimo = null;
+  while(resto.length){
+    let idx = resto.findIndex(p => p !== ultimo);
+    if(idx < 0) idx = 0;
+    ultimo = resto.splice(idx,1)[0];
+    seq.push(ultimo);
+  }
+  const out = [];
+  while(out.length < total) out.push(...seq);
+  return out.slice(0,total);
+}
+function gerar(){
+  const nicho = CONFIG.nichos[$("nicho").value];
+  const objetivo = $("objetivo").value, freq = parseInt($("freq").value,10), tom = CONFIG.tons[$("tom").value];
+  const iniVal = $("inicio").value || new Date().toISOString().slice(0,10);
+  const inicio = new Date(iniVal + "T12:00:00");
+  const diasPost = diasDePostagem(freq);
+  // coleta as datas de postagem nos próximos 30 dias
+  const datas = [];
+  for(let d=0; d<30 && datas.length<40; d++){
+    const dia = new Date(inicio); dia.setDate(inicio.getDate()+d);
+    const diaSem = (dia.getDay()+6)%7; // 0=segunda
+    if(diasPost.includes(diaSem)) datas.push(dia);
+  }
+  const pilares = sequenciaPilares(objetivo, datas.length);
+  const usados = {}; // rotação de temas sem repetir
+  const ponteiroFormato = {};
+  planoAtual = datas.map((dia,i) => {
+    const pilar = pilares[i];
+    const temas = nicho.temas[pilar];
+    usados[pilar] = usados[pilar] || 0;
+    const tema = temas[usados[pilar] % temas.length]; usados[pilar]++;
+    const formatos = CONFIG.pilares[pilar].formatos;
+    ponteiroFormato[pilar] = ponteiroFormato[pilar] || 0;
+    const formato = formatos[ponteiroFormato[pilar] % formatos.length]; ponteiroFormato[pilar]++;
+    const ctas = CONFIG.ctas[pilar];
+    const cta = ctas[i % ctas.length];
+    return { data: dia, pilar, pilarNome: CONFIG.pilares[pilar].nome, tema, formato,
+             chamada: tom.prefixo + tema.charAt(0).toLowerCase() + tema.slice(1) + tom.sufixo, cta };
+  });
+  render(nicho);
+}
+function fmtData(d){ return d.toLocaleDateString("pt-BR",{weekday:"short", day:"2-digit", month:"2-digit"}); }
+function render(nicho){
+  const contagem = {};
+  planoAtual.forEach(p => contagem[p.pilarNome] = (contagem[p.pilarNome]||0)+1);
+  $("resumo").innerHTML =
+    `<div class="kpi"><b>${planoAtual.length}</b><span>posts em 30 dias</span></div>` +
+    Object.keys(contagem).map(k => `<div class="kpi"><b>${contagem[k]}</b><span>${k}</span></div>`).join("");
+  let html = `<h2>Plano gerado — ${nicho.nome}</h2><table><tr><th>Data</th><th>Pilar</th><th>Tema do post</th><th>Formato</th><th>Chamada (gancho)</th><th>CTA</th></tr>`;
+  let semana = -1;
+  planoAtual.forEach((p,i) => {
+    const s = Math.floor(i/7);
+    if(s !== semana){ semana = s; html += `<tr><td class="semana" colspan="6">Semana ${s+1}</td></tr>`; }
+    html += `<tr><td>${fmtData(p.data)}</td><td><span class="pilar">${p.pilarNome}</span></td><td>${p.tema}</td><td>${p.formato}</td><td>${p.chamada}</td><td>${p.cta}</td></tr>`;
+  });
+  $("calendario").innerHTML = html + "</table>";
+}
+function baixarPrevia(){
+  if(!planoAtual.length) return;
+  const linhas = ["data;pilar;tema;formato;cta"];
+  planoAtual.slice(0, Math.min(7, planoAtual.length)).forEach(p =>
+    linhas.push([p.data.toISOString().slice(0,10), p.pilarNome, p.tema, p.formato, p.cta].join(";")));
+  linhas.push("# PREVIA DA DEMO - os 23 dias restantes fazem parte do plano completo do servico contratado.");
+  const blob = new Blob(["\ufeff" + linhas.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "previa-plano-conteudo-semana1.csv"; a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("btnGerar").addEventListener("click", gerar);
+$("btnCsv").addEventListener("click", baixarPrevia);
+$("btnExemplo").addEventListener("click", () => { $("nicho").value="padaria"; $("objetivo").value="misto"; $("freq").value="3"; $("tom").value="acolhedor"; gerar(); });
+(function init(){
+  const hoje = new Date(); $("inicio").value = hoje.toISOString().slice(0,10);
+  gerar(); // abre com o plano-modelo da Padaria Pão Dourado já gerado
+})();
+</script>
+</body>
+</html>

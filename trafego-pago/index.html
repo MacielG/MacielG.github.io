@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejador de campanha — funil de tráfego pago (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  table td{text-align:right} table td:first-child, table th:first-child{text-align:left}
+  table th{text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Tráfego pago <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>Quanto o orçamento rende, antes de gastar.</h1>
+  <p class="lead">Calculadora de funil de tráfego pago (Meta Ads): a partir do orçamento e das taxas do segmento, ela projeta impressões, cliques, leads/vendas e custo por resultado em três cenários. Abaixo está a <b>campanha-modelo documentada</b> — a arquitetura de conjuntos, públicos e criativos pronta para replicar. Exemplo com a loja fictícia <b>Loja Aurora</b>.</p>
+
+  <form class="painel revela" id="formCalc" onsubmit="return false">
+    <div><label for="orcamento">Orçamento mensal (R$)</label><input type="number" id="orcamento" value="900" min="30" step="10"></div>
+    <div><label for="cpm">CPM — custo por mil impressões (R$)</label><input type="number" id="cpm" value="18" min="1" step="0.5"></div>
+    <div><label for="ctr">CTR — % de quem vê e clica</label><input type="number" id="ctr" value="1.2" min="0.1" step="0.1"></div>
+    <div><label for="conversao">Conversão da página — %</label><input type="number" id="conversao" value="3" min="0.1" step="0.1"></div>
+    <div><label for="ticket">Ticket médio / valor do lead (R$)</label><input type="number" id="ticket" value="120" min="0" step="5"></div>
+    <div><label for="objetivoCalc">Objetivo</label>
+      <select id="objetivoCalc"><option value="venda">Vendas no site</option><option value="lead">Leads (WhatsApp/cadastro)</option></select></div>
+  </form>
+
+  <div class="funil" id="funil"></div>
+
+  <h2 class="secao" data-linhas>Três cenários. A mesma verba, três realidades.</h2>
+  <p class="sub">Tráfego não se promete: se projeta com margem. O cenário conservador corta as taxas em 30%, o otimista sobe 30% — a decisão de investir se faz olhando o pior caso, não o melhor.</p>
+  <div id="cenarios"></div>
+
+  <h2 class="secao" data-linhas>A campanha-modelo.</h2>
+  <p class="sub">Estrutura usada como ponto de partida para lojas locais e e-commerces pequenos. Nomenclatura padronizada para qualquer pessoa da equipe entender a conta em 1 minuto.</p>
+  <pre class="revela">CONTA: Loja Aurora (fictícia) — Meta Ads
+│
+├─ CAMPANHA 01 · [CONVERSAO]_[SITE]_[VENDAS]_PROSPECCAO
+│   Objetivo: Vendas · Orçamento: 60% da verba · CBO ligado
+│   ├─ CONJUNTO A · Publico amplo + interesses do nicho (25–44, raio da loja)
+│   │    Criativos: C1 vídeo do produto em uso · C2 carrossel de ofertas
+│   └─ CONJUNTO B · Lookalike 1–3% de compradores (quando há base)
+│        Criativos: C1 · C3 prova social / depoimento
+│
+├─ CAMPANHA 02 · [CONVERSAO]_[SITE]_[VENDAS]_REMARKETING
+│   Objetivo: Vendas · Orçamento: 25% da verba
+│   └─ CONJUNTO A · Visitantes 30 dias + carrinho abandonado 14 dias
+│        Criativos: C4 lembrete do produto visto · C5 condição especial
+│
+└─ CAMPANHA 03 · [ENGAJAMENTO]_[WHATSAPP]_[LEADS]_LOCAL
+    Objetivo: Conversas · Orçamento: 15% da verba
+    └─ CONJUNTO A · Raio de 8 km da loja, interesses locais
+         Criativos: C6 oferta da semana com botão de WhatsApp
+
+Regras da casa: 1 objetivo por campanha · máx. 2 conjuntos por campanha no início ·
+nenhum criativo roda mais de 14 dias sem revisão · UTM em todo link:
+utm_source=meta&utm_medium=cpc&utm_campaign=<nome-da-campanha></pre>
+
+  <div class="grid">
+    <div class="panel revela"><h3>Públicos, em ordem de prioridade</h3><ol>
+      <li><b>Remarketing</b> — quem já visitou ou abandonou carrinho (converte mais barato)</li>
+      <li><b>Base própria</b> — lista de clientes e semelhantes (lookalike)</li>
+      <li><b>Interesses + raio local</b> — prospecção fria, sempre com verba menor</li></ol></div>
+    <div class="panel revela"><h3>Criativos mínimos para começar</h3><ul>
+      <li>1 vídeo curto do produto/serviço em uso real</li>
+      <li>1 carrossel com as 3 ofertas principais</li>
+      <li>1 peça de prova social (depoimento real, com autorização)</li>
+      <li>1 peça de oferta direta com CTA para o WhatsApp</li></ul></div>
+    <div class="panel revela"><h3>Como se lê o resultado</h3><ul>
+      <li>CTR abaixo de 0,8%: o problema é o criativo, não a verba</li>
+      <li>Cliques bons e venda zero: o problema é a página/oferta</li>
+      <li>Custo por resultado subindo 7 dias seguidos: trocar o criativo</li></ul></div>
+  </div>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> a criação e configuração das campanhas dentro da sua conta de anúncios, a definição dos públicos com os seus dados reais (listas de clientes, pixel, catálogo), a produção dos criativos e a otimização semanal com relatórios. A calculadora projeta com taxas que você informa e a campanha-modelo mostra a arquitetura — montar e operar a sua conta é o serviço.</div>
+
+  <div class="insight revela"><b>Transparência:</b> projeção não é promessa. Os números saem das taxas digitadas por você (os valores iniciais são referências típicas de comércio local, não resultados de clientes). Nenhuma campanha real foi criada nesta demonstração.</div>
+
+  <p class="foot">Demonstração funcional de arquitetura de anúncios — GC Solutions. Negócio, públicos e valores 100% fictícios/exemplificativos. <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+<script>
+
+/* =====================================================================
+   CONFIG — bloco único: fatores de cenário e textos por objetivo.
+   As taxas iniciais do formulário são referências típicas editáveis.
+   ===================================================================== */
+const CONFIG = {
+  cenarios: [
+    {nome:"Conservador", fator:0.7},
+    {nome:"Base",        fator:1.0},
+    {nome:"Otimista",    fator:1.3}
+  ],
+  rotulos: {
+    venda: {resultado:"Vendas estimadas", custo:"Custo por venda"},
+    lead:  {resultado:"Leads estimados",  custo:"Custo por lead"}
+  }
+};
+/* ===================== FIM DO CONFIG ===================== */
+
+const $ = id => document.getElementById(id);
+const BRL = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const NUM = v => Math.round(v).toLocaleString("pt-BR");
+
+function projetar(fator){
+  const orc = parseFloat($("orcamento").value)||0;
+  const cpm = parseFloat($("cpm").value)||0;
+  const ctr = (parseFloat($("ctr").value)||0)/100 * fator;
+  const conv = (parseFloat($("conversao").value)||0)/100 * fator;
+  const ticket = parseFloat($("ticket").value)||0;
+  const impressoes = cpm > 0 ? (orc/cpm)*1000 : 0;
+  const cliques = impressoes * ctr;
+  const cpc = cliques > 0 ? orc/cliques : 0;
+  const resultados = cliques * conv;
+  const custoRes = resultados > 0 ? orc/resultados : 0;
+  const receita = resultados * ticket;
+  const roas = orc > 0 ? receita/orc : 0;
+  return {impressoes, cliques, cpc, resultados, custoRes, receita, roas};
+}
+function render(){
+  const rot = CONFIG.rotulos[$("objetivoCalc").value];
+  const base = projetar(1.0);
+  $("funil").innerHTML = [
+    ["Impressões", NUM(base.impressoes), "vezes o anúncio aparece"],
+    ["Cliques", NUM(base.cliques), "CPC de " + BRL(base.cpc)],
+    [rot.resultado, NUM(base.resultados), rot.custo + ": " + BRL(base.custoRes)],
+    ["Receita projetada", BRL(base.receita), "ROAS de " + base.roas.toFixed(2) + "×"]
+  ].map((e,i,arr) => `<div class="etapa"><span class="rot">${e[0]}</span><b>${e[1]}</b><span>${e[2]}</span></div>` + (i<arr.length-1 ? `<div class="seta">→</div>` : "")).join("");
+  let html = `<table><tr><th>Cenário</th><th>Impressões</th><th>Cliques</th><th>CPC</th><th>${rot.resultado}</th><th>${rot.custo}</th><th>Receita</th><th>ROAS</th></tr>`;
+  CONFIG.cenarios.forEach(c => {
+    const p = projetar(c.fator);
+    html += `<tr><td>${c.nome}</td><td>${NUM(p.impressoes)}</td><td>${NUM(p.cliques)}</td><td>${BRL(p.cpc)}</td><td>${NUM(p.resultados)}</td><td>${BRL(p.custoRes)}</td><td>${BRL(p.receita)}</td><td>${p.roas.toFixed(2)}×</td></tr>`;
+  });
+  $("cenarios").innerHTML = html + "</table>";
+}
+["orcamento","cpm","ctr","conversao","ticket","objetivoCalc"].forEach(id => {
+  $(id).addEventListener("input", render); $(id).addEventListener("change", render);
+});
+render();
+</script>
+</body>
+</html>
