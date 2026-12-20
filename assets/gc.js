@@ -3,15 +3,22 @@
    títulos com palavras subindo por máscara, entradas ao rolar e botões
    magnéticos. Sem bibliotecas. Respeita prefers-reduced-motion e toque.
 
-   DETECTOR DE DESEMPENHO (correção de rumo de 20/12/2026): a experiência
-   COMPLETA é o padrão — ninguém perde efeito por causa do pior aparelho.
-   Cada visitante é medido: sinais estáticos (núcleos, memória, saveData,
-   tipo de rede, tempo de carregamento) + FPS sustentado medido com
-   requestAnimationFrame numa janela inicial. Se o aparelho/rede não
-   aguenta, o site degrada SOZINHO para o modo leve (html.gc-lite):
-   sem loader/cortina, sem magnético, reveals instantâneos — sem recarregar
-   a página e sem punir quem tem máquina boa. A decisão fica guardada na
-   sessão (sessionStorage "gc-perf") para valer no site inteiro. */
+   MODO DE EXIBIÇÃO (emenda do Guilherme, 20/12/2026 ~09:53, que
+   SUBSTITUI o detector antigo): "deixa sempre no modo rico e se travar
+   ou demorar aparece um botão sutil para ir para o modo leve".
+   - A experiência COMPLETA é o padrão para TODOS: nenhum sinal
+     estático (núcleos, memória, Save-Data, rede, tempo de carga) força
+     o leve — o detector antigo fazia exatamente isso e ainda gravava
+     "lite" na sessão, contaminando o site inteiro.
+   - A sonda de FPS vira GATILHO: duas janelas seguidas de FPS baixo
+     sustentado mostram um botão sutil oferecendo o leve (html.gc-lite:
+     sem loader/cortina, sem magnético, reveals instantâneos). Aceitar
+     troca SEM recarregar; fechar dispensa o botão na sessão.
+   - A escolha fica na sessão: sessionStorage "gc-modo"="leve" (só
+     gravado por clique do visitante) e "gc-oferta-leve"="fechada".
+   - prefers-reduced-motion NÃO força o leve em silêncio: o CSS já
+     contém o movimento (@media reduce) e a oferta aparece visível
+     desde o início. A chave antiga "gc-perf" foi aposentada. */
 (function () {
   "use strict";
   var body = document.body;
@@ -22,42 +29,83 @@
   var revealOff = body.getAttribute("data-gc-reveal") === "off";
   var transitionOff = body.getAttribute("data-gc-transition") === "off";
 
-  /* ================= detector de desempenho ================= */
-  var cleanups = []; // funções que desfazem efeitos pesados (usadas na degradação)
+  /* ================= modo de exibição (emenda 20/12/2026) ================= */
+  var cleanups = []; // funções que desfazem efeitos pesados (usadas ao ir pro leve)
+
+  /* ---------- oferta sutil da versão leve ---------- */
+  var Oferta = {
+    caixa: null,
+    textos: {
+      pt: { pergunta: "Travando?", ir: "Versão leve", fechar: "Fechar oferta" },
+      en: { pergunta: "Running slow?", ir: "Light version", fechar: "Dismiss" },
+      es: { pergunta: "¿Va lento?", ir: "Versión ligera", fechar: "Cerrar" }
+    },
+    idioma: function () {
+      try {
+        var s = localStorage.getItem("gc-lang");
+        if (s && Oferta.textos[s]) return s;
+      } catch (e) {}
+      var n = (navigator.language || "pt").toLowerCase().split("-")[0];
+      return Oferta.textos[n] ? n : "pt";
+    },
+    mostrar: function () {
+      if (Oferta.caixa || Perf.mode === "lite") return;
+      if (Perf.stored("gc-oferta-leve") === "fechada") return;
+      var t = Oferta.textos[Oferta.idioma()];
+      var caixa = document.createElement("div");
+      caixa.className = "gc-leve-oferta";
+      caixa.setAttribute("data-i18n-skip", "");
+      caixa.setAttribute("role", "group");
+      caixa.setAttribute("aria-label", t.pergunta);
+      var txt = document.createElement("span");
+      txt.className = "gc-lo-txt";
+      txt.textContent = t.pergunta;
+      var ir = document.createElement("button");
+      ir.type = "button";
+      ir.className = "gc-lo-ir";
+      ir.textContent = t.ir;
+      ir.addEventListener("click", function () {
+        Oferta.esconder();
+        Perf.goLite("escolha do visitante");
+      });
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "gc-lo-x";
+      x.textContent = "×";
+      x.setAttribute("aria-label", t.fechar);
+      x.addEventListener("click", function () {
+        Perf.store("gc-oferta-leve", "fechada");
+        Oferta.esconder();
+      });
+      caixa.appendChild(txt);
+      caixa.appendChild(ir);
+      caixa.appendChild(x);
+      body.appendChild(caixa);
+      Oferta.caixa = caixa;
+    },
+    esconder: function () {
+      if (Oferta.caixa && Oferta.caixa.parentNode) Oferta.caixa.parentNode.removeChild(Oferta.caixa);
+      Oferta.caixa = null;
+    }
+  };
+  window.addEventListener("gc-lang-change", function () {
+    if (Oferta.caixa) { Oferta.esconder(); Oferta.mostrar(); }
+  });
+
   var Perf = {
     mode: "full", // "full" | "lite"
     decided: false,
-    store: function (v) {
-      try { sessionStorage.setItem("gc-perf", v); } catch (e) {}
+    store: function (k, v) {
+      try { sessionStorage.setItem(k, v); } catch (e) {}
     },
-    stored: function () {
-      try { return sessionStorage.getItem("gc-perf"); } catch (e) { return null; }
-    },
-    // sinais estáticos: 0 = forte, >=3 = fraco na largada
-    staticScore: function () {
-      var s = 0;
-      var cores = navigator.hardwareConcurrency || 0;
-      if (cores && cores <= 2) s += 2; else if (cores && cores <= 4) s += 1;
-      var mem = navigator.deviceMemory || 0; // Chrome: 0.25–8 (GB aprox.)
-      if (mem && mem <= 2) s += 2; else if (mem && mem <= 4) s += 1;
-      var conn = navigator.connection || {};
-      if (conn.saveData) s += 2;
-      var et = conn.effectiveType || "";
-      if (et === "slow-2g" || et === "2g") s += 2; else if (et === "3g") s += 1;
-      try {
-        var nav = performance.getEntriesByType("navigation")[0];
-        if (nav && nav.domInteractive > 0) {
-          if (nav.domInteractive > 4500) s += 2;
-          else if (nav.domInteractive > 2500) s += 1;
-        }
-      } catch (e) {}
-      return s;
+    stored: function (k) {
+      try { return sessionStorage.getItem(k); } catch (e) { return null; }
     },
     goLite: function (reason) {
       if (Perf.mode === "lite") return;
       Perf.mode = "lite";
       Perf.decided = true;
-      Perf.store("lite");
+      Perf.store("gc-modo", "leve");
       docEl.classList.add("gc-lite");
       body.classList.add("gc-lite");
       // desfaz tudo que já estava rodando, sem recarregar
@@ -65,38 +113,47 @@
       cleanups = [];
       if (window.console && console.info) console.info("[gc] modo leve ativado:", reason);
     },
-    // mede o FPS por uma janela inicial; degrada se ficar abaixo do piso
+    // sonda de FPS: GATILHO da oferta, não porteiro. Duas janelas ruins
+    // SEGUIDAS (FPS < 30 ou > 35% de quadros longos) mostram o botão;
+    // janela boa encerra sem oferta; aba oculta = inconclusivo.
     probeFPS: function () {
       if (Perf.decided) return;
-      var frames = 0, longFrames = 0, start = 0, last = 0, aborted = false;
-      var WARM = 300, WINDOW = 2000; // ms
-      function tick(t) {
-        if (Perf.decided) return;
-        if (document.hidden) { aborted = true; }
-        if (!start) { start = last = t; requestAnimationFrame(tick); return; }
-        var dt = t - last; last = t;
-        if (t - start > WARM) { frames++; if (dt > 50) longFrames++; }
-        if (t - start < WINDOW + WARM && !aborted) { requestAnimationFrame(tick); return; }
-        // janela encerrada: decide (se a aba ficou oculta, não pune — mantém completo)
-        if (aborted || frames < 20) { Perf.decided = true; Perf.store("full"); return; }
-        var fps = frames / ((t - start - WARM) / 1000);
-        var longRatio = longFrames / frames;
-        if (fps < 30 || longRatio > 0.35) {
-          Perf.goLite("fps " + fps.toFixed(1) + ", quadros longos " + Math.round(longRatio * 100) + "%");
-        } else {
-          Perf.decided = true;
-          Perf.store("full");
+      var ruinsSeguidas = 0;
+      function janela() {
+        var frames = 0, longFrames = 0, start = 0, last = 0, aborted = false;
+        var WARM = 300, WINDOW = 2000; // ms
+        function tick(t) {
+          if (Perf.decided) return;
+          if (document.hidden) { aborted = true; }
+          if (!start) { start = last = t; requestAnimationFrame(tick); return; }
+          var dt = t - last; last = t;
+          if (t - start > WARM) { frames++; if (dt > 50) longFrames++; }
+          if (t - start < WINDOW + WARM && !aborted) { requestAnimationFrame(tick); return; }
+          if (aborted || frames < 20) { Perf.decided = true; return; }
+          var fps = frames / ((t - start - WARM) / 1000);
+          var longRatio = longFrames / frames;
+          if (fps < 30 || longRatio > 0.35) {
+            ruinsSeguidas++;
+            if (ruinsSeguidas >= 2) { Perf.decided = true; Oferta.mostrar(); return; }
+            janela(); // confirma numa segunda janela antes de oferecer
+          } else {
+            Perf.decided = true;
+          }
         }
+        requestAnimationFrame(tick);
       }
-      requestAnimationFrame(tick);
+      janela();
     },
     init: function () {
-      if (reduced) { Perf.mode = "lite"; Perf.decided = true; docEl.classList.add("gc-lite"); body.classList.add("gc-lite"); return; }
-      var prev = Perf.stored();
-      if (prev === "lite") { Perf.mode = "lite"; Perf.decided = true; docEl.classList.add("gc-lite"); body.classList.add("gc-lite"); return; }
-      if (prev === "full") { Perf.decided = true; return; }
-      if (Perf.staticScore() >= 3) { Perf.goLite("sinais estáticos fracos"); return; }
-      // completo desde a largada; o FPS confirma (ou degrada) nos primeiros segundos
+      // escolha registrada na sessão: abre leve direto (é do visitante)
+      if (Perf.stored("gc-modo") === "leve") {
+        Perf.mode = "lite"; Perf.decided = true;
+        docEl.classList.add("gc-lite"); body.classList.add("gc-lite");
+        return;
+      }
+      // reduced-motion não força o leve: oferta visível desde o início
+      if (reduced) { Perf.decided = true; Oferta.mostrar(); return; }
+      // completo desde a largada; a sonda só OFERECE se travar de verdade
       Perf.probeFPS();
     }
   };
@@ -145,7 +202,7 @@
   /* ---------- loader (só no modo completo; nas demos, data-gc-loader="off") ---------- */
   var main = document.querySelector("main") || document.querySelector(".wrap") || body.firstElementChild;
   if (main && main !== body) main.classList.add("gc-rise");
-  if (!lite() && loaderMode !== "off") {
+  if (!lite() && !reduced && loaderMode !== "off") {
     body.classList.add("gc-lock", "gc-loading");
     buildOverlay();
     if (loaderMode === "full") {
@@ -230,7 +287,7 @@
   }
 
   /* ---------- botões magnéticos (só mouse/trackpad, só no modo completo) ---------- */
-  if (!lite() && finePointer) {
+  if (!lite() && !reduced && finePointer) {
     var mags = document.querySelectorAll(".gc-magnetic, .btn, .actions a");
     mags.forEach(function (el) {
       if (el.closest(".gc-overlay")) return;

@@ -17,13 +17,11 @@
 <meta name="twitter:description" content="Cardápio digital com pedido no WhatsApp para o seu comércio. Pagamento único, sem mensalidade.">
 <meta name="twitter:image" content="https://macielg.github.io/assets/og/og-catalogo.png">
 <script>
-/* Classificador proativo (Ordem 9): decide leve x rico ANTES da primeira
-   pintura, pelos sinais do aparelho/conexão. O leve é a referência. */
-(function(){var l="rico";try{
-var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var cn=navigator.connection||{};var mem=navigator.deviceMemory||0;var nc=navigator.hardwareConcurrency||0;var et=cn.effectiveType||"";
-if(rm||cn.saveData||(mem&&mem<=2)||(nc&&nc<=2)||et==="slow-2g"||et==="2g"){l="leve";}
-}catch(e){}
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
 document.documentElement.dataset.nivel=l;})();
 </script>
 <link rel="stylesheet" href="../assets/tokens.css">
@@ -46,6 +44,10 @@ document.documentElement.dataset.nivel=l;})();
 /* --- o telefone (miolo do artefato) --- */
 .fone{width:min(360px,94vw);margin:0 auto;background:var(--gc-miolo);border-radius:40px;padding:12px;box-shadow:var(--gc-sombra-chrome)}
 .fone-tela{background:#fff;border-radius:30px;overflow:hidden;color:var(--gc-tinta)}
+.fone-ilha{width:86px;height:22px;background:#000;border-radius:999px;margin:9px auto 2px;position:relative}
+.fone-ilha::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#22384f}
+.fone-busca{display:flex;align-items:center;gap:8px}
+.fone-carrinho b{display:inline-flex;align-items:center;gap:7px}
 .fone-loja{background:var(--gc-cor);color:#fff;padding:16px}
 .fone-loja b{font-size:18px;display:block}
 .fone-loja span{font-size:13px;opacity:.92}
@@ -129,15 +131,16 @@ document.documentElement.dataset.nivel=l;})();
     <div>
       <div class="fone" role="img" aria-label="Telefone com o catálogo aberto: lista de produtos com preços e botão de pedido">
         <div class="fone-tela">
+          <div class="fone-ilha" aria-hidden="true"></div>
           <div class="fone-loja"><b>Loja Demonstração</b><span>Aberto agora · entrega e retirada</span></div>
-          <div class="fone-busca">Buscar no cardápio…</div>
+          <div class="fone-busca"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg>Buscar no cardápio…</div>
           <div class="fone-cats"><span class="on">Pizzas</span><span>Bebidas</span><span>Sobremesas</span></div>
           <div class="fone-itens">
-            <div class="fone-item"><div class="thumb">🍕</div><div><b>Pizza de calabresa</b><span>Molho, mussarela, calabresa e orégano</span><span class="p">R$ 42,90</span></div></div>
-            <div class="fone-item"><div class="thumb">🍕</div><div><b>Pizza portuguesa</b><span>Presunto, ovo, cebola, ervilha e mussarela</span><span class="p">R$ 46,90</span></div></div>
-            <div class="fone-item"><div class="thumb">🥤</div><div><b>Refrigerante 2L</b><span>Gelado, para acompanhar</span><span class="p">R$ 12,00</span></div></div>
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" pathLength="1"/><circle cx="9.2" cy="9.4" r="1.25" pathLength="1"/><circle cx="14.6" cy="13.8" r="1.25" pathLength="1"/><path d="M12.4 5.6v2.6M7 15.2l2.2-1.5M17 15.2l-2.2-1.5" pathLength="1"/></svg></div><div><b>Pizza de calabresa</b><span>Molho, mussarela, calabresa e orégano</span><span class="p">R$ 42,90</span></div></div>
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 5.5h15l-7.5 14z" pathLength="1"/><path d="M4.5 5.5c2.4 1.7 4.9-1.2 7.5 0 2.6 1.2 5.1-1.7 7.5 0" pathLength="1"/><circle cx="10" cy="11" r="1.15" pathLength="1"/><circle cx="14.2" cy="13.4" r="1.15" pathLength="1"/></svg></div><div><b>Pizza portuguesa</b><span>Presunto, ovo, cebola, ervilha e mussarela</span><span class="p">R$ 46,90</span></div></div>
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 9h11.6l-1.5 10.2a2 2 0 0 1-2 1.8h-4.6a2 2 0 0 1-2-1.8L6.2 9Z" pathLength="1"/><path d="M4.8 9h14.4" pathLength="1"/><path d="M13.8 3.8 12.4 9" pathLength="1"/></svg></div><div><b>Refrigerante 2L</b><span>Gelado, para acompanhar</span><span class="p">R$ 12,00</span></div></div>
           </div>
-          <div class="fone-carrinho"><span>2 itens · R$ 89,80</span><b>Pedir pelo WhatsApp</b></div>
+          <div class="fone-carrinho"><span>2 itens · R$ 89,80</span><b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4 19l1.2-3.4C3.8 14.3 3 12.7 3 11c0-3.9 4-7 9-7Z"/></svg>Pedir pelo WhatsApp</b></div>
         </div>
       </div>
       <p class="demo-nota">Telefone com o catálogo aberto, com dados fictícios.<br><a href="../catalogo-whatsapp/" target="_blank" rel="noopener">Abrir a demonstração completa e testar como cliente →</a></p>

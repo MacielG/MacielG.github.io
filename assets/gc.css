@@ -111,10 +111,38 @@ body.gc-loading .gc-rise{transform:translateY(5vh);opacity:0;}
   html{scroll-behavior:smooth;}
 }
 
-/* ---------- modo leve (detector de desempenho — html.gc-lite) ----------
-   Aplicado automaticamente, por visitante, quando o aparelho/rede não
-   aguenta a experiência completa: sem cortina, sem magnético, sem reveals
-   animados — conteúdo direto e instantâneo. Quem aguenta, nem vê isto. */
+/* ---------- oferta sutil da versão leve (emenda 20/12/2026) ----------
+   O completo é o padrão para todos; este botão só aparece quando a
+   sonda detecta travamento sustentado (ou com movimento reduzido
+   pedido). Canto inferior ESQUERDO — o seletor de idioma mora no
+   direito. Dispensável: fechar uma vez e não volta na sessão. */
+.gc-leve-oferta{
+  position:fixed;left:14px;bottom:14px;z-index:99980;
+  display:flex;align-items:center;gap:9px;
+  background:#1C1D20;color:#EDEEF0;border:1px solid #3a3b41;
+  border-radius:999px;padding:7px 8px 7px 14px;
+  font:550 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 6px 24px rgba(0,0,0,.35);
+}
+.gc-leve-oferta .gc-lo-txt{color:#C9CCCF}
+.gc-leve-oferta .gc-lo-ir{
+  appearance:none;border:0;cursor:pointer;border-radius:999px;
+  background:#455CE9;color:#fff;
+  font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:6px 12px;
+}
+.gc-leve-oferta .gc-lo-ir:hover{background:#334BD3}
+.gc-leve-oferta .gc-lo-x{
+  appearance:none;border:0;cursor:pointer;background:transparent;
+  color:#999D9E;font-size:15px;line-height:1;padding:4px 6px;
+}
+.gc-leve-oferta .gc-lo-x:hover{color:#fff}
+@media(max-width:560px){.gc-leve-oferta{left:10px;bottom:64px}}
+
+/* ---------- modo leve (html.gc-lite) ----------
+   Só por ESCOLHA do visitante no botão de oferta (emenda 20/12/2026):
+   sem cortina, sem magnético, sem reveals animados — conteúdo direto
+   e instantâneo. */
 .gc-lite .gc-overlay{display:none !important;}
 .gc-lite .gc-anim .gc-reveal,.gc-lite .gc-reveal{
   opacity:1 !important;transform:none !important;transition:none !important;

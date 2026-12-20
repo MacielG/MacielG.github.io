@@ -17,12 +17,11 @@
 <meta name="twitter:description" content="Demos vivas de dados, automação e conteúdo — teste antes de contratar.">
 <meta name="twitter:image" content="https://macielg.github.io/assets/og/og-projetos.png">
 <script>
-/* Classificador proativo (Ordem 9): leve x rico antes da primeira pintura. */
-(function(){var l="rico";try{
-var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var cn=navigator.connection||{};var mem=navigator.deviceMemory||0;var nc=navigator.hardwareConcurrency||0;var et=cn.effectiveType||"";
-if(rm||cn.saveData||(mem&&mem<=2)||(nc&&nc<=2)||et==="slow-2g"||et==="2g"){l="leve";}
-}catch(e){}
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
 document.documentElement.dataset.nivel=l;})();
 </script>
 <link rel="stylesheet" href="../assets/tokens.css">
@@ -51,6 +50,13 @@ document.documentElement.dataset.nivel=l;})();
 .miolo-demo table{width:100%;border-collapse:collapse}
 .miolo-demo td{padding:5px 0;border-top:1px solid var(--gc-miolo-linha)}
 .miolo-demo td:last-child{text-align:right;font-weight:700}
+.miolo-demo .barra{width:96px}
+.miolo-demo .barra .trilho{display:block;height:6px;border-radius:99px;background:#2E2F36;overflow:hidden}
+.miolo-demo .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gc-azul),#7D90FF);transform-origin:left center}
+.miolo-demo .kpis{display:flex;gap:18px;flex-wrap:wrap}
+.miolo-demo .kpi b{display:block;font-size:17px;line-height:1.2}
+.miolo-demo .kpi span{color:var(--gc-miolo-apoio);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.cluster h2 .ic{vertical-align:-4px;margin-right:9px;color:var(--gc-tinta-apoio)}
 </style>
 </head>
 <body class="gc-chassis">
@@ -67,7 +73,7 @@ document.documentElement.dataset.nivel=l;})();
   </div>
 
   <section class="cluster" aria-labelledby="c-dados">
-    <h2 id="c-dados">Dados &amp; Painéis</h2>
+    <h2 id="c-dados"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Dados &amp; Painéis</h2>
     <p class="sub">Planilha e dado bruto virando decisão: painel, dashboard e cruzamento.</p>
 
     <article class="proj">
@@ -78,9 +84,9 @@ document.documentElement.dataset.nivel=l;})();
       <div class="miolo-demo" aria-hidden="true">
         <div class="cab">Miolo da demo · produção por colaborador (dados fictícios)</div>
         <table>
-          <tr><td>Ana P.</td><td>312 un</td></tr>
-          <tr><td>Bruno S.</td><td>287 un</td></tr>
-          <tr><td>Carla M.</td><td>264 un</td></tr>
+          <tr><td>Ana P.</td><td class="barra"><span class="trilho"><i style="width:100%;--d:.05s"></i></span></td><td>312 un</td></tr>
+          <tr><td>Bruno S.</td><td class="barra"><span class="trilho"><i style="width:92%;--d:.2s"></i></span></td><td>287 un</td></tr>
+          <tr><td>Carla M.</td><td class="barra"><span class="trilho"><i style="width:85%;--d:.35s"></i></span></td><td>264 un</td></tr>
         </table>
       </div>
       <div class="pe">
@@ -94,6 +100,15 @@ document.documentElement.dataset.nivel=l;})();
       <p class="linha"><b>Problema:</b> <span>as vendas estão registradas, mas ninguém enxerga margem, ticket médio e evolução do mês sem montar relatório na mão.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um dashboard a partir da sua planilha de vendas, com faturamento, lucro, margem, ticket e rankings.</span></p>
       <p class="linha"><b>O que você recebe:</b> <span>o dashboard pronto para abrir no navegador e a planilha-modelo organizada.</span></p>
+      <div class="miolo-demo" aria-hidden="true">
+        <div class="cab">Miolo da demo · vendas do mês (dados fictícios)</div>
+        <div class="kpis">
+          <div class="kpi"><b>R$ 48,2 mil</b><span>Faturamento</span></div>
+          <div class="kpi"><b>31%</b><span>Margem</span></div>
+          <div class="kpi"><b>R$ 126</b><span>Ticket médio</span></div>
+        </div>
+        <svg viewBox="0 0 260 56" width="100%" height="56" fill="none" style="margin-top:10px" aria-hidden="true"><path class="linha-graf" d="M4 46 L44 38 L84 41 L124 27 L164 30 L204 16 L254 9" stroke="#7D90FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+      </div>
       <div class="pe">
         <a class="demo-link" href="../dashboard-vendas/" target="_blank" rel="noopener">Abrir a demo viva →</a>
         <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
@@ -135,7 +150,7 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="cluster" aria-labelledby="c-auto">
-    <h2 id="c-auto">Automação</h2>
+    <h2 id="c-auto"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="6" r="2.3"/><circle cx="18.5" cy="18" r="2.3"/><path d="M7.8 6H15a3.5 3.5 0 0 1 3.5 3.5V15M16.2 18H9a3.5 3.5 0 0 1-3.5-3.5V9"/></svg>Automação</h2>
     <p class="sub">Trabalho repetido virando rotina que roda sozinha — com alerta quando importa.</p>
 
     <article class="proj">
@@ -184,7 +199,7 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="cluster" aria-labelledby="c-conteudo">
-    <h2 id="c-conteudo">Conteúdo &amp; Social</h2>
+    <h2 id="c-conteudo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Conteúdo &amp; Social</h2>
     <p class="sub">Presença que não depende de inspiração: calendário, texto e vídeo com processo.</p>
 
     <article class="proj">

@@ -58,6 +58,35 @@
   --gc-sombra-chrome:0 1px 2px rgba(28,29,32,.08); /* 1 camada, só isto */
 }
 
+/* ---------- oferta de versão leve (emenda do Guilherme, 20/12/2026) ----------
+   O modo RICO é o padrão para todos; o leve é ESCOLHA do visitante.
+   Este botão sutil só aparece quando a sonda detecta travamento
+   sustentado (ou quando o visitante pediu movimento reduzido).
+   Fica no canto inferior ESQUERDO (o seletor de idioma mora no direito).
+   Dispensável: fechar uma vez e ele não volta na sessão. */
+.gc-leve-oferta{
+  position:fixed; left:14px; bottom:14px; z-index:99980;
+  display:flex; align-items:center; gap:9px;
+  background:#1C1D20; color:#EDEEF0; border:1px solid #3A3B41;
+  border-radius:999px; padding:7px 8px 7px 14px;
+  font:550 13px/1.2 var(--gc-fonte);
+  box-shadow:0 6px 24px rgba(0,0,0,.35);
+}
+.gc-leve-oferta[hidden]{ display:none; }
+.gc-leve-oferta .gc-lo-txt{ color:#C9CCCF; }
+.gc-leve-oferta .gc-lo-ir{
+  appearance:none; border:0; cursor:pointer; border-radius:999px;
+  background:var(--gc-azul); color:#fff; font:700 12.5px var(--gc-fonte);
+  padding:6px 12px;
+}
+.gc-leve-oferta .gc-lo-ir:hover{ background:var(--gc-azul-hover); }
+.gc-leve-oferta .gc-lo-x{
+  appearance:none; border:0; cursor:pointer; background:transparent;
+  color:#999D9E; font-size:15px; line-height:1; padding:4px 6px;
+}
+.gc-leve-oferta .gc-lo-x:hover{ color:#fff; }
+@media(max-width:560px){ .gc-leve-oferta{ left:10px; bottom:64px; } }
+
 /* o seletor de acento mora no componente: um bloco, uma variável */
 [data-acento="verde"]{ --gc-cor:var(--gc-verde); --gc-cor-hover:var(--gc-verde-hover); }
 [data-acento="terracota"]{ --gc-cor:var(--gc-terracota); --gc-cor-hover:var(--gc-terracota-hover); }
@@ -104,30 +133,119 @@
 .gc-cruzamento a{ color:var(--gc-azul); font-weight:650; }
 
 /* =====================================================================
-   CAMADA RICA (etapa 4 da Ordem 9) — só dentro dos ARTEFATOS e só no
-   nível "rico" (html[data-nivel="rico"]). O chrome continua travado:
-   sem backdrop-filter, sem transparência, sombra de uma camada.
-   No miolo pode: vidro fosco como MOLDURA, luz, sombra multicamada e
-   ícone animado COM FUNÇÃO — sempre sob ação do visitante ou UMA vez
-   na entrada, nunca em loop. No nível "leve" nada disto existe.
+   CAMADA RICA (etapa 4 da Ordem 9, ELEVADA em 20/12/2026 após o veredito
+   dele: "tá faltando os ícones animados, as bordas e transparências e
+   partes foscas, o polimento e animação e sombras") — só dentro dos
+   ARTEFATOS e só no nível "rico" (html[data-nivel="rico"]). O chrome
+   continua travado: sem backdrop-filter, sem transparência, sombra de
+   uma camada. No miolo pode: vidro fosco como MOLDURA, luz, sombra
+   multicamada e ícone animado COM FUNÇÃO — sempre sob ação do visitante
+   ou UMA vez na entrada, nunca em loop. No nível "leve" nada disto
+   existe: o leve é o refúgio opt-in (emenda dele de 20/12/2026).
    ===================================================================== */
+
+/* --- moldura do telefone: presença física --- */
 html[data-nivel="rico"] .fone{
-  box-shadow:0 2px 6px rgba(28,29,32,.18), 0 18px 44px rgba(28,29,32,.28), 0 42px 90px rgba(69,92,233,.16);
-  background:linear-gradient(160deg,#2A2B30,#1C1D20 55%);
+  position:relative;
+  border:1px solid #3F4046;
+  box-shadow:
+    inset 0 0 0 1px #101114,
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 2px 6px rgba(28,29,32,.20),
+    0 18px 44px rgba(28,29,32,.30),
+    0 44px 96px rgba(69,92,233,.18);
+  background:linear-gradient(160deg,#2E2F34,#1C1D20 55%);
   animation:gc-entra .7s cubic-bezier(.22,1,.36,1) 1 both;
 }
+/* botões físicos laterais (volume à esquerda, liga/desliga à direita) */
+html[data-nivel="rico"] .fone::before,
+html[data-nivel="rico"] .fone::after{
+  content:""; position:absolute; width:3px; border-radius:2px;
+  background:linear-gradient(90deg,#101114,#3A3B41);
+}
+html[data-nivel="rico"] .fone::before{ left:-4px; top:118px; height:58px; }
+html[data-nivel="rico"] .fone::after{ right:-4px; top:96px; height:88px; }
+/* brilho de vidro: uma varredura de luz na tela, UMA vez na entrada */
+html[data-nivel="rico"] .fone-tela{ position:relative; }
+html[data-nivel="rico"] .fone-tela::after{
+  content:""; position:absolute; inset:0; z-index:5; pointer-events:none;
+  background:linear-gradient(105deg, transparent 42%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.03) 56%, transparent 66%);
+  transform:translateX(-130%);
+  animation:gc-brilho 1.5s cubic-bezier(.4,0,.2,1) .45s 1 both;
+}
+/* cabeçalho da loja em gradiente do acento + selo de status fosco */
 html[data-nivel="rico"] .fone-loja{
-  background:linear-gradient(135deg, var(--gc-cor) 0%, var(--gc-cor-hover) 130%);
+  background:linear-gradient(135deg, var(--gc-cor) 0%, var(--gc-cor-hover) 135%);
+}
+html[data-nivel="rico"] .fone-loja span{
+  display:inline-block; margin-top:5px; padding:3px 10px;
+  border-radius:999px; font-size:12.5px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.30);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+}
+/* barra do carrinho: vidro fosco FLUTUANTE sobre os itens */
+html[data-nivel="rico"] .fone-itens{ padding-bottom:22px; }
+html[data-nivel="rico"] .fone-carrinho{
+  position:relative; z-index:4; margin:-16px 12px 14px;
+  background:rgba(24,25,29,.78);
+  -webkit-backdrop-filter:blur(12px) saturate(1.35);
+  backdrop-filter:blur(12px) saturate(1.35);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 12px 26px rgba(28,29,32,.30), inset 0 1px 0 rgba(255,255,255,.13);
 }
 html[data-nivel="rico"] .fone-carrinho b{
-  animation:gc-pulso 1.2s ease-out .9s 1 both;
+  animation:gc-pulso 1.2s ease-out 1.1s 1 both;
 }
+/* ícones dos produtos: desenham-se UMA vez na entrada, item a item;
+   respondem ao toque/passe do mouse (ação do visitante) */
+html[data-nivel="rico"] .fone-item .thumb{
+  background:linear-gradient(145deg,#FFFFFF,var(--gc-superficie));
+  border:1px solid var(--gc-linha);
+  box-shadow:0 3px 8px rgba(28,29,32,.08);
+}
+html[data-nivel="rico"] .fone-item .thumb svg{
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+html[data-nivel="rico"] .fone-item:hover .thumb svg,
+html[data-nivel="rico"] .fone-item:active .thumb svg{ transform:translateY(-1px) scale(1.08); }
+html[data-nivel="rico"] .fone-item .thumb svg :is(path,circle,line){
+  stroke-dasharray:1; stroke-dashoffset:1;
+  animation:gc-desenha .75s cubic-bezier(.4,0,.2,1) 1 both;
+}
+html[data-nivel="rico"] .fone-itens .fone-item:nth-child(1) .thumb svg :is(path,circle,line){ animation-delay:.55s; }
+html[data-nivel="rico"] .fone-itens .fone-item:nth-child(2) .thumb svg :is(path,circle,line){ animation-delay:.75s; }
+html[data-nivel="rico"] .fone-itens .fone-item:nth-child(3) .thumb svg :is(path,circle,line){ animation-delay:.95s; }
+/* --- miolo dos painéis (/projetos): luz, profundidade e dados que se movem --- */
 html[data-nivel="rico"] .miolo-demo{
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 10px 26px rgba(28,29,32,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 0 -14px 26px rgba(0,0,0,.28), 0 12px 28px rgba(28,29,32,.24);
   background:linear-gradient(180deg,#26272C,#1C1D20);
+}
+html[data-nivel="rico"] .miolo-demo .barra i{
+  transform:scaleX(0);
+}
+html[data-nivel="rico"] .miolo-demo.viu .barra i{
+  animation:gc-barra 1.05s cubic-bezier(.22,1,.36,1) var(--d,0s) 1 both;
+}
+html[data-nivel="rico"] .miolo-demo .linha-graf{
+  stroke-dasharray:1; stroke-dashoffset:1;
+}
+html[data-nivel="rico"] .miolo-demo.viu .linha-graf{
+  animation:gc-desenha 1.2s cubic-bezier(.4,0,.2,1) .15s 1 both;
 }
 @keyframes gc-entra{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 @keyframes gc-pulso{ 0%{ transform:scale(1); } 35%{ transform:scale(1.07); } 100%{ transform:scale(1); } }
+@keyframes gc-brilho{ from{ transform:translateX(-130%); } to{ transform:translateX(130%); } }
+@keyframes gc-desenha{ to{ stroke-dashoffset:0; } }
+@keyframes gc-barra{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
 @media (prefers-reduced-motion: reduce){
-  html[data-nivel="rico"] .fone, html[data-nivel="rico"] .fone-carrinho b{ animation:none; }
+  html[data-nivel="rico"] .fone,
+  html[data-nivel="rico"] .fone-tela::after,
+  html[data-nivel="rico"] .fone-carrinho b,
+  html[data-nivel="rico"] .fone-item .thumb svg :is(path,circle,line),
+  html[data-nivel="rico"] .miolo-demo.viu .barra i,
+  html[data-nivel="rico"] .miolo-demo.viu .linha-graf{ animation:none; }
+  html[data-nivel="rico"] .fone-item .thumb svg :is(path,circle,line),
+  html[data-nivel="rico"] .miolo-demo .linha-graf{ stroke-dashoffset:0; }
+  html[data-nivel="rico"] .miolo-demo .barra i{ transform:none; }
 }
