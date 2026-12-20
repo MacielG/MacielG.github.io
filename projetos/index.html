@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projetos e demonstrações — GC Solutions</title>
+<meta name="description" content="Projetos de dados e painéis, automação e conteúdo: o problema, a demo viva para testar, o que eu faço e o que você recebe. Sem preço de catálogo aqui — cada projeto é orçado pelo problema.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GC Solutions">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://macielg.github.io/projetos/">
+<meta property="og:title" content="Projetos e demonstrações — GC Solutions">
+<meta property="og:description" content="Dados & Painéis, Automação e Conteúdo & Social: demos vivas para testar no navegador antes de contratar, com o estado de cada uma dito sem maquiagem.">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/165477002?s=1200&v=4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Projetos e demonstrações — GC Solutions">
+<meta name="twitter:description" content="Demos vivas de dados, automação e conteúdo — teste antes de contratar.">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/u/165477002?s=1200&v=4">
+<script>
+/* Classificador proativo (Ordem 9): leve x rico antes da primeira pintura. */
+(function(){var l="rico";try{
+var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var cn=navigator.connection||{};var mem=navigator.deviceMemory||0;var nc=navigator.hardwareConcurrency||0;var et=cn.effectiveType||"";
+if(rm||cn.saveData||(mem&&mem<=2)||(nc&&nc<=2)||et==="slow-2g"||et==="2g"){l="leve";}
+}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+.intro{margin-top:26px;max-width:64ch}
+.intro h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.intro p{color:var(--gc-tinta-apoio);font-size:17px;margin:0}
+.cluster{margin-top:46px}
+.cluster h2{font-size:24px;margin:0 0 4px}
+.cluster .sub{color:var(--gc-tinta-apoio);margin:0 0 18px}
+.proj{background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:20px;margin-bottom:14px;box-shadow:var(--gc-sombra-chrome)}
+.proj h3{margin:0 0 10px;font-size:19px}
+.proj .linha{margin:0 0 8px;font-size:15.5px}
+.proj .linha b{color:var(--gc-tinta)}
+.proj .linha span{color:var(--gc-tinta-apoio)}
+.proj .pe{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.estado{display:inline-block;font-size:12.5px;font-weight:750;border-radius:999px;padding:4px 11px;border:1px solid var(--gc-linha)}
+.estado.real{background:var(--gc-verde);border-color:var(--gc-verde);color:#fff}
+.estado.demo{background:var(--gc-superficie);color:var(--gc-tinta-apoio)}
+.proj .demo-link{color:var(--gc-azul);font-weight:700;text-decoration:none}
+.proj .demo-link:hover{text-decoration:underline}
+.outras{margin-top:34px;color:var(--gc-tinta-apoio);font-size:15px}
+.outras a{color:var(--gc-azul)}
+.miolo-demo{margin-top:14px;background:var(--gc-miolo);color:var(--gc-miolo-texto);border-radius:var(--gc-raio-sm);padding:14px 16px;font-size:14px}
+.miolo-demo .cab{color:var(--gc-miolo-apoio);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.miolo-demo table{width:100%;border-collapse:collapse}
+.miolo-demo td{padding:5px 0;border-top:1px solid var(--gc-miolo-linha)}
+.miolo-demo td:last-child{text-align:right;font-weight:700}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <div class="intro">
+    <h1>Projetos e demonstrações</h1>
+    <p>Cada projeto abaixo segue a mesma ordem: o problema, a demonstração para testar, o que eu faço e o que você recebe. O estado de cada um é dito sem maquiagem — projeto real, demonstração ou em evolução — com a data da última verificação.</p>
+  </div>
+
+  <section class="cluster" aria-labelledby="c-dados">
+    <h2 id="c-dados">Dados &amp; Painéis</h2>
+    <p class="sub">Planilha e dado bruto virando decisão: painel, dashboard e cruzamento.</p>
+
+    <article class="proj">
+      <h3>Painel de métricas logísticas</h3>
+      <p class="linha"><b>Problema:</b> <span>a produção da equipe fica espalhada em planilhas que ninguém consegue ler a tempo de corrigir o turno.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um painel em HTML que importa o CSV da operação e mostra produção por colaborador, com filtros por turno e setor e indicadores do dia.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o painel funcionando com os seus dados e o modelo de CSV para alimentar.</span></p>
+      <div class="miolo-demo" aria-hidden="true">
+        <div class="cab">Miolo da demo · produção por colaborador (dados fictícios)</div>
+        <table>
+          <tr><td>Ana P.</td><td>312 un</td></tr>
+          <tr><td>Bruno S.</td><td>287 un</td></tr>
+          <tr><td>Carla M.</td><td>264 un</td></tr>
+        </table>
+      </div>
+      <div class="pe">
+        <a class="demo-link" href="../painel-logistico/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Dashboard de vendas</h3>
+      <p class="linha"><b>Problema:</b> <span>as vendas estão registradas, mas ninguém enxerga margem, ticket médio e evolução do mês sem montar relatório na mão.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um dashboard a partir da sua planilha de vendas, com faturamento, lucro, margem, ticket e rankings.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o dashboard pronto para abrir no navegador e a planilha-modelo organizada.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../dashboard-vendas/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Cruzamento de planilhas</h3>
+      <p class="linha"><b>Problema:</b> <span>duas bases que deveriam bater — cadastro e vendas, estoque e pedidos — e ninguém sabe onde estão as divergências e duplicidades.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>o cruzamento das duas bases com relatório visual de correspondências, divergências e duplicados.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o relatório exportável e as bases marcadas para correção.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../cruzamento-dados/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Dashboard de marketing</h3>
+      <p class="linha"><b>Problema:</b> <span>dinheiro entrando em anúncio sem saber qual campanha devolve e qual só gasta.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um painel com investimento, alcance, cliques, CTR, CPC, conversões e ROAS por campanha.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o painel com os seus dados de campanha e a leitura do que rende.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../dashboard-marketing/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Power BI / DAX</h3>
+      <p class="linha"><b>Problema:</b> <span>dados de assinatura e vendas sem MRR, churn e funil confiáveis para decidir.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>modelo de dados e medidas DAX documentadas, com o dashboard montado sobre o seu dataset.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o pacote de medidas, o dataset organizado e o dashboard no Power BI.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../power-bi/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="cluster" aria-labelledby="c-auto">
+    <h2 id="c-auto">Automação</h2>
+    <p class="sub">Trabalho repetido virando rotina que roda sozinha — com alerta quando importa.</p>
+
+    <article class="proj">
+      <h3>De Olho no Texto</h3>
+      <p class="linha"><b>Problema:</b> <span>o que o Congresso vota muda toda semana e quase ninguém fica sabendo antes de virar lei.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um robô que monitora Câmara e Senado a partir das fontes oficiais e publica alerta quando há mudança real.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>num projeto seu: um monitor do seu tema, com alertas no seu canal e código aberto para auditar.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/de-olho-no-texto" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado real">Projeto real · em operação · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Automação de pedidos com n8n</h3>
+      <p class="linha"><b>Problema:</b> <span>pedido anotado à mão, planilha atualizada à mão e aviso dado à mão — três chances de errar por pedido.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um fluxo que recebe o formulário de pedido, grava na planilha e avisa no WhatsApp, sem copiar e colar.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o workflow configurado nas suas contas e o desenho do fluxo documentado.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../automacao-n8n/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Coleta de dados públicos</h3>
+      <p class="linha"><b>Problema:</b> <span>copiar e colar de site para planilha, todo dia, na mão — lento e cheio de erro.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um script em Python que coleta a fonte pública e entrega um CSV limpo, pronto para usar.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o script rodando para a sua fonte e o CSV de saída conferido.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../coleta-dados/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Sistema de pedidos e estoque</h3>
+      <p class="linha"><b>Problema:</b> <span>pedido e estoque controlados no caderno ou na memória — e a divergência só aparece quando falta produto.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um sistema web em módulos: produtos, pedidos com baixa automática de estoque e exportação em CSV.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o módulo funcionando no navegador e a base pronta para os próximos módulos.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../sistema-pedidos/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="cluster" aria-labelledby="c-conteudo">
+    <h2 id="c-conteudo">Conteúdo &amp; Social</h2>
+    <p class="sub">Presença que não depende de inspiração: calendário, texto e vídeo com processo.</p>
+
+    <article class="proj">
+      <h3>Pacote de social media</h3>
+      <p class="linha"><b>Problema:</b> <span>o perfil do negócio fica parado porque ninguém tem tempo de pensar post toda semana.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>planejamento, produção e análise de conteúdo num processo fixo: calendário, peças para aprovação e leitura do que funcionou.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o calendário do período, as peças prontas e o relatório do que rendeu.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../pacote-social-media/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Gerador de plano de conteúdo</h3>
+      <p class="linha"><b>Problema:</b> <span>trinta dias de conteúdo para montar e nenhuma estrutura para começar.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um gerador que monta o calendário de 30 dias por nicho, objetivo, frequência e tom.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o plano gerado para o seu negócio e a prévia em CSV.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../plano-conteudo/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Vídeo curto para redes sociais</h3>
+      <p class="linha"><b>Problema:</b> <span>o negócio precisa aparecer em vídeo, mas gravar e editar toma o tempo de quem trabalha.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>roteiro, cenas, legendas e montagem de vídeo vertical curto, com cartão final chamando para a ação.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o vídeo pronto para postar e o pacote de produção documentado.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../video-padaria/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj">
+      <h3>Pacote de textos em português</h3>
+      <p class="linha"><b>Problema:</b> <span>página de vendas, descrições e mensagens para escrever — e cada uma sai de um jeito.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um pacote de textos finais a partir de uma ficha única do negócio: vendas, produtos, e-mails, legendas e script de WhatsApp.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>os textos prontos para usar, todos na mesma voz.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../textos/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+  </section>
+
+  <p class="outras">Outras demonstrações: <a href="../wordpress/" target="_blank" rel="noopener">site em WordPress</a> · <a href="../arquitetura-portfolio/" target="_blank" rel="noopener">portfólio de arquitetura</a> · <a href="../design-basico/" target="_blank" rel="noopener">kit de identidade visual</a> · <a href="../eletronica/" target="_blank" rel="noopener">irrigação com ESP32</a> · <a href="../qa-teste-site/" target="_blank" rel="noopener">registro de erros de site</a> · <a href="../respostas-rapidas/" target="_blank" rel="noopener">respostas rápidas de atendimento</a> · <a href="../trafego-pago/" target="_blank" rel="noopener">planejador de tráfego pago</a></p>
+
+  <div class="gc-cruzamento">
+    Tem um comércio e quer vender pelo WhatsApp? O catálogo com pedido no WhatsApp tem página própria: <a href="../catalogo/">conhecer o catálogo →</a>
+  </div>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../assets/i18n/projetos.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/ordem9.js" defer></script>
+</body>
+</html>
