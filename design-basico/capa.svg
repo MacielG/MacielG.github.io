@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 924" width="1640" height="924" role="img" aria-label="Capa Pão Dourado">
+  <!-- PALETA no bloco de estilos: troque os hex e a capa acompanha. Textos marcados com ★ são os editáveis. -->
+  <style>
+    .primaria { fill: #5C3421; } .destaque { fill: #E8A33D; } .creme { fill: #FFF6E9; }
+    .nome  { font-family: Georgia, 'Times New Roman', serif; font-size: 128px; font-weight: bold; fill: #FFF6E9; }
+    .slogan{ font-family: Verdana, Geneva, sans-serif; font-size: 40px; letter-spacing: 12px; fill: #E8A33D; }
+    .frase { font-family: Georgia, 'Times New Roman', serif; font-size: 46px; font-style: italic; fill: #FFF6E9; }
+    .selo  { font-family: Verdana, Geneva, sans-serif; font-size: 34px; font-weight: bold; fill: #5C3421; }
+  </style>
+  <rect class="primaria" width="1640" height="924"/>
+  <circle class="destaque" cx="1470" cy="90" r="330" opacity="0.16"/>
+  <circle class="destaque" cx="90" cy="880" r="260" opacity="0.12"/>
+
+  <!-- trigo grande à direita -->
+  <g transform="translate(1330,470) scale(2.5)">
+    <path class="destaque" d="M0,120 C-6,60 -6,-40 0,-130 C6,-40 6,60 0,120 Z"/>
+    <g class="destaque">
+      <path d="M-4,-95 C-55,-100 -85,-130 -92,-168 C-55,-160 -18,-135 -4,-95 Z"/>
+      <path d="M4,-95 C55,-100 85,-130 92,-168 C55,-160 18,-135 4,-95 Z"/>
+      <path d="M-4,-40 C-50,-45 -76,-72 -82,-106 C-50,-99 -18,-77 -4,-40 Z"/>
+      <path d="M4,-40 C50,-45 76,-72 82,-106 C50,-99 18,-77 4,-40 Z"/>
+      <path d="M-3,14 C-42,10 -64,-14 -69,-44 C-42,-37 -14,-18 -3,14 Z"/>
+      <path d="M3,14 C42,10 64,-14 69,-44 C42,-37 14,-18 3,14 Z"/>
+    </g>
+  </g>
+
+  <!-- ★ NOME / SLOGAN / FRASE -->
+  <text class="nome" x="110" y="330">Pão Dourado</text>
+  <text class="slogan" x="114" y="402">PADARIA ARTESANAL</text>
+  <text class="frase" x="110" y="520">"Fornada fresca todo dia,</text>
+  <text class="frase" x="110" y="580">a partir das 6h da manhã."</text>
+
+  <!-- selo de encomenda -->
+  <g transform="translate(110,640)">
+    <rect class="destaque" width="560" height="86" rx="43"/>
+    <text class="selo" x="280" y="56" text-anchor="middle">ENCOMENDAS NO WHATSAPP</text>
+  </g>
+  <text x="114" y="800" font-family="Verdana, Geneva, sans-serif" font-size="30" fill="#FFF6E9" opacity="0.85">Rua Exemplo, 123 · Seg a Sáb, 6h às 20h</text>
+</svg>

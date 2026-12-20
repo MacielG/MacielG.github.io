@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Post de produto — pão de fermentação natural">
+  <!-- Post 1 · PRODUTO. Paleta no <style>; textos com ★ são os editáveis. -->
+  <style>
+    .primaria { fill: #5C3421; } .destaque { fill: #E8A33D; } .creme { fill: #FFF6E9; }
+    .titulo { font-family: Georgia, 'Times New Roman', serif; font-size: 84px; font-weight: bold; fill: #5C3421; }
+    .texto  { font-family: Verdana, Geneva, sans-serif; font-size: 38px; fill: #5C3421; }
+    .preco  { font-family: Georgia, 'Times New Roman', serif; font-size: 96px; font-weight: bold; fill: #FFF6E9; }
+    .marca  { font-family: Verdana, Geneva, sans-serif; font-size: 30px; letter-spacing: 6px; fill: #B07A2A; }
+  </style>
+  <rect class="creme" width="1080" height="1080"/>
+  <rect class="destaque" width="1080" height="26"/>
+  <text class="marca" x="540" y="96" text-anchor="middle">PÃO DOURADO · PADARIA ARTESANAL</text>
+
+  <!-- pão estilizado -->
+  <g transform="translate(540,430)">
+    <ellipse class="destaque" cx="0" cy="0" rx="330" ry="215"/>
+    <ellipse cx="0" cy="-38" rx="330" ry="180" fill="#F2BC65"/>
+    <g stroke="#C97F22" stroke-width="13" stroke-linecap="round" fill="none">
+      <path d="M-215,-95 q45,42 95,18"/>
+      <path d="M-70,-130 q45,42 95,18"/>
+      <path d="M75,-130 q45,42 95,18"/>
+      <path d="M-145,-35 q45,42 95,18"/>
+      <path d="M5,-35 q45,42 95,18"/>
+    </g>
+  </g>
+
+  <!-- ★ TEXTOS DO POST -->
+  <text class="titulo" x="540" y="790" text-anchor="middle">Fermentação natural</text>
+  <text class="texto" x="540" y="852" text-anchor="middle">18 horas de fermentação lenta,</text>
+  <text class="texto" x="540" y="902" text-anchor="middle">casca crocante e miolo macio.</text>
+
+  <g transform="translate(250,950)">
+    <rect class="primaria" width="580" height="96" rx="48"/>
+    <text class="creme" x="290" y="70" text-anchor="middle" style="font-family: Georgia, 'Times New Roman', serif; font-size: 50px; font-weight: bold;">R$ 18,90 · 500g</text>
+  </g>
+</svg>

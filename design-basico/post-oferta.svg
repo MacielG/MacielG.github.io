@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Post de oferta — combo café da tarde">
+  <!-- Post 3 · OFERTA. Paleta no <style>; textos com ★ são os editáveis. -->
+  <style>
+    .primaria { fill: #5C3421; } .destaque { fill: #E8A33D; } .creme { fill: #FFF6E9; }
+    .titulo { font-family: Georgia, 'Times New Roman', serif; font-size: 92px; font-weight: bold; fill: #5C3421; }
+    .texto  { font-family: Verdana, Geneva, sans-serif; font-size: 39px; fill: #5C3421; }
+    .preco  { font-family: Georgia, 'Times New Roman', serif; font-size: 110px; font-weight: bold; fill: #5C3421; }
+    .marca  { font-family: Verdana, Geneva, sans-serif; font-size: 30px; letter-spacing: 6px; fill: #B07A2A; }
+    .cta    { font-family: Verdana, Geneva, sans-serif; font-size: 36px; font-weight: bold; fill: #FFF6E9; }
+  </style>
+  <rect class="destaque" width="1080" height="1080"/>
+  <rect class="creme" x="40" y="40" width="1000" height="1000" rx="36"/>
+  <text class="marca" x="540" y="130" text-anchor="middle">PÃO DOURADO · SÓ NESTA SEMANA</text>
+
+  <!-- ★ TÍTULO E CONTEÚDO DA OFERTA -->
+  <text class="titulo" x="540" y="270" text-anchor="middle">Combo café da tarde</text>
+  <text class="texto" x="540" y="360" text-anchor="middle">1 pão de fermentação natural (500g)</text>
+  <text class="texto" x="540" y="415" text-anchor="middle">+ bolo de cenoura com cobertura</text>
+  <text class="texto" x="540" y="470" text-anchor="middle">+ 6 pães de queijo</text>
+
+  <!-- xícara estilizada -->
+  <g transform="translate(540,640)">
+    <path class="primaria" d="M-130,-60 L130,-60 L112,80 Q110,105 84,105 L-84,105 Q-110,105 -112,80 Z"/>
+    <path d="M130,-35 Q205,-30 195,25 Q188,72 118,60" fill="none" stroke="#5C3421" stroke-width="20"/>
+    <path d="M-60,-95 q14,-26 0,-48 M0,-95 q14,-26 0,-48 M60,-95 q14,-26 0,-48" fill="none" stroke="#B07A2A" stroke-width="11" stroke-linecap="round"/>
+    <ellipse class="primaria" cx="0" cy="128" rx="165" ry="16"/>
+  </g>
+
+  <text class="preco" x="540" y="890" text-anchor="middle">R$ 39,90</text>
+
+  <g transform="translate(215,930)">
+    <rect class="primaria" width="650" height="88" rx="44"/>
+    <text class="cta" x="325" y="57" text-anchor="middle">RESERVA PELO WHATSAPP</text>
+  </g>
+</svg>

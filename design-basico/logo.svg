@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Logo Pão Dourado">
+  <!-- ============================================================
+       PALETA — troque os hex aqui e o logo inteiro acompanha.
+       Nome e slogan: edite os textos marcados com ★.
+       ============================================================ -->
+  <style>
+    .primaria { fill: #5C3421; }   /* marrom principal */
+    .destaque { fill: #E8A33D; }   /* dourado */
+    .creme    { fill: #FFF6E9; }
+    .nome  { font-family: Georgia, 'Times New Roman', serif; font-size: 118px; font-weight: bold; fill: #5C3421; }
+    .slogan{ font-family: Verdana, Geneva, sans-serif; font-size: 37px; letter-spacing: 10px; fill: #B07A2A; }
+  </style>
+
+  <!-- trigo estilizado -->
+  <g transform="translate(600,208)">
+    <path class="destaque" d="M0,120 C-6,60 -6,-40 0,-130 C6,-40 6,60 0,120 Z"/>
+    <g class="destaque">
+      <path d="M-4,-95 C-55,-100 -85,-130 -92,-168 C-55,-160 -18,-135 -4,-95 Z"/>
+      <path d="M4,-95 C55,-100 85,-130 92,-168 C55,-160 18,-135 4,-95 Z"/>
+      <path d="M-4,-40 C-50,-45 -76,-72 -82,-106 C-50,-99 -18,-77 -4,-40 Z"/>
+      <path d="M4,-40 C50,-45 76,-72 82,-106 C50,-99 18,-77 4,-40 Z"/>
+      <path d="M-3,14 C-42,10 -64,-14 -69,-44 C-42,-37 -14,-18 -3,14 Z"/>
+      <path d="M3,14 C42,10 64,-14 69,-44 C42,-37 14,-18 3,14 Z"/>
+    </g>
+    <path class="primaria" d="M-70,128 Q0,104 70,128 L70,142 Q0,118 -70,142 Z"/>
+  </g>
+
+  <!-- ★ NOME DO NEGÓCIO -->
+  <text class="nome" x="600" y="452" text-anchor="middle">Pão Dourado</text>
+  <!-- ★ SLOGAN -->
+  <text class="slogan" x="600" y="522" text-anchor="middle">PADARIA ARTESANAL</text>
+  <rect class="destaque" x="430" y="548" width="340" height="6" rx="3"/>
+</svg>
