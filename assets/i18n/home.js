@@ -71,6 +71,10 @@
     "Message on WhatsApp",
     "Escribir por WhatsApp"
   ],
+  "Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·": [
+    "WhatsApp catalog · Panels and dashboards · Automation · Content and social · Data collection · Modular systems ·",
+    "Catálogo en WhatsApp · Paneles y dashboards · Automatización · Contenido y social · Recolección de datos · Sistemas en módulos ·"
+  ],
   "Ver GitHub": [
     "See GitHub",
     "Ver GitHub"

@@ -283,6 +283,10 @@
     "the copy ready to use, all in the same voice.",
     "los textos listos para usar, todos con la misma voz."
   ],
+  "Dados & Painéis · Automação · Conteúdo & Social · Coleta de dados · Sistemas em módulos · Vídeo curto · Textos e redação ·": [
+    "Data & Dashboards · Automation · Content & Social · Data collection · Modular systems · Short video · Copywriting ·",
+    "Datos y Paneles · Automatización · Contenido y Social · Recolección de datos · Sistemas en módulos · Video corto · Textos y redacción ·"
+  ],
   "Outras demonstrações:": [
     "Other demos:",
     "Otras demostraciones:"

@@ -336,3 +336,156 @@ html[data-nivel="rico"] .ponto-aberto{
 @media (prefers-reduced-motion: reduce){
   html[data-nivel="rico"] .ponto-aberto{ animation:none; }
 }
+
+/* =====================================================================
+   PACOTE RICO+ — LOTE 1 (home, /catalogo, /projetos)
+   Aprovação do Guilherme em 20/12/2026 ~10:17: "pacote inteiro no
+   portfólio inteiro" — os 6 itens da camada rica adaptados por
+   página, em todo o site. Mapeamento item×página e ordem dos lotes:
+   demos-ampliacao-progresso.md (seção "PACOTE RICO+").
+   Regras herdadas, sem exceção:
+   - Tudo aqui só existe no nível RICO (html[data-nivel="rico"]):
+     o nível leve não muda em nada.
+   - prefers-reduced-motion: sem coreografia, sem loop, sem desenho
+     pendente — conteúdo direto (bloco @media no fim desta seção).
+   - Teto C2: UM loop ambiente por tela. Home: o loop é o LETREIRO e
+     o CTA pulsa uma vez. /catalogo: o loop é o ponto "Aberto agora"
+     (C2) — o letreiro é estático e o CTA pulsa uma vez. /projetos:
+     o loop é o LETREIRO e o CTA do cruzamento pulsa uma vez.
+   - Pré-estados que escondem conteúdo (.revela) só valem com
+     html.o9js — classe que o ordem9.js põe na largada. Sem JS,
+     nada fica escondido.
+   ===================================================================== */
+
+/* --- item 2 · entrada coreografada (acima da dobra: CSS puro) --- */
+html[data-nivel="rico"] .coreo{
+  animation:gc-sobe .65s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:var(--cd,0s);
+}
+@keyframes gc-sobe{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+
+/* --- itens 2/3 · revelação ao rolar (o ordem9.js marca .viu) --- */
+html.o9js[data-nivel="rico"] .revela{ opacity:0; transform:translateY(16px); }
+html.o9js[data-nivel="rico"] .revela.viu{
+  animation:gc-sobe .6s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:var(--cd,0s);
+}
+/* cartões de /projetos: cascata por posição dentro do cluster */
+html.o9js[data-nivel="rico"] .cluster article:nth-of-type(2){ --cd:.07s; }
+html.o9js[data-nivel="rico"] .cluster article:nth-of-type(3){ --cd:.14s; }
+html.o9js[data-nivel="rico"] .cluster article:nth-of-type(4){ --cd:.21s; }
+html.o9js[data-nivel="rico"] .cluster article:nth-of-type(5){ --cd:.28s; }
+
+/* --- item 3 · ícones que se desenham (traço SVG com pathLength=1) --- */
+/* home: os ícones dos cartões de rota desenham na entrada */
+html[data-nivel="rico"] .rota-ic :is(path,circle,rect){
+  stroke-dasharray:1; stroke-dashoffset:1;
+  animation:gc-desenha .8s cubic-bezier(.4,0,.2,1) 1 both;
+}
+html[data-nivel="rico"] .rotas .rota:nth-child(1) .rota-ic :is(path,circle,rect){ animation-delay:.5s; }
+html[data-nivel="rico"] .rotas .rota:nth-child(2) .rota-ic :is(path,circle,rect){ animation-delay:.65s; }
+/* /projetos: os ícones dos clusters desenham quando o cluster entra */
+html.o9js[data-nivel="rico"] .cluster .ic :is(path,circle,rect){
+  stroke-dasharray:1; stroke-dashoffset:1;
+}
+html.o9js[data-nivel="rico"] .cluster.viu .ic :is(path,circle,rect){
+  animation:gc-desenha .9s cubic-bezier(.4,0,.2,1) .1s 1 both;
+}
+
+/* --- item 4 · brilho ambiente + inclinação 3D leve --- */
+/* halo das duas rotas atrás dos cartões (home): verde e azul */
+html[data-nivel="rico"] .rotas{ position:relative; z-index:0; }
+html[data-nivel="rico"] .rotas::before{
+  content:""; position:absolute; inset:-24px -10px; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(52% 62% at 24% 40%, rgba(23,114,69,.13), transparent 70%),
+    radial-gradient(52% 62% at 78% 55%, rgba(69,92,233,.15), transparent 70%);
+}
+/* halo na cor do acento ativo atrás do telefone (/catalogo) */
+html[data-nivel="rico"] .fone-wrap{ z-index:0; }
+html[data-nivel="rico"] .fone-wrap::before{
+  content:""; position:absolute; inset:-26px -18px; z-index:-1; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(69,92,233,.20), transparent 72%);
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--gc-cor) 24%, transparent), transparent 72%);
+}
+/* a inclinação é do JS (ordem9.js, [data-inclina]): aqui só a base 3D */
+html[data-nivel="rico"] [data-inclina]{ transform-style:preserve-3d; }
+/* holofote que segue o ponteiro dentro do miolo (/projetos) */
+html[data-nivel="rico"] .miolo-demo{ position:relative; overflow:hidden; }
+html[data-nivel="rico"] .miolo-demo::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(230px circle at var(--mx,50%) var(--my,42%), rgba(125,144,255,.16), transparent 65%);
+  opacity:0; transition:opacity .35s ease;
+}
+html[data-nivel="rico"] .miolo-demo:hover::after{ opacity:1; }
+
+/* --- item 5 · letreiro de segmentos (decorativo: aria-hidden) ---
+   Só existe no rico: no leve a faixa nem nasce (como a camada
+   flutuante da C1) — nenhum conteúdo mora só nela. */
+.letreiro{ display:none; }
+html[data-nivel="rico"] .letreiro{
+  display:block; overflow:hidden; margin-top:34px;
+  border-top:1px solid var(--gc-linha); border-bottom:1px solid var(--gc-linha);
+  padding:11px 0;
+}
+.letreiro-trilho{ display:flex; width:max-content; }
+.letreiro-grupo{
+  white-space:nowrap; padding-right:2.6em;
+  font-size:13.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--gc-tinta-apoio);
+}
+html[data-nivel="rico"] .letreiro[data-loop="sim"] .letreiro-trilho{
+  animation:gc-letreiro 30s linear infinite;
+}
+@keyframes gc-letreiro{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+/* /catalogo: faixa estática (o loop da página é o ponto C2) */
+html[data-nivel="rico"] .letreiro[data-loop="nao"] .letreiro-trilho{
+  width:auto; flex-wrap:wrap; justify-content:center;
+}
+html[data-nivel="rico"] .letreiro[data-loop="nao"] .letreiro-grupo{
+  white-space:normal; text-align:center; padding-right:0;
+}
+
+/* --- item 6 · pulso do CTA: UMA vez (o loop da tela é de outro item) --- */
+html[data-nivel="rico"] .cta-pulso{
+  animation:gc-pulso 1.15s ease-out var(--cd,1.5s) 1 both;
+}
+/* /projetos: o link do cruzamento pulsa uma vez ao entrar na tela */
+html[data-nivel="rico"] .cta-cruz{ display:inline-block; }
+html.o9js[data-nivel="rico"] .gc-cruzamento.viu .cta-cruz{
+  animation:gc-pulso 1.15s ease-out .25s 1 both;
+}
+
+/* --- /catalogo · o telefone se monta em atos (itens 1 e 2) ---
+   moldura entra (gc-entra, já existia) → brilho varre a tela →
+   ícones se desenham → a barra do carrinho SOBE para o lugar →
+   a faixa de preço POUSA sobre a moldura. */
+html[data-nivel="rico"] .fone-carrinho{
+  animation:gc-sobe-fone .55s cubic-bezier(.22,1,.36,1) 1.05s 1 both;
+}
+@keyframes gc-sobe-fone{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+html[data-nivel="rico"] .preco-faixa{
+  animation:gc-pousa .6s cubic-bezier(.22,1,.36,1) 1.3s 1 both;
+}
+@keyframes gc-pousa{
+  from{ opacity:0; transform:translateY(12px) rotate(2deg); }
+  to{ opacity:1; transform:translateY(0) rotate(2deg); }
+}
+
+/* --- reduced-motion: o pacote inteiro se contém --- */
+@media (prefers-reduced-motion: reduce){
+  html[data-nivel="rico"] .coreo,
+  html.o9js[data-nivel="rico"] .revela.viu,
+  html[data-nivel="rico"] .rota-ic :is(path,circle,rect),
+  html.o9js[data-nivel="rico"] .cluster.viu .ic :is(path,circle,rect),
+  html[data-nivel="rico"] .cta-pulso,
+  html.o9js[data-nivel="rico"] .gc-cruzamento.viu .cta-cruz,
+  html[data-nivel="rico"] .fone-carrinho,
+  html[data-nivel="rico"] .preco-faixa,
+  html[data-nivel="rico"] .letreiro[data-loop="sim"] .letreiro-trilho{ animation:none; }
+  html[data-nivel="rico"] .rota-ic :is(path,circle,rect),
+  html.o9js[data-nivel="rico"] .cluster .ic :is(path,circle,rect){ stroke-dashoffset:0; }
+  html.o9js[data-nivel="rico"] .revela{ opacity:1; transform:none; }
+  html[data-nivel="rico"] .letreiro[data-loop="sim"] .letreiro-trilho{ width:auto; }
+  html[data-nivel="rico"] .letreiro[data-loop="sim"] .letreiro-grupo.dup{ display:none; }
+}

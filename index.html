@@ -51,12 +51,12 @@ document.documentElement.dataset.nivel=l;})();
 <body class="gc-chassis">
 <main class="gc-wrap">
 
-  <header class="gc-topo">
+  <header class="gc-topo coreo" style="--cd:0s">
     <span class="gc-selo" aria-hidden="true">GC</span>
     <div class="gc-marca">GC Solutions<small>Francisco Morato · São Paulo · Brasil</small></div>
   </header>
 
-  <div class="quem">
+  <div class="quem coreo" style="--cd:.08s">
     <span class="foto-flut"><img data-foto src="" alt="Foto de Guilherme Maciel"><span class="selo-fosco" aria-hidden="true">GC</span></span>
     <div>
       <div class="nome">Guilherme Maciel</div>
@@ -64,19 +64,19 @@ document.documentElement.dataset.nivel=l;})();
     </div>
   </div>
 
-  <h1 class="frase">Duas frentes, um lugar só.</h1>
-  <p class="apoio">Escolha pelo que você veio resolver. Nas duas frentes, o que está em demonstração está aberto para testar antes de qualquer conversa.</p>
+  <h1 class="frase coreo" style="--cd:.16s">Duas frentes, um lugar só.</h1>
+  <p class="apoio coreo" style="--cd:.26s">Escolha pelo que você veio resolver. Nas duas frentes, o que está em demonstração está aberto para testar antes de qualquer conversa.</p>
 
-  <div class="rotas">
-    <a class="rota" href="catalogo/">
-      <svg class="rota-ic verde" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4 19l1.2-3.4C3.8 14.3 3 12.7 3 11c0-3.9 4-7 9-7Z"/><path d="M8 10.2h8M8 13.4h5"/></svg>
+  <div class="rotas coreo" style="--cd:.36s">
+    <a class="rota" href="catalogo/" data-inclina="3.5">
+      <svg class="rota-ic verde" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4 19l1.2-3.4C3.8 14.3 3 12.7 3 11c0-3.9 4-7 9-7Z" pathLength="1"/><path d="M8 10.2h8M8 13.4h5" pathLength="1"/></svg>
       <span class="tag verde">Para comércios</span>
       <b>Catálogo com pedido no WhatsApp</b>
       <span class="desc">Seu cardápio vendendo pelo WhatsApp: o cliente monta o pedido e ele chega pronto no seu número.</span>
       <span class="ir">Ir para o catálogo →</span>
     </a>
-    <a class="rota" href="projetos/">
-      <svg class="rota-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M9.5 20V5M15 20v-6M20 20H3.5"/></svg>
+    <a class="rota" href="projetos/" data-inclina="3.5">
+      <svg class="rota-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M9.5 20V5M15 20v-6M20 20H3.5" pathLength="1"/></svg>
       <span class="tag">Para projetos</span>
       <b>Projetos e demonstrações</b>
       <span class="desc">Dados e painéis, automação e conteúdo: demos vivas para testar no navegador antes de contratar.</span>
@@ -84,13 +84,20 @@ document.documentElement.dataset.nivel=l;})();
     </a>
   </div>
 
-  <div class="acoes">
-    <a class="gc-btn dono" href="https://wa.me/5511927961899" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+  <div class="acoes coreo" style="--cd:.6s">
+    <a class="gc-btn dono cta-pulso" style="--cd:1.7s" href="https://wa.me/5511927961899" target="_blank" rel="noopener">Chamar no WhatsApp</a>
     <a class="gc-btn" href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
     <a class="gc-btn" href="https://github.com/MacielG" target="_blank" rel="noopener">Ver GitHub</a>
   </div>
 
-  <p class="nota"><strong>Como ler este site:</strong> “projeto real” significa em operação; “demonstração” significa funcional com dados fictícios, identificados como demonstração. Sem clientes, métricas ou depoimentos inventados.</p>
+  <div class="letreiro" data-loop="sim" aria-hidden="true">
+    <div class="letreiro-trilho">
+      <span class="letreiro-grupo">Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
+      <span class="letreiro-grupo dup">Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
+    </div>
+  </div>
+
+  <p class="nota coreo" style="--cd:.78s"><strong>Como ler este site:</strong> “projeto real” significa em operação; “demonstração” significa funcional com dados fictícios, identificados como demonstração. Sem clientes, métricas ou depoimentos inventados.</p>
 
   <footer class="gc-rodape">
     <span>Guilherme Maciel · GC Solutions</span>

@@ -35,9 +35,21 @@
    Miolo de /projetos: IntersectionObserver marca .miolo-demo.viu UMA
    vez (as barras e a linha do gráfico se desenham na entrada — camada
    rica, só CSS depois da classe).
+
+   PACOTE RICO+ — LOTE 1 (aprovação dele em 20/12/2026 ~10:17,
+   "pacote inteiro no portfólio inteiro"): este arquivo também cuida
+   da revelação ao rolar (.revela, .cluster e .gc-cruzamento ganham
+   .viu uma vez) e da inclinação 3D leve ([data-inclina], com o
+   holofote --mx/--my dos miolos). Tudo só no rico, só com ponteiro
+   fino e sem reduced-motion; os efeitos visuais moram no tokens.css.
+   A classe "o9js" no <html> é o sinal de que há JS: os pré-estados
+   que escondem conteúdo no CSS só valem com ela — sem JS, nada some.
+   Mapeamento item×página: demos-ampliacao-progresso.md.
    ===================================================================== */
 (function () {
   "use strict";
+
+  document.documentElement.classList.add("o9js");
 
   var CHAVE_MODO = "gc-modo";          // "leve" = escolha do visitante
   var CHAVE_OFERTA = "gc-oferta-leve"; // "fechada" = dispensou o botão
@@ -50,6 +62,12 @@
   }
   function aplicarNivel(n) {
     document.documentElement.dataset.nivel = n;
+    if (n === "leve") {
+      /* o leve é a referência intocada: desfaz qualquer inclinação
+         aplicada pelo Rico+ antes da troca */
+      var els = document.querySelectorAll("[data-inclina]");
+      for (var i = 0; i < els.length; i++) els[i].style.transform = "";
+    }
   }
 
   /* ponto de partida: rico, salvo escolha registrada na sessão */
@@ -177,6 +195,65 @@
     for (var j = 0; j < alvos.length; j++) io.observe(alvos[j]);
   }
 
+  /* ---------------- Rico+: revelação ao rolar ----------------
+     Marca .viu UMA vez em .revela (blocos abaixo da dobra), .cluster
+     (ícones que se desenham em /projetos) e .gc-cruzamento (pulso do
+     CTA). O visual é CSS (tokens.css), atrás de html.o9js + rico. */
+  function iniciarRevela() {
+    var alvos = document.querySelectorAll(".revela, .cluster, .gc-cruzamento");
+    if (!alvos.length) return;
+    if (!("IntersectionObserver" in window)) {
+      for (var i = 0; i < alvos.length; i++) alvos[i].classList.add("viu");
+      return;
+    }
+    var io = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("viu"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.18 });
+    for (var j = 0; j < alvos.length; j++) io.observe(alvos[j]);
+  }
+
+  /* ---------------- Rico+: inclinação 3D leve + holofote ----------------
+     [data-inclina="graus"]: inclina o artefato seguindo o ponteiro
+     (máx. o valor do atributo) e alimenta --mx/--my, o holofote do
+     miolo em /projetos. Só no rico, só ponteiro fino, nunca com
+     reduced-motion. No leve, o handler nem age (e aplicarNivel limpa
+     o que estiver aplicado). */
+  function iniciarInclinacao() {
+    var els = document.querySelectorAll("[data-inclina]");
+    if (!els.length) return;
+    var fino = false, reduz = false;
+    try {
+      fino = window.matchMedia("(pointer:fine)").matches;
+      reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {}
+    if (!fino || reduz) return;
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        var max = parseFloat(el.getAttribute("data-inclina")) || 3.5;
+        if (el.parentElement) el.parentElement.style.perspective = "1000px";
+        el.addEventListener("pointermove", function (ev) {
+          if (nivelAtual() === "leve") return;
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var px = (ev.clientX - r.left) / r.width;
+          var py = (ev.clientY - r.top) / r.height;
+          el.style.transition = "transform .12s ease-out";
+          el.style.transform =
+            "rotateY(" + ((px - 0.5) * 2 * max).toFixed(2) + "deg)" +
+            " rotateX(" + ((0.5 - py) * 2 * max).toFixed(2) + "deg)";
+          el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+          el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        });
+        el.addEventListener("pointerleave", function () {
+          el.style.transition = "transform .55s cubic-bezier(.22,1,.36,1)";
+          el.style.transform = "";
+        });
+      })(els[i]);
+    }
+  }
+
   /* ---------------- seletor de acento (inalterado) ---------------- */
   function aplicarAcento(comp, nome) {
     if (!comp) return;
@@ -215,6 +292,8 @@
   function iniciar() {
     iniciarModo();
     iniciarMiolo();
+    iniciarRevela();
+    iniciarInclinacao();
     iniciarAcento();
   }
   if (document.readyState === "loading") {
