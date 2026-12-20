@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otimizador de rotas — entregas em menos quilômetros — GC Solutions</title>
+<meta name="description" content="Otimizador de Rotas: sistema em Python com OR-Tools que monta rotas de entrega com janelas de tempo e capacidade, mapa interativo e módulos de IA (previsão de demanda, anomalias, aprendizado por reforço). Função provada em 20/12/2026: suíte 11/11, depois de corrigir uma função que não existia, um arquivo de entrada que faltava e um bug no próprio teste.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>Otimizador de rotas de entrega</h1>
+    <p class="apr-frase">Sistema em Python que monta a rota de entregas mais curta respeitando janelas de tempo e a capacidade do veículo — o tipo de conta que, feita na mão, come a margem de quem entrega.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-venda">Venda — sistemas sob medida</span>
+      <span class="apr-selo">Função provada em teste real · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/Otimizador" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é um sistema local em Python. A demonstração dele é a suíte de testes executada — a evidência está abaixo. A matriz de distâncias real usa um serviço de roteamento (OSRM, via routingpy): sem ele configurado, o programa avisa com um erro explícito em vez de inventar distâncias.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>test_load_locations_valid (test_data_loader.TestDataLoader)
+Testa carregamento de um arquivo CSV válido. ... ok
+test_optimizer_large_dataset (test_optimizer_model.TestRouteOptimizer)
+Testa performance e robustez com dataset grande (1000 pontos). ... ok
+----------------------------------------------------------------------
+Ran 11 tests in 6.281s
+
+OK</span>
+        <figcaption>Trechos literais da saída da suíte: os 11 testes do projeto — dados, otimizador e módulos de IA — terminando em OK, incluindo o teste de robustez com 1.000 pontos de entrega.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>Dados carregados com sucesso de data/input/locations.csv</span>
+        <figcaption>A última linha da execução: o arquivo de entrada de exemplo (depósito + 5 entregas em São Paulo) — que não existia no repositório e foi criado nesta rodada — sendo carregado pelo sistema.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O sistema recebe os pontos de entrega em CSV e devolve as rotas montadas por veículo, com o mapa para conferir. É um projeto modular: otimização clássica com OR-Tools na base e um módulo de IA por cima, para prever demanda e flagrar entregas anômalas.</p>
+    <ul>
+      <li>Otimização de rotas com OR-Tools: vários veículos, janelas de tempo e capacidade.</li>
+      <li>Matriz de distâncias e tempos a partir do OpenStreetMap (routingpy/OSRM).</li>
+      <li>Saída em CSV por veículo e mapa interativo em HTML (Folium).</li>
+      <li>Módulo de IA coberto pela suíte: previsão de demanda (Prophet), detecção de anomalias (Isolation Forest) e estrutura de aprendizado por reforço (Q-Learning).</li>
+      <li>O README traz um estudo de caso simulado (50 entregas em São Paulo) como cenário de uso — números do estudo, não de um cliente real.</li>
+    </ul>
+    <p>Para rodar (com Python instalado; a suíte roda com unittest, na pasta tests/):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/Otimizador
+pip install -r requirements.txt</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada · teste executado em 20/12/2026</p>
+      <p>A suíte própria do projeto terminou 11/11 OK em 6,3 s: carregamento de dados (arquivo válido, corrompido, inexistente, formato inválido e API de geocodificação offline), inicialização e robustez do otimizador — incluindo um dataset de 1.000 pontos — e os três módulos de IA (previsão de demanda, anomalias e Q-Learning).</p>
+      <p>A suíte não passava quando a rodada começou: eram 5 erros em 11 testes. Três eram defeitos reais: (1) o webapp chamava generate_distance_matrix, uma função que não existia no código — foi criada, ligando na implementação que já havia; (2) o arquivo de entrada data/input/locations.csv não existia (nem a pasta data/) — foi criado o exemplo com depósito e 5 entregas em São Paulo; (3) o teste de “CSV corrompido” tinha um bug próprio, escrevendo bytes num arquivo aberto como texto — corrigido. Os outros 2 erros eram dependências não instaladas no ambiente de teste (scikit-learn e Prophet), já declaradas no requirements do projeto.</p>
+      <p>Ressalva nomeada: a suíte prova a otimização no ambiente de teste; a matriz de distâncias real depende do serviço de roteamento (OSRM) configurado — sem ele, o GeoProcessor levanta o erro explícito “Cliente de roteamento não inicializado”. É o comportamento honesto: ele não inventa distância.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-otimizador.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
