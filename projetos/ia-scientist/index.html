@@ -43,8 +43,8 @@ document.documentElement.dataset.nivel=l;})();
     <h2>Evidência de teste</h2>
     <div class="galeria">
       <figure>
-        <img data-print="principal" width="1400" height="900" alt="Grafo de conhecimento gerado pelo ia_scientist ao rodar: no topo as áreas Matemática, Física, Química e Biologia; abaixo, os conceitos ligados às suas áreas e entre si">
-        <figcaption>O grafo de conhecimento que o próprio projeto gera ao rodar (função visualize_knowledge_graph): no topo, as áreas dos fatos fundacionais da base — Matemática, Física, Química e Biologia; abaixo, os conceitos extraídos dos fatos guardados, ligados à sua área (tracejado) e entre si quando aparecem juntos no mesmo fato (linha cheia). A estrutura vem só dos dados que a base guarda: a hierarquia dos fatos fundacionais e as relações de co-ocorrência.</figcaption>
+        <img data-print="principal" width="2210" height="1105" alt="Grafo taxonômico do ia_scientist sobre a base profunda: áreas no topo, subáreas no meio e conceitos agrupados sob o seu ramo, com ligações de co-ocorrência">
+        <figcaption>O grafo taxonômico gerado pela execução sobre a base profunda (33 fatos fundacionais): no topo as 4 áreas, no meio as 20 subáreas e, embaixo, os 165 conceitos agrupados sob o seu ramo — área → subárea → conceito — com as ligações de co-ocorrência entre conceitos que aparecem juntos nos fatos. A estrutura vem só dos dados que a base guarda.</figcaption>
       </figure>
       <figure>
         <span class="apr-cmd" data-i18n-skip>fundacionais: 4 | FAISS ntotal: 4
@@ -57,20 +57,22 @@ save_state OK</span>
       </figure>
       <figure>
         <img data-print="eixos" width="1430" height="910" alt="Mapa de eixos do protótipo de representação numérica: conceitos posicionados pelas coordenadas SVD e coloridos pelo ramo taxonômico">
-        <figcaption>Mapa de eixos do protótipo de representação numérica (abaixo): cada conceito é posicionado pelas coordenadas que a matemática calcula (hash + co-ocorrência → SVD) e colorido pelo seu ramo taxonômico — os agrupamentos por área aparecem porque a estatística de uso e a taxonomia apontam na mesma direção.</figcaption>
+        <figcaption>Mapa de eixos da representação numérica sobre a base profunda (33 fatos, 165 conceitos): cada conceito é posicionado pelas coordenadas que a matemática calcula (hash + co-ocorrência → SVD) e colorido pela sua área — e a coerência medida é de 0,707: em 70,7% dos casos, os vizinhos mais próximos de um conceito estão na mesma área dele.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="apr-secao">
     <h2>Representação numérica em três camadas</h2>
-    <p><strong>Ideia de Guilherme Maciel (20/12/2026):</strong> um "hash numérico" que faça o lugar das palavras e dos conceitos, para calcular eixos e campos matemáticos sobre essa representação — <strong>associando a semântica e a taxonomia</strong>, como ele refinou no mesmo dia. O protótipo está no repositório (<span data-i18n-skip>representacao_numerica.py</span>), com o documento de desenho completo.</p>
+    <p><strong>Ideia de Guilherme Maciel (20/12/2026):</strong> um "hash numérico" que faça o lugar das palavras e dos conceitos, para calcular eixos e campos matemáticos sobre essa representação — <strong>associando a semântica e a taxonomia</strong>, como ele refinou no mesmo dia. A construção completa está no repositório (<span data-i18n-skip>representacao_numerica.py</span> + <span data-i18n-skip>fatos_base.py</span>), com o documento de desenho.</p>
     <ul>
+      <li><strong>Base real:</strong> 33 fatos fundacionais verdadeiros e verificáveis (Matemática 8, Física 8, Química 8, Biologia 9), cada um com origem declarada no registro — origem genérica declarada como genérica, sem referência inventada.</li>
       <li><strong>Numérica:</strong> cada conceito vira um vetor determinístico (hash dos trigramas, dimensão fixa) — identidade estável. Hash puro dá identidade, não significado: a fronteira está declarada no desenho.</li>
-      <li><strong>Estatística:</strong> a co-ocorrência dos conceitos nos fatos gera a geometria — SVD calcula os eixos; na demonstração (6 fatos, 45 conceitos), os três primeiros eixos explicam 30,3%, 16,8% e 14,8% da variância.</li>
-      <li><strong>Semântico-taxonômica:</strong> cada conceito carrega sua área (dos fatos fundacionais) e relações tipadas só quando o fato as declara. A taxonomia ancora a matemática: distância que contradiz a taxonomia vira <strong>alerta registrado</strong>, nunca relação automática — na demonstração houve 1 alerta (um verbo genérico compartilhado), tratado exatamente assim.</li>
+      <li><strong>Estatística:</strong> a co-ocorrência gera a geometria — SVD calcula os eixos sobre os 165 conceitos: os três primeiros explicam 9,0%, 8,2% e 7,4% da variância (24,6% somados), e a coerência de ramo medida é 0,707.</li>
+      <li><strong>Semântico-taxonômica com profundidade:</strong> caminho área → subárea → conceito (20 subáreas) e <strong>24 relações tipadas</strong> extraídas por regras declaradas antes de extrair — 18 é-um, 2 parte-de, 4 causa — cada uma com o fato-fonte como evidência. Tipo sem regra confiável é limite registrado, não chute.</li>
+      <li><strong>Alertas com destino:</strong> 41 alertas de distância × taxonomia — 7 classificados como ruído lexical e 34 mantidos como alertas abertos; nenhum promovido a relação sem um fato que o declare.</li>
     </ul>
-    <p>Os vizinhos calculados conferem com os fatos: os de <em>fotossíntese</em> são luz, solar e plantas; os de <em>célula</em>, unidade, organismos e funcional. O número representa identidade + uso observado nesta base — não significado em si, e o desenho diz isso com todas as letras.</p>
+    <p><strong>Limite medido e declarado:</strong> na estabilidade por metades do corpus, a vizinhança fina não se sustenta (sobreposição média de 0,052) — com 1–2 fatos por conceito, a geometria é leitura desta base completa, não estrutura final. O número representa identidade + uso observado nesta base — não significado em si, e o desenho diz isso com todas as letras.</p>
   </section>
 
   <section class="apr-secao">
