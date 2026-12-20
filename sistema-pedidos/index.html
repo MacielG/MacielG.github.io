@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de pedidos e estoque — módulo web (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .abas{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .aba{background:transparent;border:1px solid var(--linha);color:var(--texto-2);border-radius:999px;padding:10px 18px;font-weight:650;cursor:pointer;font-size:14px}
+  .aba.ativa{background:var(--azul);border-color:var(--azul);color:#fff}
+  .secao-sistema{display:none;margin-top:6px}
+  .secao-sistema.ativa{display:block}
+  form.form-sistema{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;background:var(--painel);border:1px solid var(--linha);border-radius:16px;padding:18px;margin-top:14px}
+  .mini{font-size:12.8px;padding:8px 13px}
+  .perigo{border-color:rgba(255,120,120,.5)!important}
+  .baixo{color:var(--amarelo);font-weight:700}
+  .status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2c3a75;color:#cdd7ff}
+  td .mini{margin-right:6px}
+  .vazio{color:var(--suave);font-size:14px;padding:16px 4px}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce" id="app">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Sistemas sob demanda <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>Um sistema de verdade, em módulos.</h1>
+  <p class="lead">Módulo funcional de <b>pedidos e estoque</b> rodando 100% no navegador: cadastra, edita, exclui e busca produtos; lança pedidos que baixam o estoque; acompanha status; totaliza e exporta CSV. É a fatia-modelo do formato "sistema sob demanda em módulos" — cada módulo novo entra ao lado dos que já existem. Dados fictícios da <b>Distribuidora Vale Verde</b>, salvos só no seu navegador.</p>
+
+  <nav class="abas">
+    <button class="aba ativa" data-aba="produtos" type="button">Produtos</button>
+    <button class="aba" data-aba="pedidos" type="button">Pedidos</button>
+    <button class="aba" data-aba="resumo" type="button">Resumo e exportação</button>
+  </nav>
+
+  <!-- ======================= MÓDULO: PRODUTOS (interface) ======================= -->
+  <section class="secao-sistema ativa" id="sec-produtos">
+    <form class="form-sistema" id="formProduto">
+      <input type="hidden" id="pId">
+      <div><label for="pNome">Produto</label><input id="pNome" required placeholder="Ex.: Arroz tipo 1 — 5 kg"></div>
+      <div><label for="pCategoria">Categoria</label><input id="pCategoria" placeholder="Ex.: Mercearia"></div>
+      <div><label for="pPreco">Preço (R$)</label><input id="pPreco" type="number" min="0" step="0.01" required></div>
+      <div><label for="pEstoque">Estoque (un.)</label><input id="pEstoque" type="number" min="0" step="1" required></div>
+      <div style="display:flex;align-items:flex-end;gap:8px">
+        <button class="btn principal" type="submit"><span id="pBotao">Adicionar</span></button>
+        <button class="btn" type="button" id="pCancelar" style="display:none"><span>Cancelar</span></button>
+      </div>
+    </form>
+    <div style="margin-top:14px;max-width:420px"><label for="busca">Buscar produto</label><input id="busca" placeholder="Digite para filtrar…"></div>
+    <div id="listaProdutos"></div>
+  </section>
+
+  <!-- ======================= MÓDULO: PEDIDOS (interface) ======================= -->
+  <section class="secao-sistema" id="sec-pedidos">
+    <form class="form-sistema" id="formPedido">
+      <div><label for="oCliente">Cliente</label><input id="oCliente" required placeholder="Ex.: Mercadinho Bom Preço"></div>
+      <div><label for="oProduto">Produto</label><select id="oProduto" required></select></div>
+      <div><label for="oQtd">Quantidade</label><input id="oQtd" type="number" min="1" step="1" value="1" required></div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn principal" type="submit"><span>Lançar pedido</span></button>
+      </div>
+    </form>
+    <p class="sub" id="avisoPedido"></p>
+    <div id="listaPedidos"></div>
+  </section>
+
+  <!-- ======================= MÓDULO: RESUMO (interface) ======================= -->
+  <section class="secao-sistema" id="sec-resumo">
+    <div class="resumo" id="kpis"></div>
+    <div class="btns">
+      <button class="btn magnetico" data-forca="18" id="expProdutos" type="button"><span>Exportar produtos (CSV)</span></button>
+      <button class="btn magnetico" data-forca="18" id="expPedidos" type="button"><span>Exportar pedidos (CSV)</span></button>
+      <button class="btn perigo" id="resetar" type="button"><span>Apagar dados e voltar ao exemplo</span></button>
+    </div>
+    <div class="grid">
+      <div class="panel revela"><h3>Como os módulos se encaixam</h3><p>O código desta página é dividido em módulos comentados: <b>Dados</b> (guardar/carregar), <b>Produtos</b>, <b>Pedidos</b> e <b>Relatório</b>. Um próximo módulo — financeiro, entregas, usuários — entra como uma seção nova usando a mesma base de dados, sem reescrever os existentes. É assim que o sistema cresce por fatias pagas separadamente.</p></div>
+      <div class="panel revela"><h3>O que muda na versão do cliente</h3><p>A lógica de negócio (cadastros, baixa de estoque, status, relatórios) é a mesma. O que entra na produção é a camada que esta demo não tem: servidor, banco de dados compartilhado, login por usuário e backup — ver a caixa abaixo.</p></div>
+    </div>
+  </section>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> a camada de produção — banco de dados no servidor, acesso multiusuário com login e permissões, backup automático, relatórios fiscais e integração com outros sistemas. Aqui tudo roda no seu navegador, com dados fictícios limitados, para você testar a lógica funcionando. O sistema da sua empresa, acessível pela equipe inteira, é o serviço.</div>
+
+  <div class="insight revela"><b>Transparência:</b> os dados ficam salvos apenas no armazenamento local do seu navegador (localStorage) e o botão "Apagar dados" remove tudo. Nenhuma informação sai desta página.</div>
+
+  <p class="foot">Demonstração de módulo de sistema web — GC Solutions. Empresa, produtos e clientes 100% fictícios. <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+<script>
+/* =====================================================================
+   CONFIG — bloco único: negócio fictício e dados de exemplo (limitados).
+   Para personalizar: troque a semente; os módulos não mudam.
+   ===================================================================== */
+const CONFIG = {
+  chaveStorage: "gc-demo-sistema-v1",
+  estoqueBaixo: 10,
+  produtosExemplo: [
+    { nome: "Arroz tipo 1 — pacote 5 kg",      categoria: "Mercearia", preco: 24.90, estoque: 120 },
+    { nome: "Feijão carioca — pacote 1 kg",    categoria: "Mercearia", preco: 8.49,  estoque: 200 },
+    { nome: "Óleo de soja — 900 ml",           categoria: "Mercearia", preco: 7.99,  estoque: 8 },
+    { nome: "Café torrado e moído — 500 g",    categoria: "Mercearia", preco: 16.50, estoque: 64 },
+    { nome: "Refrigerante cola — 2 L",         categoria: "Bebidas",   preco: 9.90,  estoque: 150 },
+    { nome: "Água mineral sem gás — 500 ml",   categoria: "Bebidas",   preco: 1.99,  estoque: 480 },
+    { nome: "Detergente neutro — 500 ml",      categoria: "Limpeza",   preco: 2.79,  estoque: 90 },
+    { nome: "Papel higiênico — pacote 12 un.", categoria: "Limpeza",   preco: 18.90, estoque: 45 }
+  ],
+  pedidosExemplo: [
+    { cliente: "Mercadinho Bom Preço", produtoNome: "Arroz tipo 1 — pacote 5 kg", qtd: 20, status: "Entregue" },
+    { cliente: "Bar do Toninho",       produtoNome: "Refrigerante cola — 2 L",    qtd: 24, status: "Em preparo" }
+  ]
+};
+/* ===================== FIM DO CONFIG ===================== */
+
+/* =====================================================================
+   MÓDULO: DADOS — estado único, persistência e semente.
+   Próximos módulos leem/escrevem por aqui, nunca direto no storage.
+   ===================================================================== */
+let estado = null;
+function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function semear() {
+  const produtos = CONFIG.produtosExemplo.map(p => ({ id: novoId() + Math.random(), ...p }));
+  const porNome = n => produtos.find(p => p.nome === n);
+  const pedidos = CONFIG.pedidosExemplo.map(o => {
+    const prod = porNome(o.produtoNome);
+    return { id: novoId() + Math.random(), cliente: o.cliente, produtoId: prod.id,
+             produtoNome: prod.nome, qtd: o.qtd, precoUnit: prod.preco, status: o.status,
+             data: new Date().toISOString().slice(0, 10) };
+  });
+  return { produtos, pedidos };
+}
+function carregar() {
+  try {
+    const bruto = localStorage.getItem(CONFIG.chaveStorage);
+    if (bruto) { estado = JSON.parse(bruto); return; }
+  } catch (e) { /* storage indisponível: usa a semente em memória */ }
+  estado = semear();
+  salvar();
+}
+function salvar() {
+  try { localStorage.setItem(CONFIG.chaveStorage, JSON.stringify(estado)); } catch (e) {}
+}
+function resetar() { estado = semear(); salvar(); }
+
+/* =====================================================================
+   MÓDULO: PRODUTOS — CRUD completo + busca.
+   ===================================================================== */
+function adicionarProduto(d) {
+  const p = { id: novoId(), nome: d.nome, categoria: d.categoria || "Geral",
+              preco: Number(d.preco) || 0, estoque: Number(d.estoque) || 0 };
+  estado.produtos.push(p); salvar(); return p;
+}
+function atualizarProduto(id, d) {
+  const p = estado.produtos.find(x => x.id === id);
+  if (!p) return null;
+  p.nome = d.nome; p.categoria = d.categoria || "Geral";
+  p.preco = Number(d.preco) || 0; p.estoque = Number(d.estoque) || 0;
+  salvar(); return p;
+}
+function removerProduto(id) {
+  estado.produtos = estado.produtos.filter(x => x.id !== id); salvar();
+}
+function buscarProdutos(termo) {
+  const t = (termo || "").toLowerCase();
+  return estado.produtos.filter(p => !t || p.nome.toLowerCase().includes(t) || p.categoria.toLowerCase().includes(t));
+}
+
+/* =====================================================================
+   MÓDULO: PEDIDOS — lança com baixa de estoque; cancelar devolve.
+   ===================================================================== */
+function criarPedido(cliente, produtoId, qtd) {
+  const p = estado.produtos.find(x => x.id === produtoId);
+  qtd = Number(qtd) || 0;
+  if (!p) return { erro: "Produto não encontrado." };
+  if (qtd <= 0) return { erro: "Quantidade precisa ser maior que zero." };
+  if (qtd > p.estoque) return { erro: "Estoque insuficiente: há " + p.estoque + " un. de " + p.nome + "." };
+  p.estoque -= qtd;
+  const pedido = { id: novoId(), cliente, produtoId: p.id, produtoNome: p.nome,
+                   qtd, precoUnit: p.preco, status: "Novo", data: new Date().toISOString().slice(0, 10) };
+  estado.pedidos.unshift(pedido); salvar(); return { pedido };
+}
+function mudarStatusPedido(id, status) {
+  const o = estado.pedidos.find(x => x.id === id);
+  if (!o) return;
+  if (status === "Cancelado" && o.status !== "Cancelado") {
+    const p = estado.produtos.find(x => x.id === o.produtoId);
+    if (p) p.estoque += o.qtd; // devolve ao estoque
+  }
+  if (o.status === "Cancelado" && status !== "Cancelado") {
+    const p = estado.produtos.find(x => x.id === o.produtoId);
+    if (p && p.estoque >= o.qtd) p.estoque -= o.qtd; // baixa de novo ao reativar
+  }
+  o.status = status; salvar();
+}
+
+/* =====================================================================
+   MÓDULO: RELATÓRIO — totais e exportação CSV.
+   ===================================================================== */
+function totais() {
+  const itensEstoque = estado.produtos.reduce((s, p) => s + p.estoque, 0);
+  const valorEstoque = estado.produtos.reduce((s, p) => s + p.estoque * p.preco, 0);
+  const vendidos = estado.pedidos.filter(o => o.status !== "Cancelado");
+  const totalVendido = vendidos.reduce((s, o) => s + o.qtd * o.precoUnit, 0);
+  const abertos = estado.pedidos.filter(o => o.status === "Novo" || o.status === "Em preparo").length;
+  return { nProdutos: estado.produtos.length, itensEstoque, valorEstoque,
+           nPedidos: estado.pedidos.length, abertos, totalVendido };
+}
+function csvDe(linhas) {
+  return linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n");
+}
+function exportarCSV(tipo) {
+  let nome, conteudo;
+  if (tipo === "produtos") {
+    nome = "produtos.csv";
+    conteudo = csvDe([["nome", "categoria", "preco", "estoque"],
+      ...estado.produtos.map(p => [p.nome, p.categoria, p.preco.toFixed(2), p.estoque])]);
+  } else {
+    nome = "pedidos.csv";
+    conteudo = csvDe([["data", "cliente", "produto", "qtd", "preco_unit", "total", "status"],
+      ...estado.pedidos.map(o => [o.data, o.cliente, o.produtoNome, o.qtd, o.precoUnit.toFixed(2), (o.qtd * o.precoUnit).toFixed(2), o.status])]);
+  }
+  const blob = new Blob(["\ufeff" + conteudo], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* =====================================================================
+   INTERFACE — renderização e eventos (só roda no navegador).
+   ===================================================================== */
+const BRL = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const $ = id => document.getElementById(id);
+
+function renderProdutos() {
+  const lista = buscarProdutos($("busca").value);
+  if (!lista.length) { $("listaProdutos").innerHTML = '<p class="vazio">Nenhum produto encontrado.</p>'; return; }
+  let h = "<table><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr>";
+  lista.forEach(p => {
+    const est = p.estoque <= CONFIG.estoqueBaixo ? '<span class="baixo">' + p.estoque + " un. ⚠</span>" : p.estoque + " un.";
+    h += "<tr><td>" + p.nome + "</td><td>" + p.categoria + "</td><td>" + BRL(p.preco) + "</td><td>" + est + "</td>" +
+      '<td><button class="btn mini" data-editar="' + p.id + '" type="button">Editar</button>' +
+      '<button class="btn mini perigo" data-excluir="' + p.id + '" type="button">Excluir</button></td></tr>';
+  });
+  $("listaProdutos").innerHTML = h + "</table>";
+  $("listaProdutos").querySelectorAll("[data-editar]").forEach(b => b.addEventListener("click", () => editarProduto(b.getAttribute("data-editar"))));
+  $("listaProdutos").querySelectorAll("[data-excluir]").forEach(b => b.addEventListener("click", () => {
+    if (confirm("Excluir este produto? Pedidos antigos dele ficam no histórico.")) { removerProduto(b.getAttribute("data-excluir")); renderTudo(); }
+  }));
+}
+function editarProduto(id) {
+  const p = estado.produtos.find(x => x.id === id);
+  if (!p) return;
+  $("pId").value = p.id; $("pNome").value = p.nome; $("pCategoria").value = p.categoria;
+  $("pPreco").value = p.preco; $("pEstoque").value = p.estoque;
+  $("pBotao").textContent = "Salvar alterações"; $("pCancelar").style.display = "";
+  $("pNome").focus();
+}
+function limparFormProduto() {
+  $("formProduto").reset(); $("pId").value = "";
+  $("pBotao").textContent = "Adicionar"; $("pCancelar").style.display = "none";
+}
+function renderPedidos() {
+  const sel = $("oProduto");
+  const atual = sel.value;
+  sel.innerHTML = estado.produtos.map(p => '<option value="' + p.id + '">' + p.nome + " (" + p.estoque + " un.)</option>").join("");
+  if (atual) sel.value = atual;
+  if (!estado.pedidos.length) { $("listaPedidos").innerHTML = '<p class="vazio">Nenhum pedido lançado ainda.</p>'; return; }
+  let h = "<table><tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Total</th><th>Status</th></tr>";
+  estado.pedidos.forEach(o => {
+    h += "<tr><td>" + o.data + "</td><td>" + o.cliente + "</td><td>" + o.produtoNome + "</td><td>" + o.qtd + "</td><td>" + BRL(o.qtd * o.precoUnit) + "</td>" +
+      '<td><select data-status="' + o.id + '">' +
+      ["Novo", "Em preparo", "Entregue", "Cancelado"].map(s => '<option' + (s === o.status ? " selected" : "") + ">" + s + "</option>").join("") +
+      "</select></td></tr>";
+  });
+  $("listaPedidos").innerHTML = h + "</table>";
+  $("listaPedidos").querySelectorAll("[data-status]").forEach(s => s.addEventListener("change", () => { mudarStatusPedido(s.getAttribute("data-status"), s.value); renderTudo(); }));
+}
+function renderResumo() {
+  const t = totais();
+  $("kpis").innerHTML =
+    '<div class="kpi"><b>' + t.nProdutos + "</b><span>produtos cadastrados</span></div>" +
+    '<div class="kpi"><b>' + t.itensEstoque + "</b><span>itens em estoque</span></div>" +
+    '<div class="kpi"><b>' + BRL(t.valorEstoque) + "</b><span>valor em estoque</span></div>" +
+    '<div class="kpi"><b>' + t.abertos + "</b><span>pedidos em aberto</span></div>" +
+    '<div class="kpi"><b>' + BRL(t.totalVendido) + "</b><span>total em pedidos (não cancelados)</span></div>";
+}
+function renderTudo() { renderProdutos(); renderPedidos(); renderResumo(); }
+
+if (typeof document !== "undefined" && document.getElementById("app")) {
+  carregar();
+  document.querySelectorAll(".aba").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
+    document.querySelectorAll(".secao-sistema").forEach(x => x.classList.remove("ativa"));
+    b.classList.add("ativa");
+    document.getElementById("sec-" + b.getAttribute("data-aba")).classList.add("ativa");
+  }));
+  $("formProduto").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = { nome: $("pNome").value.trim(), categoria: $("pCategoria").value.trim(),
+                preco: $("pPreco").value, estoque: $("pEstoque").value };
+    if (!d.nome) return;
+    if ($("pId").value) atualizarProduto($("pId").value, d); else adicionarProduto(d);
+    limparFormProduto(); renderTudo();
+  });
+  $("pCancelar").addEventListener("click", limparFormProduto);
+  $("busca").addEventListener("input", renderProdutos);
+  $("formPedido").addEventListener("submit", e => {
+    e.preventDefault();
+    const r = criarPedido($("oCliente").value.trim(), $("oProduto").value, $("oQtd").value);
+    $("avisoPedido").textContent = r.erro ? "⚠ " + r.erro : "Pedido lançado e estoque atualizado.";
+    if (!r.erro) $("formPedido").reset();
+    renderTudo();
+  });
+  $("expProdutos").addEventListener("click", () => exportarCSV("produtos"));
+  $("expPedidos").addEventListener("click", () => exportarCSV("pedidos"));
+  $("resetar").addEventListener("click", () => {
+    if (confirm("Apagar todos os dados desta demo e voltar ao exemplo inicial?")) { resetar(); limparFormProduto(); renderTudo(); }
+  });
+  renderTudo();
+}
+</script>
+</body>
+</html>
