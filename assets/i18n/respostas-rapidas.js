@@ -279,6 +279,10 @@
     "Pedir avaliação hoje": [
       "Ask for a review today",
       "Pedir evaluación hoy"
+    ],
+    "Atendimento · Respostas prontas · Tom consistente ·": [
+      "Support · Ready answers · Consistent tone ·",
+      "Atención · Respuestas listas · Tono consistente ·"
     ]
   },
   "rules": []

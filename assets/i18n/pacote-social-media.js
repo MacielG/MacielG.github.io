@@ -303,6 +303,10 @@
     "Demonstração com negócio, produtos, preços e horários 100% fictícios, criada como modelo de pacote. Nenhum cliente, métrica ou resultado é exibido ou prometido — o que esta página prova é o método e o padrão de entrega.": [
       "Demo with a 100% fictional business, products, prices and times, created as a package model. No client, metric or result is shown or promised — what this page proves is the method and the delivery standard.",
       "Demostración con negocio, productos, precios y horarios 100% ficticios, creada como modelo de paquete. No se muestra ni se promete ningún cliente, métrica o resultado — lo que esta página prueba es el método y el estándar de entrega."
+    ],
+    "Calendário · Reels · Stories · Legendas · Análise ·": [
+      "Calendar · Reels · Stories · Captions · Analysis ·",
+      "Calendario · Reels · Stories · Subtítulos · Análisis ·"
     ]
   },
   "rules": []

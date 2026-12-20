@@ -44,7 +44,10 @@
     "telefone": ["phone", "teléfono"],
     "cidade": ["city", "ciudad"],
     "nome": ["name", "nombre"],
-    "… e os demais na planilha completa": ["… and the rest in the full spreadsheet", "… y el resto en la hoja de cálculo completa"]
+    "… e os demais na planilha completa": ["… and the rest in the full spreadsheet", "… y el resto en la hoja de cálculo completa"],
+    "Quem está nas duas bases": ["Who is in both datasets", "Quién está en ambas bases"],
+    "As mesmas pessoas dos dois lados, ligadas pela chave de e-mail normalizado. Linha verde: registro idêntico nas duas bases. Linha âmbar: casou, mas algum campo diverge.": ["The same people on both sides, linked by the normalized e-mail key. Green line: identical record in both datasets. Amber line: matched, but some field differs.", "Las mismas personas de ambos lados, vinculadas por la clave de correo electrónico normalizado. Línea verde: registro idéntico en ambas bases. Línea ámbar: coincidió, pero algún campo difiere."],
+    "Correspondências · Divergências · Duplicados · Relatório visual ·": ["Matches · Discrepancies · Duplicates · Visual report ·", "Coincidencias · Divergencias · Duplicados · Informe visual ·"]
   },
   rules: []
 });

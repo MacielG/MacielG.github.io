@@ -36,22 +36,26 @@
   .rotina .passo b{display:block;margin-bottom:4px}
   .rotina .hora{font-size:12px;font-weight:800;color:#047857;letter-spacing:.03em}
   .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
+  /* Rico+ lote 3: o pacote na paleta clara da página */
+  .wrap .gc-letreiro{border-top-color:#e2e8f0;border-bottom-color:#e2e8f0}
+  .wrap .gc-letreiro-trilha span{color:#5b6b7c}
+  .rotina .passo .gc-ico-in{color:#047857}
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc" data-gc-loader="off" data-gc-transition="off">
+<body class="gc" data-gc-loader="off" data-gc-transition="off" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Kit de respostas rápidas — atendimento e operações</h1>
   <p class="sub">Prévia com 10 das 15 respostas do pacote, em textos de exemplo. Na entrega, cada resposta é adaptada aos seus produtos, prazos e políticas reais — e vem acompanhada da planilha de pedidos e do roteiro de rotina abaixo.</p>
 
   <input class="busca" id="busca" type="search" placeholder="Buscar resposta… (ex.: atraso, pagamento, troca)">
   <div class="chips" id="cats"></div>
-  <div id="lista"></div>
+  <div id="lista" data-gc-grow="seq"></div>
   <div class="empty" id="vazio" hidden>Nenhuma resposta encontrada para essa busca.</div>
 
   <h2 class="sec">Controle de pedidos (amostra)</h2>
   <p class="sub">A planilha completa acompanha o pacote em arquivo separado, pronta para preencher: cliente, produto, valor, status, pagamento, data e próximo contato — para nenhum cliente ficar sem retorno.</p>
-  <div class="panel scroll" style="margin-top:14px">
+  <div class="panel scroll gc-halo" style="margin-top:14px">
     <table>
       <thead><tr><th>Pedido</th><th>Cliente</th><th>Produto</th><th class="num">Valor</th><th>Status</th><th>Pagamento</th><th>Data</th><th>Próximo contato</th></tr></thead>
       <tbody id="pedidos"></tbody>
@@ -61,11 +65,13 @@
   <h2 class="sec">Roteiro de rotina diária</h2>
   <p class="sub">A ordem de trabalho que acompanha o kit, para responder, cobrar e fazer pós-venda sem deixar nada para trás.</p>
   <div class="rotina" style="margin-top:14px">
-    <div class="passo"><span class="hora">ABERTURA</span><b>Responder quem esperou</b>Conversas novas e dúvidas de orçamento primeiro, usando as respostas de saudação e orçamento.</div>
-    <div class="passo"><span class="hora">MEIO DA MANHÃ</span><b>Cobrar pendências</b>Lembrete gentil para pedidos aguardando pagamento, sem pressionar quem já pagou.</div>
-    <div class="passo"><span class="hora">TARDE</span><b>Atualizar e postar</b>Confirmar pedidos prontos, avisar postagem com rastreio e registrar tudo na planilha.</div>
-    <div class="passo"><span class="hora">FECHAMENTO</span><b>Pós-venda</b>Confirmar entregas do dia, pedir avaliação e anotar o próximo contato de cada cliente.</div>
+    <div class="passo" data-gc-tilt="1.5" data-gc-draw><span class="hora">ABERTURA</span><b><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4" pathLength="1"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" pathLength="1" style="transition-delay:.18s"/></svg></span>Responder quem esperou</b>Conversas novas e dúvidas de orçamento primeiro, usando as respostas de saudação e orçamento.</div>
+    <div class="passo" data-gc-tilt="1.5" data-gc-draw><span class="hora">MEIO DA MANHÃ</span><b><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z" pathLength="1"/><path d="M10 21a2.2 2.2 0 0 0 4 0" pathLength="1" style="transition-delay:.2s"/></svg></span>Cobrar pendências</b>Lembrete gentil para pedidos aguardando pagamento, sem pressionar quem já pagou.</div>
+    <div class="passo" data-gc-tilt="1.5" data-gc-draw><span class="hora">TARDE</span><b><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3.5 10.8 13.7" pathLength="1"/><path d="M21 3.5 14.2 20.5l-3.4-6.8L4 10.3z" pathLength="1" style="transition-delay:.18s"/></svg></span>Atualizar e postar</b>Confirmar pedidos prontos, avisar postagem com rastreio e registrar tudo na planilha.</div>
+    <div class="passo" data-gc-tilt="1.5" data-gc-draw><span class="hora">FECHAMENTO</span><b><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3.5 13.3 3.5 9.9A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.9c0 3.4-2.5 6.6-8.5 10.6z" pathLength="1"/></svg></span>Pós-venda</b>Confirmar entregas do dia, pedir avaliação e anotar o próximo contato de cada cliente.</div>
   </div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Atendimento · Respostas prontas · Tom consistente ·</span><span>Atendimento · Respostas prontas · Tom consistente ·</span></div></div>
 
   <p class="foot">Textos, nomes e pedidos de exemplo. O pacote é de estruturação, entregue uma única vez: kit de respostas, planilha de controle e roteiro de rotina. Atendimento contínuo aos clientes não está incluído e pode ser combinado à parte.</p>
 </div>
@@ -96,7 +102,7 @@ function render(){
     const i = respostas.indexOf(r);
     return `<div class="item"><div class="top"><h3>${i+1}. ${r[0]}</h3><span class="cat">${r[1]}</span></div>
       <p id="txt${i}">${r[2]}</p>
-      <button class="copy" type="button" onclick="copiar(${i},this)">Copiar resposta</button></div>`;
+      <button class="copy" type="button" onclick="copiar(${i},this)"${i===0 ? " data-gc-pulso" : ""}>Copiar resposta</button></div>`;
   }).join("");
   document.getElementById("vazio").hidden = lista.length > 0;
 }

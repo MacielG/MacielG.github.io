@@ -179,6 +179,10 @@
     "Demonstração executada sobre site público de prática de scraping (books.toscrape.com). Dados coletados são os exibidos publicamente pelo próprio site de demonstração. Nenhum dado de cliente é coletado ou exibido.": [
       "Demonstration run on a public scraping-practice site (books.toscrape.com). The collected data is what the demo site itself displays publicly. No client data is collected or shown.",
       "Demostración ejecutada sobre un sitio público de práctica de scraping (books.toscrape.com). Los datos recopilados son los que el propio sitio de demostración exhibe públicamente. No se recopila ni se exhibe ningún dato de clientes."
+    ],
+    "Coleta pública · CSV limpo · Sem copiar e colar · Limites respeitados ·": [
+      "Public collection · Clean CSV · No copy and paste · Limits respected ·",
+      "Recopilación pública · CSV limpio · Sin copiar y pegar · Límites respetados ·"
     ]
   },
   "rules": []

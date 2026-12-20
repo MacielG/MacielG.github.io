@@ -327,6 +327,8 @@
      Os 6 itens adaptados por página, SÓ no modo rico, opt-in pela
      página (body[data-gc-ricoplus]) e por elemento:
        data-gc-grow="y|x|funil"  artefato vivo: barras/funil crescem
+       data-gc-grow="seq"        artefato vivo em sequência (lote 3):
+                                 os filhos diretos pousam/acendem um a um
        data-gc-draw              ícones SVG se desenham ao rolar
        data-gc-tilt="graus"      inclinação 3D leve (após a entrada)
        data-gc-pulso             pulso único quando entra na tela
@@ -362,18 +364,25 @@
       revs.forEach(function (el) { el.style.transitionDelay = ""; });
     });
 
-    /* artefato vivo: barras (y/x) e funil crescem ao entrar na tela */
+    /* artefato vivo: barras (y/x) e funil crescem ao entrar na tela;
+       no tipo "seq" (lote 3), os filhos diretos pousam um a um, com
+       passo maior — nós do fluxo acendendo, linhas da saída, registros,
+       balões e dias do calendário pousando em sequência */
     function crescer(c) {
       if (c.classList.contains("gc-grown")) return;
-      var itens = c.querySelectorAll(".bar,.fill,.etapa");
+      var seq = c.getAttribute("data-gc-grow") === "seq";
+      var itens = seq
+        ? Array.prototype.slice.call(c.children)
+        : Array.prototype.slice.call(c.querySelectorAll(".bar,.fill,.etapa"));
+      var passo = seq ? 230 : 45, teto = seq ? 2600 : 540;
       itens.forEach(function (b, i) {
-        b.style.transitionDelay = Math.min(i * 45, 540) + "ms";
+        b.style.transitionDelay = Math.min(i * passo, teto) + "ms";
       });
       c.classList.add("gc-animando", "gc-grown");
       setTimeout(function () {
         c.classList.remove("gc-animando");
         itens.forEach(function (b) { b.style.transitionDelay = ""; });
-      }, 2100);
+      }, seq ? Math.min(itens.length * passo + 900, 3800) : 2100);
     }
     var crescEls = Array.prototype.slice.call(document.querySelectorAll("[data-gc-grow]"));
     if (crescEls.length) {

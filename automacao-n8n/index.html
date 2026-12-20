@@ -34,18 +34,18 @@
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1">
+<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Automação n8n — pedido entra, planilha grava, WhatsApp avisa (demo)</h1>
   <p class="sub">A arquitetura de uma automação real no n8n: o cliente preenche um formulário de pedido, o pedido é gravado numa planilha e a loja recebe o aviso no WhatsApp na mesma hora — sem ninguém copiar e colar nada. Baixe o JSON da estrutura, importe no seu n8n e veja o desenho montado no canvas: o formulário de entrada e a descrição de cada etapa. Os nós de produção configurados (planilha e WhatsApp ligados às contas) são montados na entrega — é lá que a automação passa a rodar no ambiente de quem contratou.</p>
 
   <div class="btns">
-    <a class="btn primary" href="fluxo-pedido-whatsapp.json">Baixar a estrutura do workflow (.json)</a>
+    <a class="btn primary" href="fluxo-pedido-whatsapp.json" data-gc-pulso>Baixar a estrutura do workflow (.json)</a>
     <a class="btn" href="https://n8n.io/">O que é o n8n</a>
   </div>
 
   <h2>O fluxo, nó a nó</h2>
-  <div class="fluxo">
+  <div class="fluxo gc-halo" data-gc-grow="seq" data-gc-tilt="1.5">
     <div class="no"><span class="tipo">Form Trigger</span><b>1 · Formulário de pedido</b><span>Página pública do n8n com nome, telefone, produto, quantidade e observação. É a porta de entrada do pedido.</span></div>
     <div class="seta">→</div>
     <div class="no"><span class="tipo">Set</span><b>2 · Organizar dados</b><span>Padroniza os campos e carimba data/hora (fuso de São Paulo), para a planilha e a mensagem saírem sempre no mesmo formato.</span></div>
@@ -98,6 +98,8 @@ O pedido já foi salvo na planilha de pedidos.</pre>
   </div>
 
   <div class="insight"><b>Transparência:</b> o JSON público traz a arquitetura do fluxo e o formulário de entrada — nenhum acesso real é distribuído e nenhum nó de produção vai configurado. O que a demo prova é o desenho da automação, montado e exportado no formato oficial do n8n; a versão rodando, ligada às contas do cliente, é a entrega.</div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Formulário · Planilha · WhatsApp · Sem copiar e colar ·</span><span>Formulário · Planilha · WhatsApp · Sem copiar e colar ·</span></div></div>
 
   <p class="foot">Demonstração com produtos e números 100% fictícios. Estrutura montada no formato de exportação do n8n (Form Trigger + notas de arquitetura das etapas Set, Google Sheets e WhatsApp Business Cloud).</p>
 </div>

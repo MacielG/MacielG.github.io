@@ -235,6 +235,29 @@ html.gc-anim:not(.gc-lite) .gc-pulso{animation:gc-pulso-1x 1.7s var(--gc-ease) 1
   100%{box-shadow:0 0 0 18px rgba(69,92,233,0);}
 }
 
+/* artefato vivo em sequência (item 1 · lote 3): os filhos diretos do
+   contêiner pousam um a um — linhas da saída, registros de erro,
+   balões de resposta, dias do calendário. Nos nós do fluxo n8n (.no),
+   o pouso é um ACENDER: o nó nasce apagado e ganha a borda acesa; a
+   seta (.seta) entre eles se revela por varredura com clip-path, sem
+   tocar no transform — no celular a página gira a seta e ela
+   continua girada. Dirigido pelo mesmo crescer() do gc.js. */
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"]:not(.gc-grown) > *:not(.seta){opacity:0;transform:translateY(12px);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"]:not(.gc-grown) > .no{opacity:.25;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"]:not(.gc-grown) > .seta{opacity:0;clip-path:inset(-4px 100% -4px -4px);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-grown > *:not(.seta){opacity:1;transform:none;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-grown > .no{border-color:rgba(69,92,233,.85);box-shadow:0 0 0 1px rgba(69,92,233,.35),0 0 24px rgba(69,92,233,.16);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-grown > .seta{opacity:1;clip-path:inset(-4px -4px -4px -4px);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-animando > *:not(.seta){transition:opacity .45s var(--gc-ease),transform .55s var(--gc-expo);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-animando > .no{transition:opacity .5s var(--gc-ease),transform .55s var(--gc-expo),border-color .5s var(--gc-ease),box-shadow .5s var(--gc-ease);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="seq"].gc-animando > .seta{transition:opacity .4s var(--gc-ease),clip-path .5s var(--gc-ease);}
+
+/* traços que se desenham fora dos ícones (item 3 · lote 3): as
+   ligações do mapa de correspondências do cruzamento de dados,
+   dirigidas pelo mesmo data-gc-draw dos ícones */
+html.gc-anim:not(.gc-lite) [data-gc-draw] .gc-traco{stroke-dasharray:1;stroke-dashoffset:1;}
+html.gc-anim:not(.gc-lite) [data-gc-draw].gc-drew .gc-traco{stroke-dashoffset:0;transition:stroke-dashoffset 1.15s var(--gc-ease);}
+
 /* movimento reduzido: o pacote inteiro pousa no estado final, parado */
 @media (prefers-reduced-motion: reduce){
   .gc-letreiro-trilha{animation:none !important;}
@@ -243,6 +266,9 @@ html.gc-anim:not(.gc-lite) .gc-pulso{animation:gc-pulso-1x 1.7s var(--gc-ease) 1
   html.gc-anim [data-gc-grow] .val,html.gc-anim [data-gc-grow] .seta,html.gc-anim [data-gc-grow] .conv{opacity:1 !important;}
   html.gc-anim [data-gc-draw] .gc-ico :is(path,circle,rect,line,polyline),
   html.gc-anim [data-gc-draw] .gc-ico-in :is(path,circle,rect,line,polyline){stroke-dashoffset:0 !important;}
+  html.gc-anim [data-gc-grow="seq"] > *:not(.seta){opacity:1 !important;transform:none !important;}
+  html.gc-anim [data-gc-grow="seq"] > .seta{opacity:1 !important;clip-path:none !important;}
+  html.gc-anim [data-gc-draw] .gc-traco{stroke-dashoffset:0 !important;}
   html.gc-anim .gc-pulso{animation:none !important;}
   html.gc-anim .gc-tilt-on{transform:none !important;}
   html.gc-anim .gc-halo::before{display:none !important;}

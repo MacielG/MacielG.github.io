@@ -40,7 +40,7 @@
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1">
+<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Pacote de social media — Padaria Pão Dourado (demo)</h1>
   <p class="sub">Amostra de pacote vendável para um negócio-modelo fictício: uma padaria de bairro. Abaixo estão uma semana de calendário pronta, três peças completas como sairiam para aprovação e o processo de trabalho. É assim que o serviço é entregue: calendário fechado antes, peças para aprovar antes de publicar, e leitura de resultado no fim do ciclo — sem postar "quando dá tempo".</p>
@@ -49,7 +49,7 @@
   <p class="sub">Pilares da semana: produto (2), bastidor/prova (2), oferta (1), comunidade (1) e educativo (1). Horários pensados para o público de padaria: manhã cedo (café) e fim de tarde (retorno do trabalho).</p>
   <div class="scroll"><table>
     <thead><tr><th>Dia</th><th>Formato</th><th>Peça</th><th>Objetivo</th><th>Horário</th></tr></thead>
-    <tbody>
+    <tbody data-gc-grow="seq">
       <tr><td><b>Segunda</b></td><td><span class="tag stories">Stories</span></td><td>Enquete "pão francês ou pão de queijo pra começar a semana?" + fornada saindo</td><td>Engajamento leve de abertura de semana</td><td>6h40</td></tr>
       <tr><td><b>Terça</b></td><td><span class="tag feed">Feed</span></td><td>Foto do pão de fermentação natural com a legenda da Peça 1 (abaixo)</td><td>Produto e desejo</td><td>7h10</td></tr>
       <tr><td><b>Quarta</b></td><td><span class="tag reels">Reels</span></td><td>Vídeo curto do roteiro da Peça 2: "3 sinais de que o pão é do dia"</td><td>Alcance e autoridade</td><td>17h30</td></tr>
@@ -62,8 +62,8 @@
 
   <h2>Três peças completas (como vão para aprovação)</h2>
   <div class="grid">
-    <div class="panel">
-      <h3>Peça 1 — Post de feed (terça)</h3>
+    <div class="panel gc-halo" data-gc-tilt="1.5" data-gc-draw>
+      <h3><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2" pathLength="1"/><circle cx="9" cy="10" r="1.8" pathLength="1" style="transition-delay:.15s"/><polyline points="4,18 10,12.5 13.5,15.5 16.5,12.5 20.5,16.5" pathLength="1" style="transition-delay:.3s"/></svg></span>Peça 1 — Post de feed (terça)</h3>
       <p class="meta">Foto: pão de fermentação natural fatiado sobre tábua, luz da manhã. Legenda pronta:</p>
       <div class="legenda">Esse pão levou 18 horas pra ficar pronto. 🌾
 
@@ -74,8 +74,8 @@ Sai do forno às 6h30 e às 17h. Se quiser garantir o seu, chama no WhatsApp pel
 #PadariaDeBairro #FermentaçãoNatural #PãoArtesanal #CaféDaManhã</div>
       <p>CTA único (encomenda no WhatsApp) e dois horários de fornada: informação útil, não só foto bonita.</p>
     </div>
-    <div class="panel">
-      <h3>Peça 2 — Roteiro de Reels (quarta, ~35s)</h3>
+    <div class="panel gc-halo" data-gc-tilt="1.5" data-gc-draw>
+      <h3><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3" pathLength="1"/><path d="M10.5 9.5v5l4.5-2.5z" pathLength="1" style="transition-delay:.2s"/></svg></span>Peça 2 — Roteiro de Reels (quarta, ~35s)</h3>
       <p class="meta">Formato: apresentador da casa, cortes rápidos, texto grande na tela.</p>
       <ul>
         <li><b>0–3s (gancho):</b> "Como saber se o pão é do dia — em 10 segundos." (pão sendo apertado, casca estalando)</li>
@@ -85,8 +85,8 @@ Sai do forno às 6h30 e às 17h. Se quiser garantir o seu, chama no WhatsApp pel
       </ul>
       <p>Legenda automática revisada + capa com o título do vídeo: quem vê sem som entende tudo.</p>
     </div>
-    <div class="panel">
-      <h3>Peça 3 — Sequência de stories (sábado)</h3>
+    <div class="panel gc-halo" data-gc-tilt="1.5" data-gc-draw>
+      <h3><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" pathLength="1"/><circle cx="12" cy="12" r="3.4" pathLength="1" style="transition-delay:.2s"/></svg></span>Peça 3 — Sequência de stories (sábado)</h3>
       <p class="meta">Objetivo: bastidor + coleta de demanda para a semana seguinte.</p>
       <ul>
         <li><b>Story 1 (6h30):</b> foto da loja abrindo, texto "primeira fornada no forno 🔥"</li>
@@ -115,7 +115,9 @@ Sai do forno às 6h30 e às 17h. Se quiser garantir o seu, chama no WhatsApp pel
     <div class="item"><b>Relatório do ciclo</b>O que rendeu, o que não rendeu e o ajuste da próxima semana.</div>
   </div>
 
-  <div class="insight"><b>Por que isso funciona para negócio local:</b> o cliente de bairro decide pelo hábito e pela confiança. Conteúdo com calendário cria os dois: ele vê a fornada todo dia, sabe o horário, sabe como encomendar — e lembra da padaria na hora de comprar, não da concorrente.</div>
+  <div class="insight" data-gc-pulso><b>Por que isso funciona para negócio local:</b> o cliente de bairro decide pelo hábito e pela confiança. Conteúdo com calendário cria os dois: ele vê a fornada todo dia, sabe o horário, sabe como encomendar — e lembra da padaria na hora de comprar, não da concorrente.</div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Calendário · Reels · Stories · Legendas · Análise ·</span><span>Calendário · Reels · Stories · Legendas · Análise ·</span></div></div>
 
   <p class="foot">Demonstração com negócio, produtos, preços e horários 100% fictícios, criada como modelo de pacote. Nenhum cliente, métrica ou resultado é exibido ou prometido — o que esta página prova é o método e o padrão de entrega.</p>
 </div>

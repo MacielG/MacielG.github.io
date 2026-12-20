@@ -30,31 +30,77 @@
   button:hover{background:#115e59}
   .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
   .scroll{overflow-x:auto}
+  /* Rico+ lote 3: mapa de correspondências e o pacote na paleta clara da página */
+  .kpis .kpi .gc-ico{color:#455CE9}
+  .wrap .gc-letreiro{border-top-color:#e2e8f0;border-bottom-color:#e2e8f0}
+  .wrap .gc-letreiro-trilha span{color:#5b6b7c}
+  .mapa{display:grid;grid-template-columns:1fr 120px 1fr}
+  .mapa-head{height:30px;display:flex;align-items:center}
+  .mapa-row{height:36px;display:flex;align-items:center;font-size:12.5px;color:#334155;min-width:0}
+  .mapa-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mapa-col.a .mapa-row{justify-content:flex-end;text-align:right}
+  .mapa-col.a .mapa-head{justify-content:flex-end}
+  .mapa-svg{width:100%;height:246px;display:block}
+  .mapa-svg path{fill:none;stroke-width:2;stroke-linecap:round}
+  @media(max-width:760px){.mapa{grid-template-columns:1fr 54px 1fr}.mapa-row{font-size:11px}}
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc" data-gc-loader="off" data-gc-transition="off">
+<body class="gc" data-gc-loader="off" data-gc-transition="off" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Cruzamento de planilhas com relatório de divergências</h1>
   <p class="sub">Prévia do formato de entrega, com dados fictícios: duas bases de pessoas cruzadas pela chave de e-mail normalizado, mostrando quem está nas duas, o que diverge campo a campo, quem só existe de um lado e as duplicidades dentro de cada base.</p>
 
   <div class="kpis">
-    <div class="kpi"><div class="v">1.248</div><div class="l">registros na Base A</div></div>
-    <div class="kpi"><div class="v">1.196</div><div class="l">registros na Base B</div></div>
-    <div class="kpi ok"><div class="v">1.072</div><div class="l">nas duas bases (984 idênticos)</div></div>
-    <div class="kpi alert"><div class="v">88</div><div class="l">com divergência em algum campo</div></div>
-    <div class="kpi"><div class="v" style="font-size:24px;white-space:nowrap">176 · 124</div><div class="l">só na Base A · só na Base B</div></div>
-    <div class="kpi alert"><div class="v">14</div><div class="l">duplicidades dentro da mesma base</div></div>
+    <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5a7.5 2.8 0 0 1 15 0a7.5 2.8 0 0 1 -15 0" pathLength="1"/><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13" pathLength="1" style="transition-delay:.15s"/><path d="M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8" pathLength="1" style="transition-delay:.3s"/></svg></span><div class="v">1.248</div><div class="l">registros na Base A</div></div>
+    <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5a7.5 2.8 0 0 1 15 0a7.5 2.8 0 0 1 -15 0" pathLength="1"/><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13" pathLength="1" style="transition-delay:.15s"/><path d="M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8" pathLength="1" style="transition-delay:.3s"/></svg></span><div class="v">1.196</div><div class="l">registros na Base B</div></div>
+    <div class="kpi ok" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.5" pathLength="1"/><circle cx="15" cy="12" r="5.5" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="v">1.072</div><div class="l">nas duas bases (984 idênticos)</div></div>
+    <div class="kpi alert" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21.5 20h-19z" pathLength="1"/><path d="M12 10v4.2" pathLength="1" style="transition-delay:.2s"/><path d="M12 17.2v.1" pathLength="1" style="transition-delay:.35s"/></svg></span><div class="v">88</div><div class="l">com divergência em algum campo</div></div>
+    <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="11" y1="12" x2="4.5" y2="12" pathLength="1"/><polyline points="7.5,8.2 4,12 7.5,15.8" pathLength="1" style="transition-delay:.15s"/><line x1="13" y1="12" x2="19.5" y2="12" pathLength="1" style="transition-delay:.3s"/><polyline points="16.5,8.2 20,12 16.5,15.8" pathLength="1" style="transition-delay:.45s"/></svg></span><div class="v" style="font-size:24px;white-space:nowrap">176 · 124</div><div class="l">só na Base A · só na Base B</div></div>
+    <div class="kpi alert" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" pathLength="1"/><path d="M5 15V6a2 2 0 0 1 2-2h9" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="v">14</div><div class="l">duplicidades dentro da mesma base</div></div>
   </div>
 
   <div class="panel">
+    <h2>Quem está nas duas bases</h2>
+    <p class="hint">As mesmas pessoas dos dois lados, ligadas pela chave de e-mail normalizado. Linha verde: registro idêntico nas duas bases. Linha âmbar: casou, mas algum campo diverge.</p>
+    <div class="mapa" data-gc-draw>
+      <div class="mapa-col a">
+        <div class="mapa-head"><span class="tag a">Base A</span></div>
+        <div class="mapa-row"><span>paulo.silva@exemplo.com</span></div>
+        <div class="mapa-row"><span>bruno.carvalho@exemplo.com</span></div>
+        <div class="mapa-row"><span>julia.melo@exemplo.com</span></div>
+        <div class="mapa-row"><span>carla.nogueira@exemplo.com</span></div>
+        <div class="mapa-row"><span>felipe.rocha@exemplo.com</span></div>
+        <div class="mapa-row"><span>aline.barros@exemplo.com</span></div>
+      </div>
+      <svg class="mapa-svg" viewBox="0 0 120 246" preserveAspectRatio="none" aria-hidden="true">
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#047857" d="M2 48 C 42 48, 78 84, 118 84"/>
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#b45309" style="transition-delay:.14s" d="M2 84 C 42 84, 78 192, 118 192"/>
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#047857" style="transition-delay:.28s" d="M2 120 C 42 120, 78 48, 118 48"/>
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#b45309" style="transition-delay:.42s" d="M2 156 C 42 156, 78 120, 118 120"/>
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#b45309" style="transition-delay:.56s" d="M2 192 C 42 192, 78 228, 118 228"/>
+        <path class="gc-traco" pathLength="1" vector-effect="non-scaling-stroke" stroke="#b45309" style="transition-delay:.7s" d="M2 228 C 42 228, 78 156, 118 156"/>
+      </svg>
+      <div class="mapa-col b">
+        <div class="mapa-head"><span class="tag b">Base B</span></div>
+        <div class="mapa-row"><span>julia.melo@exemplo.com</span></div>
+        <div class="mapa-row"><span>paulo.silva@exemplo.com</span></div>
+        <div class="mapa-row"><span>carla.nogueira@exemplo.com</span></div>
+        <div class="mapa-row"><span>aline.barros@exemplo.com</span></div>
+        <div class="mapa-row"><span>bruno.carvalho@exemplo.com</span></div>
+        <div class="mapa-row"><span>felipe.rocha@exemplo.com</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel gc-halo" data-gc-tilt="1.2">
     <h2>Divergências campo a campo</h2>
     <p class="hint">Amostra das 88 divergências. Você confere e decide qual valor vale — nada é sobrescrito sem a sua validação.</p>
     <div class="scroll"><table>
       <thead><tr><th>Pessoa (chave)</th><th>Campo</th><th>Base A</th><th>Base B</th></tr></thead>
       <tbody id="divergencias"></tbody>
     </table></div>
-    <p style="margin:14px 0 0"><button id="baixar" type="button">Baixar planilha de divergências (CSV)</button></p>
+    <p style="margin:14px 0 0"><button id="baixar" type="button" data-gc-pulso>Baixar planilha de divergências (CSV)</button></p>
   </div>
 
   <div class="grid">
@@ -93,6 +139,8 @@
       <div class="step"><span class="n">4</span><b>Cadastro validado</b>Com a base aprovada por você, os registros são lançados no site indicado, com lista de retorno de qualquer erro.</div>
     </div>
   </div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Correspondências · Divergências · Duplicados · Relatório visual ·</span><span>Correspondências · Divergências · Duplicados · Relatório visual ·</span></div></div>
 
   <p class="foot">Demonstração com nomes, e-mails e números fictícios. No projeto real, os arquivos trafegam só pelo fluxo combinado, não são compartilhados com terceiros e são apagados ao final, com confirmação da exclusão.</p>
 </div>

@@ -399,6 +399,10 @@
     "Tela branca, sem texto nem link": [
       "White screen, with no text or link",
       "Pantalla blanca, sin texto ni enlace"
+    ],
+    "Registro de erros · Severidade · Evidência · Reprodução ·": [
+      "Error log · Severity · Evidence · Reproduction ·",
+      "Registro de errores · Severidad · Evidencia · Reproducción ·"
     ]
   },
   "rules": []

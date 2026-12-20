@@ -163,6 +163,10 @@
     "Demonstração com produtos e números 100% fictícios. Estrutura montada no formato de exportação do n8n (Form Trigger + notas de arquitetura das etapas Set, Google Sheets e WhatsApp Business Cloud).": [
       "Demonstration with 100% fictional products and numbers. Structure assembled in n8n's export format (Form Trigger + architecture notes for the Set, Google Sheets and WhatsApp Business Cloud steps).",
       "Demostración con productos y números 100% ficticios. Estructura armada en el formato de exportación de n8n (Form Trigger + notas de arquitectura de las etapas Set, Google Sheets y WhatsApp Business Cloud)."
+    ],
+    "Formulário · Planilha · WhatsApp · Sem copiar e colar ·": [
+      "Form · Spreadsheet · WhatsApp · No copy and paste ·",
+      "Formulario · Planilla · WhatsApp · Sin copiar y pegar ·"
     ]
   },
   "rules": []

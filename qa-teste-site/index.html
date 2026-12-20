@@ -35,25 +35,29 @@
   .roteiro .item b{display:block;margin-bottom:4px}
   .foot{color:#5b6b7c;font-size:12.5px;margin-top:18px;line-height:1.6}
   .scroll{overflow-x:auto}
+  /* Rico+ lote 3: o pacote na paleta clara da página */
+  .kpis .kpi .gc-ico{color:#455CE9}
+  .wrap .gc-letreiro{border-top-color:#e2e8f0;border-bottom-color:#e2e8f0}
+  .wrap .gc-letreiro-trilha span{color:#5b6b7c}
   .empty{color:#5b6b7c;padding:18px 8px;font-size:14px}
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc" data-gc-loader="off" data-gc-transition="off">
+<body class="gc" data-gc-loader="off" data-gc-transition="off" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Teste de site com registro de erros</h1>
   <p class="sub">Prévia do modelo de entrega, com erros fictícios de exemplo. Na entrega real, cada erro vai registrado assim na sua planilha — dispositivo, navegador, página, passos para reproduzir, resultado esperado e obtido, severidade e evidência — acompanhado de um resumo com os prioritários.</p>
 
   <div class="kpis">
-    <div class="kpi"><div class="v" id="k-total">–</div><div class="l">erros registrados no exemplo</div></div>
-    <div class="kpi crit"><div class="v" id="k-crit">–</div><div class="l">críticos — impedem o uso</div></div>
-    <div class="kpi alta"><div class="v" id="k-alta">–</div><div class="l">altos — quebram um fluxo</div></div>
-    <div class="kpi media"><div class="v" id="k-media">–</div><div class="l">médios — atrapalham, têm contorno</div></div>
-    <div class="kpi baixa"><div class="v" id="k-baixa">–</div><div class="l">baixos — visual e acabamento</div></div>
-    <div class="kpi"><div class="v">2</div><div class="l">dispositivos em cada fluxo: celular e computador</div></div>
+    <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6.5" x2="20" y2="6.5" pathLength="1"/><line x1="9" y1="12" x2="20" y2="12" pathLength="1" style="transition-delay:.15s"/><line x1="9" y1="17.5" x2="20" y2="17.5" pathLength="1" style="transition-delay:.3s"/><path d="M4.8 6.5h.1M4.8 12h.1M4.8 17.5h.1" pathLength="1" style="transition-delay:.45s"/></svg></span><div class="v" id="k-total">–</div><div class="l">erros registrados no exemplo</div></div>
+    <div class="kpi crit" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8L20.5 8v8L16 20.5H8L3.5 16V8z" pathLength="1"/><path d="M12 8v4.6" pathLength="1" style="transition-delay:.2s"/><path d="M12 16.4v.1" pathLength="1" style="transition-delay:.35s"/></svg></span><div class="v" id="k-crit">–</div><div class="l">críticos — impedem o uso</div></div>
+    <div class="kpi alta" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21.5 20h-19z" pathLength="1"/><path d="M12 10v4.2" pathLength="1" style="transition-delay:.2s"/><path d="M12 17.2v.1" pathLength="1" style="transition-delay:.35s"/></svg></span><div class="v" id="k-alta">–</div><div class="l">altos — quebram um fluxo</div></div>
+    <div class="kpi media" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" pathLength="1"/><path d="M12 3.5v17" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="v" id="k-media">–</div><div class="l">médios — atrapalham, têm contorno</div></div>
+    <div class="kpi baixa" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" pathLength="1"/><polyline points="8.2,12.4 11,15.2 16,9.8" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="v" id="k-baixa">–</div><div class="l">baixos — visual e acabamento</div></div>
+    <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="13" height="10" rx="1.5" pathLength="1"/><rect x="16.8" y="9.5" width="4.4" height="10" rx="1.2" pathLength="1" style="transition-delay:.18s"/><path d="M6.5 19.5h6" pathLength="1" style="transition-delay:.34s"/></svg></span><div class="v">2</div><div class="l">dispositivos em cada fluxo: celular e computador</div></div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-gc-pulso>
     <h2>Corrigir primeiro</h2>
     <p class="hint">Os três erros que mais custam cliente, na ordem sugerida de correção.</p>
     <div class="top3">
@@ -63,7 +67,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel gc-halo" data-gc-tilt="1.2">
     <h2>Registro de erros</h2>
     <p class="hint">Filtre por severidade e abra “detalhes” para ver passos de reprodução, resultado esperado e obtido e a evidência de cada erro.</p>
     <div class="chips" id="filtros">
@@ -75,7 +79,7 @@
     </div>
     <div class="scroll"><table>
       <thead><tr><th>ID</th><th>Dispositivo</th><th>Página / fluxo</th><th>Erro encontrado</th><th>Severidade</th><th>Evidência</th></tr></thead>
-      <tbody id="erros"></tbody>
+      <tbody id="erros" data-gc-grow="seq"></tbody>
     </table></div>
     <div class="empty" id="vazio" hidden>Nenhum erro nesta severidade no exemplo.</div>
   </div>
@@ -90,6 +94,8 @@
       <div class="item"><b>Telas estreitas</b>Exibição no celular: textos cortados, botões sobrepostos, rolagem lateral.</div>
     </div>
   </div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Registro de erros · Severidade · Evidência · Reprodução ·</span><span>Registro de erros · Severidade · Evidência · Reprodução ·</span></div></div>
 
   <p class="foot">Exemplos fictícios, criados só para mostrar o padrão do registro. O site real é testado após a contratação, e cada erro encontrado entra na planilha neste mesmo formato.</p>
 </div>
