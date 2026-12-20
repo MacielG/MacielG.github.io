@@ -39,6 +39,18 @@
     "Code on GitHub",
     "Código en GitHub"
   ],
+  "Abrir a simulação (demo viva)": [
+    "Open the simulation (live demo)",
+    "Abrir la simulación (demostración en vivo)"
+  ],
+  "Print real do ECOSIM: a simulação de ecossistema rodando na demo viva publicada": [
+    "Real screenshot of ECOSIM: the ecosystem simulation running on the published live demo",
+    "Captura real de ECOSIM: la simulación de ecosistema corriendo en la demostración en vivo publicada"
+  ],
+  "A simulação do ECOSIM rodando na demo viva publicada.": [
+    "The ECOSIM simulation running on the published live demo.",
+    "La simulación de ECOSIM corriendo en la demostración en vivo publicada."
+  ],
   "A demo viva é a peça restante deste projeto: o build de produção está pronto e provado, e a publicação dele (GitHub Pages) depende de um ajuste nas configurações do repositório. Quando ela entrar no ar, o botão de abrir a simulação aparece aqui e o print real entra na galeria.": [
     "The live demo is this project's remaining piece: the production build is ready and proven, and publishing it (GitHub Pages) depends on a setting in the repository's configuration. When it goes live, the button to open the simulation appears here and the real screenshot joins the gallery.",
     "La demostración en vivo es la pieza restante de este proyecto: el build de producción está listo y probado, y su publicación (GitHub Pages) depende de un ajuste en la configuración del repositorio. Cuando entre en línea, el botón para abrir la simulación aparece aquí y la captura real entra en la galería."

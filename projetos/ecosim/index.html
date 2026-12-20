@@ -34,14 +34,21 @@ document.documentElement.dataset.nivel=l;})();
       <span class="apr-selo">Função provada em teste real · 20/12/2026</span>
     </div>
     <div class="apr-acoes">
+      <a class="gc-btn" id="ecosim-demo-viva" href="https://macielg.github.io/ECOSIM/" target="_blank" rel="noopener" hidden style="display:none">Abrir a simulação (demo viva)</a>
       <a class="gc-btn" href="https://github.com/MacielG/ECOSIM" target="_blank" rel="noopener">Código no GitHub</a>
     </div>
-    <p class="apr-nota">A demo viva é a peça restante deste projeto: o build de produção está pronto e provado, e a publicação dele (GitHub Pages) depende de um ajuste nas configurações do repositório. Quando ela entrar no ar, o botão de abrir a simulação aparece aqui e o print real entra na galeria.</p>
+    <p class="apr-nota" id="ecosim-nota-pendente">A demo viva é a peça restante deste projeto: o build de produção está pronto e provado, e a publicação dele (GitHub Pages) depende de um ajuste nas configurações do repositório. Quando ela entrar no ar, o botão de abrir a simulação aparece aqui e o print real entra na galeria.</p>
   </section>
 
   <section class="apr-secao">
     <h2>Prints reais</h2>
-    <div class="prova pendente">
+    <div class="galeria" id="ecosim-galeria" hidden style="display:none">
+      <figure>
+        <img data-print="principal" width="1280" height="720" alt="Print real do ECOSIM: a simulação de ecossistema rodando na demo viva publicada">
+        <figcaption>A simulação do ECOSIM rodando na demo viva publicada.</figcaption>
+      </figure>
+    </div>
+    <div class="prova pendente" id="ecosim-print-pendente">
       <p class="rot">Print pendente — entra com o deploy</p>
       <p>Nenhum print é exibido antes de existir: a imagem desta seção é a captura da simulação rodando na demo viva publicada. Enquanto o deploy não sai, esta página não usa imagem ilustrativa no lugar do print real.</p>
     </div>
@@ -69,7 +76,7 @@ npm run dev</span>
       <p>Build de produção (Vite) concluído com exit 0 em duas rodadas independentes: 9,07 s na primeira (junto com a instalação das dependências) e 6,15 s na segunda.</p>
       <p>O build gerou o pacote estático completo em dist/ (cerca de 920 KB de JS/CSS em dist/assets) — é esse pacote que a demo viva vai servir.</p>
     </div>
-    <div class="prova pendente" style="margin-top:12px">
+    <div class="prova pendente" id="ecosim-prova-pendente" style="margin-top:12px">
       <p class="rot">Aplicação no ar: deploy pendente</p>
       <p>Hoje o endereço público do projeto responde 404 — o simulador ainda não está no ar. A peça que falta é só a publicação do build (habilitar o GitHub Pages nas configurações do repositório, passo de navegador já mapeado). Função provada não é a mesma coisa que demo no ar — e esta página não trata as duas como iguais.</p>
     </div>
@@ -86,5 +93,26 @@ npm run dev</span>
 <script src="../../assets/i18n/apres-ecosim.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
 <script src="../../assets/ordem9.js" defer></script>
+<script>
+/* Ativação da demo viva do ECOSIM — o mecanismo fica pronto e a página
+   continua declarando a pendência. A etapa de navegador (deploy provado no
+   GitHub Pages + print real capturado da simulação no ar) publica
+   assets/prints/ecosim.js com:
+     window.__GC_PRINTS__.ecosim = { principal: "data:image/...", demoViva: true }
+   Só com esse arquivo presente este script monta o print, mostra a
+   galeria, esconde os blocos de pendência e — se demoViva for true —
+   mostra o botão da demo. Sem o arquivo, nada muda nesta página. */
+(function(){var s=document.createElement("script");
+s.src="../../assets/prints/ecosim.js";
+s.onload=function(){var P=(window.__GC_PRINTS__||{}).ecosim;
+if(!P||!P.principal)return;
+var img=document.querySelector("#ecosim-galeria img[data-print]");
+if(img)img.src=P.principal;
+var g=document.getElementById("ecosim-galeria");if(g){g.style.display="";g.hidden=false;}
+["ecosim-print-pendente","ecosim-nota-pendente","ecosim-prova-pendente"].forEach(function(id){
+var e=document.getElementById(id);if(e)e.style.display="none";});
+if(P.demoViva){var b=document.getElementById("ecosim-demo-viva");if(b){b.style.display="";b.hidden=false;}}};
+document.body.appendChild(s);})();
+</script>
 </body>
 </html>
