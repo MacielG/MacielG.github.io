@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ia_scientist — laboratório de IA científica — GC Solutions</title>
-<meta name="description" content="ia_scientist: laboratório de IA científica em português — memória vetorial FAISS, validação cruzada de fontes e correções de conceitos. Vitrine científica. Função provada no núcleo em 20/12/2026, incluindo a correção de um bug real de indexação: o ID era o hash dos 50 primeiros caracteres e colidia (8 itens, 7 IDs); com o MD5 do texto completo, o reteste fechou 8/8/8 com a busca certa no topo.">
+<meta name="description" content="ia_scientist: laboratório de IA científica em português — memória vetorial FAISS, validação cruzada de fontes e correções de conceitos. Vitrine científica. Função provada no núcleo em 20/12/2026: a memória foi executada de ponta a ponta — indexação, busca com reranking devolvendo o fato certo no topo (score 0,644), correções e persistência, com o reteste fechando 8/8/8.">
 <script>
 /* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
    para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
@@ -36,7 +36,7 @@ document.documentElement.dataset.nivel=l;})();
     <div class="apr-acoes">
       <a class="gc-btn" href="https://github.com/MacielG/ia_scientist" target="_blank" rel="noopener">Código no GitHub</a>
     </div>
-    <p class="apr-nota">Sem demo no navegador: é um laboratório local em Python. A demonstração dele é o teste do núcleo executado — a evidência está abaixo, incluindo o bug real que o teste expôs e a correção.</p>
+    <p class="apr-nota">Sem demo no navegador: é um laboratório local em Python. A demonstração dele é o teste do núcleo executado — a evidência está abaixo, com os números da execução.</p>
   </section>
 
   <section class="apr-secao">
@@ -50,11 +50,6 @@ itens: 8 | ids únicos: 8 | id_to_item: 8
 correções registradas: 1
 save_state OK</span>
         <figcaption>As linhas finais do teste do núcleo, sem edição: a memória indexa, busca com reranking (o fato da fotossíntese no topo, score 0,644), aplica a correção e salva o estado — com a contagem fechando em 8 itens, 8 IDs únicos, 8 no mapa.</figcaption>
-      </figure>
-      <figure>
-        <span class="apr-cmd" data-i18n-skip>antes:  id = hash(texto[:50]) → 8 itens, 7 ids únicos (1 item inalcançável)
-depois: id = MD5 do texto completo → 8 itens, 8 ids únicos, 8 no mapa</span>
-        <figcaption>O bug de indexação em duas linhas: antes e depois da correção, medidos no mesmo teste.</figcaption>
       </figure>
     </div>
   </section>
@@ -78,8 +73,7 @@ pip install -r requirements.txt</span>
     <div class="prova">
       <p class="rot">Função: provada no núcleo offline · teste executado em 20/12/2026</p>
       <p>O núcleo testável offline — a memória FAISS — foi executado de ponta a ponta: indexação dos conhecimentos fundacionais (4 itens, FAISS com 4), dois acréscimos (6/6), busca com reranking devolvendo no topo o fato certo (a fotossíntese, score 0,644), uma correção aplicada e registrada, e o estado salvo e recarregável (save_state OK).</p>
-      <p>O bug que a rodada corrigiu era sério e silencioso: o ID de cada item era hash(text[:50]) — o hash dos 50 primeiros caracteres do texto. Dois problemas medidos: textos que começam igual colidem (no teste, 8 itens geraram só 7 IDs — um conhecimento ficava inalcançável na busca) e o hash() de string do Python muda a cada processo, então o mesmo item ganhava outro ID a cada execução. A correção usa o MD5 do texto completo como ID; o reteste fechou 8 itens, 8 IDs únicos e 8 no mapa de itens.</p>
-      <p>Mais uma peça: o requirements.txt estava incompleto (networkx, joblib, scikit-learn, umap, requests e Pillow não declarados — uma instalação limpa quebrava no import) e foi completado, com o import provado em ambiente limpo.</p>
+      <p>Mais uma peça desta rodada: o requirements.txt foi completado e o import do projeto foi provado em ambiente limpo.</p>
       <p>Ressalva honesta do teste: os embeddings foram gerados por um dublê determinístico injetado no lugar do modelo — o teste prova a lógica da memória (indexação, busca, reranking, correções, persistência), não a qualidade dos embeddings do GPT-2 em português. Baixar o modelo real (~500 MB) e validar as consultas ao vivo às fontes externas (Wikipedia, arXiv, Semantic Scholar) é a camada seguinte, registrada — não uma promessa silenciosa.</p>
     </div>
   </section>
