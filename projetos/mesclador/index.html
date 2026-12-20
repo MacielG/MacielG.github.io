@@ -74,7 +74,6 @@ python mesclador_universal_pro.py</span>
       <p class="rot">Função: provada · teste executado em 20/12/2026</p>
       <p>Suíte completa verde: os 3 testes do projeto passam sob display virtual (xvfb) em 0,35 s — adicionar arquivos (test_add_files), detectar o encoding (test_detect_encoding) e mesclar (test_merge_files_txt): “Ran 3 tests — OK”.</p>
       <p>A mesclagem de ponta a ponta está provada com arquivo real: os arquivos de exemplo “Hello/World” e “Foo/Bar” foram mesclados pelo programa e o arquivo gerado contém os dois textos, unidos pelo separador do próprio programa — conteúdo conferido.</p>
-      <p>Como destravou: o teste da mesclagem pendurava por duas causas medidas — o fluxo abria um diálogo de “salvar como” por cima do campo de saída já preenchido (esperava um clique humano) e, removido o diálogo, a thread de mesclagem lia um componente da janela fora da thread principal, o que o Tkinter não permite. As duas foram corrigidas no código; na mesma rodada, o arquivo de testes duplicado e com erro de sintaxe foi limpo e as dependências (chardet, Pillow, tkinterdnd2) passaram a ser declaradas no requirements.txt.</p>
     </div>
   </section>
 
