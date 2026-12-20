@@ -16,6 +16,10 @@
       "Projects",
       "Proyectos"
     ],
+    "Projetos · Interiores · Portfólio ·": [
+      "Projects · Interiors · Portfolio ·",
+      "Proyectos · Interiores · Portafolio ·"
+    ],
     "Filtre por ambiente e toque em um projeto para ver a ficha e adicionar à sua mesa.": [
       "Filter by room and tap a project to see its sheet and add it to your board.",
       "Filtra por ambiente y toca un proyecto para ver su ficha y agregarlo a tu mesa."

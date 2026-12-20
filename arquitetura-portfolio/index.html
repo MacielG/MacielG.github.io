@@ -90,10 +90,37 @@
   .sheet .acao.remover{background:transparent;color:var(--ink)}
   .sheet .fechar{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;
     border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--muted)}
+  /* ---------- Pacote Rico+ · LOTE 4 (só no modo rico) ----------
+     Overrides locais sobre o sistema gc, na identidade clara e
+     quente da demo: halo QUENTE atrás da vitrine, letreiro contido
+     em cores claras com AA, ícones dos títulos em terracota, brilho
+     de entrada na imagem principal e pulso do contato no verde do
+     próprio botão. No leve e com movimento reduzido, nada disto
+     existe — a página abre direto no conteúdo, como sempre. */
+  html.gc-anim:not(.gc-lite) body .gc-halo::before{
+    background:radial-gradient(closest-side,rgba(169,113,75,.34),rgba(169,113,75,0) 72%)}
+  body .gc-letreiro{border-top-color:var(--line);border-bottom-color:var(--line)}
+  body .gc-letreiro-trilha span{color:var(--muted)}
+  html.gc-anim:not(.gc-lite) body .gc-letreiro-trilha{animation-duration:48s}
+  h2 .gc-ico-in{color:var(--terra)}
+  /* brilho de entrada no antes/depois: uma varredura de luz, uma
+     vez, por cima do esquema — sem tocar no arraste (pointer-events
+     desligado e o divisor continua no comando) */
+  .ba-brilho{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:linear-gradient(105deg,transparent 32%,rgba(255,246,223,.5) 48%,rgba(255,246,223,.14) 56%,transparent 72%);
+    transform:translateX(-130%)}
+  html.gc-anim:not(.gc-lite) .ba-brilho{animation:baBrilho 1.7s var(--gc-ease) .45s 1 both}
+  @keyframes baBrilho{to{transform:translateX(130%)}}
+  /* pulso único do contato, no verde do botão de WhatsApp */
+  @keyframes pulsoZap{0%{box-shadow:0 0 0 0 rgba(46,125,82,.45)}100%{box-shadow:0 0 0 18px rgba(46,125,82,0)}}
+  html.gc-anim:not(.gc-lite) body .zap.gc-pulso{animation:pulsoZap 1.7s ease 1}
+  @media (prefers-reduced-motion: reduce){
+    .ba-brilho{display:none}
+  }
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc" data-gc-loader="off" data-gc-transition="off">
+<body class="gc" data-gc-loader="off" data-gc-transition="off" data-gc-ricoplus>
 <header>
   <p class="kicker">Arquitetura de interiores</p>
   <h1>Ateliê Casa Amostra</h1>
@@ -101,7 +128,7 @@
 </header>
 <main>
   <section>
-    <h2>Projetos</h2>
+    <h2 data-gc-draw><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5" pathLength="1"/><rect x="13" y="4" width="7" height="7" rx="1.5" pathLength="1" style="transition-delay:.12s"/><rect x="4" y="13" width="7" height="7" rx="1.5" pathLength="1" style="transition-delay:.24s"/><rect x="13" y="13" width="7" height="7" rx="1.5" pathLength="1" style="transition-delay:.36s"/></svg></span>Projetos</h2>
     <p class="hint">Filtre por ambiente e toque em um projeto para ver a ficha e adicionar à sua mesa.</p>
     <div class="chips" id="filtros">
       <button class="chip ativo" data-filtro="todos">Todos</button>
@@ -109,13 +136,14 @@
       <button class="chip" data-filtro="cozinha">Cozinha</button>
       <button class="chip" data-filtro="dormitorio">Dormitório / Office</button>
     </div>
-    <div class="grid" id="galeria"></div>
+    <div class="grid gc-halo" id="galeria"></div>
   </section>
 
   <section>
-    <h2>Antes e depois</h2>
+    <h2 data-gc-draw><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2" pathLength="1"/><line x1="12" y1="5" x2="12" y2="19" pathLength="1" style="transition-delay:.2s"/></svg></span>Antes e depois</h2>
     <p class="hint">Arraste o divisor para comparar o espaço original com o projeto entregue.</p>
     <div class="ba" id="ba">
+      <div class="ba-brilho" aria-hidden="true"></div>
       <!-- ANTES: esquema cru, cinza-quente, sem luz -->
       <svg viewBox="0 0 600 400" role="img" aria-label="Esquema do ambiente antes da reforma">
         <defs>
@@ -199,16 +227,17 @@
   </section>
 
   <section>
-    <h2>Sua mesa de referências</h2>
+    <h2 data-gc-draw><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" pathLength="1"/><path d="M8 10h8" pathLength="1" style="transition-delay:.18s"/><path d="M8 14h5" pathLength="1" style="transition-delay:.34s"/></svg></span>Sua mesa de referências</h2>
     <p class="hint">Os projetos marcados aparecem aqui e vão juntos, formatados, na mensagem.</p>
     <div class="mesa" id="mesa">Nenhum projeto marcado ainda. Toque em um card da galeria e adicione à mesa os ambientes que combinam com você.</div>
   </section>
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Projetos · Interiores · Portfólio ·</span><span>Projetos · Interiores · Portfólio ·</span></div></div>
 </main>
 <footer>Ateliê Casa Amostra é um nome fictício. Página de demonstração com projetos e esquemas ilustrativos, sem clientes reais.</footer>
 
 <div class="barra" id="barra"><div class="inner">
   <p id="contador"></p>
-  <button class="zap" id="enviar">Enviar pelo WhatsApp</button>
+  <button class="zap" id="enviar" data-gc-pulso>Enviar pelo WhatsApp</button>
 </div></div>
 
 <div class="veu" id="veu"></div>
@@ -301,7 +330,7 @@ const galeria=document.getElementById("galeria");
 const cards=[];
 projetos.forEach((p,i)=>{
   const card=document.createElement("button");
-  card.className="card"; card.dataset.ambiente=p.ambiente;
+  card.className="card"; card.dataset.ambiente=p.ambiente; card.dataset.gcTilt="1.5";
   card.innerHTML=`<span class="tag">NA MESA</span>${cena(p.tipo,p.paleta)}
     <span class="info"><b>${p.nome}</b><span>${p.rotulo} · ${p.detalhe}</span></span>`;
   card.onclick=()=>abrirSheet(i);

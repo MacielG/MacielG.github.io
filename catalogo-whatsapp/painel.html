@@ -307,6 +307,15 @@
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;
       scroll-behavior:auto!important}}
+  /* Pacote Rico+ · LOTE 4 (mínimo do item 1): a barra de nota do
+     Otimizador — o gráfico de barras do painel — cresce na entrada
+     da tela. A classe painel-rico só é adicionada pelo script no fim
+     da página, e só no modo rico: com a escolha pelo leve gravada na
+     sessão ou com movimento reduzido, a barra nasce no tamanho
+     final, como sempre (e a regra de movimento reduzido acima
+     desligaria a animação de qualquer jeito). */
+  html.painel-rico .score-fill{transform-origin:0 50%;animation:painelCresce 1s cubic-bezier(.16,1,.3,1) .15s backwards}
+  @keyframes painelCresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style>
 </head>
 <body>
@@ -4097,7 +4106,7 @@ function renderOtimizador(){
     <div style="display:flex;gap:1.2rem;align-items:center;margin:1rem 0">
       <div class="score">${score}<small style="font-size:1rem;color:var(--muted)">/100</small></div>
       <div style="flex:1;background:var(--cor-suave);border-radius:999px;height:16px;overflow:hidden">
-        <div style="width:${score}%;height:100%;background:var(--cor)"></div></div>
+        <div class="score-fill" style="width:${score}%;height:100%;background:var(--cor)"></div></div>
     </div>
     <ul class="checklist">
     ${checks.map(c=>{const pct=Math.round(c.ok*100);return `<li>
@@ -6952,5 +6961,17 @@ else mostrarTrava();
 </script>
 <script src="../assets/i18n/catalogo-painel.js" defer></script>
 <script src="../assets/i18n.js" defer></script>
+<script>
+/* Pacote Rico+ · LOTE 4: liga o crescimento da barra de nota do
+   Otimizador só no modo rico — mesma regra do resto do site (o leve
+   é escolha do visitante, gravada na sessão; movimento reduzido =
+   parado). Script passivo: só adiciona uma classe no <html>, não
+   toca em sessão, PIN, pedidos nem renderização do painel. */
+(function () {
+  try { if (sessionStorage.getItem("gc-modo") === "leve") return; } catch (e) {}
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("painel-rico");
+})();
+</script>
 </body>
 </html>
