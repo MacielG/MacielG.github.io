@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesclador Universal Pro — juntar arquivos num só — GC Solutions</title>
+<meta name="description" content="Mesclador Universal Pro: utilitário de desktop em Python que junta vários arquivos de texto ou código num arquivo único (TXT, MD, HTML ou PDF), com separador configurável e prévia. Função parcial verificada em 20/12/2026 — o que passou e o que falta estão ditos na página.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>Mesclador Universal Pro</h1>
+    <p class="apr-frase">Utilitário de desktop que junta vários arquivos de texto ou código num arquivo único — para montar um documento só a partir de dezenas de arquivos soltos, na ordem certa e com separador entre eles.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-venda">Venda — utilitário</span>
+      <span class="apr-selo">Função parcial verificada · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/mesclador_universal_pro" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é um programa de desktop. A demonstração dele são os prints reais da janela do programa, abaixo.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prints reais</h2>
+    <div class="galeria">
+      <figure>
+        <img data-print="g0" width="1366" height="768" alt="Janela do Mesclador Universal Pro ao abrir: lista de arquivos vazia, botões de adicionar, remover e limpar, e as configurações de saída">
+        <figcaption>A janela do programa ao abrir (print do repositório): lista de arquivos vazia, botões de adicionar/remover/limpar e as configurações de saída — nome do arquivo, formato e separador entre arquivos.</figcaption>
+      </figure>
+      <figure>
+        <img data-print="principal" width="1366" height="768" alt="Janela do Mesclador Universal Pro com arquivos na lista, prévia do conteúdo e nome de saída preenchido">
+        <figcaption>Com arquivos na lista (print do repositório): cada arquivo com o seu tamanho, a prévia do conteúdo do arquivo selecionado e o nome de saída preenchido — pronto para mesclar.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>Você adiciona os arquivos, confere a ordem e a prévia de cada um, escolhe o nome e o formato de saída e o separador que vai entre um arquivo e outro — e o programa gera o arquivo único. Serve para juntar capítulos, código-fonte, relatórios ou qualquer conjunto de textos que precisa virar um documento só.</p>
+    <ul>
+      <li>Formatos de saída: TXT, Markdown, HTML e PDF.</li>
+      <li>Separador entre arquivos configurável (por padrão, uma linha de travessões).</li>
+      <li>Prévia do conteúdo de cada arquivo antes de mesclar.</li>
+      <li>Interface gráfica em Python (Tkinter), com arrastar-e-soltar.</li>
+    </ul>
+    <p>Para rodar (com Python instalado):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/mesclador_universal_pro
+pip install -r requirements.txt
+python mesclador_universal_pro.py</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova pendente">
+      <p class="rot">Função: parcial · diagnóstico medido em 20/12/2026</p>
+      <p>O que está provado rodando: adicionar arquivos à lista e a detecção de encoding passam na suíte de testes (test_add_files e test_detect_encoding, sob display virtual).</p>
+      <p>O que ainda não foi provado: a mesclagem de ponta a ponta. O teste dela (test_merge_files_txt) não conclui no ambiente sem janela — ele chama a mesclagem da interface e espera a thread sem bombear o loop de eventos do Tkinter; em uso real, quem bombeia esse loop é a própria janela aberta. É uma limitação do arranjo de teste, não uma prova de defeito — mas, sem o teste verde, esta página não declara a mesclagem provada.</p>
+      <p>Duas peças que faltavam foram corrigidas nesta rodada: o arquivo de testes estava duplicado e com erro de sintaxe (foi limpo) e as dependências do programa (chardet, Pillow, tkinterdnd2) não eram declaradas (requirements.txt criado).</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/prints/mesclador.js"></script>
+<script>
+/* Monta os <img data-print> a partir de assets/prints/mesclador.js
+   (prints reais em base64 — o canal de publicação só aceita texto). */
+(function(){var P=(window.__GC_PRINTS__||{})["mesclador"];if(!P)return;
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:(P.galeria||{})[k];if(v)ims[i].src=v;}})();
+</script>
+<script src="../../assets/i18n/apres-mesclador.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>

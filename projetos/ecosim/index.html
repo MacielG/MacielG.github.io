@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECOSIM — simulador de ecossistemas — GC Solutions</title>
+<meta name="description" content="ECOSIM: simulador de ecossistemas no navegador — autômato celular com visualização 3D (Three.js) e gráficos de população (Chart.js). Função provada pelo build de produção (exit 0 em duas rodadas, 20/12/2026); o deploy da demo viva é a peça restante.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>ECOSIM</h1>
+    <p class="apr-frase">Simulador de ecossistemas que roda no navegador: uma grade viva de autômato celular em que as espécies interagem ao longo do tempo, com visualização 3D da cena e gráficos da dinâmica das populações.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Vitrine — expertise técnica</span>
+      <span class="apr-selo">Função provada em teste real · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/ECOSIM" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">A demo viva é a peça restante deste projeto: o build de produção está pronto e provado, e a publicação dele (GitHub Pages) depende de um ajuste nas configurações do repositório. Quando ela entrar no ar, o botão de abrir a simulação aparece aqui e o print real entra na galeria.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prints reais</h2>
+    <div class="prova pendente">
+      <p class="rot">Print pendente — entra com o deploy</p>
+      <p>Nenhum print é exibido antes de existir: a imagem desta seção é a captura da simulação rodando na demo viva publicada. Enquanto o deploy não sai, esta página não usa imagem ilustrativa no lugar do print real.</p>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O ECOSIM simula um ecossistema como autômato celular: cada célula da grade tem um estado e regras de interação com a vizinhança, e o ecossistema evolui em ciclos que dá para acompanhar em três páginas — o painel (Dashboard), as estatísticas das populações e a configuração dos parâmetros da simulação.</p>
+    <ul>
+      <li>Motor de simulação em TypeScript (pasta core/), separado da interface.</li>
+      <li>Visualização 3D com Three.js e gráficos com Chart.js.</li>
+      <li>Interface React + Vite, com rotas para Dashboard, Estatísticas e Configuração.</li>
+      <li>O build de produção gera um site estático (pasta dist/) — roda em qualquer hospedagem de arquivos estáticos.</li>
+    </ul>
+    <p>Para rodar localmente (com Node instalado):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/ECOSIM
+npm install
+npm run dev</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada · teste executado em 20/12/2026</p>
+      <p>Build de produção (Vite) concluído com exit 0 em duas rodadas independentes: 9,07 s na primeira (junto com a instalação das dependências) e 6,15 s na segunda.</p>
+      <p>O build gerou o pacote estático completo em dist/ (cerca de 920 KB de JS/CSS em dist/assets) — é esse pacote que a demo viva vai servir.</p>
+    </div>
+    <div class="prova pendente" style="margin-top:12px">
+      <p class="rot">Aplicação no ar: deploy pendente</p>
+      <p>Hoje o endereço público do projeto responde 404 — o simulador ainda não está no ar. A peça que falta é só a publicação do build (habilitar o GitHub Pages nas configurações do repositório, passo de navegador já mapeado). Função provada não é a mesma coisa que demo no ar — e esta página não trata as duas como iguais.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-ecosim.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>

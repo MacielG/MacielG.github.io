@@ -163,6 +163,26 @@
     "See the showcase →",
     "Ver la presentación →"
   ],
+  "Mesclador Universal Pro — juntar arquivos num só": [
+    "Mesclador Universal Pro — merge files into one",
+    "Mesclador Universal Pro — unir archivos en uno solo"
+  ],
+  "montar um documento único a partir de dezenas de arquivos soltos, um por um, consome tempo e bagunça a ordem.": [
+    "building a single document from dozens of loose files, one by one, takes time and scrambles the order.",
+    "montar un documento único a partir de decenas de archivos sueltos, uno por uno, consume tiempo y desordena todo."
+  ],
+  "utilitários de desktop em Python que automatizam tarefas repetitivas com arquivos, como este mesclador com interface gráfica.": [
+    "Python desktop utilities that automate repetitive file tasks, like this merger with a graphical interface.",
+    "utilitarios de escritorio en Python que automatizan tareas repetitivas con archivos, como este unidor con interfaz gráfica."
+  ],
+  "o utilitário adaptado à sua rotina de arquivos, pronto para rodar no seu computador.": [
+    "the utility adapted to your file routine, ready to run on your computer.",
+    "el utilitario adaptado a tu rutina de archivos, listo para correr en tu computadora."
+  ],
+  "Projeto real · função parcial verificada em 20/12/2026": [
+    "Real project · partial function verified on Dec 20, 2026",
+    "Proyecto real · función parcial verificada el 20/12/2026"
+  ],
   "Projeto real · em operação · verificado em 20/12/2026": [
     "Real project · in operation · verified on Dec 20, 2026",
     "Proyecto real · en operación · verificado el 20/12/2026"
