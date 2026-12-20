@@ -103,6 +103,10 @@
     "One more piece from this round: requirements.txt was completed and the project's import was proven in a clean environment.",
     "Una pieza más de esta ronda: el requirements.txt fue completado y el import del proyecto fue probado en ambiente limpio."
   ],
+  "O grafo de conceitos que o próprio projeto gera ao rodar (função visualize_knowledge_graph), produzido nesta rodada a partir da memória do teste: os nós são os conceitos extraídos dos fatos guardados — matemática, física, química, biologia, ciência, natureza, espaço, quantidades e os demais. Saída visual real do projeto, sem retoque.": [
+    "The concept graph the project itself generates when it runs (the visualize_knowledge_graph function), produced in this round from the test memory: the nodes are the concepts extracted from the stored facts — mathematics, physics, chemistry, biology, science, nature, space, quantities and the rest. The project's real visual output, untouched.",
+    "El grafo de conceptos que el propio proyecto genera al ejecutarse (función visualize_knowledge_graph), producido en esta ronda a partir de la memoria del test: los nodos son los conceptos extraídos de los hechos guardados — matemática, física, química, biología, ciencia, naturaleza, espacio, cantidades y los demás. Salida visual real del proyecto, sin retoque."
+  ],
   "Guilherme Maciel · GC Solutions": [
     "Guilherme Maciel · GC Solutions",
     "Guilherme Maciel · GC Solutions"

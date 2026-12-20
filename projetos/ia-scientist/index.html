@@ -43,6 +43,10 @@ document.documentElement.dataset.nivel=l;})();
     <h2>Evidência de teste</h2>
     <div class="galeria">
       <figure>
+        <img data-print="principal" width="1200" height="800" alt="Grafo de conhecimento gerado pelo ia_scientist ao rodar: nós com os conceitos científicos extraídos da memória de teste">
+        <figcaption>O grafo de conceitos que o próprio projeto gera ao rodar (função visualize_knowledge_graph), produzido nesta rodada a partir da memória do teste: os nós são os conceitos extraídos dos fatos guardados — matemática, física, química, biologia, ciência, natureza, espaço, quantidades e os demais. Saída visual real do projeto, sem retoque.</figcaption>
+      </figure>
+      <figure>
         <span class="apr-cmd" data-i18n-skip>fundacionais: 4 | FAISS ntotal: 4
 após adds: 6 | FAISS ntotal: 6
 retrieve top1: A fotossíntese converte luz solar em energia química nas pla | score: 0.644
@@ -86,6 +90,15 @@ pip install -r requirements.txt</span>
     <span>Francisco Morato e região · atendimento online</span>
   </footer>
 </main>
+<script src="../../assets/prints/ia-scientist.js"></script>
+<script>
+/* Monta os <img data-print> a partir de assets/prints/ia-scientist.js
+   (print real em base64 — o canal de publicação só aceita texto). */
+(function(){var P=(window.__GC_PRINTS__||{})["ia-scientist"];if(!P)return;
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:(P.galeria||{})[k];if(v)ims[i].src=v;}})();
+</script>
 <script src="../../assets/i18n/apres-ia-scientist.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
 <script src="../../assets/ordem9.js" defer></script>
