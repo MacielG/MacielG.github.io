@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleta de dados públicos — script Python e CSV (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+  h2{font-size:19px;margin:30px 0 6px}
+  .sub{color:#94a3b8;font-size:14px;line-height:1.55;max-width:800px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+  .btn{display:inline-block;padding:11px 16px;border-radius:999px;border:1px solid #334155;color:#e2e8f0;text-decoration:none;font-weight:650;background:#1e293b}
+  .btn.primary{background:#48d597;border-color:#48d597;color:#062016}
+  .btn:hover{border-color:#38bdf8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+  .panel{background:#16213a;border:1px solid #334155;border-radius:14px;padding:18px}
+  .panel h3{font-size:15.5px;margin:0 0 8px}
+  .panel p,.panel li{font-size:13.5px;line-height:1.6;color:#cbd5e1}
+  .panel ul{margin:6px 0 0;padding-left:18px}
+  pre{background:#0b1224;border:1px solid #334155;border-radius:10px;padding:13px 15px;overflow-x:auto;font-size:13px;line-height:1.55;color:#a5f3fc}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+  th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #334155}
+  th{color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right}
+  .scroll{overflow-x:auto}
+  .insight{background:#0c2a3a;border:1px solid #155e75;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:26px}
+  .insight b{color:#7dd3fc}
+  .foot{color:#94a3b8;font-size:12.5px;margin-top:16px;line-height:1.6}
+  a{color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Coleta de dados públicos — do site para a planilha (demo)</h1>
+  <p class="sub">Demonstração executável de scraping: um script Python de verdade, que você pode baixar e rodar, coleta os livros da loja pública de demonstração <b>books.toscrape.com</b> (site criado justamente para praticar coleta) e entrega um CSV limpo. O CSV abaixo foi gerado pela execução real deste script em 20/12/2026 — não é uma tabela montada à mão.</p>
+
+  <div class="btns">
+    <a class="btn primary" href="coletor_livros.py">Baixar o script (Python)</a>
+    <a class="btn" href="livros_coletados.csv">Baixar o CSV gerado (60 livros)</a>
+    <a class="btn" href="https://books.toscrape.com/">Ver o site de origem</a>
+  </div>
+
+  <h2>Como funciona</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Entrada</h3>
+      <p>Páginas públicas de listagem do site, lidas uma a uma seguindo a paginação. Nenhum login, nenhuma área restrita, nenhum dado pessoal: só o que qualquer visitante vê no navegador.</p>
+    </div>
+    <div class="panel">
+      <h3>Processamento</h3>
+      <p>O script extrai de cada livro: <b>título, preço, avaliação (1–5), disponibilidade e link</b> — normaliza os valores (preço vira número, avaliação vira escala) e monta os registros.</p>
+    </div>
+    <div class="panel">
+      <h3>Saída</h3>
+      <p>Um CSV limpo, pronto para abrir no Excel/Sheets ou alimentar um dashboard. Rodar de novo atualiza a base com os valores do momento.</p>
+    </div>
+  </div>
+
+  <h2>Como rodar</h2>
+  <pre>python3 coletor_livros.py                  # coleta 3 páginas (60 livros)
+python3 coletor_livros.py --paginas 5      # coleta 5 páginas (100 livros)
+python3 coletor_livros.py --saida meu.csv  # outro nome de saída</pre>
+  <p class="sub">Sem dependências: usa só a biblioteca padrão do Python 3. O site completo tem 1.000 livros em 50 páginas — basta passar <b>--paginas 50</b>.</p>
+
+  <h2>Amostra da saída real (primeiras linhas do CSV gerado)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Título</th><th class="num">Preço (£)</th><th class="num">Avaliação</th><th>Disponibilidade</th></tr></thead>
+    <tbody>
+      <tr><td>A Light in the Attic</td><td class="num">51,77</td><td class="num">3</td><td>Em estoque</td></tr>
+      <tr><td>Tipping the Velvet</td><td class="num">53,74</td><td class="num">1</td><td>Em estoque</td></tr>
+      <tr><td>Soumission</td><td class="num">50,10</td><td class="num">1</td><td>Em estoque</td></tr>
+      <tr><td>Sharp Objects</td><td class="num">47,82</td><td class="num">4</td><td>Em estoque</td></tr>
+      <tr><td>Sapiens: A Brief History of Humankind</td><td class="num">54,23</td><td class="num">5</td><td>Em estoque</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub">A tabela completa (60 livros) está no <a href="livros_coletados.csv">CSV para baixar</a>, com a coluna de link para a página de cada livro.</p>
+
+  <h2>Limites e regras que a coleta respeita</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Só dados públicos</h3>
+      <ul>
+        <li>Páginas abertas, sem login nem burlar bloqueio</li>
+        <li>Nada de dado pessoal (nome, e-mail, documento)</li>
+        <li>Termos de uso e robots do site conferidos antes</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Coleta educada</h3>
+      <ul>
+        <li>Pausa entre requisições — sem martelar o servidor</li>
+        <li>User-Agent identificado no cabeçalho</li>
+        <li>Volume proporcional à necessidade, sem excesso</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Onde isso vira serviço</h3>
+      <ul>
+        <li>Monitoramento de preços de concorrentes</li>
+        <li>Catálogos e estoques virando planilha</li>
+        <li>Bases públicas (editais, listas, diretórios) em CSV</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="insight"><b>Transparência:</b> o script, o CSV e esta página são a própria prova — baixe, rode e compare a saída. Na entrega para um cliente, o mesmo desenho se aplica à fonte pública que ele precisa acompanhar, com os campos que ele usa.</div>
+
+  <p class="foot">Demonstração executada sobre site público de prática de scraping (books.toscrape.com). Dados coletados são os exibidos publicamente pelo próprio site de demonstração. Nenhum dado de cliente é coletado ou exibido.</p>
+</div>
+</body>
+</html>

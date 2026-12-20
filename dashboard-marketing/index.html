@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de marketing — métricas de campanha (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:#94a3b8;font-size:14px;line-height:1.55;max-width:780px}
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+  .filtros label{font-size:12.5px;color:#94a3b8;display:flex;flex-direction:column;gap:5px;text-transform:uppercase;letter-spacing:.04em}
+  select{padding:9px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:14px;text-transform:none;letter-spacing:0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:15px}
+  .card .label{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+  .card .value{font-size:24px;font-weight:800;margin-top:6px}
+  .card .delta{font-size:12px;margin-top:4px;color:#94a3b8}
+  .delta b.up{color:#34d399}.delta b.down{color:#f87171}
+  .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .panel{background:#16213a;border:1px solid #334155;border-radius:14px;padding:18px;margin-bottom:12px}
+  .panel h2{font-size:15px;margin:0 0 4px}.panel .hint{color:#94a3b8;font-size:12.5px;margin:0 0 14px}
+  .cols{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:8px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .col .bar{width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#38bdf8,#0284c7);min-height:3px}
+  .col .mes{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+  .legenda{display:flex;gap:16px;font-size:12px;color:#94a3b8;margin-top:10px}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 92px;gap:9px;align-items:center;margin:10px 0;font-size:13px}
+  .track{background:#0b1224;border-radius:6px;height:15px;overflow:hidden}
+  .fill{height:100%;border-radius:6px}
+  .funil{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .etapa{border-radius:10px;padding:10px 14px;text-align:center;color:#0b1224;font-weight:700;width:100%}
+  .etapa small{display:block;font-weight:500;font-size:12px;opacity:.75}
+  .seta{color:#64748b;font-size:14px;line-height:.6}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #334155}
+  th{color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right}
+  .pill{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#064e3b;color:#a7f3d0}
+  .pill.warn{background:#713f12;color:#fde68a}
+  .pill.bad{background:#7f1d1d;color:#fecaca}
+  .insight{background:#0c2a3a;border:1px solid #155e75;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6}
+  .insight b{color:#7dd3fc}
+  .foot{color:#94a3b8;font-size:12.5px;margin-top:16px;line-height:1.6}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dashboard de marketing — Loja Aurora (demo)</h1>
+  <p class="sub">Prévia com dados fictícios de uma loja fictícia de cosméticos naturais. É o mesmo ofício do dashboard de vendas, aplicado a mídia: investimento, alcance, cliques e conversões de cada campanha num lugar só, para decidir onde o dinheiro rende e onde ele vaza. Na entrega, o painel é ligado aos relatórios das plataformas de anúncio (Meta Ads, Google Ads, TikTok Ads) e atualiza a cada exportação — sem planilha refeita na mão.</p>
+
+  <div class="filtros">
+    <label>Período
+      <select id="periodo">
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="14">Últimos 14 dias</option>
+        <option value="7">Últimos 7 dias</option>
+      </select>
+    </label>
+    <label>Plataforma
+      <select id="plataforma">
+        <option value="todas">Todas as plataformas</option>
+        <option>Meta Ads</option><option>Google Ads</option><option>TikTok Ads</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><div class="label">Investimento</div><div class="value" id="kInv">–</div><div class="delta" id="dInv"></div></div>
+    <div class="card"><div class="label">Alcance</div><div class="value" id="kAlc">–</div><div class="delta">pessoas alcançadas</div></div>
+    <div class="card"><div class="label">Cliques</div><div class="value" id="kCli">–</div><div class="delta" id="dCtr"></div></div>
+    <div class="card"><div class="label">CPC médio</div><div class="value" id="kCpc">–</div><div class="delta">custo por clique</div></div>
+    <div class="card"><div class="label">Conversões</div><div class="value" id="kConv">–</div><div class="delta" id="dCpa"></div></div>
+    <div class="card"><div class="label">Receita atribuída</div><div class="value" id="kRec">–</div><div class="delta" id="dRoas"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Investimento por dia</h2>
+      <p class="hint">Quanto foi gasto em mídia em cada dia do período.</p>
+      <div class="cols" id="grafico"></div>
+      <div class="legenda"><span><i style="background:#0284c7"></i>Investimento diário</span></div>
+    </div>
+    <div class="panel">
+      <h2>Funil do período</h2>
+      <p class="hint">De quem viu o anúncio até quem comprou.</p>
+      <div class="funil" id="funil"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Campanhas</h2>
+    <p class="hint">Ordenadas por receita atribuída. ROAS = receita ÷ investimento: abaixo de 1, a campanha devolve menos do que custou.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Campanha</th><th>Plataforma</th><th class="num">Investimento</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">Conversões</th><th class="num">Custo/conv.</th><th class="num">Receita</th><th class="num">ROAS</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Investimento por plataforma</h2>
+    <p class="hint">Onde o orçamento está concentrado no recorte escolhido.</p>
+    <div id="plataformas"></div>
+  </div>
+
+  <div class="insight" id="insight"></div>
+
+  <p class="foot">Demonstração com loja, campanhas e valores 100% fictícios, gerados no navegador para esta prévia. Nenhum resultado de cliente é exibido ou prometido: na entrega, os números vêm dos relatórios reais das suas campanhas.</p>
+</div>
+<script>
+// Campanhas fictícias da "Loja Aurora": nome, plataforma, orçamento diário base,
+// taxa de clique (CTR), custo por clique base, taxa de conversão do clique, ticket médio
+const campanhas = [
+  ["Kit skincare — remarketing","Meta Ads",42,0.032,1.35,0.062,189],
+  ["Sérum facial — público frio","Meta Ads",55,0.014,2.10,0.021,159],
+  ["Intenção de compra — busca","Google Ads",48,0.058,2.85,0.047,172],
+  ["Marca e genéricos — busca","Google Ads",22,0.041,1.60,0.018,145],
+  ["Vídeo UGC — sabonete artesanal","TikTok Ads",30,0.019,0.95,0.012,98],
+  ["Oferta relâmpago — fim de semana","Meta Ads",36,0.026,1.75,0.034,210]
+];
+const plataformas = ["Meta Ads","Google Ads","TikTok Ads"];
+const coresPlat = {"Meta Ads":"#38bdf8","Google Ads":"#f59e0b","TikTok Ads":"#e879f9"};
+const DIAS = 30;
+// Geração determinística de 30 dias de métricas por campanha
+let seed = 20261220;
+const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const registros = []; // {dia, campanha, plataforma, investimento, alcance, cliques, conversoes, receita}
+campanhas.forEach(([nome, plat, orc, ctr, cpc, cvr, ticket], ci) => {
+  for (let d = 0; d < DIAS; d++) {
+    const fds = (d % 7 === 5 || d % 7 === 6) ? 1.25 : 1.0;          // fim de semana vende mais
+    const onda = 0.85 + 0.3 * Math.sin(d / 4.5 + ci);               // variação ao longo do mês
+    const inv = orc * fds * onda * (0.9 + rand() * 0.2);
+    const cliques = Math.max(4, Math.round(inv / (cpc * (0.9 + rand() * 0.2))));
+    const alcance = Math.round(cliques / (ctr * (0.9 + rand() * 0.2)));
+    const conversoes = Math.round(cliques * cvr * (0.8 + rand() * 0.4));
+    const receita = conversoes * ticket * (0.92 + rand() * 0.16);
+    registros.push({dia:d, nome, plat, inv, alcance, cliques, conversoes, receita});
+  }
+});
+
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const num = v => Math.round(v).toLocaleString("pt-BR");
+const pct = v => v.toFixed(2).replace(".",",") + "%";
+const $ = id => document.getElementById(id);
+const soma = (l,f) => l.reduce((s,r) => s + f(r), 0);
+
+function filtrar(dias, plat){
+  return registros.filter(r => r.dia >= DIAS - dias && (plat === "todas" || r.plat === plat));
+}
+
+function render(){
+  const dias = Number($("periodo").value), plat = $("plataforma").value;
+  const lista = filtrar(dias, plat);
+  const inv = soma(lista, r => r.inv), alc = soma(lista, r => r.alcance),
+        cli = soma(lista, r => r.cliques), conv = soma(lista, r => r.conversoes),
+        rec = soma(lista, r => r.receita);
+  $("kInv").textContent = brl(inv);
+  $("kAlc").textContent = num(alc);
+  $("kCli").textContent = num(cli);
+  $("dCtr").innerHTML = "CTR de <b>" + pct(alc ? cli/alc*100 : 0) + "</b> (cliques ÷ alcance)";
+  $("kCpc").textContent = cli ? brl(inv/cli) : "–";
+  $("kConv").textContent = num(conv);
+  $("dCpa").innerHTML = "custo por conversão de <b>" + (conv ? brl(inv/conv) : "–") + "</b>";
+  $("kRec").textContent = brl(rec);
+  const roas = inv ? rec/inv : 0;
+  $("dRoas").innerHTML = "ROAS de <b class=\"" + (roas >= 1 ? "up" : "down") + "\">" + roas.toFixed(2).replace(".",",") + "</b> (receita ÷ investimento)";
+  $("dInv").textContent = "média de " + brl(inv/dias) + " por dia";
+
+  // Gráfico diário
+  const porDia = [];
+  for (let d = DIAS - dias; d < DIAS; d++) porDia.push(soma(lista.filter(r => r.dia === d), r => r.inv));
+  const maxD = Math.max(...porDia, 1);
+  $("grafico").innerHTML = porDia.map((v, i) =>
+    `<div class="col"><div class="bar" style="height:${Math.max(3, v/maxD*128)}px" title="Dia ${i+1}: ${brl(v)}"></div><span class="mes">${i % 5 === 0 || dias <= 7 ? (i+1) : ""}</span></div>`).join("");
+
+  // Funil
+  const etapas = [
+    ["Alcance", alc, "#7dd3fc", 100],
+    ["Cliques", cli, "#38bdf8", Math.max(26, alc ? cli/alc*100 : 26)],
+    ["Conversões", conv, "#48d597", Math.max(16, cli ? conv/cli*220 : 16)]
+  ];
+  $("funil").innerHTML = etapas.map(([nome, v, cor, larg], i) =>
+    (i ? `<div class="seta">▼ ${i === 1 ? pct(alc ? cli/alc*100 : 0) : pct(cli ? conv/cli*100 : 0)}</div>` : "") +
+    `<div class="etapa" style="background:${cor};width:${Math.min(100, larg)}%">${num(v)}<small>${nome}</small></div>`).join("");
+
+  // Tabela de campanhas
+  const porCamp = {};
+  lista.forEach(r => {
+    const c = porCamp[r.nome] = porCamp[r.nome] || {plat:r.plat, inv:0, alc:0, cli:0, conv:0, rec:0};
+    c.inv += r.inv; c.alc += r.alcance; c.cli += r.cliques; c.conv += r.conversoes; c.rec += r.receita;
+  });
+  const linhas = Object.entries(porCamp).sort((a,b) => b[1].rec - a[1].rec);
+  $("tabela").innerHTML = linhas.map(([nome, c]) => {
+    const r = c.inv ? c.rec/c.inv : 0;
+    const classe = r >= 2 ? "" : (r >= 1 ? "warn" : "bad");
+    return `<tr><td><b>${nome}</b></td><td style="color:#94a3b8">${c.plat}</td>
+      <td class="num">${brl(c.inv)}</td><td class="num">${num(c.cli)}</td>
+      <td class="num">${pct(c.alc ? c.cli/c.alc*100 : 0)}</td><td class="num">${num(c.conv)}</td>
+      <td class="num">${c.conv ? brl(c.inv/c.conv) : "–"}</td><td class="num">${brl(c.rec)}</td>
+      <td class="num"><span class="pill ${classe}">${r.toFixed(2).replace(".",",")}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="color:#94a3b8">Nenhum registro neste recorte.</td></tr>`;
+
+  // Plataformas
+  const porPlat = plataformas.map(p => ({p, v: soma(lista.filter(r => r.plat === p), r => r.inv)})).filter(x => x.v > 0);
+  const maxP = Math.max(...porPlat.map(x => x.v), 1);
+  $("plataformas").innerHTML = porPlat.map(x =>
+    `<div class="bar-row"><span>${x.p}</span><div class="track"><div class="fill" style="width:${x.v/maxP*100}%;background:${coresPlat[x.p]}"></div></div><span style="text-align:right">${brl(x.v)}</span></div>`).join("");
+
+  // Leitura automática
+  if (linhas.length) {
+    const [melhorNome, melhor] = linhas.slice().sort((a,b) => (b[1].rec/b[1].inv) - (a[1].rec/a[1].inv))[0];
+    const pior = linhas[linhas.length - 1][1].rec/linhas[linhas.length - 1][1].inv < 1 ? linhas[linhas.length - 1] : null;
+    $("insight").innerHTML = `<b>Leitura do período:</b> a campanha de maior retorno é <b>${melhorNome}</b> (ROAS ${(melhor.rec/melhor.inv).toFixed(2).replace(".",",")}). ` +
+      (pior ? `A campanha <b>${pior[0]}</b> fecha o período com ROAS ${(pior[1].rec/pior[1].inv).toFixed(2).replace(".",",")} — devolve menos do que custa e é a primeira candidata a pausar ou reformular. ` : "") +
+      `Na entrega, essa leitura sai dos relatórios reais das suas campanhas, no período que você escolher.`;
+  }
+}
+["periodo","plataforma"].forEach(id => $(id).addEventListener("change", render));
+render();
+</script>
+</body>
+</html>

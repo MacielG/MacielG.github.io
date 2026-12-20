@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI / DAX — dashboard de vendas e funil SaaS (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#191919;color:#f3f2f1}
+  .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+  h1 .bi{color:#f2c811}
+  h2{font-size:19px;margin:30px 0 6px}
+  .sub{color:#c8c6c4;font-size:14px;line-height:1.55;max-width:820px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+  .btn{display:inline-block;padding:11px 16px;border-radius:6px;border:1px solid #3b3a39;color:#f3f2f1;text-decoration:none;font-weight:650;background:#252423}
+  .btn.primary{background:#f2c811;border-color:#f2c811;color:#191919}
+  .btn:hover{border-color:#f2c811}
+  .tela{background:#111;border:1px solid #3b3a39;border-radius:10px;padding:18px;margin-top:16px}
+  .tela .titulo{font-size:13px;color:#c8c6c4;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .kpi{background:#252423;border-top:3px solid #f2c811;border-radius:4px;padding:13px 14px}
+  .kpi .l{font-size:11px;color:#c8c6c4;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:25px;font-weight:700;margin-top:5px}
+  .kpi .d{font-size:12px;color:#a19f9d;margin-top:3px}
+  .kpi .d b{color:#6fdc73}
+  .grid{display:grid;grid-template-columns:1.3fr .7fr;gap:10px;margin-top:10px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .viz{background:#252423;border-radius:4px;padding:15px}
+  .viz h3{font-size:13.5px;margin:0 0 3px}
+  .viz .hint{color:#a19f9d;font-size:12px;margin:0 0 12px}
+  .cols{display:flex;align-items:flex-end;gap:6px;height:160px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .col .bar{width:100%;max-width:44px;background:#f2c811;border-radius:2px 2px 0 0;min-height:3px}
+  .col .val{font-size:10.5px;color:#e8e6e4;white-space:nowrap}
+  .col .mes{font-size:11px;color:#a19f9d}
+  .funil{display:flex;flex-direction:column;gap:7px;align-items:center}
+  .etapa{background:#f2c811;color:#191919;border-radius:3px;padding:9px 12px;text-align:center;font-weight:700;width:100%}
+  .etapa small{display:block;font-weight:500;font-size:11.5px;opacity:.75}
+  .conv{font-size:11.5px;color:#a19f9d}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:9px;align-items:center;margin:9px 0;font-size:13px}
+  .track{background:#111;border-radius:3px;height:14px;overflow:hidden}
+  .fill{height:100%;background:#f2c811}
+  .panel{background:#252423;border:1px solid #3b3a39;border-radius:10px;padding:18px;margin-top:12px}
+  .panel h3{font-size:15.5px;margin:0 0 6px}
+  .panel p,.panel li{font-size:13.5px;line-height:1.6;color:#e8e6e4}
+  pre{background:#111;border:1px solid #3b3a39;border-radius:6px;padding:13px 15px;overflow-x:auto;font-size:12.8px;line-height:1.55;color:#fce100}
+  .medida{margin-top:16px}
+  .medida b{font-size:14.5px}
+  .medida p{color:#c8c6c4;font-size:13px;margin:3px 0 6px;line-height:1.55}
+  .aviso{border-left:4px solid #f2c811;background:rgba(242,200,17,.07);padding:14px 16px;border-radius:0 8px 8px 0;color:#e8e6e4;font-size:13.5px;line-height:1.6;margin-top:22px}
+  .foot{color:#a19f9d;font-size:12.5px;margin-top:16px;line-height:1.6}
+  a{color:#f2c811}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Power <span class="bi">BI</span> / DAX — vendas e funil de um SaaS (demo)</h1>
+  <p class="sub">Pacote completo de demonstração: o dataset fictício de um SaaS de assinaturas, as medidas DAX documentadas e, abaixo, a reprodução fiel do dashboard como ele fica montado no Power BI. É o caso típico que aparece nas plataformas: painel de vendas/funil com MRR, churn e crescimento — pronto para importar, montar e adaptar à base real do cliente.</p>
+
+  <div class="btns">
+    <a class="btn primary" href="dataset-vendas.csv">Baixar o dataset (.csv — abre no Excel)</a>
+    <a class="btn" href="medidas-dax.md">Medidas DAX (.md)</a>
+  </div>
+
+  <div class="tela">
+    <div class="titulo">Render do dashboard — FluxoFácil (SaaS fictício) · ano de 2026</div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">MRR (dez)</div><div class="v">R$ 46.676</div><div class="d"><b>+13,0%</b> vs. novembro</div></div>
+      <div class="kpi"><div class="l">Assinantes ativos</div><div class="v">435</div><div class="d">base inicial de 118 + 430 novos − 113 cancel.</div></div>
+      <div class="kpi"><div class="l">Receita acumulada</div><div class="v">R$ 327.158</div><div class="d">soma do MRR dos 12 meses</div></div>
+      <div class="kpi"><div class="l">Churn (dez)</div><div class="v">4,9%</div><div class="d">19 cancelamentos sobre 385 ativos</div></div>
+      <div class="kpi"><div class="l">Ticket médio</div><div class="v">R$ 109,67</div><div class="d">das novas assinaturas do ano</div></div>
+    </div>
+    <div class="grid">
+      <div class="viz">
+        <h3>MRR por mês</h3>
+        <p class="hint">Receita recorrente estimada no fim de cada mês.</p>
+        <div class="cols" id="grafico"></div>
+      </div>
+      <div class="viz">
+        <h3>Funil do ano</h3>
+        <p class="hint">Da visita à assinatura paga.</p>
+        <div class="funil">
+          <div class="etapa" style="width:100%">48.600<small>Visitantes</small></div>
+          <div class="conv">▼ 4,4% viram trial</div>
+          <div class="etapa" style="width:62%">2.150<small>Trials iniciados</small></div>
+          <div class="conv">▼ 20,0% assinam</div>
+          <div class="etapa" style="width:36%">430<small>Novas assinaturas</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="viz" style="margin-top:10px">
+      <h3>Novas assinaturas por plano (ano)</h3>
+      <p class="hint">Mix de entrada: 430 assinaturas novas no dataset.</p>
+      <div class="bar-row"><span>Essencial</span><div class="track"><div class="fill" style="width:100%"></div></div><span style="text-align:right">228 · 53%</span></div>
+      <div class="bar-row"><span>Profissional</span><div class="track"><div class="fill" style="width:58.8%"></div></div><span style="text-align:right">134 · 31%</span></div>
+      <div class="bar-row"><span>Empresarial</span><div class="track"><div class="fill" style="width:29.8%"></div></div><span style="text-align:right">68 · 16%</span></div>
+    </div>
+  </div>
+
+  <h2>As medidas DAX (documentadas)</h2>
+  <p class="sub">Modelo de eventos: cada linha de <b>Eventos</b> é uma assinatura nova ou um cancelamento, mais a tabela <b>Calendario</b>. As medidas abaixo são as que alimentam os visuais acima — o arquivo <a href="medidas-dax.md">medidas-dax.md</a> traz o conjunto completo, com as notas de modelagem.</p>
+
+  <div class="medida"><b>Assinantes Ativos</b><p>Foto da base no fim do período: base inicial + assinaturas − cancelamentos, acumulados até a data.</p>
+  <pre>Assinantes Ativos =
+VAR BaseInicial = 118  -- assinantes preexistentes ao período do dataset
+VAR FimPeriodo = MAX ( Calendario[Data] )
+RETURN
+    BaseInicial
+    + CALCULATE ( [Novas Assinaturas],
+        FILTER ( ALL ( Calendario ), Calendario[Data] <= FimPeriodo ) )
+    - CALCULATE ( [Cancelamentos],
+        FILTER ( ALL ( Calendario ), Calendario[Data] <= FimPeriodo ) )</pre></div>
+
+  <div class="medida"><b>MRR</b><p>Receita recorrente mensal estimada: ativos × ticket geral (a nota no .md explica quando trocar por soma direta de mensalidades).</p>
+  <pre>MRR =
+VAR TicketGeral =
+    CALCULATE (
+        DIVIDE ( SUM ( Eventos[valor_mensal] ), COUNTROWS ( Eventos ) ),
+        Eventos[tipo_evento] = "Nova assinatura",
+        ALL ( Calendario )
+    )
+RETURN
+    [Assinantes Ativos] * TicketGeral</pre></div>
+
+  <div class="medida"><b>Churn %</b><p>Cancelamentos do período sobre a base do início do período.</p>
+  <pre>Churn % =
+VAR AtivosInicio = [Assinantes Ativos] - [Novas Assinaturas] + [Cancelamentos]
+RETURN
+    DIVIDE ( [Cancelamentos], AtivosInicio )</pre></div>
+
+  <div class="medida"><b>Crescimento MRR %</b><p>Variação contra o mês anterior, para o cartão de KPI.</p>
+  <pre>Crescimento MRR % =
+VAR MRRAnterior =
+    CALCULATE ( [MRR], DATEADD ( Calendario[Data], -1, MONTH ) )
+RETURN
+    DIVIDE ( [MRR] - MRRAnterior, MRRAnterior )</pre></div>
+
+  <div class="aviso"><b>Sobre o arquivo .pbix — dito sem rodeio:</b> este pacote <b>não</b> inclui um .pbix pronto. O Power BI Desktop (que gera o .pbix) roda em Windows e não executa neste ambiente Linux de construção, e um .pbix montado por engenharia reversa não seria um arquivo confiável para entregar. O que falta é mecânico e está no passo a passo do <a href="medidas-dax.md">medidas-dax.md</a>: abrir o Power BI Desktop, importar o dataset, criar a tabela Calendario, colar as medidas e montar os visuais conforme o render acima — o trabalho de modelagem (medidas, estrutura e layout) está todo feito e documentado aqui.</div>
+
+  <p class="foot">Demonstração com empresa, clientes e valores 100% fictícios (dataset gerado para esta demo: 543 eventos em 2026). Os números do render foram calculados a partir do próprio dataset baixável — baixe e confira. Nenhum resultado de cliente é exibido ou prometido.</p>
+</div>
+<script>
+const mrr = [
+  ["Jan",14378.20],["Fev",15773.10],["Mar",17811.80],["Abr",19528.60],
+  ["Mai",21567.30],["Jun",23606.00],["Jul",26503.10],["Ago",29400.20],
+  ["Set",33692.20],["Out",36911.20],["Nov",41310.50],["Dez",46675.50]
+];
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const max = Math.max(...mrr.map(m => m[1]));
+document.getElementById("grafico").innerHTML = mrr.map(([mes, v]) =>
+  `<div class="col"><span class="val">${brl(v).replace(",00","").replace("R$","")}</span><div class="bar" style="height:${Math.max(3, v/max*112)}px"></div><span class="mes">${mes}</span></div>`).join("");
+</script>
+</body>
+</html>

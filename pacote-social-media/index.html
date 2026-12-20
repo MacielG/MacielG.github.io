@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacote de social media — calendário e peças (demo)</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  .wrap{max-width:1080px;margin:auto;padding:26px 20px 40px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+  h2{font-size:19px;margin:30px 0 6px}
+  .sub{color:#94a3b8;font-size:14px;line-height:1.55;max-width:800px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#1e293b;border:1px solid #334155;color:#7dd3fc;text-transform:uppercase;letter-spacing:.04em}
+  .tag.reels{background:#3b0764;color:#e9d5ff;border-color:#6d28d9}
+  .tag.feed{background:#172554;color:#bfdbfe;border-color:#1d4ed8}
+  .tag.stories{background:#451a03;color:#fed7aa;border-color:#9a3412}
+  .tag.carrossel{background:#052e16;color:#bbf7d0;border-color:#15803d}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #334155;vertical-align:top}
+  th{color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  .scroll{overflow-x:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+  .panel{background:#16213a;border:1px solid #334155;border-radius:14px;padding:18px}
+  .panel h3{font-size:15.5px;margin:0 0 4px}
+  .panel .meta{color:#94a3b8;font-size:12.5px;margin:0 0 12px}
+  .panel p,.panel li{font-size:13.5px;line-height:1.6;color:#cbd5e1}
+  .panel ul{margin:6px 0 0;padding-left:18px}
+  .legenda{background:#0b1224;border:1px dashed #334155;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre-line}
+  .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .passo{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
+  .passo .n{font-size:22px;font-weight:800;color:#38bdf8}
+  .passo b{display:block;margin:6px 0 4px;font-size:15px}
+  .passo span{color:#94a3b8;font-size:13px;line-height:1.55;display:block}
+  .inclui{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+  .item{background:#16213a;border:1px solid #334155;border-radius:14px;padding:15px;font-size:13.5px;line-height:1.55}
+  .item b{display:block;margin-bottom:4px}
+  .insight{background:#0c2a3a;border:1px solid #155e75;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:26px}
+  .insight b{color:#7dd3fc}
+  .foot{color:#94a3b8;font-size:12.5px;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pacote de social media — Padaria Pão Dourado (demo)</h1>
+  <p class="sub">Amostra de pacote vendável para um negócio-modelo fictício: uma padaria de bairro. Abaixo estão uma semana de calendário pronta, três peças completas como sairiam para aprovação e o processo de trabalho. É assim que o serviço é entregue: calendário fechado antes, peças para aprovar antes de publicar, e leitura de resultado no fim do ciclo — sem postar "quando dá tempo".</p>
+
+  <h2>Semana-modelo: calendário de 7 dias</h2>
+  <p class="sub">Pilares da semana: produto (2), bastidor/prova (2), oferta (1), comunidade (1) e educativo (1). Horários pensados para o público de padaria: manhã cedo (café) e fim de tarde (retorno do trabalho).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dia</th><th>Formato</th><th>Peça</th><th>Objetivo</th><th>Horário</th></tr></thead>
+    <tbody>
+      <tr><td><b>Segunda</b></td><td><span class="tag stories">Stories</span></td><td>Enquete "pão francês ou pão de queijo pra começar a semana?" + fornada saindo</td><td>Engajamento leve de abertura de semana</td><td>6h40</td></tr>
+      <tr><td><b>Terça</b></td><td><span class="tag feed">Feed</span></td><td>Foto do pão de fermentação natural com a legenda da Peça 1 (abaixo)</td><td>Produto e desejo</td><td>7h10</td></tr>
+      <tr><td><b>Quarta</b></td><td><span class="tag reels">Reels</span></td><td>Vídeo curto do roteiro da Peça 2: "3 sinais de que o pão é do dia"</td><td>Alcance e autoridade</td><td>17h30</td></tr>
+      <tr><td><b>Quinta</b></td><td><span class="tag carrossel">Carrossel</span></td><td>"Monte seu café da manhã de domingo com até R$ 40" — 5 combinações com preços</td><td>Consideração e salvamento</td><td>18h00</td></tr>
+      <tr><td><b>Sexta</b></td><td><span class="tag feed">Feed</span></td><td>Oferta do fim de semana: combo café + bolo de cenoura, com chamada para encomenda no WhatsApp</td><td>Venda direta</td><td>7h10</td></tr>
+      <tr><td><b>Sábado</b></td><td><span class="tag stories">Stories</span></td><td>Bastidor: equipe abrindo a loja, primeira fornada e caixa de perguntas "o que não pode faltar amanhã?"</td><td>Comunidade e prova social</td><td>6h30</td></tr>
+      <tr><td><b>Domingo</b></td><td><span class="tag reels">Reels</span></td><td>Reels curto de mesa de café da manhã montada com produtos da casa (trilha em alta, texto na tela)</td><td>Alcance de fim de semana</td><td>8h30</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Três peças completas (como vão para aprovação)</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Peça 1 — Post de feed (terça)</h3>
+      <p class="meta">Foto: pão de fermentação natural fatiado sobre tábua, luz da manhã. Legenda pronta:</p>
+      <div class="legenda">Esse pão levou 18 horas pra ficar pronto. 🌾
+
+A massa descansa, fermenta devagar e só vai ao forno quando está no ponto — é isso que dá a casca crocante e o miolo macio que não esfarela.
+
+Sai do forno às 6h30 e às 17h. Se quiser garantir o seu, chama no WhatsApp pelo link da bio que a gente separa.
+
+#PadariaDeBairro #FermentaçãoNatural #PãoArtesanal #CaféDaManhã</div>
+      <p>CTA único (encomenda no WhatsApp) e dois horários de fornada: informação útil, não só foto bonita.</p>
+    </div>
+    <div class="panel">
+      <h3>Peça 2 — Roteiro de Reels (quarta, ~35s)</h3>
+      <p class="meta">Formato: apresentador da casa, cortes rápidos, texto grande na tela.</p>
+      <ul>
+        <li><b>0–3s (gancho):</b> "Como saber se o pão é do dia — em 10 segundos." (pão sendo apertado, casca estalando)</li>
+        <li><b>3–12s:</b> Sinal 1 — a casca "canta": estala ao apertar. Sinal 2 — cheiro de forno, não de plástico.</li>
+        <li><b>12–25s:</b> Sinal 3 — o miolo volta quando aperta, não afunda. Corte para a fornada saindo.</li>
+        <li><b>25–35s (fecho):</b> "Aqui a fornada sai 6h30 e 17h. Passa aqui ou pede no WhatsApp." Logo e endereço na tela.</li>
+      </ul>
+      <p>Legenda automática revisada + capa com o título do vídeo: quem vê sem som entende tudo.</p>
+    </div>
+    <div class="panel">
+      <h3>Peça 3 — Sequência de stories (sábado)</h3>
+      <p class="meta">Objetivo: bastidor + coleta de demanda para a semana seguinte.</p>
+      <ul>
+        <li><b>Story 1 (6h30):</b> foto da loja abrindo, texto "primeira fornada no forno 🔥"</li>
+        <li><b>Story 2:</b> vídeo de 10s da fornada saindo, enquete "café passado ou espresso hoje?"</li>
+        <li><b>Story 3:</b> caixa de perguntas "o que não pode faltar no seu domingo?" — as respostas viram pauta e encomenda</li>
+        <li><b>Story 4 (fim do dia):</b> repost da melhor resposta + aviso da fornada de domingo</li>
+      </ul>
+      <p>Stories não são "sobra": têm função de pesquisa de demanda toda semana.</p>
+    </div>
+  </div>
+
+  <h2>Como o serviço funciona (o processo é a prova)</h2>
+  <p class="sub">Este pacote segue o mesmo fluxo usado na operação diária de canais reais de conteúdo que eu opero — planejamento, produção, publicação e análise, toda semana, sem improviso. O que muda de cliente para cliente é o negócio; o método é o mesmo.</p>
+  <div class="passos">
+    <div class="passo"><span class="n">1</span><b>Planejamento</b><span>Calendário da semana fechado antes dela começar: pilares, formatos, objetivos e horários por peça. Nada entra no ar sem estar no calendário.</span></div>
+    <div class="passo"><span class="n">2</span><b>Produção</b><span>Peças produzidas em lote (foto, vídeo, legenda, capa) e enviadas para aprovação do cliente antes de publicar. Correção é no rascunho, não no ar.</span></div>
+    <div class="passo"><span class="n">3</span><b>Publicação</b><span>Publicação nos horários definidos, com conferência da peça no ar (capa, som, legenda, link) — post só conta como entregue depois de conferido no perfil.</span></div>
+    <div class="passo"><span class="n">4</span><b>Análise</b><span>Leitura semanal do que rendeu: alcance, salvamentos, respostas e vendas atribuídas. A semana seguinte é ajustada pelo dado, não pelo gosto — o que não rende, sai do calendário.</span></div>
+  </div>
+
+  <h2>O que o pacote inclui</h2>
+  <div class="inclui">
+    <div class="item"><b>Calendário mensal</b>4 semanas planejadas, com pilares e objetivos por peça.</div>
+    <div class="item"><b>Produção das peças</b>Foto/vídeo, legenda, capa e roteiro — prontos para aprovar.</div>
+    <div class="item"><b>Publicação e conferência</b>Nos horários combinados, com verificação de cada post no ar.</div>
+    <div class="item"><b>Relatório do ciclo</b>O que rendeu, o que não rendeu e o ajuste da próxima semana.</div>
+  </div>
+
+  <div class="insight"><b>Por que isso funciona para negócio local:</b> o cliente de bairro decide pelo hábito e pela confiança. Conteúdo com calendário cria os dois: ele vê a fornada todo dia, sabe o horário, sabe como encomendar — e lembra da padaria na hora de comprar, não da concorrente.</div>
+
+  <p class="foot">Demonstração com negócio, produtos, preços e horários 100% fictícios, criada como modelo de pacote. Nenhum cliente, métrica ou resultado é exibido ou prometido — o que esta página prova é o método e o padrão de entrega.</p>
+</div>
+</body>
+</html>

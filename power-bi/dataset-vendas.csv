@@ -1,0 +1,544 @@
+data,cliente,plano,tipo_evento,valor_mensal,canal
+2026-01-01,Cliente 1019,Essencial,Nova assinatura,49.90,Indicação
+2026-01-02,Cliente 1011,Essencial,Nova assinatura,49.90,Indicação
+2026-01-02,Cliente 1006,Essencial,Cancelamento,0.00,—
+2026-01-03,Cliente 1007,Essencial,Nova assinatura,49.90,Indicação
+2026-01-05,Cliente 1020,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-01-05,Cliente 1015,Essencial,Cancelamento,0.00,—
+2026-01-06,Cliente 1012,Profissional,Cancelamento,0.00,—
+2026-01-08,Cliente 1004,Profissional,Nova assinatura,119.90,Indicação
+2026-01-09,Cliente 1006,Profissional,Nova assinatura,119.90,Indicação
+2026-01-09,Cliente 1010,Essencial,Nova assinatura,49.90,Parceria
+2026-01-09,Cliente 1013,Empresarial,Nova assinatura,289.90,Indicação
+2026-01-12,Cliente 1002,Essencial,Nova assinatura,49.90,Orgânico
+2026-01-12,Cliente 1004,Profissional,Cancelamento,0.00,—
+2026-01-13,Cliente 1001,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-01-15,Cliente 1014,Essencial,Nova assinatura,49.90,Orgânico
+2026-01-15,Cliente 1015,Profissional,Nova assinatura,119.90,Indicação
+2026-01-15,Cliente 1018,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-01-18,Cliente 1003,Profissional,Nova assinatura,119.90,Orgânico
+2026-01-24,Cliente 1005,Empresarial,Nova assinatura,289.90,Parceria
+2026-01-24,Cliente 1001,Essencial,Cancelamento,0.00,—
+2026-01-25,Cliente 1012,Empresarial,Nova assinatura,289.90,Orgânico
+2026-01-26,Cliente 1009,Essencial,Nova assinatura,49.90,Indicação
+2026-01-27,Cliente 1017,Essencial,Nova assinatura,49.90,Orgânico
+2026-01-29,Cliente 1016,Profissional,Nova assinatura,119.90,Orgânico
+2026-01-31,Cliente 1008,Essencial,Nova assinatura,49.90,Indicação
+2026-01-31,Cliente 1021,Empresarial,Nova assinatura,289.90,Indicação
+2026-02-01,Cliente 1036,Essencial,Nova assinatura,49.90,Parceria
+2026-02-01,Cliente 1040,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-02-04,Cliente 1035,Profissional,Cancelamento,0.00,—
+2026-02-05,Cliente 1038,Essencial,Nova assinatura,49.90,Parceria
+2026-02-08,Cliente 1023,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-02-08,Cliente 1031,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-02-08,Cliente 1035,Essencial,Nova assinatura,49.90,Parceria
+2026-02-08,Cliente 1039,Profissional,Nova assinatura,119.90,Orgânico
+2026-02-09,Cliente 1020,Essencial,Cancelamento,0.00,—
+2026-02-10,Cliente 1027,Essencial,Nova assinatura,49.90,Parceria
+2026-02-11,Cliente 1037,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-02-11,Cliente 1033,Essencial,Cancelamento,0.00,—
+2026-02-14,Cliente 1025,Empresarial,Nova assinatura,289.90,Orgânico
+2026-02-14,Cliente 1034,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-02-14,Cliente 1040,Essencial,Cancelamento,0.00,—
+2026-02-15,Cliente 1028,Profissional,Nova assinatura,119.90,Orgânico
+2026-02-16,Cliente 1029,Empresarial,Nova assinatura,289.90,Indicação
+2026-02-20,Cliente 1006,Empresarial,Cancelamento,0.00,—
+2026-02-20,Cliente 1014,Essencial,Cancelamento,0.00,—
+2026-02-22,Cliente 1033,Essencial,Nova assinatura,49.90,Orgânico
+2026-02-23,Cliente 1024,Empresarial,Nova assinatura,289.90,Parceria
+2026-02-23,Cliente 1026,Profissional,Nova assinatura,119.90,Parceria
+2026-02-23,Cliente 1030,Empresarial,Nova assinatura,289.90,Parceria
+2026-02-24,Cliente 1032,Essencial,Nova assinatura,49.90,Indicação
+2026-02-25,Cliente 1022,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-03-01,Cliente 1058,Profissional,Nova assinatura,119.90,Orgânico
+2026-03-03,Cliente 1048,Empresarial,Nova assinatura,289.90,Indicação
+2026-03-03,Cliente 1049,Empresarial,Nova assinatura,289.90,Orgânico
+2026-03-04,Cliente 1047,Profissional,Nova assinatura,119.90,Parceria
+2026-03-09,Cliente 1056,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-03-10,Cliente 1044,Profissional,Nova assinatura,119.90,Parceria
+2026-03-10,Cliente 1010,Essencial,Cancelamento,0.00,—
+2026-03-12,Cliente 1051,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-13,Cliente 1053,Profissional,Nova assinatura,119.90,Indicação
+2026-03-15,Cliente 1062,Profissional,Nova assinatura,119.90,Orgânico
+2026-03-16,Cliente 1043,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-16,Cliente 1055,Essencial,Nova assinatura,49.90,Parceria
+2026-03-16,Cliente 1059,Empresarial,Nova assinatura,289.90,Orgânico
+2026-03-16,Cliente 1020,Profissional,Cancelamento,0.00,—
+2026-03-17,Cliente 1054,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-19,Cliente 1034,Essencial,Cancelamento,0.00,—
+2026-03-20,Cliente 1052,Profissional,Nova assinatura,119.90,Parceria
+2026-03-20,Cliente 1061,Profissional,Nova assinatura,119.90,Indicação
+2026-03-23,Cliente 1041,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-25,Cliente 1060,Profissional,Nova assinatura,119.90,Orgânico
+2026-03-26,Cliente 1042,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-03-26,Cliente 1046,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-26,Cliente 1064,Profissional,Nova assinatura,119.90,Parceria
+2026-03-27,Cliente 1050,Profissional,Nova assinatura,119.90,Indicação
+2026-03-28,Cliente 1045,Empresarial,Nova assinatura,289.90,Parceria
+2026-03-28,Cliente 1057,Essencial,Nova assinatura,49.90,Orgânico
+2026-03-28,Cliente 1063,Profissional,Nova assinatura,119.90,Parceria
+2026-03-28,Cliente 1017,Profissional,Cancelamento,0.00,—
+2026-03-30,Cliente 1043,Profissional,Cancelamento,0.00,—
+2026-04-01,Cliente 1084,Essencial,Nova assinatura,49.90,Indicação
+2026-04-04,Cliente 1068,Profissional,Cancelamento,0.00,—
+2026-04-05,Cliente 1065,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-04-06,Cliente 1082,Essencial,Nova assinatura,49.90,Orgânico
+2026-04-09,Cliente 1079,Essencial,Nova assinatura,49.90,Orgânico
+2026-04-09,Cliente 1080,Essencial,Nova assinatura,49.90,Indicação
+2026-04-09,Cliente 1081,Essencial,Cancelamento,0.00,—
+2026-04-10,Cliente 1073,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-04-11,Cliente 1078,Essencial,Nova assinatura,49.90,Parceria
+2026-04-12,Cliente 1086,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-04-12,Cliente 1087,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-04-13,Cliente 1086,Profissional,Cancelamento,0.00,—
+2026-04-14,Cliente 1068,Essencial,Nova assinatura,49.90,Indicação
+2026-04-15,Cliente 1075,Essencial,Nova assinatura,49.90,Orgânico
+2026-04-15,Cliente 1034,Essencial,Cancelamento,0.00,—
+2026-04-16,Cliente 1071,Profissional,Nova assinatura,119.90,Indicação
+2026-04-16,Cliente 1074,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-04-16,Cliente 1083,Essencial,Nova assinatura,49.90,Parceria
+2026-04-19,Cliente 1035,Essencial,Cancelamento,0.00,—
+2026-04-20,Cliente 1070,Essencial,Nova assinatura,49.90,Orgânico
+2026-04-20,Cliente 1081,Essencial,Nova assinatura,49.90,Parceria
+2026-04-21,Cliente 1066,Profissional,Nova assinatura,119.90,Indicação
+2026-04-21,Cliente 1069,Essencial,Nova assinatura,49.90,Parceria
+2026-04-22,Cliente 1085,Profissional,Nova assinatura,119.90,Indicação
+2026-04-23,Cliente 1076,Essencial,Nova assinatura,49.90,Orgânico
+2026-04-23,Cliente 1077,Profissional,Nova assinatura,119.90,Indicação
+2026-04-26,Cliente 1067,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-04-28,Cliente 1036,Essencial,Cancelamento,0.00,—
+2026-04-29,Cliente 1072,Essencial,Nova assinatura,49.90,Parceria
+2026-04-30,Cliente 1046,Essencial,Cancelamento,0.00,—
+2026-05-02,Cliente 1095,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-05-02,Cliente 1108,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-03,Cliente 1096,Profissional,Nova assinatura,119.90,Indicação
+2026-05-03,Cliente 1099,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-04,Cliente 1107,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-05-04,Cliente 1113,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-05,Cliente 1102,Essencial,Nova assinatura,49.90,Parceria
+2026-05-05,Cliente 1035,Essencial,Cancelamento,0.00,—
+2026-05-06,Cliente 1108,Essencial,Cancelamento,0.00,—
+2026-05-07,Cliente 1092,Essencial,Nova assinatura,49.90,Indicação
+2026-05-07,Cliente 1084,Empresarial,Cancelamento,0.00,—
+2026-05-08,Cliente 1100,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-05-08,Cliente 1112,Profissional,Nova assinatura,119.90,Parceria
+2026-05-08,Cliente 1114,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-05-08,Cliente 1075,Profissional,Cancelamento,0.00,—
+2026-05-09,Cliente 1109,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-05-09,Cliente 1008,Profissional,Cancelamento,0.00,—
+2026-05-10,Cliente 1115,Profissional,Nova assinatura,119.90,Orgânico
+2026-05-10,Cliente 1103,Essencial,Cancelamento,0.00,—
+2026-05-12,Cliente 1103,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-14,Cliente 1101,Essencial,Nova assinatura,49.90,Indicação
+2026-05-15,Cliente 1110,Profissional,Nova assinatura,119.90,Orgânico
+2026-05-16,Cliente 1100,Essencial,Cancelamento,0.00,—
+2026-05-20,Cliente 1089,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-05-20,Cliente 1094,Essencial,Nova assinatura,49.90,Parceria
+2026-05-21,Cliente 1105,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-21,Cliente 1005,Profissional,Cancelamento,0.00,—
+2026-05-22,Cliente 1106,Essencial,Nova assinatura,49.90,Parceria
+2026-05-24,Cliente 1088,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-24,Cliente 1104,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-05-25,Cliente 1111,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-05-26,Cliente 1090,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-05-26,Cliente 1093,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-05-26,Cliente 1073,Essencial,Cancelamento,0.00,—
+2026-05-28,Cliente 1091,Essencial,Nova assinatura,49.90,Orgânico
+2026-05-29,Cliente 1098,Profissional,Nova assinatura,119.90,Indicação
+2026-05-31,Cliente 1097,Essencial,Nova assinatura,49.90,Indicação
+2026-06-02,Cliente 1126,Essencial,Nova assinatura,49.90,Orgânico
+2026-06-02,Cliente 1134,Essencial,Nova assinatura,49.90,Indicação
+2026-06-03,Cliente 1119,Empresarial,Nova assinatura,289.90,Indicação
+2026-06-03,Cliente 1122,Essencial,Nova assinatura,49.90,Indicação
+2026-06-03,Cliente 1123,Profissional,Nova assinatura,119.90,Indicação
+2026-06-03,Cliente 1135,Essencial,Nova assinatura,49.90,Indicação
+2026-06-04,Cliente 1131,Profissional,Nova assinatura,119.90,Parceria
+2026-06-05,Cliente 1129,Profissional,Nova assinatura,119.90,Orgânico
+2026-06-05,Cliente 1133,Empresarial,Nova assinatura,289.90,Orgânico
+2026-06-05,Cliente 1140,Essencial,Nova assinatura,49.90,Orgânico
+2026-06-05,Cliente 1078,Essencial,Cancelamento,0.00,—
+2026-06-06,Cliente 1117,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-06-06,Cliente 1124,Essencial,Nova assinatura,49.90,Parceria
+2026-06-07,Cliente 1071,Empresarial,Cancelamento,0.00,—
+2026-06-08,Cliente 1138,Essencial,Nova assinatura,49.90,Orgânico
+2026-06-10,Cliente 1116,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-06-10,Cliente 1128,Essencial,Nova assinatura,49.90,Orgânico
+2026-06-10,Cliente 1137,Essencial,Nova assinatura,49.90,Indicação
+2026-06-10,Cliente 1089,Empresarial,Cancelamento,0.00,—
+2026-06-11,Cliente 1121,Profissional,Nova assinatura,119.90,Orgânico
+2026-06-11,Cliente 1132,Essencial,Nova assinatura,49.90,Indicação
+2026-06-14,Cliente 1139,Empresarial,Nova assinatura,289.90,Indicação
+2026-06-14,Cliente 1072,Profissional,Cancelamento,0.00,—
+2026-06-16,Cliente 1120,Empresarial,Nova assinatura,289.90,Orgânico
+2026-06-16,Cliente 1136,Essencial,Nova assinatura,49.90,Indicação
+2026-06-16,Cliente 1077,Essencial,Cancelamento,0.00,—
+2026-06-16,Cliente 1023,Profissional,Cancelamento,0.00,—
+2026-06-19,Cliente 1142,Profissional,Nova assinatura,119.90,Orgânico
+2026-06-20,Cliente 1130,Essencial,Nova assinatura,49.90,Indicação
+2026-06-20,Cliente 1101,Essencial,Cancelamento,0.00,—
+2026-06-23,Cliente 1127,Profissional,Nova assinatura,119.90,Parceria
+2026-06-24,Cliente 1118,Essencial,Nova assinatura,49.90,Parceria
+2026-06-24,Cliente 1141,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-06-26,Cliente 1112,Profissional,Cancelamento,0.00,—
+2026-06-29,Cliente 1125,Profissional,Nova assinatura,119.90,Indicação
+2026-07-01,Cliente 1163,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-07-01,Cliente 1172,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-01,Cliente 1174,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-07-01,Cliente 1130,Essencial,Cancelamento,0.00,—
+2026-07-02,Cliente 1151,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-02,Cliente 1161,Empresarial,Nova assinatura,289.90,Orgânico
+2026-07-04,Cliente 1144,Essencial,Nova assinatura,49.90,Orgânico
+2026-07-04,Cliente 1149,Profissional,Nova assinatura,119.90,Orgânico
+2026-07-05,Cliente 1150,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-06,Cliente 1153,Essencial,Nova assinatura,49.90,Parceria
+2026-07-07,Cliente 1165,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-08,Cliente 1173,Profissional,Nova assinatura,119.90,Parceria
+2026-07-09,Cliente 1038,Empresarial,Cancelamento,0.00,—
+2026-07-11,Cliente 1179,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-07-12,Cliente 1169,Empresarial,Nova assinatura,289.90,Indicação
+2026-07-13,Cliente 1158,Essencial,Nova assinatura,49.90,Parceria
+2026-07-13,Cliente 1176,Profissional,Nova assinatura,119.90,Indicação
+2026-07-14,Cliente 1143,Essencial,Nova assinatura,49.90,Orgânico
+2026-07-14,Cliente 1030,Profissional,Cancelamento,0.00,—
+2026-07-14,Cliente 1129,Essencial,Cancelamento,0.00,—
+2026-07-16,Cliente 1146,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-16,Cliente 1159,Essencial,Nova assinatura,49.90,Orgânico
+2026-07-16,Cliente 1177,Empresarial,Nova assinatura,289.90,Orgânico
+2026-07-16,Cliente 1180,Profissional,Nova assinatura,119.90,Parceria
+2026-07-17,Cliente 1162,Essencial,Nova assinatura,49.90,Indicação
+2026-07-18,Cliente 1152,Profissional,Nova assinatura,119.90,Parceria
+2026-07-18,Cliente 1157,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-18,Cliente 1156,Profissional,Cancelamento,0.00,—
+2026-07-19,Cliente 1006,Essencial,Cancelamento,0.00,—
+2026-07-20,Cliente 1155,Profissional,Nova assinatura,119.90,Indicação
+2026-07-20,Cliente 1160,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-20,Cliente 1164,Profissional,Nova assinatura,119.90,Indicação
+2026-07-20,Cliente 1178,Empresarial,Nova assinatura,289.90,Indicação
+2026-07-24,Cliente 1167,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-25,Cliente 1154,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-07-25,Cliente 1171,Empresarial,Nova assinatura,289.90,Parceria
+2026-07-25,Cliente 1175,Empresarial,Nova assinatura,289.90,Indicação
+2026-07-26,Cliente 1147,Essencial,Nova assinatura,49.90,Parceria
+2026-07-26,Cliente 1168,Essencial,Nova assinatura,49.90,Indicação
+2026-07-26,Cliente 1017,Profissional,Cancelamento,0.00,—
+2026-07-28,Cliente 1145,Essencial,Nova assinatura,49.90,Indicação
+2026-07-28,Cliente 1017,Essencial,Cancelamento,0.00,—
+2026-07-29,Cliente 1070,Essencial,Cancelamento,0.00,—
+2026-07-29,Cliente 1074,Essencial,Cancelamento,0.00,—
+2026-07-29,Cliente 1019,Essencial,Cancelamento,0.00,—
+2026-07-30,Cliente 1166,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-07-31,Cliente 1148,Essencial,Nova assinatura,49.90,Indicação
+2026-07-31,Cliente 1156,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-07-31,Cliente 1170,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-01,Cliente 1199,Essencial,Nova assinatura,49.90,Parceria
+2026-08-01,Cliente 1202,Essencial,Nova assinatura,49.90,Orgânico
+2026-08-02,Cliente 1184,Empresarial,Nova assinatura,289.90,Indicação
+2026-08-02,Cliente 1203,Profissional,Nova assinatura,119.90,Indicação
+2026-08-02,Cliente 1208,Profissional,Nova assinatura,119.90,Parceria
+2026-08-02,Cliente 1170,Essencial,Cancelamento,0.00,—
+2026-08-04,Cliente 1195,Profissional,Cancelamento,0.00,—
+2026-08-06,Cliente 1216,Essencial,Nova assinatura,49.90,Parceria
+2026-08-07,Cliente 1186,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-08-07,Cliente 1188,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-07,Cliente 1192,Essencial,Nova assinatura,49.90,Parceria
+2026-08-08,Cliente 1204,Profissional,Nova assinatura,119.90,Indicação
+2026-08-08,Cliente 1214,Essencial,Nova assinatura,49.90,Indicação
+2026-08-09,Cliente 1196,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-09,Cliente 1049,Essencial,Cancelamento,0.00,—
+2026-08-11,Cliente 1209,Empresarial,Nova assinatura,289.90,Parceria
+2026-08-12,Cliente 1210,Essencial,Nova assinatura,49.90,Parceria
+2026-08-13,Cliente 1215,Empresarial,Nova assinatura,289.90,Parceria
+2026-08-13,Cliente 1169,Essencial,Cancelamento,0.00,—
+2026-08-14,Cliente 1197,Empresarial,Nova assinatura,289.90,Indicação
+2026-08-14,Cliente 1206,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-15,Cliente 1187,Profissional,Nova assinatura,119.90,Parceria
+2026-08-15,Cliente 1191,Essencial,Nova assinatura,49.90,Orgânico
+2026-08-17,Cliente 1182,Essencial,Nova assinatura,49.90,Indicação
+2026-08-17,Cliente 1189,Empresarial,Nova assinatura,289.90,Indicação
+2026-08-17,Cliente 1190,Essencial,Nova assinatura,49.90,Indicação
+2026-08-17,Cliente 1133,Profissional,Cancelamento,0.00,—
+2026-08-19,Cliente 1194,Essencial,Nova assinatura,49.90,Indicação
+2026-08-21,Cliente 1168,Empresarial,Cancelamento,0.00,—
+2026-08-22,Cliente 1205,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-08-23,Cliente 1213,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-25,Cliente 1200,Essencial,Nova assinatura,49.90,Orgânico
+2026-08-26,Cliente 1195,Empresarial,Nova assinatura,289.90,Parceria
+2026-08-26,Cliente 1201,Essencial,Nova assinatura,49.90,Orgânico
+2026-08-26,Cliente 1147,Essencial,Cancelamento,0.00,—
+2026-08-26,Cliente 1194,Essencial,Cancelamento,0.00,—
+2026-08-27,Cliente 1181,Essencial,Nova assinatura,49.90,Parceria
+2026-08-28,Cliente 1183,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-08-28,Cliente 1207,Empresarial,Nova assinatura,289.90,Orgânico
+2026-08-29,Cliente 1198,Empresarial,Nova assinatura,289.90,Parceria
+2026-08-29,Cliente 1211,Essencial,Nova assinatura,49.90,Indicação
+2026-08-30,Cliente 1185,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-08-30,Cliente 1193,Essencial,Nova assinatura,49.90,Parceria
+2026-08-31,Cliente 1212,Essencial,Nova assinatura,49.90,Parceria
+2026-08-31,Cliente 1150,Essencial,Cancelamento,0.00,—
+2026-09-01,Cliente 1239,Profissional,Nova assinatura,119.90,Orgânico
+2026-09-01,Cliente 1257,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-01,Cliente 1173,Essencial,Cancelamento,0.00,—
+2026-09-03,Cliente 1258,Profissional,Nova assinatura,119.90,Parceria
+2026-09-03,Cliente 1262,Profissional,Nova assinatura,119.90,Orgânico
+2026-09-03,Cliente 1263,Profissional,Nova assinatura,119.90,Indicação
+2026-09-03,Cliente 1017,Essencial,Cancelamento,0.00,—
+2026-09-04,Cliente 1226,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-04,Cliente 1252,Empresarial,Nova assinatura,289.90,Orgânico
+2026-09-05,Cliente 1223,Essencial,Nova assinatura,49.90,Parceria
+2026-09-05,Cliente 1237,Profissional,Nova assinatura,119.90,Orgânico
+2026-09-06,Cliente 1230,Essencial,Nova assinatura,49.90,Parceria
+2026-09-07,Cliente 1218,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-08,Cliente 1259,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-09-09,Cliente 1242,Essencial,Nova assinatura,49.90,Parceria
+2026-09-09,Cliente 1246,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-09,Cliente 1260,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-10,Cliente 1221,Essencial,Nova assinatura,49.90,Indicação
+2026-09-11,Cliente 1231,Essencial,Nova assinatura,49.90,Indicação
+2026-09-11,Cliente 1253,Empresarial,Nova assinatura,289.90,Parceria
+2026-09-12,Cliente 1227,Profissional,Nova assinatura,119.90,Parceria
+2026-09-12,Cliente 1166,Essencial,Cancelamento,0.00,—
+2026-09-12,Cliente 1219,Profissional,Cancelamento,0.00,—
+2026-09-12,Cliente 1107,Essencial,Cancelamento,0.00,—
+2026-09-13,Cliente 1264,Essencial,Nova assinatura,49.90,Parceria
+2026-09-14,Cliente 1261,Empresarial,Nova assinatura,289.90,Indicação
+2026-09-15,Cliente 1244,Essencial,Nova assinatura,49.90,Indicação
+2026-09-16,Cliente 1249,Empresarial,Nova assinatura,289.90,Parceria
+2026-09-16,Cliente 1265,Empresarial,Nova assinatura,289.90,Orgânico
+2026-09-17,Cliente 1225,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-18,Cliente 1217,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-09-18,Cliente 1243,Profissional,Nova assinatura,119.90,Parceria
+2026-09-18,Cliente 1266,Profissional,Nova assinatura,119.90,Parceria
+2026-09-20,Cliente 1220,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-20,Cliente 1235,Profissional,Nova assinatura,119.90,Indicação
+2026-09-21,Cliente 1240,Profissional,Nova assinatura,119.90,Indicação
+2026-09-22,Cliente 1232,Profissional,Nova assinatura,119.90,Indicação
+2026-09-22,Cliente 1233,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-09-22,Cliente 1241,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-23,Cliente 1219,Essencial,Nova assinatura,49.90,Indicação
+2026-09-23,Cliente 1238,Profissional,Nova assinatura,119.90,Orgânico
+2026-09-24,Cliente 1224,Profissional,Nova assinatura,119.90,Parceria
+2026-09-24,Cliente 1229,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-24,Cliente 1039,Profissional,Cancelamento,0.00,—
+2026-09-25,Cliente 1222,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-25,Cliente 1234,Profissional,Nova assinatura,119.90,Orgânico
+2026-09-25,Cliente 1236,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-09-25,Cliente 1250,Profissional,Nova assinatura,119.90,Indicação
+2026-09-25,Cliente 1102,Essencial,Cancelamento,0.00,—
+2026-09-25,Cliente 1084,Essencial,Cancelamento,0.00,—
+2026-09-25,Cliente 1122,Essencial,Cancelamento,0.00,—
+2026-09-26,Cliente 1255,Essencial,Nova assinatura,49.90,Orgânico
+2026-09-27,Cliente 1228,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-09-27,Cliente 1248,Profissional,Nova assinatura,119.90,Indicação
+2026-09-28,Cliente 1245,Profissional,Nova assinatura,119.90,Indicação
+2026-09-28,Cliente 1256,Profissional,Nova assinatura,119.90,Indicação
+2026-09-28,Cliente 1193,Essencial,Cancelamento,0.00,—
+2026-09-29,Cliente 1254,Essencial,Nova assinatura,49.90,Parceria
+2026-09-30,Cliente 1247,Profissional,Nova assinatura,119.90,Indicação
+2026-09-30,Cliente 1251,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-01,Cliente 1273,Essencial,Nova assinatura,49.90,Parceria
+2026-10-01,Cliente 1280,Profissional,Nova assinatura,119.90,Indicação
+2026-10-01,Cliente 1294,Profissional,Nova assinatura,119.90,Parceria
+2026-10-01,Cliente 1295,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-01,Cliente 1298,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-02,Cliente 1007,Essencial,Cancelamento,0.00,—
+2026-10-03,Cliente 1286,Profissional,Nova assinatura,119.90,Indicação
+2026-10-04,Cliente 1297,Empresarial,Nova assinatura,289.90,Orgânico
+2026-10-04,Cliente 1305,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-10-06,Cliente 1271,Essencial,Nova assinatura,49.90,Parceria
+2026-10-07,Cliente 1268,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-07,Cliente 1304,Essencial,Nova assinatura,49.90,Parceria
+2026-10-07,Cliente 1302,Essencial,Cancelamento,0.00,—
+2026-10-08,Cliente 1283,Profissional,Nova assinatura,119.90,Orgânico
+2026-10-09,Cliente 1289,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-09,Cliente 1299,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-10,Cliente 1278,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-10-12,Cliente 1281,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-10-12,Cliente 1291,Essencial,Nova assinatura,49.90,Indicação
+2026-10-13,Cliente 1232,Empresarial,Cancelamento,0.00,—
+2026-10-15,Cliente 1272,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-10-15,Cliente 1275,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-15,Cliente 1164,Empresarial,Cancelamento,0.00,—
+2026-10-16,Cliente 1307,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-10-17,Cliente 1287,Essencial,Nova assinatura,49.90,Indicação
+2026-10-18,Cliente 1284,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-10-18,Cliente 1292,Empresarial,Nova assinatura,289.90,Indicação
+2026-10-18,Cliente 1176,Profissional,Cancelamento,0.00,—
+2026-10-19,Cliente 1276,Profissional,Nova assinatura,119.90,Indicação
+2026-10-20,Cliente 1288,Essencial,Nova assinatura,49.90,Indicação
+2026-10-20,Cliente 1302,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-21,Cliente 1279,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-21,Cliente 1290,Essencial,Nova assinatura,49.90,Parceria
+2026-10-21,Cliente 1293,Profissional,Nova assinatura,119.90,Parceria
+2026-10-22,Cliente 1269,Profissional,Nova assinatura,119.90,Parceria
+2026-10-22,Cliente 1282,Essencial,Nova assinatura,49.90,Indicação
+2026-10-22,Cliente 1007,Profissional,Cancelamento,0.00,—
+2026-10-24,Cliente 1277,Empresarial,Nova assinatura,289.90,Indicação
+2026-10-24,Cliente 1296,Profissional,Nova assinatura,119.90,Orgânico
+2026-10-24,Cliente 1106,Profissional,Cancelamento,0.00,—
+2026-10-24,Cliente 1205,Essencial,Cancelamento,0.00,—
+2026-10-25,Cliente 1270,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-26,Cliente 1267,Essencial,Nova assinatura,49.90,Parceria
+2026-10-26,Cliente 1285,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-10-27,Cliente 1301,Profissional,Nova assinatura,119.90,Orgânico
+2026-10-27,Cliente 1306,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-10-27,Cliente 1102,Empresarial,Cancelamento,0.00,—
+2026-10-27,Cliente 1163,Essencial,Cancelamento,0.00,—
+2026-10-29,Cliente 1300,Essencial,Nova assinatura,49.90,Parceria
+2026-10-29,Cliente 1303,Essencial,Nova assinatura,49.90,Orgânico
+2026-10-30,Cliente 1122,Empresarial,Cancelamento,0.00,—
+2026-10-31,Cliente 1274,Profissional,Nova assinatura,119.90,Orgânico
+2026-11-03,Cliente 1340,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-04,Cliente 1311,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-05,Cliente 1315,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-11-05,Cliente 1336,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-05,Cliente 1349,Empresarial,Nova assinatura,289.90,Orgânico
+2026-11-05,Cliente 1199,Profissional,Cancelamento,0.00,—
+2026-11-05,Cliente 1267,Profissional,Cancelamento,0.00,—
+2026-11-06,Cliente 1322,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-06,Cliente 1221,Empresarial,Cancelamento,0.00,—
+2026-11-07,Cliente 1321,Profissional,Nova assinatura,119.90,Parceria
+2026-11-07,Cliente 1331,Empresarial,Nova assinatura,289.90,Indicação
+2026-11-07,Cliente 1353,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-07,Cliente 1361,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-11-07,Cliente 1340,Essencial,Cancelamento,0.00,—
+2026-11-09,Cliente 1339,Profissional,Nova assinatura,119.90,Parceria
+2026-11-11,Cliente 1310,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-11,Cliente 1313,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-11-11,Cliente 1355,Profissional,Nova assinatura,119.90,Indicação
+2026-11-11,Cliente 1360,Profissional,Nova assinatura,119.90,Orgânico
+2026-11-12,Cliente 1316,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-11-12,Cliente 1336,Essencial,Cancelamento,0.00,—
+2026-11-12,Cliente 1130,Profissional,Cancelamento,0.00,—
+2026-11-12,Cliente 1049,Essencial,Cancelamento,0.00,—
+2026-11-13,Cliente 1324,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-13,Cliente 1358,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-14,Cliente 1320,Profissional,Nova assinatura,119.90,Orgânico
+2026-11-14,Cliente 1335,Essencial,Nova assinatura,49.90,Parceria
+2026-11-14,Cliente 1351,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-11-15,Cliente 1179,Profissional,Cancelamento,0.00,—
+2026-11-16,Cliente 1308,Essencial,Nova assinatura,49.90,Parceria
+2026-11-16,Cliente 1338,Profissional,Nova assinatura,119.90,Indicação
+2026-11-18,Cliente 1215,Essencial,Cancelamento,0.00,—
+2026-11-19,Cliente 1318,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-11-19,Cliente 1319,Essencial,Nova assinatura,49.90,Parceria
+2026-11-19,Cliente 1325,Essencial,Nova assinatura,49.90,Indicação
+2026-11-19,Cliente 1343,Profissional,Nova assinatura,119.90,Parceria
+2026-11-19,Cliente 1348,Essencial,Nova assinatura,49.90,Parceria
+2026-11-19,Cliente 1350,Essencial,Nova assinatura,49.90,Parceria
+2026-11-19,Cliente 1359,Profissional,Nova assinatura,119.90,Indicação
+2026-11-20,Cliente 1327,Profissional,Nova assinatura,119.90,Parceria
+2026-11-20,Cliente 1330,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-20,Cliente 1345,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-11-20,Cliente 1352,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-20,Cliente 1327,Essencial,Cancelamento,0.00,—
+2026-11-21,Cliente 1333,Essencial,Nova assinatura,49.90,Indicação
+2026-11-23,Cliente 1312,Profissional,Nova assinatura,119.90,Indicação
+2026-11-24,Cliente 1314,Profissional,Nova assinatura,119.90,Indicação
+2026-11-24,Cliente 1357,Profissional,Nova assinatura,119.90,Parceria
+2026-11-24,Cliente 1055,Profissional,Cancelamento,0.00,—
+2026-11-25,Cliente 1326,Empresarial,Nova assinatura,289.90,Orgânico
+2026-11-25,Cliente 1342,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-26,Cliente 1317,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-26,Cliente 1354,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-26,Cliente 1356,Profissional,Nova assinatura,119.90,Parceria
+2026-11-26,Cliente 1030,Profissional,Cancelamento,0.00,—
+2026-11-27,Cliente 1328,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-27,Cliente 1332,Profissional,Nova assinatura,119.90,Parceria
+2026-11-27,Cliente 1344,Profissional,Nova assinatura,119.90,Parceria
+2026-11-28,Cliente 1334,Essencial,Nova assinatura,49.90,Parceria
+2026-11-29,Cliente 1309,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-11-29,Cliente 1323,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-29,Cliente 1341,Essencial,Nova assinatura,49.90,Indicação
+2026-11-29,Cliente 1179,Profissional,Cancelamento,0.00,—
+2026-11-30,Cliente 1329,Empresarial,Nova assinatura,289.90,Parceria
+2026-11-30,Cliente 1337,Profissional,Nova assinatura,119.90,Parceria
+2026-11-30,Cliente 1346,Essencial,Nova assinatura,49.90,Orgânico
+2026-11-30,Cliente 1347,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-12-01,Cliente 1377,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-01,Cliente 1381,Empresarial,Nova assinatura,289.90,Parceria
+2026-12-02,Cliente 1383,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-02,Cliente 1409,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-02,Cliente 1415,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-02,Cliente 1416,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-02,Cliente 1423,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-03,Cliente 1405,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-03,Cliente 1406,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-04,Cliente 1378,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-04,Cliente 1387,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-05,Cliente 1371,Essencial,Nova assinatura,49.90,Indicação
+2026-12-05,Cliente 1376,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-05,Cliente 1379,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-05,Cliente 1403,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-05,Cliente 1413,Profissional,Nova assinatura,119.90,Parceria
+2026-12-05,Cliente 1127,Essencial,Cancelamento,0.00,—
+2026-12-06,Cliente 1367,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-06,Cliente 1245,Profissional,Cancelamento,0.00,—
+2026-12-07,Cliente 1364,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-07,Cliente 1374,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-12-07,Cliente 1375,Essencial,Nova assinatura,49.90,Parceria
+2026-12-07,Cliente 1384,Profissional,Nova assinatura,119.90,Indicação
+2026-12-07,Cliente 1386,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-07,Cliente 1390,Profissional,Nova assinatura,119.90,Indicação
+2026-12-07,Cliente 1414,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-07,Cliente 1428,Essencial,Nova assinatura,49.90,Parceria
+2026-12-07,Cliente 1029,Profissional,Cancelamento,0.00,—
+2026-12-08,Cliente 1391,Essencial,Nova assinatura,49.90,Indicação
+2026-12-08,Cliente 1408,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-09,Cliente 1392,Essencial,Nova assinatura,49.90,Parceria
+2026-12-09,Cliente 1393,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-12-10,Cliente 1404,Essencial,Nova assinatura,49.90,Parceria
+2026-12-10,Cliente 1412,Empresarial,Nova assinatura,289.90,Indicação
+2026-12-10,Cliente 1056,Essencial,Cancelamento,0.00,—
+2026-12-10,Cliente 1392,Essencial,Cancelamento,0.00,—
+2026-12-10,Cliente 1249,Essencial,Cancelamento,0.00,—
+2026-12-11,Cliente 1369,Essencial,Nova assinatura,49.90,Indicação
+2026-12-11,Cliente 1411,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-12,Cliente 1401,Empresarial,Nova assinatura,289.90,Indicação
+2026-12-12,Cliente 1192,Profissional,Cancelamento,0.00,—
+2026-12-12,Cliente 1273,Essencial,Cancelamento,0.00,—
+2026-12-13,Cliente 1373,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-13,Cliente 1388,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-14,Cliente 1380,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-14,Cliente 1398,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-15,Cliente 1389,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-16,Cliente 1152,Empresarial,Cancelamento,0.00,—
+2026-12-17,Cliente 1395,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-17,Cliente 1141,Empresarial,Cancelamento,0.00,—
+2026-12-18,Cliente 1362,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-18,Cliente 1363,Essencial,Nova assinatura,49.90,Indicação
+2026-12-18,Cliente 1368,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-18,Cliente 1385,Empresarial,Nova assinatura,289.90,Orgânico
+2026-12-18,Cliente 1402,Empresarial,Nova assinatura,289.90,Indicação
+2026-12-19,Cliente 1370,Essencial,Nova assinatura,49.90,Indicação
+2026-12-19,Cliente 1419,Profissional,Nova assinatura,119.90,Indicação
+2026-12-19,Cliente 1011,Profissional,Cancelamento,0.00,—
+2026-12-21,Cliente 1400,Empresarial,Nova assinatura,289.90,Anúncio pago
+2026-12-22,Cliente 1365,Essencial,Nova assinatura,49.90,Indicação
+2026-12-22,Cliente 1427,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-23,Cliente 1418,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-23,Cliente 1421,Empresarial,Nova assinatura,289.90,Orgânico
+2026-12-23,Cliente 1429,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-23,Cliente 1137,Profissional,Cancelamento,0.00,—
+2026-12-24,Cliente 1425,Profissional,Nova assinatura,119.90,Parceria
+2026-12-25,Cliente 1366,Essencial,Nova assinatura,49.90,Orgânico
+2026-12-25,Cliente 1397,Profissional,Nova assinatura,119.90,Parceria
+2026-12-25,Cliente 1417,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-25,Cliente 1321,Profissional,Cancelamento,0.00,—
+2026-12-25,Cliente 1015,Essencial,Cancelamento,0.00,—
+2026-12-26,Cliente 1382,Profissional,Nova assinatura,119.90,Anúncio pago
+2026-12-26,Cliente 1394,Essencial,Nova assinatura,49.90,Parceria
+2026-12-26,Cliente 1385,Essencial,Cancelamento,0.00,—
+2026-12-26,Cliente 1128,Essencial,Cancelamento,0.00,—
+2026-12-27,Cliente 1410,Profissional,Nova assinatura,119.90,Orgânico
+2026-12-27,Cliente 1103,Essencial,Cancelamento,0.00,—
+2026-12-28,Cliente 1372,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-28,Cliente 1430,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-29,Cliente 1399,Essencial,Nova assinatura,49.90,Indicação
+2026-12-29,Cliente 1424,Essencial,Nova assinatura,49.90,Anúncio pago
+2026-12-30,Cliente 1396,Empresarial,Nova assinatura,289.90,Parceria
+2026-12-30,Cliente 1420,Essencial,Nova assinatura,49.90,Indicação
+2026-12-30,Cliente 1422,Profissional,Nova assinatura,119.90,Indicação
+2026-12-30,Cliente 1033,Profissional,Cancelamento,0.00,—
+2026-12-30,Cliente 1153,Essencial,Cancelamento,0.00,—
+2026-12-31,Cliente 1407,Empresarial,Nova assinatura,289.90,Orgânico
+2026-12-31,Cliente 1426,Essencial,Nova assinatura,49.90,Orgânico
