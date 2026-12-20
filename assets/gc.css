@@ -110,3 +110,17 @@ body.gc-loading .gc-rise{transform:translateY(5vh);opacity:0;}
 @media (prefers-reduced-motion: no-preference){
   html{scroll-behavior:smooth;}
 }
+
+/* ---------- modo leve (detector de desempenho — html.gc-lite) ----------
+   Aplicado automaticamente, por visitante, quando o aparelho/rede não
+   aguenta a experiência completa: sem cortina, sem magnético, sem reveals
+   animados — conteúdo direto e instantâneo. Quem aguenta, nem vê isto. */
+.gc-lite .gc-overlay{display:none !important;}
+.gc-lite .gc-anim .gc-reveal,.gc-lite .gc-reveal{
+  opacity:1 !important;transform:none !important;transition:none !important;
+}
+.gc-lite .gc-words .gc-winner{transform:none !important;transition:none !important;}
+.gc-lite .gc-rise{transform:none !important;opacity:1 !important;transition:none !important;}
+.gc-lite .gc-magnetic{will-change:auto;transform:none !important;transition:none !important;}
+.gc-lite .page-home .gc-badge .gc-globe{animation:none;}
+.gc-lite{scroll-behavior:auto !important;}

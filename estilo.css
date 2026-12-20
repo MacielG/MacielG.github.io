@@ -119,3 +119,16 @@ body.travado{overflow:hidden}
   #gc-loader{display:none}
   html{scroll-behavior:auto}
 }
+
+/* ---------- sem loader (demos): conteúdo direto, sem transição de nascer ---------- */
+body.sem-loader .conteudo-nasce{transition:none}
+
+/* ---------- modo leve (detector de desempenho — html.gc-lite) ----------
+   Degradação automática por visitante: reveals e máscaras instantâneos,
+   sem magnético (JS nem instala), sem loader/cortina. */
+.gc-lite .revela,.gc-lite .linha-mask>span,.gc-lite .conteudo-nasce{
+  transition:none !important;opacity:1 !important;transform:none !important;
+}
+.gc-lite #gc-loader,.gc-lite #gc-cortina{display:none !important}
+.gc-lite .btn{will-change:auto}
+html.gc-lite{scroll-behavior:auto}
