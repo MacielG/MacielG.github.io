@@ -30,17 +30,28 @@
   .pv-contato{text-align:center}.pv-contato p{font-size:15.5px;margin:5px 0}
   .pv-foot{background:var(--primaria);color:#fff;padding:24px 0;font-size:13.5px}
   .pv-foot-in{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
+  /* ===== Pacote Rico+ (lote 6): moldura com halo quente + inclinação,
+     brilho que varre a prévia uma vez, ícones em terracota ===== */
+  .moldura-casca{margin-top:22px}
+  .moldura{margin-top:0;position:relative}
+  .est-ico-in{color:#d98a4a}
+  .wp-brilho{position:absolute;inset:0;overflow:hidden;border-radius:18px;pointer-events:none;z-index:3}
+  .wp-brilho i{position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:translateX(-240%) skewX(-8deg)}
+  html.est-anim:not(.gc-lite) .moldura-casca.est-in .wp-brilho i{animation:wp-varre 1.6s ease .4s 1 both}
+  @keyframes wp-varre{to{transform:translateX(340%) skewX(-8deg)}}
+  @media (prefers-reduced-motion: reduce){.wp-brilho{display:none}}
 </style>
 </head>
-<body>
+<body data-est-ricoplus>
 <div class="wrap conteudo-nasce">
   <p class="eyebrow">GC Solutions <span class="ponto">·</span> WordPress <span class="ponto">·</span> Demo — prévia do modelo</p>
   <h1 class="display" data-linhas>Um WordPress com tema próprio, leve e seu.</h1>
   <p class="lead">Tema desenvolvido sob medida para pequenos negócios (nada de tema pronto pesado): página inicial com serviços, sobre e contato, blog, botão de WhatsApp e <b>todos os dados do negócio — nome, cores, telefone e textos — num único lugar de configuração</b>. Abaixo, o site-modelo renderizado exatamente como o tema entrega, para a confeitaria fictícia <b>Doce Cacau</b>.</p>
 
+  <div class="moldura-casca est-halo est-halo--quente" data-est-tilt="1.2">
   <div class="moldura revela">
     <div class="moldura-top"><i></i><i></i><i></i><span>prévia do site-modelo · tema "GC Negócios" · negócio fictício</span></div>
-    <div class="pv">
+    <div class="pv" data-est-grow="seq">
       <div class="pv-head"><div class="pv-in pv-head-in">
         <div class="pv-logo">Doce Cacau<small>Confeitaria artesanal</small></div>
         <div class="pv-nav"><span>Início</span><span>Serviços</span><span>Sobre</span><span>Blog</span><span>Contato</span></div>
@@ -74,7 +85,11 @@
         <span><strong>Doce Cacau</strong> — Rua Exemplo, 123 — Bairro Modelo</span><span>Seg a Sex, 9h às 18h</span><span>contato@docecacau.exemplo · Instagram</span>
       </div></div>
     </div>
+    <span class="wp-brilho" aria-hidden="true"><i></i></span>
   </div>
+  </div>
+
+  <div class="est-letreiro" aria-hidden="true"><div class="est-letreiro-trilha"><span>Tema próprio · Um arquivo de opções · Instalação guiada ·</span><span>Tema próprio · Um arquivo de opções · Instalação guiada ·</span></div></div>
 
   <h2 class="secao" data-linhas>O tema por dentro.</h2>
   <pre class="revela">gc-negocios/
@@ -91,13 +106,13 @@
 └─ assets/js/main.js    menu mobile + rolagem suave</pre>
 
   <div class="grid">
-    <div class="panel revela"><h3>Personalizar = editar 1 arquivo (ou o painel)</h3><p>Nome, cores, WhatsApp e textos vivem em <b>inc/opcoes.php</b> como valores-padrão e aparecem em <b>Aparência → Personalizar → "Dados do negócio"</b> para o cliente mexer sem tocar em código. Nenhum texto do negócio fica espalhado nos templates — é o que faz a versão de cada cliente ser personalização, não reconstrução.</p></div>
-    <div class="panel revela"><h3>Como o site entra no ar (no contrato)</h3><ol>
+    <div class="panel revela" data-est-draw data-est-pulso><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7" pathLength="1"/><circle cx="9" cy="7" r="2.2" pathLength="1"/><line x1="4" y1="17" x2="20" y2="17" pathLength="1"/><circle cx="15" cy="17" r="2.2" pathLength="1"/></svg></span>Personalizar = editar 1 arquivo (ou o painel)</h3><p>Nome, cores, WhatsApp e textos vivem em <b>inc/opcoes.php</b> como valores-padrão e aparecem em <b>Aparência → Personalizar → "Dados do negócio"</b> para o cliente mexer sem tocar em código. Nenhum texto do negócio fica espalhado nos templates — é o que faz a versão de cada cliente ser personalização, não reconstrução.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 C14.8 5.2 16.3 8.8 16.3 12.8 L7.7 12.8 C7.7 8.8 9.2 5.2 12 2.8 Z" pathLength="1"/><circle cx="12" cy="9" r="1.7" pathLength="1"/><path d="M7.7 12.8 L5.2 17.2 L7.7 16.4" pathLength="1"/><path d="M16.3 12.8 L18.8 17.2 L16.3 16.4" pathLength="1"/><path d="M10.2 16.8 C10.8 18.6 11.4 19.8 12 21.2 C12.6 19.8 13.2 18.6 13.8 16.8" pathLength="1"/></svg></span>Como o site entra no ar (no contrato)</h3><ol>
       <li>Instalação do WordPress na hospedagem do cliente</li>
       <li>Upload e ativação do tema (pacote .zip entregue)</li>
       <li>Preenchimento dos dados do negócio no Personalizar</li>
       <li>Criação das páginas e do menu, revisão final e entrega</li></ol></div>
-    <div class="panel revela"><h3>Para quem serve</h3><ul>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2" pathLength="1"/><path d="M3.5 19.5 C3.5 15.8 6 14 9 14 C12 14 14.5 15.8 14.5 19.5" pathLength="1"/><path d="M15.8 5.7 A3.2 3.2 0 0 1 15.8 11.3" pathLength="1"/><path d="M17.6 14.4 C19.3 15.3 20.5 17 20.5 19.5" pathLength="1"/></svg></span>Para quem serve</h3><ul>
       <li>Negócio local que precisa de site institucional com cara própria</li>
       <li>Quem quer atualizar textos e cores sem depender de programador</li>
       <li>Blog simples para conteúdo e SEO local</li></ul>

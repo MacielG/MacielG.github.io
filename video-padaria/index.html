@@ -14,18 +14,29 @@
   .cena .tempo{font-weight:800;color:#8ea2ff;min-width:74px;font-size:13.5px;padding-top:2px}
   .cena p{margin:0;font-size:14px;line-height:1.6;color:#c9ccce}
   .cena b{color:var(--texto)}
+  /* ===== Pacote Rico+ (lote 6): moldura do vídeo com halo, inclinação,
+     pulso único e brilho que varre o cartão uma vez ===== */
+  .video-mold{position:relative;border-radius:18px;line-height:0}
+  .vm-brilho{position:absolute;inset:0;border-radius:18px;overflow:hidden;pointer-events:none;z-index:2}
+  .vm-brilho i{position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:translateX(-240%) skewX(-8deg)}
+  html.est-anim:not(.gc-lite) .video-mold.est-in .vm-brilho i{animation:vm-varre 1.5s ease .35s 1 both}
+  @keyframes vm-varre{to{transform:translateX(340%) skewX(-8deg)}}
+  @media (prefers-reduced-motion: reduce){.vm-brilho{display:none}}
 </style>
 </head>
-<body>
+<body data-est-ricoplus>
 <div class="wrap conteudo-nasce">
   <p class="eyebrow">GC Solutions <span class="ponto">·</span> Vídeo e edição <span class="ponto">·</span> Demo funcional</p>
   <h1 class="display" data-linhas>Trinta segundos que dão vontade de entrar na loja.</h1>
   <p class="lead">Vídeo vertical <b>produzido de verdade</b> para a padaria fictícia <b>Pão Dourado</b>: roteiro, cenas geradas a partir dele, montagem com legendas, trilha gerada por código (zero risco de direitos autorais) e cartão final com a chamada para ação. Aperte o play — o vídeo abaixo é o arquivo final, não uma promessa.</p>
 
   <div class="palco">
-    <video class="revela" id="videoDemo" controls preload="metadata" playsinline></video>
+    <div class="video-mold est-halo" data-est-tilt="1.5" data-est-pulso>
+      <video class="revela" id="videoDemo" controls preload="metadata" playsinline></video>
+      <span class="vm-brilho" aria-hidden="true"><i></i></span>
+    </div>
     <div class="lado">
-      <h3 style="margin:4px 0 8px;color:var(--texto)">Estrutura de cenas</h3>
+      <h3 style="margin:4px 0 8px;color:var(--texto)" data-est-draw><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6" pathLength="1"/><line x1="9" y1="12" x2="20" y2="12" pathLength="1"/><line x1="9" y1="18" x2="20" y2="18" pathLength="1"/><line x1="4" y1="6" x2="5.5" y2="6" pathLength="1"/><line x1="4" y1="12" x2="5.5" y2="12" pathLength="1"/><line x1="4" y1="18" x2="5.5" y2="18" pathLength="1"/></svg></span>Estrutura de cenas</h3>
       <div class="cena"><span class="tempo">0–10 s</span><p><b>A fornada.</b> Pães saindo do forno — gancho visual + prova de frescor. Legenda: "Fornada fresca, todo dia a partir das 6h".</p></div>
       <div class="cena"><span class="tempo">10–20 s</span><p><b>O processo.</b> Massa sendo sovada à mão — o diferencial artesanal. Legenda: "Fermentação lenta, massa feita à mão".</p></div>
       <div class="cena"><span class="tempo">20–30 s</span><p><b>O desejo.</b> Café e croissant no balcão — a experiência que o cliente compra. Legenda: "Café passado e pão quentinho te esperando".</p></div>
@@ -37,11 +48,13 @@
     </div>
   </div>
 
+  <div class="est-letreiro" aria-hidden="true"><div class="est-letreiro-trilha"><span>Roteiro · Cenas · Legendas · Cartão final ·</span><span>Roteiro · Cenas · Legendas · Cartão final ·</span></div></div>
+
   <h2 class="secao" data-linhas>O fluxo de produção.</h2>
   <div class="grid">
-    <div class="panel revela"><h3>1 · Roteiro antes de imagem</h3><p>Cada cena tem função (gancho, processo, desejo, marca) e legenda definida antes de qualquer geração. Vídeo bonito sem estrutura não vende; estrutura sem beleza não segura o dedo. Os dois, nesta ordem.</p></div>
-    <div class="panel revela"><h3>2 · Cenas geradas ou filmadas</h3><p>Neste modelo, as cenas foram geradas por IA a partir do roteiro. Para o cliente, o mesmo roteiro aceita filmagem real do negócio — a montagem não muda.</p></div>
-    <div class="panel revela"><h3>3 · Montagem repetível</h3><p>Legendas queimadas no vídeo (a maioria assiste sem som), trilha própria e cartão final seguem um processo documentado: trocar nome, preço e CTA leva minutos.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 9.8 L20.4 9.8 L19.7 5 L4.3 5 Z" pathLength="1"/><path d="M3.6 9.8 L3.6 19.5 L20.4 19.5 L20.4 9.8" pathLength="1"/><line x1="7.6" y1="5.3" x2="9.4" y2="9.5" pathLength="1"/><line x1="12.4" y1="5.3" x2="14.2" y2="9.5" pathLength="1"/><line x1="17.2" y1="5.3" x2="18.6" y2="9.5" pathLength="1"/></svg></span>1 · Roteiro antes de imagem</h3><p>Cada cena tem função (gancho, processo, desejo, marca) e legenda definida antes de qualquer geração. Vídeo bonito sem estrutura não vende; estrutura sem beleza não segura o dedo. Os dois, nesta ordem.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12.5" height="11" rx="2" pathLength="1"/><path d="M15.5 10.8 L21 7.8 L21 17.2 L15.5 14.2 Z" pathLength="1"/></svg></span>2 · Cenas geradas ou filmadas</h3><p>Neste modelo, as cenas foram geradas por IA a partir do roteiro. Para o cliente, o mesmo roteiro aceita filmagem real do negócio — a montagem não muda.</p></div>
+    <div class="panel revela" data-est-draw><h3><span class="est-ico-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="7" r="2.4" pathLength="1"/><circle cx="6.5" cy="17" r="2.4" pathLength="1"/><path d="M8.4 8.9 L20 18.6" pathLength="1"/><path d="M8.4 15.1 L20 5.4" pathLength="1"/></svg></span>3 · Montagem repetível</h3><p>Legendas queimadas no vídeo (a maioria assiste sem som), trilha própria e cartão final seguem um processo documentado: trocar nome, preço e CTA leva minutos.</p></div>
   </div>
 
   <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> a produção com o seu negócio — roteiro com seus produtos e preços reais, filmagem no seu espaço ou geração dirigida das suas cenas, locução quando o formato pede, os cortes por canal (15 s/30 s/60 s, vertical e horizontal) e as rodadas de revisão. O vídeo acima é completo, mas é de uma padaria fictícia: ele prova o fluxo e o acabamento; a sua versão é o serviço.</div>

@@ -8,6 +8,7 @@
    arquivos nunca é traduzido pelo motor (PRE é ignorado). */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Tema próprio · Um arquivo de opções · Instalação guiada ·": ["Custom theme · One options file · Guided setup ·", "Tema propio · Un solo archivo de opciones · Instalación guiada ·"],
     "__title__": ["WordPress site with a custom theme — model preview (demo)", "Sitio en WordPress con tema propio — vista previa del modelo (demo)"],
     "Demo — prévia do modelo": ["Demo — model preview", "Demo — vista previa del modelo"],
     "Um WordPress com tema próprio, leve e seu.": ["A WordPress site with its own theme: lightweight, and yours.", "Un WordPress con tema propio, liviano y tuyo."],

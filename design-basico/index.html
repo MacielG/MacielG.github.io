@@ -16,26 +16,55 @@
   .peca .dl a:hover{border-color:var(--azul)}
   .amostra{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
   .cor{flex:1;min-width:150px;border-radius:14px;padding:16px;font-size:13px;line-height:1.5}
+  /* ===== Pacote Rico+ (lote 6): o logo entra como cópia inline fiel do
+     logo.svg (que segue publicado e editável) para poder se desenhar ===== */
+  .peca svg.logo-arte{max-width:100%;height:auto;background:#fff;border-radius:10px}
 </style>
 </head>
-<body>
+<body data-est-ricoplus>
 <div class="wrap conteudo-nasce">
   <p class="eyebrow">GC Solutions <span class="ponto">·</span> Design básico <span class="ponto">·</span> Demo funcional</p>
   <h1 class="display" data-linhas>Identidade visual sem mistério, pronta para trocar.</h1>
   <p class="lead">Kit básico de identidade para o negócio fictício <b>Pão Dourado</b>: logo, capa e 3 posts em <b>SVG editável</b> — o nome e as cores moram num único bloco de estilo dentro de cada arquivo, então trocar a marca por a de outro negócio é questão de minutos, não de refazer a arte. Cada peça tem o <b>PNG exportado</b> para baixar e usar direto.</p>
 
-  <div class="kit">
-    <div class="peca revela"><img src="logo.svg" alt="Logo Pão Dourado"><b>Logo</b><span>Versão principal, fundo transparente · 1200×620</span>
-      <div class="dl"><a href="logo.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="logo.png">Baixar PNG</a></div></div>
-    <div class="peca revela"><img src="capa.svg" alt="Capa para redes sociais"><b>Capa de perfil</b><span>Facebook/YouTube · 1640×924</span>
+  <div class="kit est-halo" data-est-grow="seq">
+    <div class="peca" data-est-draw data-est-tilt="1.5"><svg class="est-arte logo-arte" data-i18n-skip xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-label="Logo Pão Dourado">
+  <style>
+    .primaria { fill: #5C3421; stroke: #5C3421; }
+    .destaque { fill: #E8A33D; stroke: #E8A33D; }
+    .creme    { fill: #FFF6E9; stroke: #FFF6E9; }
+    .nome  { font-family: Georgia, 'Times New Roman', serif; font-size: 118px; font-weight: bold; fill: #5C3421; }
+    .slogan{ font-family: Verdana, Geneva, sans-serif; font-size: 37px; letter-spacing: 10px; fill: #B07A2A; }
+    .logo-arte :is(path,rect){stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <g transform="translate(600,208)">
+    <path class="destaque" pathLength="1" d="M0,120 C-6,60 -6,-40 0,-130 C6,-40 6,60 0,120 Z"/>
+    <g class="destaque">
+      <path pathLength="1" d="M-4,-95 C-55,-100 -85,-130 -92,-168 C-55,-160 -18,-135 -4,-95 Z"/>
+      <path pathLength="1" d="M4,-95 C55,-100 85,-130 92,-168 C55,-160 18,-135 4,-95 Z"/>
+      <path pathLength="1" d="M-4,-40 C-50,-45 -76,-72 -82,-106 C-50,-99 -18,-77 -4,-40 Z"/>
+      <path pathLength="1" d="M4,-40 C50,-45 76,-72 82,-106 C50,-99 18,-77 4,-40 Z"/>
+      <path pathLength="1" d="M-3,14 C-42,10 -64,-14 -69,-44 C-42,-37 -14,-18 -3,14 Z"/>
+      <path pathLength="1" d="M3,14 C42,10 64,-14 69,-44 C42,-37 14,-18 3,14 Z"/>
+    </g>
+    <path class="primaria" pathLength="1" d="M-70,128 Q0,104 70,128 L70,142 Q0,118 -70,142 Z"/>
+  </g>
+  <text class="nome" x="600" y="452" text-anchor="middle">Pão Dourado</text>
+  <text class="slogan" x="600" y="522" text-anchor="middle">PADARIA ARTESANAL</text>
+  <rect class="destaque" pathLength="1" x="430" y="548" width="340" height="6" rx="3"/>
+</svg><b>Logo</b><span>Versão principal, fundo transparente · 1200×620</span>
+      <div class="dl"><a href="logo.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="logo.png" data-est-pulso>Baixar PNG</a></div></div>
+    <div class="peca" data-est-tilt="1.5"><img src="capa.svg" alt="Capa para redes sociais"><b>Capa de perfil</b><span>Facebook/YouTube · 1640×924</span>
       <div class="dl"><a href="capa.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="capa.png">Baixar PNG</a></div></div>
-    <div class="peca revela"><img src="post-produto.svg" alt="Post de produto"><b>Post · Produto</b><span>Feed quadrado · 1080×1080</span>
+    <div class="peca" data-est-tilt="1.5"><img src="post-produto.svg" alt="Post de produto"><b>Post · Produto</b><span>Feed quadrado · 1080×1080</span>
       <div class="dl"><a href="post-produto.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-produto.png">Baixar PNG</a></div></div>
-    <div class="peca revela"><img src="post-dica.svg" alt="Post de dica"><b>Post · Dica/conteúdo</b><span>Feed quadrado · 1080×1080</span>
+    <div class="peca" data-est-tilt="1.5"><img src="post-dica.svg" alt="Post de dica"><b>Post · Dica/conteúdo</b><span>Feed quadrado · 1080×1080</span>
       <div class="dl"><a href="post-dica.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-dica.png">Baixar PNG</a></div></div>
-    <div class="peca revela"><img src="post-oferta.svg" alt="Post de oferta"><b>Post · Oferta</b><span>Feed quadrado · 1080×1080</span>
+    <div class="peca" data-est-tilt="1.5"><img src="post-oferta.svg" alt="Post de oferta"><b>Post · Oferta</b><span>Feed quadrado · 1080×1080</span>
       <div class="dl"><a href="post-oferta.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-oferta.png">Baixar PNG</a></div></div>
   </div>
+
+  <div class="est-letreiro" aria-hidden="true"><div class="est-letreiro-trilha"><span>Logo · Capa · Posts · Paleta única · SVG editável ·</span><span>Logo · Capa · Posts · Paleta única · SVG editável ·</span></div></div>
 
   <h2 class="secao" data-linhas>Paleta e tipografia do kit.</h2>
   <div class="amostra">

@@ -6,6 +6,7 @@
    e NÃO entra neste dicionário. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Página de vendas · Descrições · E-mails · Legendas · WhatsApp ·": ["Sales page · Descriptions · Emails · Captions · WhatsApp ·", "Página de ventas · Descripciones · Correos · Textos para redes · WhatsApp ·"],
     "__title__": ["Copywriting & writing package in Portuguese (demo)", "Paquete de textos y redacción en portugués (demo)"],
     "Texto e redação PT": ["Portuguese copy & writing", "Textos y redacción en portugués"],
     "Demo funcional": ["Working demo", "Demo funcional"],

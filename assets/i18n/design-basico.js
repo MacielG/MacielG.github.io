@@ -4,6 +4,10 @@
    "Facebook/YouTube" (idênticos). O texto DENTRO dos SVGs não é DOM. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Logo · Capa · Posts · Paleta única · SVG editável ·": [
+      "Logo · Cover · Posts · One palette · Editable SVG ·",
+      "Logo · Portada · Publicaciones · Paleta única · SVG editable ·"
+    ],
     "__title__": [
       "Basic visual identity kit — logo, cover and posts (demo)",
       "Kit de identidad visual básico — logo, portada y publicaciones (demo)"

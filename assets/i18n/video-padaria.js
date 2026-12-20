@@ -5,6 +5,7 @@
    página que apenas CITAM essas legendas, sim, são traduzidas. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   strings: {
+    "Roteiro · Cenas · Legendas · Cartão final ·": ["Script · Scenes · Captions · End card ·", "Guion · Escenas · Subtítulos · Tarjeta final ·"],
     "__title__": ["Short video for social media — production and editing (demo)", "Video corto para redes sociales — producción y edición (demo)"],
     "Vídeo e edição": ["Video & editing", "Video y edición"],
     "Demo funcional": ["Working demo", "Demo funcional"],
