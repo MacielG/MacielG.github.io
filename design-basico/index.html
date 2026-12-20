@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de identidade visual básico — logo, capa e posts (demo)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+  .peca{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:16px;text-align:center}
+  .peca img{max-width:100%;border-radius:10px;background:#fff}
+  .peca b{display:block;margin:12px 0 4px;color:var(--texto);font-size:15.5px}
+  .peca span{color:var(--suave);font-size:12.8px;display:block;line-height:1.5}
+  .peca .dl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .peca .dl a{font-size:12.5px;font-weight:700;border:1px solid var(--linha);border-radius:999px;padding:7px 13px;color:var(--texto);text-decoration:none}
+  .peca .dl a:hover{border-color:var(--azul)}
+  .amostra{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .cor{flex:1;min-width:150px;border-radius:14px;padding:16px;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap conteudo-nasce">
+  <p class="eyebrow">GC Solutions <span class="ponto">·</span> Design básico <span class="ponto">·</span> Demo funcional</p>
+  <h1 class="display" data-linhas>Identidade visual sem mistério, pronta para trocar.</h1>
+  <p class="lead">Kit básico de identidade para o negócio fictício <b>Pão Dourado</b>: logo, capa e 3 posts em <b>SVG editável</b> — o nome e as cores moram num único bloco de estilo dentro de cada arquivo, então trocar a marca por a de outro negócio é questão de minutos, não de refazer a arte. Cada peça tem o <b>PNG exportado</b> para baixar e usar direto.</p>
+
+  <div class="kit">
+    <div class="peca revela"><img src="logo.svg" alt="Logo Pão Dourado"><b>Logo</b><span>Versão principal, fundo transparente · 1200×620</span>
+      <div class="dl"><a href="logo.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="logo.png">Baixar PNG</a></div></div>
+    <div class="peca revela"><img src="capa.svg" alt="Capa para redes sociais"><b>Capa de perfil</b><span>Facebook/YouTube · 1640×924</span>
+      <div class="dl"><a href="capa.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="capa.png">Baixar PNG</a></div></div>
+    <div class="peca revela"><img src="post-produto.svg" alt="Post de produto"><b>Post · Produto</b><span>Feed quadrado · 1080×1080</span>
+      <div class="dl"><a href="post-produto.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-produto.png">Baixar PNG</a></div></div>
+    <div class="peca revela"><img src="post-dica.svg" alt="Post de dica"><b>Post · Dica/conteúdo</b><span>Feed quadrado · 1080×1080</span>
+      <div class="dl"><a href="post-dica.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-dica.png">Baixar PNG</a></div></div>
+    <div class="peca revela"><img src="post-oferta.svg" alt="Post de oferta"><b>Post · Oferta</b><span>Feed quadrado · 1080×1080</span>
+      <div class="dl"><a href="post-oferta.svg" download>Baixar SVG (editável)</a><a href="#" class="baixar-png" data-png="post-oferta.png">Baixar PNG</a></div></div>
+  </div>
+
+  <h2 class="secao" data-linhas>Paleta e tipografia do kit.</h2>
+  <div class="amostra">
+    <div class="cor" style="background:#5C3421;color:#FFF6E9"><b>Marrom Trigo</b><br>#5C3421<br>Cor principal: nome, títulos, fundos escuros</div>
+    <div class="cor" style="background:#E8A33D;color:#5C3421"><b>Dourado Forno</b><br>#E8A33D<br>Destaque: selos, preços, chamadas</div>
+    <div class="cor" style="background:#FFF6E9;color:#5C3421"><b>Creme Farinha</b><br>#FFF6E9<br>Fundo claro e texto sobre o marrom</div>
+    <div class="cor" style="background:#232529;color:#E9EAEB;border:1px solid var(--linha)"><b>Tipografia</b><br>Georgia (títulos, serifada acolhedora)<br>Verdana (textos curtos e selos)</div>
+  </div>
+
+  <h2 class="secao" data-linhas>Trocar para o seu negócio leva minutos.</h2>
+  <div class="grid">
+    <div class="panel revela"><h3>1 · Nome e slogan</h3><p>Cada SVG tem os textos marcados com ★ nos comentários do arquivo. Troque o nome e o slogan nos elementos de texto — o desenho se ajusta ao redor.</p></div>
+    <div class="panel revela"><h3>2 · Cores</h3><p>A paleta fica num bloco <code>&lt;style&gt;</code> no topo de cada arquivo, com 3–4 cores nomeadas. Trocar os códigos hex muda a peça inteira de uma vez.</p></div>
+    <div class="panel revela"><h3>3 · Exportar</h3><p>Com o SVG ajustado, o PNG sai em qualquer editor (Illustrator, Figma, Inkscape) ou conversor online, no tamanho exato da rede social. Os PNGs desta página foram gerados assim, direto dos SVGs ao lado.</p></div>
+  </div>
+
+  <div class="retido revela"><b>O que esta demo NÃO entrega (fica atrás do contrato):</b> o kit completo da SUA marca — logo desenhado para o seu negócio, paleta e tipografia escolhidas para o seu público, o pacote com variações (horizontal, ícone, monocromático) e os arquivos finais em todos os formatos. Aqui você vê o formato e a qualidade do kit com um negócio fictício; o seu é produzido na contratação. Design básico e funcional — não é direção de arte de agência, e não vou vender como se fosse.</div>
+
+  <div class="insight revela"><b>Transparência:</b> "Pão Dourado" é um negócio fictício. Os arquivos-fonte (SVG) estão publicados nesta página e os PNGs foram exportados deles de verdade — a prova é o processo de troca rápida, não um portfólio inventado.</div>
+
+  <p class="foot">Demonstração de kit de identidade visual básico — GC Solutions. Marca e preços 100% fictícios. <a class="cortina-link" data-destino="Portfólio" href="../">← Voltar ao portfólio</a></p>
+</div>
+<script src="../estilo.js"></script>
+
+<script>
+// Exportação de PNG no próprio navegador: rasteriza o SVG-fonte publicado
+// em canvas, na resolução original, e baixa o PNG gerado na hora.
+document.querySelectorAll(".baixar-png").forEach(function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var nome = a.getAttribute("data-png");
+    var svgNome = nome.replace(".png", ".svg");
+    fetch(svgNome).then(r => r.text()).then(function(svg){
+      var url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml;charset=utf-8"}));
+      var img = new Image();
+      img.onload = function(){
+        var cv = document.createElement("canvas");
+        cv.width = img.width || 1080; cv.height = img.height || 1080;
+        // SVGs sem width/height intrínseco usam o viewBox
+        var m = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+        if (m) { cv.width = +m[1]; cv.height = +m[2]; }
+        var ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function(blob){
+          var a2 = document.createElement("a");
+          a2.href = URL.createObjectURL(blob); a2.download = nome; a2.click();
+          URL.revokeObjectURL(a2.href);
+        }, "image/png");
+      };
+      img.src = url;
+    });
+  });
+});
+</script>
+</body>
+</html>
