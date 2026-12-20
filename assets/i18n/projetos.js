@@ -159,6 +159,10 @@
     "See the code on GitHub →",
     "Ver el código en GitHub →"
   ],
+  "Ver a apresentação →": [
+    "See the showcase →",
+    "Ver la presentación →"
+  ],
   "Projeto real · em operação · verificado em 20/12/2026": [
     "Real project · in operation · verified on Dec 20, 2026",
     "Proyecto real · en operación · verificado el 20/12/2026"

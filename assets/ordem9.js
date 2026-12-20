@@ -377,6 +377,92 @@
     aplicar(inicial);
   }
 
+  /* ---------------- /projetos: pré-visualização ao passar o mouse ----------------
+     Pedido expresso do Guilherme (20/12/2026): "é o front end que vende
+     o projeto" — sobre o cartão com [data-previa-slug], no RICO e com
+     ponteiro fino (mouse/caneta), uma janelinha flutuante (exceção C1)
+     mostra o print principal REAL do projeto, carregado preguiçosamente
+     de assets/prints/<slug>.js. No leve e no toque, nada: o cartão
+     segue link normal para a apresentação. A janelinha é decorativa
+     (aria-hidden, pointer-events:none), fecha ao sair do cartão, ao
+     rolar, ao filtrar e ao aceitar o leve — e nunca prende cartão
+     oculto pelo filtro (cartão [hidden] não recebe ponteiro/foco). */
+  function iniciarPrevia() {
+    var cards = document.querySelectorAll("[data-previa-slug]");
+    if (!cards.length) return;
+    var fino = false;
+    try { fino = window.matchMedia("(pointer:fine)").matches; } catch (e) {}
+    if (!fino) return;
+    var caixa = null, alvo = null, carregando = {};
+    function fechar() {
+      if (caixa && caixa.parentNode) caixa.parentNode.removeChild(caixa);
+      caixa = null; alvo = null;
+    }
+    function posicionar(card) {
+      if (!caixa) return;
+      var r = card.getBoundingClientRect();
+      var w = caixa.offsetWidth, h = caixa.offsetHeight;
+      var x = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8));
+      var y = r.top - h - 10;
+      if (y < 8) y = Math.min(r.bottom + 10, Math.max(8, window.innerHeight - h - 8));
+      caixa.style.left = x + "px";
+      caixa.style.top = y + "px";
+    }
+    function mostrar(card) {
+      if (nivelAtual() !== "rico") return;
+      var slug = card.getAttribute("data-previa-slug");
+      var P = (window.__GC_PRINTS__ || {})[slug];
+      if (!P || !P.principal) { carregar(slug, card); return; }
+      if (alvo === card && caixa) { posicionar(card); return; }
+      fechar();
+      alvo = card;
+      caixa = document.createElement("div");
+      caixa.className = "previa-flut";
+      caixa.setAttribute("aria-hidden", "true");
+      caixa.setAttribute("data-i18n-skip", "");
+      var im = document.createElement("img");
+      im.alt = "";
+      im.src = P.principal;
+      caixa.appendChild(im);
+      var titulo = card.querySelector("h3");
+      if (titulo) {
+        var leg = document.createElement("span");
+        leg.className = "previa-leg";
+        leg.textContent = titulo.textContent;
+        caixa.appendChild(leg);
+      }
+      document.body.appendChild(caixa);
+      posicionar(card);
+    }
+    function carregar(slug, card) {
+      alvo = card;
+      if (carregando[slug]) return;
+      carregando[slug] = true;
+      var s = document.createElement("script");
+      s.src = "../assets/prints/" + slug + ".js";
+      s.onload = function () { if (alvo === card) mostrar(card); };
+      document.head.appendChild(s);
+    }
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        card.addEventListener("pointerenter", function (ev) {
+          if (ev.pointerType && ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+          mostrar(card);
+        });
+        card.addEventListener("pointerleave", fechar);
+        card.addEventListener("focusin", function () { mostrar(card); });
+        card.addEventListener("focusout", fechar);
+      })(cards[i]);
+    }
+    window.addEventListener("scroll", fechar, { passive: true });
+    window.addEventListener("resize", fechar);
+    var chips = document.querySelectorAll("[data-filtro]");
+    for (var j = 0; j < chips.length; j++) chips[j].addEventListener("click", fechar);
+    document.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest(".gc-lo-ir")) fechar();
+    });
+  }
+
   function iniciar() {
     iniciarModo();
     iniciarMiolo();
@@ -384,6 +470,7 @@
     iniciarInclinacao();
     iniciarAcento();
     iniciarFiltro();
+    iniciarPrevia();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", iniciar);
