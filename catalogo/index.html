@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo com pedido no WhatsApp — GC Solutions</title>
+<meta name="description" content="Cardápio digital com pedido no WhatsApp para o seu comércio: R$ 197, pagamento único, sem mensalidade. Demonstração aberta para testar como cliente.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GC Solutions">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://macielg.github.io/catalogo/">
+<meta property="og:title" content="Catálogo com pedido no WhatsApp — R$ 197, sem mensalidade">
+<meta property="og:description" content="Seu cardápio vendendo pelo WhatsApp: o cliente monta o pedido e ele chega pronto no seu número. Pagamento único, sem mensalidade. Teste a demonstração.">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/165477002?s=1200&v=4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Catálogo com pedido no WhatsApp — R$ 197, sem mensalidade">
+<meta name="twitter:description" content="Cardápio digital com pedido no WhatsApp para o seu comércio. Pagamento único, sem mensalidade.">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/u/165477002?s=1200&v=4">
+<script>
+/* Classificador proativo (Ordem 9): decide leve x rico ANTES da primeira
+   pintura, pelos sinais do aparelho/conexão. O leve é a referência. */
+(function(){var l="rico";try{
+var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var cn=navigator.connection||{};var mem=navigator.deviceMemory||0;var nc=navigator.hardwareConcurrency||0;var et=cn.effectiveType||"";
+if(rm||cn.saveData||(mem&&mem<=2)||(nc&&nc<=2)||et==="slow-2g"||et==="2g"){l="leve";}
+}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+.hero{display:grid;grid-template-columns:1fr;gap:26px;margin-top:26px}
+@media(min-width:860px){.hero{grid-template-columns:1fr minmax(320px,380px);align-items:start}}
+.quem{display:flex;gap:14px;align-items:center}
+.quem img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gc-superficie-2);background:#ddd}
+.quem .nome{font-weight:700}
+.quem .onde{color:var(--gc-tinta-apoio);font-size:14px}
+.frase{font-size:clamp(28px,5.4vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:18px 0 10px}
+.apoio{color:var(--gc-tinta-apoio);font-size:17px;margin:0;max-width:52ch}
+.preco{margin-top:24px;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:20px;box-shadow:var(--gc-sombra-chrome)}
+.preco .valor{font-size:40px;font-weight:850;line-height:1}
+.preco .condicao{font-weight:700;margin-top:4px}
+.preco p{margin:10px 0 0;color:var(--gc-tinta-apoio);font-size:15px}
+.preco p strong{color:var(--gc-tinta)}
+.cta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.cta .gc-btn{font-size:16px;padding:14px 22px}
+/* --- o telefone (miolo do artefato) --- */
+.fone{width:min(360px,94vw);margin:0 auto;background:var(--gc-miolo);border-radius:40px;padding:12px;box-shadow:var(--gc-sombra-chrome)}
+.fone-tela{background:#fff;border-radius:30px;overflow:hidden;color:var(--gc-tinta)}
+.fone-loja{background:var(--gc-cor);color:#fff;padding:16px}
+.fone-loja b{font-size:18px;display:block}
+.fone-loja span{font-size:13px;opacity:.92}
+.fone-busca{margin:12px 12px 0;background:var(--gc-superficie);border-radius:999px;padding:9px 14px;color:var(--gc-tinta-apoio);font-size:14px}
+.fone-cats{display:flex;gap:8px;padding:12px;overflow:hidden}
+.fone-cats span{border:1px solid var(--gc-linha);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.fone-cats span.on{background:var(--gc-cor);border-color:var(--gc-cor);color:#fff}
+.fone-itens{padding:0 12px 6px;display:grid;gap:10px}
+.fone-item{display:flex;gap:10px;border:1px solid var(--gc-linha);border-radius:var(--gc-raio-sm);padding:10px}
+.fone-item .thumb{width:52px;height:52px;border-radius:10px;background:var(--gc-superficie);flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
+.fone-item b{font-size:14px;display:block}
+.fone-item span{font-size:12.5px;color:var(--gc-tinta-apoio);display:block}
+.fone-item .p{color:var(--gc-cor);font-weight:800;font-size:14px}
+.fone-carrinho{margin:10px 12px 14px;background:var(--gc-miolo);color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.fone-carrinho b{background:var(--gc-cor);border-radius:999px;padding:7px 14px;font-size:13.5px}
+.demo-nota{text-align:center;color:var(--gc-tinta-apoio);font-size:14px;margin-top:12px}
+.demo-nota a{color:var(--gc-azul);font-weight:650}
+/* --- seletor de acento --- */
+.acentos{margin-top:26px;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:18px 20px}
+.acentos b{display:block;margin-bottom:4px}
+.acentos p{margin:0 0 12px;color:var(--gc-tinta-apoio);font-size:15px}
+.acento-btns{display:flex;gap:8px;flex-wrap:wrap}
+.acento-btns button{appearance:none;border:2px solid var(--gc-linha);background:#fff;border-radius:999px;padding:9px 16px;font:600 14px var(--gc-fonte);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.acento-btns button .dot{width:14px;height:14px;border-radius:50%}
+.acento-btns button.on{border-color:var(--gc-tinta)}
+/* --- credibilidade (depois do preco) --- */
+.cred{margin-top:44px;display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:860px){.cred{grid-template-columns:280px 1fr}}
+.cred .foto-trabalho{border-radius:var(--gc-raio);overflow:hidden;border:1px solid var(--gc-linha)}
+.cred .foto-trabalho img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+.cred h2{margin:0 0 8px;font-size:24px}
+.cred p{color:var(--gc-tinta-apoio);margin:0 0 12px;max-width:62ch}
+.evidencia{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--gc-linha);border-radius:999px;padding:5px 12px;background:var(--gc-superficie-2)}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap" data-acento="azul">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="quem">
+        <img data-foto src="" alt="Foto de Guilherme Maciel">
+        <div>
+          <div class="nome">Guilherme Maciel</div>
+          <div class="onde">Desenvolvedor — GC Solutions</div>
+        </div>
+      </div>
+
+      <h1 class="frase">Seu cardápio vendendo pelo WhatsApp.</h1>
+      <p class="apoio">O cliente abre o link, monta o pedido e ele chega pronto no seu WhatsApp — sem aplicativo para baixar e sem você precisar responder tudo na mão.</p>
+
+      <div class="preco">
+        <div class="valor">R$ 197</div>
+        <div class="condicao">Pagamento único · sem mensalidade</div>
+        <p><strong>Não é loja virtual completa com pagamento on-line:</strong> é cardápio com pedido pelo WhatsApp, feito para o comércio que já vende pelo WhatsApp.</p>
+        <p>Pagamento por Pix. O valor cobre a montagem do cardápio com os seus produtos, o link próprio da loja e os ajustes iniciais.</p>
+        <p>Renovação anual opcional de R$ 97 (hospedagem e link do catálogo), avisada antes de vencer. Sem renovar, nenhuma cobrança é feita.</p>
+      </div>
+
+      <div class="cta">
+        <a class="gc-btn dono" href="https://wa.me/5511927961899?text=Ol%C3%A1!%20Vim%20do%20cat%C3%A1logo%20e%20quero%20o%20meu." target="_blank" rel="noopener">Quero o meu catálogo</a>
+        <a class="gc-btn" href="../catalogo-whatsapp/" target="_blank" rel="noopener">Testar a demonstração</a>
+      </div>
+
+      <div class="acentos">
+        <b>A cor da vitrine é sua</b>
+        <p>Esta vitrine está no <span data-acento-nome>azul</span> — a sua troca num bloco só, sem refazer o catálogo. Na página entregue, vale a cor que você escolher.</p>
+        <div class="acento-btns" role="group" aria-label="Cor da vitrine">
+          <button type="button" data-acento-btn="azul" class="on" aria-pressed="true"><span class="dot" style="background:#455CE9"></span>Azul</button>
+          <button type="button" data-acento-btn="verde" aria-pressed="false"><span class="dot" style="background:#177245"></span>Verde-comércio</button>
+          <button type="button" data-acento-btn="terracota" aria-pressed="false"><span class="dot" style="background:#A34A24"></span>Terracota</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="fone" role="img" aria-label="Telefone com o catálogo aberto: lista de produtos com preços e botão de pedido">
+        <div class="fone-tela">
+          <div class="fone-loja"><b>Loja Demonstração</b><span>Aberto agora · entrega e retirada</span></div>
+          <div class="fone-busca">Buscar no cardápio…</div>
+          <div class="fone-cats"><span class="on">Pizzas</span><span>Bebidas</span><span>Sobremesas</span></div>
+          <div class="fone-itens">
+            <div class="fone-item"><div class="thumb">🍕</div><div><b>Pizza de calabresa</b><span>Molho, mussarela, calabresa e orégano</span><span class="p">R$ 42,90</span></div></div>
+            <div class="fone-item"><div class="thumb">🍕</div><div><b>Pizza portuguesa</b><span>Presunto, ovo, cebola, ervilha e mussarela</span><span class="p">R$ 46,90</span></div></div>
+            <div class="fone-item"><div class="thumb">🥤</div><div><b>Refrigerante 2L</b><span>Gelado, para acompanhar</span><span class="p">R$ 12,00</span></div></div>
+          </div>
+          <div class="fone-carrinho"><span>2 itens · R$ 89,80</span><b>Pedir pelo WhatsApp</b></div>
+        </div>
+      </div>
+      <p class="demo-nota">Telefone com o catálogo aberto, com dados fictícios.<br><a href="../catalogo-whatsapp/" target="_blank" rel="noopener">Abrir a demonstração completa e testar como cliente →</a></p>
+    </div>
+  </div>
+
+  <section class="cred">
+    <div class="foto-trabalho"><img data-foto src="" alt="Guilherme Maciel em foto de trabalho"></div>
+    <div>
+      <h2>Quem monta o seu catálogo</h2>
+      <p>Sou Guilherme Maciel, desenvolvedor em Francisco Morato/SP. Eu monto, configuro e entrego o seu catálogo funcionando, com o link da sua loja pronto para divulgar — e você testa a demonstração antes de decidir, sem compromisso.</p>
+      <p>O catálogo roda no navegador do cliente, aguenta o celular simples e foi feito para o jeito que o comércio já trabalha: pedido fechado chegando no WhatsApp.</p>
+      <span class="evidencia">Demonstração funcional · verificada em 20/12/2026</span>
+    </div>
+  </section>
+
+  <div class="gc-cruzamento">
+    Não é catálogo o que você precisa? Painéis, automações e conteúdo para o seu negócio estão nos <a href="../projetos/">projetos e demonstrações →</a>
+  </div>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../assets/foto-guilherme.js" defer></script>
+<script src="../assets/i18n/catalogo.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/ordem9.js" defer></script>
+</body>
+</html>

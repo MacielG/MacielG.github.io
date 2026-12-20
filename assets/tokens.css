@@ -1,0 +1,104 @@
+/* =====================================================================
+   GC Solutions — TOKENS da identidade "Vitrine Clara, Miolo Vivo"
+   (Ordem 9, direção adotada pelo Guilherme em 20/12/2026)
+
+   FONTE DOS TOKENS EM CÓDIGO. O espelho legível por máquina está em
+   assets/tokens.json (mesmos valores) — é dele que Figma/Canva/Social
+   Agent consomem. Mudou aqui, muda lá.
+
+   REGRAS DO CHASSIS (travadas, testáveis):
+   - Superfície clara por padrão: #F4F4F2, texto #1C1D20.
+   - Chrome da marca SEM efeitos: nada de backdrop-filter, nada de
+     transparência, sombra de NO MÁXIMO uma camada no chrome.
+   - O escuro é o MIOLO dos artefatos (painel/telefone), nunca a página.
+   - Camada rica só dentro dos artefatos e só no nível "rico"
+     (html[data-nivel="rico"]); o nível "leve" é a versão de referência.
+
+   ACENTOS COM DONO (validados em contraste AA em 20/12/2026, cálculo
+   WCAG 2.x sobre a superfície #F4F4F2 e sobre branco):
+   - azul      #455CE9 · 4.81 na superfície · branco sobre ele 5.30  AA ✓
+   - verde     #177245 · 5.40 na superfície · branco sobre ele 5.95  AA ✓
+     (comércio)
+   - terracota #A34A24 · 5.35 na superfície · branco sobre ele 5.90  AA ✓
+     (quente)
+   Texto corrido: #1C1D20 sobre #F4F4F2 = 15.3 ✓ · apoio #5A5E63 = 5.93 ✓
+   ===================================================================== */
+
+:root{
+  /* superfície e tinta (chassis claro) */
+  --gc-superficie:#F4F4F2;
+  --gc-superficie-2:#FFFFFF;
+  --gc-tinta:#1C1D20;
+  --gc-tinta-apoio:#5A5E63;
+  --gc-linha:#D9D9D3;
+
+  /* acentos com dono */
+  --gc-azul:#455CE9;
+  --gc-azul-hover:#334BD3;
+  --gc-verde:#177245;
+  --gc-verde-hover:#0F5C37;
+  --gc-terracota:#A34A24;
+  --gc-terracota-hover:#8A3D1C;
+
+  /* cor ativa do dono (troca num bloco só: [data-acento]) */
+  --gc-cor:var(--gc-azul);
+  --gc-cor-hover:var(--gc-azul-hover);
+
+  /* miolo escuro dos artefatos */
+  --gc-miolo:#1C1D20;
+  --gc-miolo-2:#242529;
+  --gc-miolo-linha:#3A3B41;
+  --gc-miolo-texto:#FFFFFF;
+  --gc-miolo-apoio:#999D9E;
+
+  /* forma e tipo */
+  --gc-raio:18px;
+  --gc-raio-sm:12px;
+  --gc-fonte:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --gc-sombra-chrome:0 1px 2px rgba(28,29,32,.08); /* 1 camada, só isto */
+}
+
+/* o seletor de acento mora no componente: um bloco, uma variável */
+[data-acento="verde"]{ --gc-cor:var(--gc-verde); --gc-cor-hover:var(--gc-verde-hover); }
+[data-acento="terracota"]{ --gc-cor:var(--gc-terracota); --gc-cor-hover:var(--gc-terracota-hover); }
+[data-acento="azul"]{ --gc-cor:var(--gc-azul); --gc-cor-hover:var(--gc-azul-hover); }
+
+/* ---------- chassis compartilhado das rotas ---------- */
+.gc-chassis{
+  margin:0; background:var(--gc-superficie); color:var(--gc-tinta);
+  font-family:var(--gc-fonte); line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.gc-wrap{ max-width:1020px; margin:0 auto; padding:28px 20px 56px; }
+.gc-topo{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding-bottom:18px; border-bottom:1px solid var(--gc-linha);
+}
+.gc-selo{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:38px; height:38px; border-radius:50%;
+  background:var(--gc-azul); color:#fff; font-weight:800; font-size:14px;
+  letter-spacing:.02em; flex:none;
+}
+.gc-marca{ font-weight:750; font-size:17px; }
+.gc-marca small{ display:block; font-weight:550; color:var(--gc-tinta-apoio); font-size:13px; }
+.gc-rodape{
+  margin-top:52px; padding-top:20px; border-top:1px solid var(--gc-linha);
+  color:var(--gc-tinta-apoio); font-size:14px;
+  display:flex; flex-wrap:wrap; gap:8px 22px;
+}
+.gc-rodape a{ color:var(--gc-azul); }
+.gc-btn{
+  display:inline-block; padding:12px 20px; border-radius:999px;
+  border:1px solid var(--gc-linha); background:var(--gc-superficie-2);
+  color:var(--gc-tinta); text-decoration:none; font-weight:650;
+}
+.gc-btn:hover{ border-color:var(--gc-cor); }
+.gc-btn.dono{ background:var(--gc-cor); border-color:var(--gc-cor); color:#fff; }
+.gc-btn.dono:hover{ background:var(--gc-cor-hover); border-color:var(--gc-cor-hover); }
+.gc-cruzamento{
+  margin-top:44px; padding:16px 18px; border:1px solid var(--gc-linha);
+  border-radius:var(--gc-raio); background:var(--gc-superficie-2);
+  box-shadow:var(--gc-sombra-chrome);
+}
+.gc-cruzamento a{ color:var(--gc-azul); font-weight:650; }
