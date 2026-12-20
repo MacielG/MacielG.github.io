@@ -351,6 +351,10 @@
     "Assinantes Ativos": [
       "Active Subscribers",
       "Suscriptores Activos"
+    ],
+    "MRR · Churn · Funil · Mix por plano · Medidas DAX ·": [
+      "MRR · Churn · Funnel · Plan mix · DAX measures ·",
+      "MRR · Churn · Embudo · Mix por plan · Medidas DAX ·"
     ]
   },
   "rules": []

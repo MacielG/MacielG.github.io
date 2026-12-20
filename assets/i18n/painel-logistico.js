@@ -38,7 +38,8 @@
     "Nenhum colaborador encontrado.": ["No employee found.", "Ningún colaborador encontrado."],
     "Como funciona: o painel lê o relatório que a operação já exporta (CSV/Excel) e transforma em indicadores na hora — sem sistema novo, sem mensalidade, roda no navegador do celular ou do computador. CSV de importação: colunas": ["How it works: the dashboard reads the report your operation already exports (CSV/Excel) and turns it into indicators on the spot — no new system, no monthly fee, it runs in your phone or computer browser. Import CSV: columns", "Cómo funciona: el panel lee el informe que la operación ya exporta (CSV/Excel) y lo convierte en indicadores al instante, sin un sistema nuevo y sin mensualidad; funciona en el navegador del celular o de la computadora. CSV de importación: columnas"],
     ". Nomes e números desta tela são fictícios, só para demonstração.": [". Names and numbers on this screen are fictional, for demonstration only.", ". Los nombres y números de esta pantalla son ficticios, solo para demostración."],
-    "Resumo copiado ✓": ["Summary copied ✓", "Resumen copiado ✓"]
+    "Resumo copiado ✓": ["Summary copied ✓", "Resumen copiado ✓"],
+    "Produção por colaborador · Turnos · Setores · Indicadores do dia ·": ["Production per employee · Shifts · Departments · Daily indicators ·", "Producción por colaborador · Turnos · Sectores · Indicadores del día ·"]
   },
   rules: []
 });

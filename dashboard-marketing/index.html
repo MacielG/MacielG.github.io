@@ -48,7 +48,7 @@
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1">
+<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Dashboard de marketing — Loja Aurora (demo)</h1>
   <p class="sub">Prévia com dados fictícios de uma loja fictícia de cosméticos naturais. É o mesmo ofício do dashboard de vendas, aplicado a mídia: investimento, alcance, cliques e conversões de cada campanha num lugar só, para decidir onde o dinheiro rende e onde ele vaza. Na entrega, o painel é ligado aos relatórios das plataformas de anúncio (Meta Ads, Google Ads, TikTok Ads) e atualiza a cada exportação — sem planilha refeita na mão.</p>
@@ -70,29 +70,29 @@
   </div>
 
   <div class="kpis">
-    <div class="card"><div class="label">Investimento</div><div class="value" id="kInv">–</div><div class="delta" id="dInv"></div></div>
-    <div class="card"><div class="label">Alcance</div><div class="value" id="kAlc">–</div><div class="delta">pessoas alcançadas</div></div>
-    <div class="card"><div class="label">Cliques</div><div class="value" id="kCli">–</div><div class="delta" id="dCtr"></div></div>
-    <div class="card"><div class="label">CPC médio</div><div class="value" id="kCpc">–</div><div class="delta">custo por clique</div></div>
-    <div class="card"><div class="label">Conversões</div><div class="value" id="kConv">–</div><div class="delta" id="dCpa"></div></div>
-    <div class="card"><div class="label">Receita atribuída</div><div class="value" id="kRec">–</div><div class="delta" id="dRoas"></div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" pathLength="1"/><path d="M12 7v10M15 9.3c-.6-.9-1.7-1.3-3-1.3-1.6 0-2.9.9-2.9 2.2 0 2.9 5.9 1.5 5.9 4.3 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.4" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="label">Investimento</div><div class="value" id="kInv">–</div><div class="delta" id="dInv"></div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" pathLength="1"/><circle cx="12" cy="12" r="3" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="label">Alcance</div><div class="value" id="kAlc">–</div><div class="delta">pessoas alcançadas</div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 19 10.5l-6.8 1.6L9.5 19z" pathLength="1"/><path d="M12.8 12.6 17 16.8" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="label">Cliques</div><div class="value" id="kCli">–</div><div class="delta" id="dCtr"></div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11L20.5 13 13 20.5 3.5 11z" pathLength="1"/><circle cx="8" cy="8" r="1.6" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="label">CPC médio</div><div class="value" id="kCpc">–</div><div class="delta">custo por clique</div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" pathLength="1"/><circle cx="12" cy="12" r="4.8" pathLength="1" style="transition-delay:.18s"/><circle cx="12" cy="12" r="1.3" pathLength="1" style="transition-delay:.36s"/></svg></span><div class="label">Conversões</div><div class="value" id="kConv">–</div><div class="delta" id="dCpa"></div></div>
+    <div class="card" data-gc-tilt="2" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16" pathLength="1"/><polyline points="7.5,15 11,11.5 14,13 19,7.5" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="label">Receita atribuída</div><div class="value" id="kRec">–</div><div class="delta" id="dRoas"></div></div>
   </div>
 
   <div class="grid">
-    <div class="panel">
+    <div class="panel gc-halo" data-gc-tilt="1.2">
       <h2>Investimento por dia</h2>
       <p class="hint">Quanto foi gasto em mídia em cada dia do período.</p>
-      <div class="cols" id="grafico"></div>
+      <div class="cols" id="grafico" data-gc-grow="y"></div>
       <div class="legenda"><span><i style="background:#334BD3"></i>Investimento diário</span></div>
     </div>
-    <div class="panel">
+    <div class="panel gc-halo" data-gc-tilt="1.2">
       <h2>Funil do período</h2>
       <p class="hint">De quem viu o anúncio até quem comprou.</p>
-      <div class="funil" id="funil"></div>
+      <div class="funil" id="funil" data-gc-grow="funil"></div>
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel gc-halo">
     <h2>Campanhas</h2>
     <p class="hint">Ordenadas por receita atribuída. ROAS = receita ÷ investimento: abaixo de 1, a campanha devolve menos do que custou.</p>
     <div class="scroll"><table>
@@ -101,13 +101,15 @@
     </table></div>
   </div>
 
-  <div class="panel">
+  <div class="panel gc-halo">
     <h2>Investimento por plataforma</h2>
     <p class="hint">Onde o orçamento está concentrado no recorte escolhido.</p>
-    <div id="plataformas"></div>
+    <div id="plataformas" data-gc-grow="x"></div>
   </div>
 
-  <div class="insight" id="insight"></div>
+  <div class="insight" id="insight" data-gc-pulso></div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Investimento · Alcance · CTR · CPC · Conversões · ROAS ·</span><span>Investimento · Alcance · CTR · CPC · Conversões · ROAS ·</span></div></div>
 
   <p class="foot">Demonstração com loja, campanhas e valores 100% fictícios, gerados no navegador para esta prévia. Nenhum resultado de cliente é exibido ou prometido: na entrega, os números vêm dos relatórios reais das suas campanhas.</p>
 </div>

@@ -40,7 +40,7 @@
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1">
+<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-words="h1" data-gc-ricoplus="1">
 <header>
   <h1>Painel de Produção Logística</h1>
   <span class="badge">demonstração · dados fictícios</span>
@@ -55,27 +55,29 @@
     <option value="">Todos os setores</option><option>Separação</option><option>Conferência</option><option>Expedição</option><option>Recebimento</option>
   </select>
   <input type="search" id="busca" placeholder="Buscar colaborador…">
-  <button class="ghost" id="importar" type="button">Importar CSV</button>
+  <button class="ghost" id="importar" type="button" data-gc-pulso>Importar CSV</button>
   <input type="file" id="arquivo" accept=".csv,text/csv" hidden>
   <button id="resumo" type="button">Copiar resumo</button>
 </div>
 
 <section class="kpis">
-  <div class="kpi"><div class="v" id="k-pecas">–</div><div class="l">Peças processadas</div></div>
-  <div class="kpi"><div class="v" id="k-media">–</div><div class="l">Média por colaborador</div></div>
-  <div class="kpi"><div class="v" id="k-div">–</div><div class="l">Divergências</div></div>
-  <div class="kpi"><div class="v" id="k-qual">–</div><div class="l">Qualidade (sem divergência)</div></div>
+  <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" pathLength="1"/><path d="M3.5 7.5 12 12l8.5-4.5" pathLength="1" style="transition-delay:.18s"/><path d="M12 12v9" pathLength="1" style="transition-delay:.36s"/></svg></span><div class="v" id="k-pecas">–</div><div class="l">Peças processadas</div></div>
+  <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16.5" pathLength="1"/><line x1="8" y1="20.5" x2="8" y2="13" pathLength="1" style="transition-delay:.15s"/><line x1="12.5" y1="20.5" x2="12.5" y2="8" pathLength="1" style="transition-delay:.3s"/><line x1="17" y1="20.5" x2="17" y2="11" pathLength="1" style="transition-delay:.45s"/></svg></span><div class="v" id="k-media">–</div><div class="l">Média por colaborador</div></div>
+  <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21.5 20h-19z" pathLength="1"/><path d="M12 10v4.2" pathLength="1" style="transition-delay:.2s"/><path d="M12 17.2v.1" pathLength="1" style="transition-delay:.35s"/></svg></span><div class="v" id="k-div">–</div><div class="l">Divergências</div></div>
+  <div class="kpi" data-gc-draw><span class="gc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7-7 9-4.1-2-7-4.7-7-9V6z" pathLength="1"/><polyline points="9,11.8 11.4,14.2 15.2,10.2" pathLength="1" style="transition-delay:.2s"/></svg></span><div class="v" id="k-qual">–</div><div class="l">Qualidade (sem divergência)</div></div>
 </section>
 
 <div class="grid">
-  <section class="panel"><h2>Produção por setor</h2><div id="grafico"></div>
-    <h2 style="margin-top:22px">Divergências por setor</h2><div id="grafico-div"></div>
-    <h2 style="margin-top:22px">Produção por turno</h2><div id="grafico-turno"></div></section>
-  <section class="panel"><h2>Ranking de colaboradores</h2>
+  <section class="panel gc-halo" data-gc-tilt="1.5"><h2>Produção por setor</h2><div id="grafico" data-gc-grow="x"></div>
+    <h2 style="margin-top:22px">Divergências por setor</h2><div id="grafico-div" data-gc-grow="x"></div>
+    <h2 style="margin-top:22px">Produção por turno</h2><div id="grafico-turno" data-gc-grow="x"></div></section>
+  <section class="panel gc-halo" data-gc-tilt="1.5"><h2>Ranking de colaboradores</h2>
     <table><thead><tr><th>#</th><th>Colaborador</th><th>Setor</th><th class="num">Peças</th><th class="num">Diverg.</th><th>Status</th></tr></thead>
     <tbody id="tabela"></tbody></table>
   </section>
 </div>
+
+<div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>Produção por colaborador · Turnos · Setores · Indicadores do dia ·</span><span>Produção por colaborador · Turnos · Setores · Indicadores do dia ·</span></div></div>
 
 <p class="note">Como funciona: o painel lê o relatório que a operação já exporta (CSV/Excel) e transforma em indicadores na hora — sem sistema novo, sem mensalidade, roda no navegador do celular ou do computador. CSV de importação: colunas <b>nome,turno,setor,pecas,divergencias</b>. Nomes e números desta tela são fictícios, só para demonstração.</p>
 <div id="toast">Resumo copiado ✓</div>

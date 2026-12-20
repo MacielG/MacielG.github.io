@@ -40,7 +40,8 @@
     "a campanha de maior retorno é": ["the highest-return campaign is", "la campaña de mayor retorno es"],
     "A campanha": ["The campaign", "La campaña"],
     "Na entrega, essa leitura sai dos relatórios reais das suas campanhas, no período que você escolher.": ["On delivery, this reading comes from your campaigns' real reports, for the period you choose.", "En la entrega, esta lectura sale de los informes reales de sus campañas, en el período que usted elija."],
-    "Nenhum registro neste recorte.": ["No records in this view.", "Ningún registro en este recorte."]
+    "Nenhum registro neste recorte.": ["No records in this view.", "Ningún registro en este recorte."],
+    "Investimento · Alcance · CTR · CPC · Conversões · ROAS ·": ["Investment · Reach · CTR · CPC · Conversions · ROAS ·", "Inversión · Alcance · CTR · CPC · Conversiones · ROAS ·"]
   },
   rules: [
     ["^média de (.+) por dia$", "", "average of $1 per day", "promedio de $1 por día"],

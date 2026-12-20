@@ -322,6 +322,182 @@
     });
   }
 
+  /* ---------- Pacote Rico+ · família gc (expansão aprovada por ele em
+     20/12/2026 ~10:17 — "pacote inteiro no portfólio inteiro") ----------
+     Os 6 itens adaptados por página, SÓ no modo rico, opt-in pela
+     página (body[data-gc-ricoplus]) e por elemento:
+       data-gc-grow="y|x|funil"  artefato vivo: barras/funil crescem
+       data-gc-draw              ícones SVG se desenham ao rolar
+       data-gc-tilt="graus"      inclinação 3D leve (após a entrada)
+       data-gc-pulso             pulso único quando entra na tela
+       .gc-halo / .gc-letreiro   brilho ambiente / letreiro (CSS puro)
+     Entrada em cascata: atraso por posição entre irmãos revelados.
+     No leve (na largada ou aceito no meio), nada disto instala — e o
+     que já instalou se desfaz pelos cleanups ao aceitar o leve.
+     Com prefers-reduced-motion, o pacote não instala (o CSS pousa
+     tudo no estado final). Filtros das demos não são tocados: o
+     crescimento é da ENTRADA; re-renderizar um gráfico já crescido
+     mostra o estado final direto, sem desfazer nada. */
+  if (body.hasAttribute("data-gc-ricoplus") && !lite() && !reduced) {
+
+    /* cascata da entrada: atraso escalonado entre irmãos revelados */
+    var revs = Array.prototype.slice.call(document.querySelectorAll(".gc-reveal"));
+    var porPai = new Map();
+    revs.forEach(function (el) {
+      var p = el.parentElement;
+      if (!p) return;
+      if (!porPai.has(p)) porPai.set(p, []);
+      porPai.get(p).push(el);
+    });
+    porPai.forEach(function (lista) {
+      lista.forEach(function (el, i) {
+        el.style.transitionDelay = Math.min(i * 70, 420) + "ms";
+      });
+    });
+    var limpaAtrasos = setTimeout(function () {
+      revs.forEach(function (el) { el.style.transitionDelay = ""; });
+    }, 3200);
+    cleanups.push(function () {
+      clearTimeout(limpaAtrasos);
+      revs.forEach(function (el) { el.style.transitionDelay = ""; });
+    });
+
+    /* artefato vivo: barras (y/x) e funil crescem ao entrar na tela */
+    function crescer(c) {
+      if (c.classList.contains("gc-grown")) return;
+      var itens = c.querySelectorAll(".bar,.fill,.etapa");
+      itens.forEach(function (b, i) {
+        b.style.transitionDelay = Math.min(i * 45, 540) + "ms";
+      });
+      c.classList.add("gc-animando", "gc-grown");
+      setTimeout(function () {
+        c.classList.remove("gc-animando");
+        itens.forEach(function (b) { b.style.transitionDelay = ""; });
+      }, 2100);
+    }
+    var crescEls = Array.prototype.slice.call(document.querySelectorAll("[data-gc-grow]"));
+    if (crescEls.length) {
+      if ("IntersectionObserver" in window) {
+        var gio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { crescer(en.target); gio.unobserve(en.target); }
+          });
+        }, { threshold: 0.25 });
+        crescEls.forEach(function (c) { gio.observe(c); });
+        var segGrow = setTimeout(function () { crescEls.forEach(crescer); }, 4500);
+        cleanups.push(function () {
+          clearTimeout(segGrow);
+          gio.disconnect();
+          crescEls.forEach(crescer);
+        });
+      } else {
+        crescEls.forEach(crescer);
+      }
+    }
+
+    /* ícones que se desenham ao rolar */
+    var drawEls = Array.prototype.slice.call(document.querySelectorAll("[data-gc-draw]"));
+    if (drawEls.length) {
+      if ("IntersectionObserver" in window) {
+        var dio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("gc-drew"); dio.unobserve(en.target); }
+          });
+        }, { threshold: 0.2 });
+        drawEls.forEach(function (el) { dio.observe(el); });
+        var segDraw = setTimeout(function () {
+          drawEls.forEach(function (el) { el.classList.add("gc-drew"); });
+        }, 4500);
+        cleanups.push(function () {
+          clearTimeout(segDraw);
+          dio.disconnect();
+          drawEls.forEach(function (el) { el.classList.add("gc-drew"); });
+        });
+      } else {
+        drawEls.forEach(function (el) { el.classList.add("gc-drew"); });
+      }
+    }
+
+    /* inclinação 3D leve: só com ponteiro fino, só depois da entrada,
+       e desfeita na hora se o visitante aceitar o leve */
+    if (finePointer) {
+      document.querySelectorAll("[data-gc-tilt]").forEach(function (el) {
+        var max = parseFloat(el.getAttribute("data-gc-tilt")) || 2;
+        var raf = null, ativado = false, espera = null;
+        function ativar() {
+          if (lite()) return;
+          ativado = true;
+          el.style.transitionDelay = "";
+          el.classList.add("gc-tilt-on");
+        }
+        var tio = null;
+        if ("IntersectionObserver" in window) {
+          tio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                tio.unobserve(el);
+                espera = setTimeout(ativar, 1150);
+              }
+            });
+          }, { threshold: 0.15 });
+          tio.observe(el);
+        } else {
+          ativar();
+        }
+        function onMove(ev) {
+          if (!ativado || lite()) return;
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var px = (ev.clientX - r.left) / r.width - 0.5;
+          var py = (ev.clientY - r.top) / r.height - 0.5;
+          if (!raf) raf = requestAnimationFrame(function () {
+            el.style.setProperty("--gc-rx", (-py * 2 * max).toFixed(2) + "deg");
+            el.style.setProperty("--gc-ry", (px * 2 * max).toFixed(2) + "deg");
+            raf = null;
+          });
+        }
+        function onLeave() {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          el.style.setProperty("--gc-rx", "0deg");
+          el.style.setProperty("--gc-ry", "0deg");
+        }
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerleave", onLeave);
+        cleanups.push(function () {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerleave", onLeave);
+          if (tio) tio.disconnect();
+          if (espera) clearTimeout(espera);
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          ativado = false;
+          el.classList.remove("gc-tilt-on");
+          el.style.removeProperty("--gc-rx");
+          el.style.removeProperty("--gc-ry");
+        });
+      });
+    }
+
+    /* pulso único no CTA quando ele entra na tela */
+    var pulsoEls = Array.prototype.slice.call(document.querySelectorAll("[data-gc-pulso]"));
+    if (pulsoEls.length && "IntersectionObserver" in window) {
+      var pio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            pio.unobserve(en.target);
+            var alvo = en.target;
+            alvo.classList.add("gc-pulso");
+            setTimeout(function () { alvo.classList.remove("gc-pulso"); }, 2000);
+          }
+        });
+      }, { threshold: 0.4 });
+      pulsoEls.forEach(function (el) { pio.observe(el); });
+      cleanups.push(function () {
+        pio.disconnect();
+        pulsoEls.forEach(function (el) { el.classList.remove("gc-pulso"); });
+      });
+    }
+  }
+
   // exposto para diagnóstico/teste
   window.__gcPerf = Perf;
 })();

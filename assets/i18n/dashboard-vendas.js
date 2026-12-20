@@ -44,7 +44,8 @@
     "Nenhum pedido neste recorte.": ["No orders in this view.", "Ningún pedido en este recorte."],
     "Leitura do período:": ["Reading of the period:", "Lectura del período:"],
     "nenhum pedido neste recorte de filtros.": ["no orders in this filter view.", "ningún pedido en este recorte de filtros."],
-    "Na entrega, essa leitura sai da sua planilha real, atualizada a cada lançamento.": ["On delivery, this reading comes from your real spreadsheet, updated with each new entry.", "En la entrega, esta lectura sale de su hoja de cálculo real, actualizada con cada registro."]
+    "Na entrega, essa leitura sai da sua planilha real, atualizada a cada lançamento.": ["On delivery, this reading comes from your real spreadsheet, updated with each new entry.", "En la entrega, esta lectura sale de su hoja de cálculo real, actualizada con cada registro."],
+    "Faturamento · Margem · Ticket médio · Rankings · Filtros por período ·": ["Revenue · Margin · Average ticket · Rankings · Period filters ·", "Facturación · Margen · Ticket promedio · Rankings · Filtros por período ·"]
   },
   rules: [
     ["^(\\d+) pedidos no período$", "", "$1 orders in the period", "$1 pedidos en el período"],

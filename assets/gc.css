@@ -152,3 +152,98 @@ body.gc-loading .gc-rise{transform:translateY(5vh);opacity:0;}
 .gc-lite .gc-magnetic{will-change:auto;transform:none !important;transition:none !important;}
 .gc-lite .page-home .gc-badge .gc-globe{animation:none;}
 .gc-lite{scroll-behavior:auto !important;}
+
+/* ---------- PACOTE RICO+ · família gc (expansão aprovada por ele em
+   20/12/2026 ~10:17 — "pacote inteiro no portfólio inteiro") ----------
+   Os 6 itens adaptados às demos, SÓ no modo rico: artefato vivo
+   (barras/funil crescem), entrada coreografada (cascata), ícones que
+   se desenham ao rolar, brilho ambiente (halo) + inclinação 3D leve,
+   letreiro de segmentos (o loop da tela) e pulso único no CTA.
+   Tudo é opt-in por página (body[data-gc-ricoplus]) e por elemento
+   (data-gc-grow / data-gc-draw / data-gc-tilt / data-gc-pulso /
+   .gc-halo / .gc-letreiro), dirigido pela seção Rico+ do gc.js.
+   Os pré-estados só existem com html.gc-anim (JS no comando) e fora
+   do leve — no leve e sem JS, o estado natural é o final e visível;
+   ao aceitar o leve no meio da sessão, as regras perdem o :not e
+   tudo pousa no estado final na hora, sem recarregar. */
+
+/* ícones que se desenham ao rolar (item 3) */
+.kpis .card,.kpis .kpi{position:relative;}
+.gc-ico{position:absolute;top:13px;right:13px;width:21px;height:21px;color:var(--gc-accent-soft);pointer-events:none;}
+.gc-ico svg{width:100%;height:100%;display:block;}
+.gc-ico-in{display:inline-flex;width:17px;height:17px;vertical-align:-3px;margin-right:7px;}
+.gc-ico-in svg{width:100%;height:100%;display:block;}
+html.gc-anim:not(.gc-lite) [data-gc-draw] .gc-ico :is(path,circle,rect,line,polyline),
+html.gc-anim:not(.gc-lite) [data-gc-draw] .gc-ico-in :is(path,circle,rect,line,polyline){
+  stroke-dasharray:1;stroke-dashoffset:1;
+}
+html.gc-anim:not(.gc-lite) [data-gc-draw].gc-drew .gc-ico :is(path,circle,rect,line,polyline),
+html.gc-anim:not(.gc-lite) [data-gc-draw].gc-drew .gc-ico-in :is(path,circle,rect,line,polyline){
+  stroke-dashoffset:0;transition:stroke-dashoffset 1s var(--gc-ease);
+}
+
+/* artefato vivo: barras e funil crescem ao entrar na tela (item 1) */
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"] .bar{transform:scaleY(0);transform-origin:50% 100%;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"] .val{opacity:0;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"].gc-grown .bar{transform:scaleY(1);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"].gc-grown .val{opacity:1;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"].gc-animando .bar{transition:transform .95s var(--gc-expo);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="y"].gc-animando .val{transition:opacity .6s var(--gc-ease);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"] .bar,
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"] .fill{transform:scaleX(0);transform-origin:0 50%;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"].gc-grown .bar,
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"].gc-grown .fill{transform:scaleX(1);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"].gc-animando .bar,
+html.gc-anim:not(.gc-lite) [data-gc-grow="x"].gc-animando .fill{transition:transform .95s var(--gc-expo);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"] .etapa{opacity:0;transform:scale(.85);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"] .seta,
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"] .conv{opacity:0;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-grown .etapa{opacity:1;transform:scale(1);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-grown .seta,
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-grown .conv{opacity:1;}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-animando .etapa{transition:opacity .55s var(--gc-ease),transform .8s var(--gc-expo);}
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-animando .seta,
+html.gc-anim:not(.gc-lite) [data-gc-grow="funil"].gc-animando .conv{transition:opacity .5s var(--gc-ease);}
+
+/* brilho ambiente (halo) atrás do artefato (item 4) */
+.gc-halo{position:relative;isolation:isolate;}
+html.gc-anim:not(.gc-lite) .gc-halo::before{
+  content:"";position:absolute;inset:-16px;z-index:-1;border-radius:28px;
+  background:radial-gradient(closest-side,rgba(69,92,233,.30),rgba(69,92,233,0) 72%);
+  opacity:0;transition:opacity 1.2s var(--gc-ease);pointer-events:none;
+}
+html.gc-anim:not(.gc-lite) .gc-halo.gc-in::before{opacity:.75;}
+html.gc-anim:not(.gc-lite) .gc-halo:hover::before{opacity:1;}
+
+/* inclinação 3D leve (item 4) — ativada pelo gc.js após a entrada */
+html.gc-anim:not(.gc-lite) .gc-tilt-on{
+  transform:perspective(900px) rotateX(var(--gc-rx,0deg)) rotateY(var(--gc-ry,0deg));
+  transition:transform .35s ease-out;
+}
+
+/* letreiro de segmentos (item 5) — o único loop ambiente da tela */
+.gc-letreiro{overflow:hidden;margin:24px 0 6px;padding:11px 0;border-top:1px solid var(--gc-line);border-bottom:1px solid var(--gc-line);}
+.gc-letreiro-trilha{display:flex;width:max-content;}
+.gc-letreiro-trilha span{white-space:nowrap;font-size:12.5px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--gc-muted);padding-right:2.4em;}
+html.gc-anim:not(.gc-lite) .gc-letreiro-trilha{animation:gc-letreiro-mover 30s linear infinite;}
+@keyframes gc-letreiro-mover{to{transform:translateX(-50%);}}
+
+/* pulso único no CTA (item 6) */
+html.gc-anim:not(.gc-lite) .gc-pulso{animation:gc-pulso-1x 1.7s var(--gc-ease) 1;}
+@keyframes gc-pulso-1x{
+  0%{box-shadow:0 0 0 0 rgba(69,92,233,.45);}
+  100%{box-shadow:0 0 0 18px rgba(69,92,233,0);}
+}
+
+/* movimento reduzido: o pacote inteiro pousa no estado final, parado */
+@media (prefers-reduced-motion: reduce){
+  .gc-letreiro-trilha{animation:none !important;}
+  html.gc-anim [data-gc-grow] .bar,html.gc-anim [data-gc-grow] .fill{transform:none !important;}
+  html.gc-anim [data-gc-grow] .etapa{opacity:1 !important;transform:none !important;}
+  html.gc-anim [data-gc-grow] .val,html.gc-anim [data-gc-grow] .seta,html.gc-anim [data-gc-grow] .conv{opacity:1 !important;}
+  html.gc-anim [data-gc-draw] .gc-ico :is(path,circle,rect,line,polyline),
+  html.gc-anim [data-gc-draw] .gc-ico-in :is(path,circle,rect,line,polyline){stroke-dashoffset:0 !important;}
+  html.gc-anim .gc-pulso{animation:none !important;}
+  html.gc-anim .gc-tilt-on{transform:none !important;}
+  html.gc-anim .gc-halo::before{display:none !important;}
+}

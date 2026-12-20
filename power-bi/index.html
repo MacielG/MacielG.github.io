@@ -52,18 +52,18 @@
 </style>
 <link rel="stylesheet" href="../assets/gc.css">
 </head>
-<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off">
+<body class="gc page-dark" data-gc-loader="off" data-gc-transition="off" data-gc-ricoplus="1">
 <div class="wrap">
   <h1>Power <span class="bi">BI</span> / DAX — vendas e funil de um SaaS (demo)</h1>
   <p class="sub">Pacote de demonstração: o dataset fictício de um SaaS de assinaturas, as medidas DAX documentadas (com exemplos completos das medidas-base) e, abaixo, a reprodução fiel do dashboard como ele fica montado no Power BI. É o caso típico que aparece nas plataformas: painel de vendas/funil com MRR, churn e crescimento — o desenho que, na entrega, é montado sobre a base real do cliente.</p>
 
   <div class="btns">
-    <a class="btn primary" href="dataset-vendas.csv">Baixar o dataset (.csv — abre no Excel)</a>
-    <a class="btn" href="medidas-dax.md">Medidas DAX (.md)</a>
+    <a class="btn primary" href="dataset-vendas.csv" data-gc-draw><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5" pathLength="1"/><polyline points="7,10.5 12,15.5 17,10.5" pathLength="1" style="transition-delay:.15s"/><path d="M4.5 19.5h15" pathLength="1" style="transition-delay:.3s"/></svg></span>Baixar o dataset (.csv — abre no Excel)</a>
+    <a class="btn" href="medidas-dax.md" data-gc-draw data-gc-pulso><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,7.5 4,12 8.5,16.5" pathLength="1"/><polyline points="15.5,7.5 20,12 15.5,16.5" pathLength="1" style="transition-delay:.18s"/></svg></span>Medidas DAX (.md)</a>
   </div>
 
-  <div class="tela">
-    <div class="titulo">Render do dashboard — FluxoFácil (SaaS fictício) · ano de 2026</div>
+  <div class="tela gc-halo" data-gc-tilt="1.2" data-gc-draw>
+    <div class="titulo"><span class="gc-ico-in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16" pathLength="1"/><line x1="8" y1="20" x2="8" y2="13" pathLength="1" style="transition-delay:.12s"/><line x1="12.5" y1="20" x2="12.5" y2="8" pathLength="1" style="transition-delay:.24s"/><line x1="17" y1="20" x2="17" y2="11" pathLength="1" style="transition-delay:.36s"/></svg></span>Render do dashboard — FluxoFácil (SaaS fictício) · ano de 2026</div>
     <div class="kpis">
       <div class="kpi"><div class="l">MRR (dez)</div><div class="v">R$ 46.676</div><div class="d"><b>+13,0%</b> vs. novembro</div></div>
       <div class="kpi"><div class="l">Assinantes ativos</div><div class="v">435</div><div class="d">base inicial de 118 + 430 novos − 113 cancel.</div></div>
@@ -75,12 +75,12 @@
       <div class="viz">
         <h3>MRR por mês</h3>
         <p class="hint">Receita recorrente estimada no fim de cada mês.</p>
-        <div class="cols" id="grafico"></div>
+        <div class="cols" id="grafico" data-gc-grow="y"></div>
       </div>
       <div class="viz">
         <h3>Funil do ano</h3>
         <p class="hint">Da visita à assinatura paga.</p>
-        <div class="funil">
+        <div class="funil" data-gc-grow="funil">
           <div class="etapa" style="width:100%">48.600<small>Visitantes</small></div>
           <div class="conv">▼ 4,4% viram trial</div>
           <div class="etapa" style="width:62%">2.150<small>Trials iniciados</small></div>
@@ -89,7 +89,7 @@
         </div>
       </div>
     </div>
-    <div class="viz" style="margin-top:10px">
+    <div class="viz" style="margin-top:10px" data-gc-grow="x">
       <h3>Novas assinaturas por plano (ano)</h3>
       <p class="hint">Mix de entrada: 430 assinaturas novas no dataset.</p>
       <div class="bar-row"><span>Essencial</span><div class="track"><div class="fill" style="width:100%"></div></div><span style="text-align:right">228 · 53%</span></div>
@@ -119,6 +119,8 @@ RETURN
   <div class="medida"><b>Crescimento MRR %</b><p>Variação do MRR contra o mês anterior, para o delta do cartão de KPI. Medida descrita aqui; a versão pronta entra no conjunto entregue no projeto.</p></div>
 
   <div class="aviso"><b>Sobre o arquivo .pbix — dito sem rodeio:</b> este pacote <b>não</b> inclui um .pbix pronto. O Power BI Desktop (que gera o .pbix) roda em Windows e não executa neste ambiente Linux de construção, e um .pbix montado por engenharia reversa não seria um arquivo confiável para entregar. O que falta é mecânico e está no passo a passo do <a href="medidas-dax.md">medidas-dax.md</a>: abrir o Power BI Desktop, importar o dataset, criar a tabela Calendario, criar as medidas e montar os visuais conforme o render acima. A modelagem está demonstrada e documentada aqui (estrutura, layout e medidas-base de exemplo); o conjunto completo de medidas e a montagem do .pbix sobre a base do cliente fazem parte da entrega.</div>
+
+  <div class="gc-letreiro" aria-hidden="true"><div class="gc-letreiro-trilha"><span>MRR · Churn · Funil · Mix por plano · Medidas DAX ·</span><span>MRR · Churn · Funil · Mix por plano · Medidas DAX ·</span></div></div>
 
   <p class="foot">Demonstração com empresa, clientes e valores 100% fictícios (dataset gerado para esta demo: 543 eventos em 2026). Os números do render foram calculados a partir do próprio dataset baixável — baixe e confira. Nenhum resultado de cliente é exibido ou prometido.</p>
 </div>
