@@ -34,11 +34,11 @@
 <body>
 <div class="wrap">
   <h1>Coleta de dados públicos — do site para a planilha (demo)</h1>
-  <p class="sub">Demonstração executável de scraping: um script Python de verdade, que você pode baixar e rodar, coleta os livros da loja pública de demonstração <b>books.toscrape.com</b> (site criado justamente para praticar coleta) e entrega um CSV limpo. O CSV abaixo foi gerado pela execução real deste script em 20/12/2026 — não é uma tabela montada à mão.</p>
+  <p class="sub">Demonstração executável de scraping: um script Python de verdade, que você pode baixar e rodar, coleta os livros da primeira página da loja pública de demonstração <b>books.toscrape.com</b> (site criado justamente para praticar coleta) e entrega um CSV limpo. O CSV abaixo foi gerado pela execução real deste script em 20/12/2026 — não é uma tabela montada à mão. A versão pública é limitada à primeira página de propósito (ver "Como rodar").</p>
 
   <div class="btns">
     <a class="btn primary" href="coletor_livros.py">Baixar o script (Python)</a>
-    <a class="btn" href="livros_coletados.csv">Baixar o CSV gerado (60 livros)</a>
+    <a class="btn" href="livros_coletados.csv">Baixar o CSV gerado (20 livros)</a>
     <a class="btn" href="https://books.toscrape.com/">Ver o site de origem</a>
   </div>
 
@@ -59,10 +59,9 @@
   </div>
 
   <h2>Como rodar</h2>
-  <pre>python3 coletor_livros.py                  # coleta 3 páginas (60 livros)
-python3 coletor_livros.py --paginas 5      # coleta 5 páginas (100 livros)
+  <pre>python3 coletor_livros.py                  # coleta a primeira página (20 livros)
 python3 coletor_livros.py --saida meu.csv  # outro nome de saída</pre>
-  <p class="sub">Sem dependências: usa só a biblioteca padrão do Python 3. O site completo tem 1.000 livros em 50 páginas — basta passar <b>--paginas 50</b>.</p>
+  <p class="sub">Sem dependências: usa só a biblioteca padrão do Python 3. <b>Versão de demonstração, limitada de propósito:</b> o script público coleta só a primeira página — ele prova o funcionamento (baixar, extrair, normalizar, gravar). A versão de produção, que percorre o catálogo inteiro da fonte, retoma de onde parou, trata bloqueios e é adaptada à fonte pública que o cliente precisa acompanhar, faz parte da entrega.</p>
 
   <h2>Amostra da saída real (primeiras linhas do CSV gerado)</h2>
   <div class="scroll"><table>
@@ -75,7 +74,7 @@ python3 coletor_livros.py --saida meu.csv  # outro nome de saída</pre>
       <tr><td>Sapiens: A Brief History of Humankind</td><td class="num">54,23</td><td class="num">5</td><td>Em estoque</td></tr>
     </tbody>
   </table></div>
-  <p class="sub">A tabela completa (60 livros) está no <a href="livros_coletados.csv">CSV para baixar</a>, com a coluna de link para a página de cada livro.</p>
+  <p class="sub">A tabela completa (20 livros da primeira página) está no <a href="livros_coletados.csv">CSV para baixar</a>, com a coluna de link para a página de cada livro.</p>
 
   <h2>Limites e regras que a coleta respeita</h2>
   <div class="grid">
@@ -105,7 +104,7 @@ python3 coletor_livros.py --saida meu.csv  # outro nome de saída</pre>
     </div>
   </div>
 
-  <div class="insight"><b>Transparência:</b> o script, o CSV e esta página são a própria prova — baixe, rode e compare a saída. Na entrega para um cliente, o mesmo desenho se aplica à fonte pública que ele precisa acompanhar, com os campos que ele usa.</div>
+  <div class="insight"><b>Transparência:</b> o script, o CSV e esta página são a própria prova — baixe, rode e compare a saída. A demo prova o desenho funcionando no exemplo; na entrega para um cliente, a coleta roda na fonte pública que ele precisa acompanhar, com os campos, o volume e a rotina que ele usa.</div>
 
   <p class="foot">Demonstração executada sobre site público de prática de scraping (books.toscrape.com). Dados coletados são os exibidos publicamente pelo próprio site de demonstração. Nenhum dado de cliente é coletado ou exibido.</p>
 </div>

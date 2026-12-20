@@ -54,7 +54,7 @@
 <body>
 <div class="wrap">
   <h1>Power <span class="bi">BI</span> / DAX — vendas e funil de um SaaS (demo)</h1>
-  <p class="sub">Pacote completo de demonstração: o dataset fictício de um SaaS de assinaturas, as medidas DAX documentadas e, abaixo, a reprodução fiel do dashboard como ele fica montado no Power BI. É o caso típico que aparece nas plataformas: painel de vendas/funil com MRR, churn e crescimento — pronto para importar, montar e adaptar à base real do cliente.</p>
+  <p class="sub">Pacote de demonstração: o dataset fictício de um SaaS de assinaturas, as medidas DAX documentadas (com exemplos completos das medidas-base) e, abaixo, a reprodução fiel do dashboard como ele fica montado no Power BI. É o caso típico que aparece nas plataformas: painel de vendas/funil com MRR, churn e crescimento — o desenho que, na entrega, é montado sobre a base real do cliente.</p>
 
   <div class="btns">
     <a class="btn primary" href="dataset-vendas.csv">Baixar o dataset (.csv — abre no Excel)</a>
@@ -98,7 +98,7 @@
   </div>
 
   <h2>As medidas DAX (documentadas)</h2>
-  <p class="sub">Modelo de eventos: cada linha de <b>Eventos</b> é uma assinatura nova ou um cancelamento, mais a tabela <b>Calendario</b>. As medidas abaixo são as que alimentam os visuais acima — o arquivo <a href="medidas-dax.md">medidas-dax.md</a> traz o conjunto completo, com as notas de modelagem.</p>
+  <p class="sub">Modelo de eventos: cada linha de <b>Eventos</b> é uma assinatura nova ou um cancelamento, mais a tabela <b>Calendario</b>. As medidas abaixo são as que alimentam os visuais acima. Esta página pública traz <b>um exemplo completo</b> (Assinantes Ativos, a medida central do modelo) e a <b>descrição</b> das demais; o arquivo <a href="medidas-dax.md">medidas-dax.md</a> traz três exemplos completos e as notas de modelagem. O conjunto completo de medidas, ajustado à base do cliente, faz parte da entrega.</p>
 
   <div class="medida"><b>Assinantes Ativos</b><p>Foto da base no fim do período: base inicial + assinaturas − cancelamentos, acumulados até a data.</p>
   <pre>Assinantes Ativos =
@@ -111,31 +111,13 @@ RETURN
     - CALCULATE ( [Cancelamentos],
         FILTER ( ALL ( Calendario ), Calendario[Data] <= FimPeriodo ) )</pre></div>
 
-  <div class="medida"><b>MRR</b><p>Receita recorrente mensal estimada: ativos × ticket geral (a nota no .md explica quando trocar por soma direta de mensalidades).</p>
-  <pre>MRR =
-VAR TicketGeral =
-    CALCULATE (
-        DIVIDE ( SUM ( Eventos[valor_mensal] ), COUNTROWS ( Eventos ) ),
-        Eventos[tipo_evento] = "Nova assinatura",
-        ALL ( Calendario )
-    )
-RETURN
-    [Assinantes Ativos] * TicketGeral</pre></div>
+  <div class="medida"><b>MRR</b><p>Receita recorrente mensal estimada: Assinantes Ativos no fim do período × ticket geral das novas assinaturas. É a medida central do painel — alimenta o gráfico "MRR por mês", o cartão de MRR e a Receita Acumulada. (A nota no .md explica quando trocar a estimativa por soma direta de mensalidades.) Medida descrita aqui; a versão pronta entra no conjunto entregue no projeto.</p></div>
 
-  <div class="medida"><b>Churn %</b><p>Cancelamentos do período sobre a base do início do período.</p>
-  <pre>Churn % =
-VAR AtivosInicio = [Assinantes Ativos] - [Novas Assinaturas] + [Cancelamentos]
-RETURN
-    DIVIDE ( [Cancelamentos], AtivosInicio )</pre></div>
+  <div class="medida"><b>Churn %</b><p>Cancelamentos do período sobre a base de ativos do início do período — a base inicial se obtém de Assinantes Ativos desfazendo o movimento do período. Alimenta o cartão de churn. Medida descrita aqui; a versão pronta entra no conjunto entregue no projeto.</p></div>
 
-  <div class="medida"><b>Crescimento MRR %</b><p>Variação contra o mês anterior, para o cartão de KPI.</p>
-  <pre>Crescimento MRR % =
-VAR MRRAnterior =
-    CALCULATE ( [MRR], DATEADD ( Calendario[Data], -1, MONTH ) )
-RETURN
-    DIVIDE ( [MRR] - MRRAnterior, MRRAnterior )</pre></div>
+  <div class="medida"><b>Crescimento MRR %</b><p>Variação do MRR contra o mês anterior, para o delta do cartão de KPI. Medida descrita aqui; a versão pronta entra no conjunto entregue no projeto.</p></div>
 
-  <div class="aviso"><b>Sobre o arquivo .pbix — dito sem rodeio:</b> este pacote <b>não</b> inclui um .pbix pronto. O Power BI Desktop (que gera o .pbix) roda em Windows e não executa neste ambiente Linux de construção, e um .pbix montado por engenharia reversa não seria um arquivo confiável para entregar. O que falta é mecânico e está no passo a passo do <a href="medidas-dax.md">medidas-dax.md</a>: abrir o Power BI Desktop, importar o dataset, criar a tabela Calendario, colar as medidas e montar os visuais conforme o render acima — o trabalho de modelagem (medidas, estrutura e layout) está todo feito e documentado aqui.</div>
+  <div class="aviso"><b>Sobre o arquivo .pbix — dito sem rodeio:</b> este pacote <b>não</b> inclui um .pbix pronto. O Power BI Desktop (que gera o .pbix) roda em Windows e não executa neste ambiente Linux de construção, e um .pbix montado por engenharia reversa não seria um arquivo confiável para entregar. O que falta é mecânico e está no passo a passo do <a href="medidas-dax.md">medidas-dax.md</a>: abrir o Power BI Desktop, importar o dataset, criar a tabela Calendario, criar as medidas e montar os visuais conforme o render acima. A modelagem está demonstrada e documentada aqui (estrutura, layout e medidas-base de exemplo); o conjunto completo de medidas e a montagem do .pbix sobre a base do cliente fazem parte da entrega.</div>
 
   <p class="foot">Demonstração com empresa, clientes e valores 100% fictícios (dataset gerado para esta demo: 543 eventos em 2026). Os números do render foram calculados a partir do próprio dataset baixável — baixe e confira. Nenhum resultado de cliente é exibido ou prometido.</p>
 </div>

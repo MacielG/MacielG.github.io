@@ -2,31 +2,34 @@
 """
 Coletor de livros — demonstração de coleta de dados públicos (scraping).
 
-Coleta título, preço, avaliação, disponibilidade e link dos livros da loja
-de demonstração https://books.toscrape.com — um site público criado
+VERSÃO PÚBLICA DE DEMONSTRAÇÃO — limitada à primeira página da loja
+(20 livros), de propósito: ela PROVA o funcionamento (baixar, extrair,
+normalizar e gravar o CSV). A versão de produção — que percorre o
+catálogo inteiro, retoma de onde parou, trata bloqueios e é adaptada
+à fonte pública que o cliente precisa acompanhar — faz parte da entrega.
+
+Coleta título, preço, avaliação, disponibilidade e link dos livros da
+primeira página de https://books.toscrape.com — um site público criado
 justamente para praticar coleta de dados — e grava um CSV limpo.
 
 Uso:
-    python3 coletor_livros.py                 # coleta 3 páginas (60 livros)
-    python3 coletor_livros.py --paginas 5     # coleta 5 páginas
+    python3 coletor_livros.py                 # grava livros_coletados.csv
     python3 coletor_livros.py --saida meu.csv # outro arquivo de saída
 
 Sem dependências externas: só a biblioteca padrão do Python.
-Limites respeitados: apenas dados públicos de página aberta, pausa entre
-requisições, User-Agent identificado e nenhum acesso a área restrita.
+Limites respeitados: apenas dados públicos de página aberta,
+User-Agent identificado e nenhum acesso a área restrita.
 """
 import argparse
 import csv
 import re
 import sys
-import time
 import urllib.request
 from html import unescape
 from urllib.parse import urljoin
 
 BASE = "https://books.toscrape.com/"
 USER_AGENT = "ColetorDemo/1.0 (demonstracao de coleta de dados publicos)"
-PAUSA_S = 0.5  # pausa entre páginas: coleta educada, sem martelar o servidor
 
 AVALIACOES = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 
@@ -58,40 +61,23 @@ def extrair_livros(html: str, url_pagina: str) -> list[dict]:
     return livros
 
 
-def proxima_pagina(html: str, url_atual: str) -> str | None:
-    m = re.search(r'<li class="next"><a href="([^"]+)"', html)
-    if not m:
-        return None
-    base = url_atual.rsplit("/", 1)[0] + "/"
-    return base + m.group(1)
-
-
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Coleta livros da loja de demonstração.")
-    ap.add_argument("--paginas", type=int, default=3, help="quantas páginas coletar (padrão: 3)")
+    ap = argparse.ArgumentParser(description="Coleta a primeira página de livros da loja de demonstração.")
     ap.add_argument("--saida", default="livros_coletados.csv", help="arquivo CSV de saída")
     args = ap.parse_args()
 
     url = BASE + "index.html"
-    todos: list[dict] = []
-    for pagina in range(1, args.paginas + 1):
-        if not url:
-            break
-        print(f"Página {pagina}: {url}")
-        html = baixar(url)
-        livros = extrair_livros(html, url)
-        print(f"  {len(livros)} livros extraídos")
-        todos.extend(livros)
-        url = proxima_pagina(html, url)
-        if url and pagina < args.paginas:
-            time.sleep(PAUSA_S)
+    print(f"Página de demonstração: {url}")
+    html = baixar(url)
+    livros = extrair_livros(html, url)
+    print(f"  {len(livros)} livros extraídos")
 
     campos = ["titulo", "preco_gbp", "avaliacao", "disponibilidade", "link"]
     with open(args.saida, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=campos)
         w.writeheader()
-        w.writerows(todos)
-    print(f"\nPronto: {len(todos)} livros gravados em {args.saida}")
+        w.writerows(livros)
+    print(f"\nPronto: {len(livros)} livros gravados em {args.saida}")
     return 0
 
 

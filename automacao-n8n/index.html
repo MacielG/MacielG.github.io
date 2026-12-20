@@ -36,10 +36,10 @@
 <body>
 <div class="wrap">
   <h1>Automação n8n — pedido entra, planilha grava, WhatsApp avisa (demo)</h1>
-  <p class="sub">Workflow completo e importável no n8n: o cliente preenche um formulário de pedido, o pedido é gravado numa planilha e a loja recebe o aviso no WhatsApp na mesma hora — sem ninguém copiar e colar nada. Baixe o JSON, importe no seu n8n e conecte suas contas: é o artefato funcionando, não uma promessa.</p>
+  <p class="sub">A arquitetura de uma automação real no n8n: o cliente preenche um formulário de pedido, o pedido é gravado numa planilha e a loja recebe o aviso no WhatsApp na mesma hora — sem ninguém copiar e colar nada. Baixe o JSON da estrutura, importe no seu n8n e veja o desenho montado no canvas: o formulário de entrada e a descrição de cada etapa. Os nós de produção configurados (planilha e WhatsApp ligados às contas) são montados na entrega — é lá que a automação passa a rodar no ambiente de quem contratou.</p>
 
   <div class="btns">
-    <a class="btn primary" href="fluxo-pedido-whatsapp.json">Baixar o workflow (.json)</a>
+    <a class="btn primary" href="fluxo-pedido-whatsapp.json">Baixar a estrutura do workflow (.json)</a>
     <a class="btn" href="https://n8n.io/">O que é o n8n</a>
   </div>
 
@@ -65,24 +65,24 @@
 *Recebido em:* 20/12/2026 14:32
 
 O pedido já foi salvo na planilha de pedidos.</pre>
-  <p class="sub">(Exemplo com dados fictícios, no formato exato que o nó do WhatsApp monta.)</p>
+  <p class="sub">(Exemplo com dados fictícios, no formato que a mensagem de aviso usa.)</p>
 
-  <h2>Como importar e testar</h2>
+  <h2>Como importar e ver a estrutura</h2>
   <div class="grid">
     <div class="panel">
       <h3>Importar</h3>
       <ol>
         <li>Baixe o arquivo <b>fluxo-pedido-whatsapp.json</b> no botão acima</li>
         <li>No n8n, abra <b>Workflows → ⋯ → Import from File</b> e selecione o arquivo</li>
-        <li>O fluxo entra completo, com uma nota explicativa dentro do canvas</li>
+        <li>Você verá no canvas o formulário de entrada e uma nota descrevendo cada etapa do fluxo</li>
       </ol>
     </div>
     <div class="panel">
-      <h3>Conectar (placeholders fictícios)</h3>
+      <h3>O que é montado na entrega</h3>
       <ol>
-        <li>No nó <b>Salvar na planilha</b>, conecte sua conta Google e aponte sua planilha (as credenciais do arquivo são marcadas "FICTÍCIO")</li>
-        <li>No nó <b>Avisar no WhatsApp</b>, conecte sua WhatsApp Business Cloud API e troque o número de destino</li>
-        <li>Ative o workflow e abra o endereço do formulário para fazer um pedido de teste</li>
+        <li>Os nós de produção <b>configurados</b>: organização dos campos (expressões), planilha (credencial, planilha/aba e mapeamento de colunas) e WhatsApp (credencial da API, números e template final)</li>
+        <li>A ligação com as <b>contas reais</b> de quem contratou — Google e WhatsApp Business</li>
+        <li>Ativação do workflow e <b>teste de ponta a ponta</b> com um pedido real de teste</li>
       </ol>
     </div>
     <div class="panel">
@@ -96,9 +96,9 @@ O pedido já foi salvo na planilha de pedidos.</pre>
     </div>
   </div>
 
-  <div class="insight"><b>Transparência:</b> as credenciais dentro do JSON são placeholders fictícios identificados como tal — nenhum acesso real é distribuído. O que a demo prova é a arquitetura do fluxo montada e exportada no formato oficial do n8n, pronta para importar e ligar nas contas de quem for usar.</div>
+  <div class="insight"><b>Transparência:</b> o JSON público traz a arquitetura do fluxo e o formulário de entrada — nenhum acesso real é distribuído e nenhum nó de produção vai configurado. O que a demo prova é o desenho da automação, montado e exportado no formato oficial do n8n; a versão rodando, ligada às contas do cliente, é a entrega.</div>
 
-  <p class="foot">Demonstração com produtos, números e credenciais 100% fictícios. Automação montada no formato de exportação do n8n (Form Trigger, Set, Google Sheets e WhatsApp Business Cloud).</p>
+  <p class="foot">Demonstração com produtos e números 100% fictícios. Estrutura montada no formato de exportação do n8n (Form Trigger + notas de arquitetura das etapas Set, Google Sheets e WhatsApp Business Cloud).</p>
 </div>
 </body>
 </html>
