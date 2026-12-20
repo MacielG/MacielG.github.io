@@ -11,6 +11,14 @@
     "ia_scientist: a scientific AI laboratory in Portuguese — FAISS vector memory, cross-validation of sources and concept corrections. Scientific showcase. Function proven in the core on Dec 20, 2026: the memory was executed end to end — indexing, search with reranking returning the right fact on top (score 0.644), corrections and persistence, with the retest closing 8/8/8.",
     "ia_scientist: laboratorio de IA científica en portugués — memoria vectorial FAISS, validación cruzada de fuentes y correcciones de conceptos. Vitrina científica. Función probada en el núcleo el 20/12/2026: la memoria fue ejecutada de punta a punta — indexación, búsqueda con reranking devolviendo el hecho correcto en el tope (score 0,644), correcciones y persistencia, con el retest cerrando 8/8/8."
   ],
+  "Representação numérica em três camadas": [
+    "Three-layer numerical representation",
+    "Representación numérica en tres capas"
+  ],
+  "Mapa de eixos do protótipo de representação numérica (abaixo): cada conceito é posicionado pelas coordenadas que a matemática calcula (hash + co-ocorrência → SVD) e colorido pelo seu ramo taxonômico — os agrupamentos por área aparecem porque a estatística de uso e a taxonomia apontam na mesma direção.": [
+    "Axis map of the numerical representation prototype (below): each concept is positioned by the coordinates the mathematics computes (hash + co-occurrence → SVD) and colored by its taxonomic branch — the area groupings appear because usage statistics and taxonomy point in the same direction.",
+    "Mapa de ejes del prototipo de representación numérica (abajo): cada concepto se posiciona por las coordenadas que calcula la matemática (hash + co-ocurrencia → SVD) y se colorea por su rama taxonómica — las agrupaciones por área aparecen porque la estadística de uso y la taxonomía apuntan en la misma dirección."
+  ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
     "Guilherme Maciel · Francisco Morato/SP, Brasil"

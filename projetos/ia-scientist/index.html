@@ -55,7 +55,22 @@ correções registradas: 1
 save_state OK</span>
         <figcaption>As linhas finais do teste do núcleo, sem edição: a memória indexa, busca com reranking (o fato da fotossíntese no topo, score 0,644), aplica a correção e salva o estado — com a contagem fechando em 8 itens, 8 IDs únicos, 8 no mapa.</figcaption>
       </figure>
+      <figure>
+        <img data-print="eixos" width="1430" height="910" alt="Mapa de eixos do protótipo de representação numérica: conceitos posicionados pelas coordenadas SVD e coloridos pelo ramo taxonômico">
+        <figcaption>Mapa de eixos do protótipo de representação numérica (abaixo): cada conceito é posicionado pelas coordenadas que a matemática calcula (hash + co-ocorrência → SVD) e colorido pelo seu ramo taxonômico — os agrupamentos por área aparecem porque a estatística de uso e a taxonomia apontam na mesma direção.</figcaption>
+      </figure>
     </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Representação numérica em três camadas</h2>
+    <p><strong>Ideia de Guilherme Maciel (20/12/2026):</strong> um "hash numérico" que faça o lugar das palavras e dos conceitos, para calcular eixos e campos matemáticos sobre essa representação — <strong>associando a semântica e a taxonomia</strong>, como ele refinou no mesmo dia. O protótipo está no repositório (<span data-i18n-skip>representacao_numerica.py</span>), com o documento de desenho completo.</p>
+    <ul>
+      <li><strong>Numérica:</strong> cada conceito vira um vetor determinístico (hash dos trigramas, dimensão fixa) — identidade estável. Hash puro dá identidade, não significado: a fronteira está declarada no desenho.</li>
+      <li><strong>Estatística:</strong> a co-ocorrência dos conceitos nos fatos gera a geometria — SVD calcula os eixos; na demonstração (6 fatos, 45 conceitos), os três primeiros eixos explicam 30,3%, 16,8% e 14,8% da variância.</li>
+      <li><strong>Semântico-taxonômica:</strong> cada conceito carrega sua área (dos fatos fundacionais) e relações tipadas só quando o fato as declara. A taxonomia ancora a matemática: distância que contradiz a taxonomia vira <strong>alerta registrado</strong>, nunca relação automática — na demonstração houve 1 alerta (um verbo genérico compartilhado), tratado exatamente assim.</li>
+    </ul>
+    <p>Os vizinhos calculados conferem com os fatos: os de <em>fotossíntese</em> são luz, solar e plantas; os de <em>célula</em>, unidade, organismos e funcional. O número representa identidade + uso observado nesta base — não significado em si, e o desenho diz isso com todas as letras.</p>
   </section>
 
   <section class="apr-secao">
@@ -97,7 +112,7 @@ pip install -r requirements.txt</span>
 (function(){var P=(window.__GC_PRINTS__||{})["ia-scientist"];if(!P)return;
 var ims=document.querySelectorAll("img[data-print]");
 for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
-var v=k==="principal"?P.principal:(P.galeria||{})[k];if(v)ims[i].src=v;}})();
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();
 </script>
 <script src="../../assets/i18n/apres-ia-scientist.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
