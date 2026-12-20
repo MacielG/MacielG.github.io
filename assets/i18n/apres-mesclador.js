@@ -8,8 +8,8 @@
     "Mesclador Universal Pro — unir archivos en uno solo — GC Solutions"
   ],
   "__meta__": [
-    "Mesclador Universal Pro: a Python desktop utility that merges several text or code files into a single file (TXT, MD, HTML or PDF), with a configurable separator and preview. Partial function verified on Dec 20, 2026 — what passed and what is missing are stated on the page.",
-    "Mesclador Universal Pro: utilitario de escritorio en Python que une varios archivos de texto o código en un archivo único (TXT, MD, HTML o PDF), con separador configurable y vista previa. Función parcial verificada el 20/12/2026 — lo que pasó y lo que falta están dichos en la página."
+    "Mesclador Universal Pro: a Python desktop utility that merges several text or code files into a single file (TXT, MD, HTML or PDF), with a configurable separator and preview. Function proven in a real test on Dec 20, 2026: full suite 3/3, including the end-to-end merge with the generated file checked.",
+    "Mesclador Universal Pro: utilitario de escritorio en Python que une varios archivos de texto o código en un archivo único (TXT, MD, HTML o PDF), con separador configurable y vista previa. Función probada en test real el 20/12/2026: suite completa 3/3, incluyendo la unión de punta a punta con el archivo generado verificado."
   ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
@@ -31,9 +31,9 @@
     "For sale — utility",
     "Venta — utilitario"
   ],
-  "Função parcial verificada · 20/12/2026": [
-    "Partial function verified · Dec 20, 2026",
-    "Función parcial verificada · 20/12/2026"
+  "Função provada em teste real · 20/12/2026": [
+    "Function proven in a real test · Dec 20, 2026",
+    "Función probada en test real · 20/12/2026"
   ],
   "Código no GitHub": [
     "Code on GitHub",
@@ -87,21 +87,21 @@
     "Test evidence",
     "Prueba de funcionamiento"
   ],
-  "Função: parcial · diagnóstico medido em 20/12/2026": [
-    "Function: partial · diagnosis measured on Dec 20, 2026",
-    "Función: parcial · diagnóstico medido el 20/12/2026"
+  "Função: provada · teste executado em 20/12/2026": [
+    "Function: proven · test run on Dec 20, 2026",
+    "Función: probada · test ejecutado el 20/12/2026"
   ],
-  "O que está provado rodando: adicionar arquivos à lista e a detecção de encoding passam na suíte de testes (test_add_files e test_detect_encoding, sob display virtual).": [
-    "What is proven running: adding files to the list and encoding detection pass in the test suite (test_add_files and test_detect_encoding, under a virtual display).",
-    "Lo que está probado corriendo: agregar archivos a la lista y la detección de encoding pasan en la suite de tests (test_add_files y test_detect_encoding, bajo display virtual)."
+  "Suíte completa verde: os 3 testes do projeto passam sob display virtual (xvfb) em 0,35 s — adicionar arquivos (test_add_files), detectar o encoding (test_detect_encoding) e mesclar (test_merge_files_txt): “Ran 3 tests — OK”.": [
+    "Full suite green: the project's 3 tests pass under a virtual display (xvfb) in 0.35 s — adding files (test_add_files), detecting the encoding (test_detect_encoding) and merging (test_merge_files_txt): “Ran 3 tests — OK”.",
+    "Suite completa en verde: los 3 tests del proyecto pasan bajo display virtual (xvfb) en 0,35 s — agregar archivos (test_add_files), detectar el encoding (test_detect_encoding) y unir (test_merge_files_txt): “Ran 3 tests — OK”."
   ],
-  "O que ainda não foi provado: a mesclagem de ponta a ponta. O teste dela (test_merge_files_txt) não conclui no ambiente sem janela — ele chama a mesclagem da interface e espera a thread sem bombear o loop de eventos do Tkinter; em uso real, quem bombeia esse loop é a própria janela aberta. É uma limitação do arranjo de teste, não uma prova de defeito — mas, sem o teste verde, esta página não declara a mesclagem provada.": [
-    "What is not proven yet: the end-to-end merge. Its test (test_merge_files_txt) does not finish in the windowless environment — it calls the interface's merge and waits on the thread without pumping Tkinter's event loop; in real use, the open window itself pumps that loop. It is a limitation of the test arrangement, not proof of a defect — but without a green test, this page does not declare the merge proven.",
-    "Lo que todavía no fue probado: la unión de punta a punta. Su test (test_merge_files_txt) no concluye en el ambiente sin ventana — llama a la unión de la interfaz y espera el thread sin bombear el loop de eventos de Tkinter; en uso real, quien bombea ese loop es la propia ventana abierta. Es una limitación del arreglo de test, no una prueba de defecto — pero, sin el test en verde, esta página no declara la unión probada."
+  "A mesclagem de ponta a ponta está provada com arquivo real: os arquivos de exemplo “Hello/World” e “Foo/Bar” foram mesclados pelo programa e o arquivo gerado contém os dois textos, unidos pelo separador do próprio programa — conteúdo conferido.": [
+    "The end-to-end merge is proven with a real file: the sample files “Hello/World” and “Foo/Bar” were merged by the program and the generated file contains both texts, joined by the program's own separator — contents checked.",
+    "La unión de punta a punta está probada con archivo real: los archivos de ejemplo “Hello/World” y “Foo/Bar” fueron unidos por el programa y el archivo generado contiene los dos textos, unidos por el separador del propio programa — contenido verificado."
   ],
-  "Duas peças que faltavam foram corrigidas nesta rodada: o arquivo de testes estava duplicado e com erro de sintaxe (foi limpo) e as dependências do programa (chardet, Pillow, tkinterdnd2) não eram declaradas (requirements.txt criado).": [
-    "Two missing pieces were fixed in this round: the test file was duplicated and had a syntax error (it was cleaned up) and the program's dependencies (chardet, Pillow, tkinterdnd2) were not declared (requirements.txt created).",
-    "Dos piezas que faltaban fueron corregidas en esta ronda: el archivo de tests estaba duplicado y con error de sintaxis (fue limpiado) y las dependencias del programa (chardet, Pillow, tkinterdnd2) no eran declaradas (requirements.txt creado)."
+  "Como destravou: o teste da mesclagem pendurava por duas causas medidas — o fluxo abria um diálogo de “salvar como” por cima do campo de saída já preenchido (esperava um clique humano) e, removido o diálogo, a thread de mesclagem lia um componente da janela fora da thread principal, o que o Tkinter não permite. As duas foram corrigidas no código; na mesma rodada, o arquivo de testes duplicado e com erro de sintaxe foi limpo e as dependências (chardet, Pillow, tkinterdnd2) passaram a ser declaradas no requirements.txt.": [
+    "How it got unstuck: the merge test hung for two measured causes — the flow opened a “save as” dialog over the already-filled output field (it waited for a human click) and, with the dialog removed, the merge thread read a window widget outside the main thread, which Tkinter does not allow. Both were fixed in the code; in the same round, the duplicated test file with a syntax error was cleaned up and the dependencies (chardet, Pillow, tkinterdnd2) became declared in requirements.txt.",
+    "Cómo se destrabó: el test de unión se colgaba por dos causas medidas — el flujo abría un diálogo de “guardar como” sobre el campo de salida ya completo (esperaba un clic humano) y, retirado el diálogo, el thread de unión leía un componente de la ventana fuera del thread principal, lo que Tkinter no permite. Las dos fueron corregidas en el código; en la misma ronda, el archivo de tests duplicado y con error de sintaxis fue limpiado y las dependencias (chardet, Pillow, tkinterdnd2) pasaron a ser declaradas en el requirements.txt."
   ],
   "Guilherme Maciel · GC Solutions": [
     "Guilherme Maciel · GC Solutions",

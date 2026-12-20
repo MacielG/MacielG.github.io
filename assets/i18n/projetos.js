@@ -179,9 +179,9 @@
     "the utility adapted to your file routine, ready to run on your computer.",
     "el utilitario adaptado a tu rutina de archivos, listo para correr en tu computadora."
   ],
-  "Projeto real · função parcial verificada em 20/12/2026": [
-    "Real project · partial function verified on Dec 20, 2026",
-    "Proyecto real · función parcial verificada el 20/12/2026"
+  "Projeto real · função provada em 20/12/2026": [
+    "Real project · function proven on Dec 20, 2026",
+    "Proyecto real · función probada el 20/12/2026"
   ],
   "Projeto real · em operação · verificado em 20/12/2026": [
     "Real project · in operation · verified on Dec 20, 2026",

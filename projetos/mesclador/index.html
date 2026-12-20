@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mesclador Universal Pro — juntar arquivos num só — GC Solutions</title>
-<meta name="description" content="Mesclador Universal Pro: utilitário de desktop em Python que junta vários arquivos de texto ou código num arquivo único (TXT, MD, HTML ou PDF), com separador configurável e prévia. Função parcial verificada em 20/12/2026 — o que passou e o que falta estão ditos na página.">
+<meta name="description" content="Mesclador Universal Pro: utilitário de desktop em Python que junta vários arquivos de texto ou código num arquivo único (TXT, MD, HTML ou PDF), com separador configurável e prévia. Função provada em teste real em 20/12/2026: suíte completa 3/3, incluindo a mesclagem de ponta a ponta com o arquivo gerado conferido.">
 <script>
 /* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
    para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
@@ -31,7 +31,7 @@ document.documentElement.dataset.nivel=l;})();
     <div class="apr-selos">
       <span class="apr-selo">Programação &amp; sistemas</span>
       <span class="apr-selo nat-venda">Venda — utilitário</span>
-      <span class="apr-selo">Função parcial verificada · 20/12/2026</span>
+      <span class="apr-selo">Função provada em teste real · 20/12/2026</span>
     </div>
     <div class="apr-acoes">
       <a class="gc-btn" href="https://github.com/MacielG/mesclador_universal_pro" target="_blank" rel="noopener">Código no GitHub</a>
@@ -70,11 +70,11 @@ python mesclador_universal_pro.py</span>
 
   <section class="apr-secao">
     <h2>Prova de teste</h2>
-    <div class="prova pendente">
-      <p class="rot">Função: parcial · diagnóstico medido em 20/12/2026</p>
-      <p>O que está provado rodando: adicionar arquivos à lista e a detecção de encoding passam na suíte de testes (test_add_files e test_detect_encoding, sob display virtual).</p>
-      <p>O que ainda não foi provado: a mesclagem de ponta a ponta. O teste dela (test_merge_files_txt) não conclui no ambiente sem janela — ele chama a mesclagem da interface e espera a thread sem bombear o loop de eventos do Tkinter; em uso real, quem bombeia esse loop é a própria janela aberta. É uma limitação do arranjo de teste, não uma prova de defeito — mas, sem o teste verde, esta página não declara a mesclagem provada.</p>
-      <p>Duas peças que faltavam foram corrigidas nesta rodada: o arquivo de testes estava duplicado e com erro de sintaxe (foi limpo) e as dependências do programa (chardet, Pillow, tkinterdnd2) não eram declaradas (requirements.txt criado).</p>
+    <div class="prova">
+      <p class="rot">Função: provada · teste executado em 20/12/2026</p>
+      <p>Suíte completa verde: os 3 testes do projeto passam sob display virtual (xvfb) em 0,35 s — adicionar arquivos (test_add_files), detectar o encoding (test_detect_encoding) e mesclar (test_merge_files_txt): “Ran 3 tests — OK”.</p>
+      <p>A mesclagem de ponta a ponta está provada com arquivo real: os arquivos de exemplo “Hello/World” e “Foo/Bar” foram mesclados pelo programa e o arquivo gerado contém os dois textos, unidos pelo separador do próprio programa — conteúdo conferido.</p>
+      <p>Como destravou: o teste da mesclagem pendurava por duas causas medidas — o fluxo abria um diálogo de “salvar como” por cima do campo de saída já preenchido (esperava um clique humano) e, removido o diálogo, a thread de mesclagem lia um componente da janela fora da thread principal, o que o Tkinter não permite. As duas foram corrigidas no código; na mesma rodada, o arquivo de testes duplicado e com erro de sintaxe foi limpo e as dependências (chardet, Pillow, tkinterdnd2) passaram a ser declaradas no requirements.txt.</p>
     </div>
   </section>
 
