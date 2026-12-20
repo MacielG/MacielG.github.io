@@ -249,3 +249,90 @@ html[data-nivel="rico"] .miolo-demo.viu .linha-graf{
   html[data-nivel="rico"] .miolo-demo .linha-graf{ stroke-dashoffset:0; }
   html[data-nivel="rico"] .miolo-demo .barra i{ transform:none; }
 }
+
+/* =====================================================================
+   EXCEÇÕES APROVADAS C1 e C2 — decisão do Guilherme em 20/12/2026
+   ~10:04, aos conflitos nomeados na rodada do veredito/polimento,
+   EXATAMENTE como propostos (registro em demos-ampliacao-progresso.md
+   e no tokens.json, chave "excecoesAprovadas").
+
+   C1 — CAMADA FLUTUANTE: no nível rico, elementos que FLUTUAM SOBRE
+   um artefato ou uma foto podem usar vidro fosco (backdrop-filter) e
+   sombra multicamada. A exceção NÃO alcança os cartões estáticos da
+   página: eles seguem travados (sem backdrop-filter, sem
+   transparência, sombra de 1 camada). No nível leve, nada disto
+   existe — faixa, selo e chip nem nascem (display:none).
+   Aplicações: selo fosco sobre a foto dele (home e /catalogo), chip
+   fosco sobre a foto de trabalho (/catalogo) e faixa de preço
+   sobreposta ao telefone (/catalogo). /projetos não tem elemento
+   flutuando sobre artefato/foto na 1ª tela — nada a aplicar lá.
+
+   C2 — UM elemento ambiente em LOOP por primeira tela, sutil: o
+   ponto de "Aberto agora" respirando no miolo do telefone
+   (/catalogo). Desligado no leve (o ponto fica estático, como
+   conteúdo do miolo) e em prefers-reduced-motion.
+   ===================================================================== */
+
+/* bases (valem nos dois níveis; o que é só do rico nasce desligado) */
+.ponto-aberto{
+  display:inline-block; width:8px; height:8px; border-radius:50%;
+  background:#8BF0B3; margin-right:7px; vertical-align:1px; flex:none;
+}
+.preco-faixa, .selo-fosco, .foto-chip{ display:none; }
+.foto-flut{ position:relative; display:inline-flex; flex:none; }
+.cred .foto-trabalho{ position:relative; }
+
+/* --- C1 · selo fosco sobre a foto dele (home e /catalogo) --- */
+html[data-nivel="rico"] .selo-fosco{
+  display:flex; align-items:center; justify-content:center;
+  position:absolute; right:-5px; bottom:-1px; z-index:2;
+  width:31px; height:31px; border-radius:50%;
+  background:rgba(22,23,27,.55); color:#fff;
+  font-size:11px; font-weight:800; letter-spacing:.02em;
+  border:1px solid rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);
+  backdrop-filter:blur(6px) saturate(1.3);
+  box-shadow:0 8px 18px rgba(28,29,32,.35), inset 0 1px 0 rgba(255,255,255,.25);
+}
+/* --- C1 · chip fosco sobre a foto de trabalho (/catalogo) --- */
+html[data-nivel="rico"] .foto-chip{
+  display:inline-block; position:absolute; left:12px; bottom:12px; z-index:2;
+  padding:7px 13px; border-radius:999px;
+  background:rgba(22,23,27,.62); color:#fff;
+  font-size:13px; font-weight:650;
+  border:1px solid rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(8px) saturate(1.3);
+  backdrop-filter:blur(8px) saturate(1.3);
+  box-shadow:0 10px 22px rgba(28,29,32,.35), inset 0 1px 0 rgba(255,255,255,.20);
+}
+/* --- C1 · faixa de preço flutuando sobre o telefone (/catalogo) ---
+   Duplicata decorativa do bloco .preco (aria-hidden): o preço segue
+   no cartão estático, que é a referência nos dois níveis. O fundo de
+   apoio (rgba .82 sobre a tela clara) mantém o branco em AA folgado. */
+html[data-nivel="rico"] .preco-faixa{
+  display:flex; flex-direction:column; gap:1px;
+  position:absolute; right:-12px; bottom:148px; z-index:6;
+  transform:rotate(2deg);
+  padding:12px 16px 11px; border-radius:16px;
+  background:rgba(22,23,27,.82); color:#fff;
+  border:1px solid rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(10px) saturate(1.35);
+  backdrop-filter:blur(10px) saturate(1.35);
+  box-shadow:0 18px 38px rgba(28,29,32,.38), 0 4px 12px rgba(28,29,32,.25), inset 0 1px 0 rgba(255,255,255,.18);
+}
+html[data-nivel="rico"] .preco-faixa b{ font-size:27px; font-weight:850; line-height:1.05; letter-spacing:-.01em; }
+html[data-nivel="rico"] .preco-faixa span{ font-size:12.5px; opacity:.94; }
+@media(max-width:560px){
+  html[data-nivel="rico"] .preco-faixa{ right:-4px; bottom:138px; }
+}
+/* --- C2 · o ponto de "Aberto agora" respirando (só /catalogo) --- */
+html[data-nivel="rico"] .ponto-aberto{
+  animation:gc-respira 2.8s ease-in-out infinite;
+}
+@keyframes gc-respira{
+  0%,100%{ transform:scale(1); opacity:.78; box-shadow:0 0 0 0 rgba(139,240,179,.45); }
+  50%{ transform:scale(1.22); opacity:1; box-shadow:0 0 0 5px rgba(139,240,179,0); }
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-nivel="rico"] .ponto-aberto{ animation:none; }
+}

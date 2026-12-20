@@ -43,6 +43,8 @@ document.documentElement.dataset.nivel=l;})();
 .cta .gc-btn{font-size:16px;padding:14px 22px}
 /* --- o telefone (miolo do artefato) --- */
 .fone{width:min(360px,94vw);margin:0 auto;background:var(--gc-miolo);border-radius:40px;padding:12px;box-shadow:var(--gc-sombra-chrome)}
+.fone-wrap{position:relative;width:min(360px,94vw);margin:0 auto}
+.fone-wrap .fone{width:auto;margin:0}
 .fone-tela{background:#fff;border-radius:30px;overflow:hidden;color:var(--gc-tinta)}
 .fone-ilha{width:86px;height:22px;background:#000;border-radius:999px;margin:9px auto 2px;position:relative}
 .fone-ilha::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#22384f}
@@ -94,7 +96,7 @@ document.documentElement.dataset.nivel=l;})();
   <div class="hero">
     <div>
       <div class="quem">
-        <img data-foto src="" alt="Foto de Guilherme Maciel">
+        <span class="foto-flut"><img data-foto src="" alt="Foto de Guilherme Maciel"><span class="selo-fosco" aria-hidden="true">GC</span></span>
         <div>
           <div class="nome">Guilherme Maciel</div>
           <div class="onde">Desenvolvedor — GC Solutions</div>
@@ -129,10 +131,11 @@ document.documentElement.dataset.nivel=l;})();
     </div>
 
     <div>
+      <div class="fone-wrap">
       <div class="fone" role="img" aria-label="Telefone com o catálogo aberto: lista de produtos com preços e botão de pedido">
         <div class="fone-tela">
           <div class="fone-ilha" aria-hidden="true"></div>
-          <div class="fone-loja"><b>Loja Demonstração</b><span>Aberto agora · entrega e retirada</span></div>
+          <div class="fone-loja"><b>Loja Demonstração</b><span><i class="ponto-aberto" aria-hidden="true"></i>Aberto agora · entrega e retirada</span></div>
           <div class="fone-busca"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg>Buscar no cardápio…</div>
           <div class="fone-cats"><span class="on">Pizzas</span><span>Bebidas</span><span>Sobremesas</span></div>
           <div class="fone-itens">
@@ -143,12 +146,14 @@ document.documentElement.dataset.nivel=l;})();
           <div class="fone-carrinho"><span>2 itens · R$ 89,80</span><b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4 19l1.2-3.4C3.8 14.3 3 12.7 3 11c0-3.9 4-7 9-7Z"/></svg>Pedir pelo WhatsApp</b></div>
         </div>
       </div>
+      <div class="preco-faixa" aria-hidden="true"><b>R$ 197</b><span>Pagamento único · sem mensalidade</span></div>
+      </div>
       <p class="demo-nota">Telefone com o catálogo aberto, com dados fictícios.<br><a href="../catalogo-whatsapp/" target="_blank" rel="noopener">Abrir a demonstração completa e testar como cliente →</a></p>
     </div>
   </div>
 
   <section class="cred">
-    <div class="foto-trabalho"><img data-foto src="" alt="Guilherme Maciel em foto de trabalho"></div>
+    <div class="foto-trabalho"><img data-foto src="" alt="Guilherme Maciel em foto de trabalho"><span class="foto-chip" aria-hidden="true">Guilherme Maciel</span></div>
     <div>
       <h2>Quem monta o seu catálogo</h2>
       <p>Sou Guilherme Maciel, desenvolvedor em Francisco Morato/SP. Eu monto, configuro e entrego o seu catálogo funcionando, com o link da sua loja pronto para divulgar — e você testa a demonstração antes de decidir, sem compromisso.</p>
