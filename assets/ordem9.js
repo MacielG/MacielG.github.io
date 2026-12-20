@@ -45,6 +45,15 @@
    A classe "o9js" no <html> é o sinal de que há JS: os pré-estados
    que escondem conteúdo no CSS só valem com ela — sem JS, nada some.
    Mapeamento item×página: demos-ampliacao-progresso.md.
+
+   FILTRO POR GÊNERO — /projetos (decisão dele em 20/12/2026):
+   a página foi reorganizada por gêneros; os chips [data-filtro] no
+   topo da grade filtram os cartões [data-generos]. É FUNCIONAL, não
+   decorativo: vale igual no rico e no leve, sem recarregar, e a
+   escolha vai para o hash (#genero=<id>) — abrir com o hash já vem
+   filtrado. Um cartão pode ter 2 gêneros ("sob-medida" é o
+   secundário). As contagens dos chips são calculadas do DOM na
+   largada (a verdade é o DOM, não o número digitado no HTML).
    ===================================================================== */
 (function () {
   "use strict";
@@ -289,12 +298,92 @@
     }
   }
 
+  /* ---------------- /projetos: filtro por gênero ----------------
+     Sem chips na página, não faz nada (home e /catalogo intactas).
+     Cartão exibido nunca fica preso no pré-estado do Rico+: quem já
+     está na viewport ganha .viu na hora; quem está abaixo da dobra,
+     o IntersectionObserver da revelação resolve ao rolar (ele
+     observa o cartão, esteja ele oculto ou não). */
+  function iniciarFiltro() {
+    var chips = document.querySelectorAll("[data-filtro]");
+    if (!chips.length) return;
+    var cartoes = document.querySelectorAll("[data-generos]");
+    var secoes = document.querySelectorAll("section.cluster");
+    var i, j;
+
+    function generosDe(el) {
+      return (el.getAttribute("data-generos") || "").split(/\s+/);
+    }
+
+    /* contagens a partir do DOM */
+    var cont = { todos: cartoes.length };
+    for (i = 0; i < cartoes.length; i++) {
+      var gs = generosDe(cartoes[i]);
+      for (j = 0; j < gs.length; j++) {
+        if (gs[j]) cont[gs[j]] = (cont[gs[j]] || 0) + 1;
+      }
+    }
+    for (i = 0; i < chips.length; i++) {
+      var n = chips[i].querySelector(".chip-n");
+      var f0 = chips[i].getAttribute("data-filtro");
+      if (n && cont[f0] != null) n.textContent = cont[f0];
+    }
+
+    function aplicar(f) {
+      for (i = 0; i < chips.length; i++) {
+        var ativo = chips[i].getAttribute("data-filtro") === f;
+        chips[i].classList.toggle("on", ativo);
+        chips[i].setAttribute("aria-pressed", ativo ? "true" : "false");
+      }
+      for (i = 0; i < cartoes.length; i++) {
+        var mostra = f === "todos" || generosDe(cartoes[i]).indexOf(f) >= 0;
+        cartoes[i].hidden = !mostra;
+        if (mostra && !cartoes[i].classList.contains("viu")) {
+          var r = cartoes[i].getBoundingClientRect();
+          if (r.top < (window.innerHeight || 0) && r.bottom > 0) {
+            cartoes[i].classList.add("viu");
+          }
+        }
+      }
+      for (i = 0; i < secoes.length; i++) {
+        var algum = false;
+        var dentro = secoes[i].querySelectorAll("[data-generos]");
+        for (j = 0; j < dentro.length; j++) {
+          if (!dentro[j].hidden) { algum = true; break; }
+        }
+        secoes[i].hidden = !algum;
+      }
+    }
+
+    for (i = 0; i < chips.length; i++) {
+      chips[i].addEventListener("click", function () {
+        var f = this.getAttribute("data-filtro");
+        aplicar(f);
+        try {
+          history.replaceState(null, "", f === "todos"
+            ? location.pathname + location.search
+            : "#genero=" + f);
+        } catch (e) {}
+      });
+    }
+
+    var inicial = "todos";
+    var m = /genero=([a-z-]+)/.exec(location.hash || "");
+    if (m) {
+      for (i = 0; i < chips.length; i++) {
+        if (chips[i].getAttribute("data-filtro") === m[1]) inicial = m[1];
+      }
+    }
+    aplicar(inicial);
+  }
+
   function iniciar() {
     iniciarModo();
     iniciarMiolo();
     iniciarRevela();
     iniciarInclinacao();
     iniciarAcento();
+    iniciarFiltro();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", iniciar);

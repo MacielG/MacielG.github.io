@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Projetos e demonstrações — GC Solutions</title>
-<meta name="description" content="Projetos de dados e painéis, automação e conteúdo: o problema, a demo viva para testar, o que eu faço e o que você recebe. Sem preço de catálogo aqui — cada projeto é orçado pelo problema.">
+<meta name="description" content="Projetos e demonstrações em seis gêneros — dados e painéis, automação e integrações, programação e sistemas, conteúdo e marketing, eletrônica e projetos sob medida: o problema, a demo viva para testar, o que eu faço e o que você recebe. Sem preço de catálogo aqui — cada projeto é orçado pelo problema.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GC Solutions">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://macielg.github.io/projetos/">
 <meta property="og:title" content="Projetos e demonstrações — GC Solutions">
-<meta property="og:description" content="Dados & Painéis, Automação e Conteúdo & Social: demos vivas para testar no navegador antes de contratar, com o estado de cada uma dito sem maquiagem.">
+<meta property="og:description" content="Seis gêneros, um filtro: dados & painéis, automação & integrações, programação & sistemas, conteúdo & marketing, eletrônica & embedded e projetos sob medida — demos vivas para testar antes de contratar, com o estado de cada uma dito sem maquiagem.">
 <meta property="og:image" content="https://macielg.github.io/assets/og/og-projetos.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Projetos e demonstrações — GC Solutions">
-<meta name="twitter:description" content="Demos vivas de dados, automação e conteúdo — teste antes de contratar.">
+<meta name="twitter:description" content="Seis gêneros com demos vivas: dados, automação, programação, conteúdo, eletrônica e sob medida — teste antes de contratar.">
 <meta name="twitter:image" content="https://macielg.github.io/assets/og/og-projetos.png">
 <script>
 /* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
@@ -43,8 +43,6 @@ document.documentElement.dataset.nivel=l;})();
 .estado.demo{background:var(--gc-superficie);color:var(--gc-tinta-apoio)}
 .proj .demo-link{color:var(--gc-azul);font-weight:700;text-decoration:none}
 .proj .demo-link:hover{text-decoration:underline}
-.outras{margin-top:34px;color:var(--gc-tinta-apoio);font-size:15px}
-.outras a{color:var(--gc-azul)}
 .miolo-demo{margin-top:14px;background:var(--gc-miolo);color:var(--gc-miolo-texto);border-radius:var(--gc-raio-sm);padding:14px 16px;font-size:14px}
 .miolo-demo .cab{color:var(--gc-miolo-apoio);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
 .miolo-demo table{width:100%;border-collapse:collapse}
@@ -57,6 +55,16 @@ document.documentElement.dataset.nivel=l;})();
 .miolo-demo .kpi b{display:block;font-size:17px;line-height:1.2}
 .miolo-demo .kpi span{color:var(--gc-miolo-apoio);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
 .cluster h2 .ic{vertical-align:-4px;margin-right:9px;color:var(--gc-tinta-apoio)}
+/* filtro por gênero: funcional (vale igual no rico e no leve) */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px}
+.filtros-rotulo{font-size:14px;font-weight:700;color:var(--gc-tinta-apoio);margin-right:2px}
+.chip{font:inherit;font-size:14.5px;font-weight:650;color:var(--gc-tinta);background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:999px;padding:7px 13px;cursor:pointer;box-shadow:var(--gc-sombra-chrome)}
+.chip:hover{border-color:var(--gc-tinta-apoio)}
+.chip:focus-visible{outline:2px solid var(--gc-azul);outline-offset:2px}
+.chip.on{background:var(--gc-azul);border-color:var(--gc-azul);color:#fff}
+.chip-n{display:inline-block;font-size:12px;font-weight:750;line-height:1.5;background:var(--gc-superficie);border:1px solid var(--gc-linha);color:var(--gc-tinta-apoio);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.chip.on .chip-n{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.proj[hidden],.cluster[hidden]{display:none!important}
 </style>
 </head>
 <body class="gc-chassis">
@@ -74,16 +82,27 @@ document.documentElement.dataset.nivel=l;})();
 
   <div class="letreiro" data-loop="sim" aria-hidden="true">
     <div class="letreiro-trilho">
-      <span class="letreiro-grupo">Dados &amp; Painéis · Automação · Conteúdo &amp; Social · Coleta de dados · Sistemas em módulos · Vídeo curto · Textos e redação ·</span>
-      <span class="letreiro-grupo dup">Dados &amp; Painéis · Automação · Conteúdo &amp; Social · Coleta de dados · Sistemas em módulos · Vídeo curto · Textos e redação ·</span>
+      <span class="letreiro-grupo">Dados &amp; painéis · Automação &amp; integrações · Programação &amp; sistemas · Conteúdo &amp; marketing · Eletrônica &amp; embedded · Projetos sob medida ·</span>
+      <span class="letreiro-grupo dup">Dados &amp; painéis · Automação &amp; integrações · Programação &amp; sistemas · Conteúdo &amp; marketing · Eletrônica &amp; embedded · Projetos sob medida ·</span>
     </div>
   </div>
 
+  <div class="filtros" role="group" aria-label="Filtrar projetos por gênero">
+    <span class="filtros-rotulo">Filtrar:</span>
+    <button type="button" class="chip on" data-filtro="todos" aria-pressed="true">Todos <span class="chip-n">28</span></button>
+    <button type="button" class="chip" data-filtro="dados" aria-pressed="false">Dados &amp; painéis <span class="chip-n">6</span></button>
+    <button type="button" class="chip" data-filtro="automacao" aria-pressed="false">Automação &amp; integrações <span class="chip-n">3</span></button>
+    <button type="button" class="chip" data-filtro="programacao" aria-pressed="false">Programação &amp; sistemas <span class="chip-n">12</span></button>
+    <button type="button" class="chip" data-filtro="conteudo" aria-pressed="false">Conteúdo &amp; marketing <span class="chip-n">6</span></button>
+    <button type="button" class="chip" data-filtro="eletronica" aria-pressed="false">Eletrônica &amp; embedded <span class="chip-n">1</span></button>
+    <button type="button" class="chip" data-filtro="sob-medida" aria-pressed="false">Projetos sob medida <span class="chip-n">3</span></button>
+  </div>
+
   <section class="cluster" aria-labelledby="c-dados">
-    <h2 id="c-dados"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3" pathLength="1"/></svg>Dados &amp; Painéis</h2>
+    <h2 id="c-dados"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3" pathLength="1"/></svg>Dados &amp; painéis</h2>
     <p class="sub">Planilha e dado bruto virando decisão: painel, dashboard e cruzamento.</p>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="dados">
       <h3>Painel de métricas logísticas</h3>
       <p class="linha"><b>Problema:</b> <span>a produção da equipe fica espalhada em planilhas que ninguém consegue ler a tempo de corrigir o turno.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um painel em HTML que importa o CSV da operação e mostra produção por colaborador, com filtros por turno e setor e indicadores do dia.</span></p>
@@ -102,7 +121,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="dados">
       <h3>Dashboard de vendas</h3>
       <p class="linha"><b>Problema:</b> <span>as vendas estão registradas, mas ninguém enxerga margem, ticket médio e evolução do mês sem montar relatório na mão.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um dashboard a partir da sua planilha de vendas, com faturamento, lucro, margem, ticket e rankings.</span></p>
@@ -122,7 +141,18 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="dados">
+      <h3>Dashboard de marketing</h3>
+      <p class="linha"><b>Problema:</b> <span>dinheiro entrando em anúncio sem saber qual campanha devolve e qual só gasta.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um painel com investimento, alcance, cliques, CTR, CPC, conversões e ROAS por campanha.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o painel com os seus dados de campanha e a leitura do que rende.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../dashboard-marketing/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="dados">
       <h3>Cruzamento de planilhas</h3>
       <p class="linha"><b>Problema:</b> <span>duas bases que deveriam bater — cadastro e vendas, estoque e pedidos — e ninguém sabe onde estão as divergências e duplicidades.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>o cruzamento das duas bases com relatório visual de correspondências, divergências e duplicados.</span></p>
@@ -133,18 +163,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
-      <h3>Dashboard de marketing</h3>
-      <p class="linha"><b>Problema:</b> <span>dinheiro entrando em anúncio sem saber qual campanha devolve e qual só gasta.</span></p>
-      <p class="linha"><b>O que eu faço:</b> <span>um painel com investimento, alcance, cliques, CTR, CPC, conversões e ROAS por campanha.</span></p>
-      <p class="linha"><b>O que você recebe:</b> <span>o painel com os seus dados de campanha e a leitura do que rende.</span></p>
-      <div class="pe">
-        <a class="demo-link" href="../dashboard-marketing/" target="_blank" rel="noopener">Abrir a demo viva →</a>
-        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
-      </div>
-    </article>
-
-    <article class="proj revela">
+    <article class="proj revela" data-generos="dados">
       <h3>Power BI / DAX</h3>
       <p class="linha"><b>Problema:</b> <span>dados de assinatura e vendas sem MRR, churn e funil confiáveis para decidir.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>modelo de dados e medidas DAX documentadas, com o dashboard montado sobre o seu dataset.</span></p>
@@ -154,13 +173,24 @@ document.documentElement.dataset.nivel=l;})();
         <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
       </div>
     </article>
+
+    <article class="proj revela" data-generos="dados">
+      <h3>Coleta de dados públicos</h3>
+      <p class="linha"><b>Problema:</b> <span>copiar e colar de site para planilha, todo dia, na mão — lento e cheio de erro.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um script em Python que coleta a fonte pública e entrega um CSV limpo, pronto para usar.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o script rodando para a sua fonte e o CSV de saída conferido.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../coleta-dados/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
   </section>
 
   <section class="cluster" aria-labelledby="c-auto">
-    <h2 id="c-auto"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="6" r="2.3" pathLength="1"/><circle cx="18.5" cy="18" r="2.3" pathLength="1"/><path d="M7.8 6H15a3.5 3.5 0 0 1 3.5 3.5V15M16.2 18H9a3.5 3.5 0 0 1-3.5-3.5V9" pathLength="1"/></svg>Automação</h2>
+    <h2 id="c-auto"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="6" r="2.3" pathLength="1"/><circle cx="18.5" cy="18" r="2.3" pathLength="1"/><path d="M7.8 6H15a3.5 3.5 0 0 1 3.5 3.5V15M16.2 18H9a3.5 3.5 0 0 1-3.5-3.5V9" pathLength="1"/></svg>Automação &amp; integrações</h2>
     <p class="sub">Trabalho repetido virando rotina que roda sozinha — com alerta quando importa.</p>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="automacao">
       <h3>De Olho no Texto</h3>
       <p class="linha"><b>Problema:</b> <span>o que o Congresso vota muda toda semana e quase ninguém fica sabendo antes de virar lei.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um robô que monitora Câmara e Senado a partir das fontes oficiais e publica alerta quando há mudança real.</span></p>
@@ -171,7 +201,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="automacao sob-medida">
       <h3>Automação de pedidos com n8n</h3>
       <p class="linha"><b>Problema:</b> <span>pedido anotado à mão, planilha atualizada à mão e aviso dado à mão — três chances de errar por pedido.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um fluxo que recebe o formulário de pedido, grava na planilha e avisa no WhatsApp, sem copiar e colar.</span></p>
@@ -182,18 +212,23 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
-      <h3>Coleta de dados públicos</h3>
-      <p class="linha"><b>Problema:</b> <span>copiar e colar de site para planilha, todo dia, na mão — lento e cheio de erro.</span></p>
-      <p class="linha"><b>O que eu faço:</b> <span>um script em Python que coleta a fonte pública e entrega um CSV limpo, pronto para usar.</span></p>
-      <p class="linha"><b>O que você recebe:</b> <span>o script rodando para a sua fonte e o CSV de saída conferido.</span></p>
+    <article class="proj revela" data-generos="automacao">
+      <h3>Respostas rápidas de atendimento</h3>
+      <p class="linha"><b>Problema:</b> <span>as mesmas perguntas chegam todo dia e cada resposta sai de um jeito — ou demora para sair.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um kit de respostas rápidas adaptado aos seus produtos, prazos e políticas, acompanhado de planilha de pedidos e roteiro de rotina.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o pacote de respostas pronto para usar, a planilha de pedidos e o roteiro da rotina.</span></p>
       <div class="pe">
-        <a class="demo-link" href="../coleta-dados/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <a class="demo-link" href="../respostas-rapidas/" target="_blank" rel="noopener">Abrir a demonstração →</a>
         <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
       </div>
     </article>
+  </section>
 
-    <article class="proj revela">
+  <section class="cluster" aria-labelledby="c-prog">
+    <h2 id="c-prog"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" pathLength="1"/><path d="M13.5 4.5l-3 15" pathLength="1"/></svg>Programação &amp; sistemas</h2>
+    <p class="sub">Código que resolve: sistemas web, sites, testes e programas sob medida — com o código aberto para conferir.</p>
+
+    <article class="proj revela" data-generos="programacao sob-medida">
       <h3>Sistema de pedidos e estoque</h3>
       <p class="linha"><b>Problema:</b> <span>pedido e estoque controlados no caderno ou na memória — e a divergência só aparece quando falta produto.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um sistema web em módulos: produtos, pedidos com baixa automática de estoque e exportação em CSV.</span></p>
@@ -203,13 +238,134 @@ document.documentElement.dataset.nivel=l;})();
         <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
       </div>
     </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>Site em WordPress com tema próprio</h3>
+      <p class="linha"><b>Problema:</b> <span>site montado com tema pronto pesado fica lento, genérico e difícil de manter.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um tema WordPress sob medida para pequenos negócios — serviços, sobre, contato, blog e botão de WhatsApp; a demonstração é a prévia de um site-modelo completo.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o site com o tema próprio e as páginas do seu negócio prontas para publicar.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../wordpress/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>Site portfólio sob medida</h3>
+      <p class="linha"><b>Problema:</b> <span>profissional com trabalho bom e nenhum lugar à altura para mostrar: o cliente decide pelo que vê.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>sites portfólio sob medida, como este modelo para um ateliê de arquitetura — galeria de projetos, antes e depois e mesa de referências.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o site portfólio com os seus projetos, textos e contatos no lugar.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../arquitetura-portfolio/" target="_blank" rel="noopener">Abrir a demo viva →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>Teste de site com registro de erros</h3>
+      <p class="linha"><b>Problema:</b> <span>o site vai ao ar com erro que só o cliente encontra — e cada erro vira reclamação, não relatório.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>o teste do site com registro completo de cada erro: dispositivo, navegador, página, passos para reproduzir, resultado esperado e obtido, severidade e evidência.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a planilha de erros com o resumo dos prioritários, pronta para corrigir.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../qa-teste-site/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>WineRecommender (Ruby on Rails)</h3>
+      <p class="linha"><b>Problema:</b> <span>catálogo grande e o cliente sem saber o que escolher: recomendação genérica não ajuda ninguém a decidir.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>sistemas web completos em Ruby on Rails com PostgreSQL e recomendação por aprendizado de máquina — esta plataforma de recomendação de vinhos é o exemplo aberto.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a aplicação web funcionando, com o motor de recomendação ajustado aos seus dados.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/WineRecommender" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>ia_scientist — pesquisa com IA</h3>
+      <p class="linha"><b>Problema:</b> <span>pesquisa em literatura científica é lenta: centenas de artigos para achar os poucos que importam.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>sistemas de busca semântica e pesquisa autônoma em Python, com FAISS, PyTorch e APIs acadêmicas.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o sistema de pesquisa configurado para o seu tema, com os relatórios gerados.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/ia_scientist" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>Corrida_DRL — aprendizado por reforço</h3>
+      <p class="linha"><b>Problema:</b> <span>decisão sequencial difícil de programar na mão — e cara de testar no mundo real.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>simulações com aprendizado por reforço profundo (DQN, PPO, SAC) e automação de experimentos em Python.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a simulação, os agentes treinados e a comparação dos resultados.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/Corrida_DRL" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>Otimizador — rotas com OR-Tools</h3>
+      <p class="linha"><b>Problema:</b> <span>rota de entrega montada no olho custa combustível e tempo todo dia.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>otimização de rotas com OR-Tools: a melhor sequência viável para a lista de entregas, desenhada no mapa.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a ferramenta de rotas ajustada à sua operação e as rotas geradas em relatório.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/Otimizador" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>MusicAnalyzer — áudio e MIDI</h3>
+      <p class="linha"><b>Problema:</b> <span>áudio bruto que precisa virar material de estudo — transcrever na mão leva horas por música.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>processamento de áudio em Python: separação em stems, transcrição das notas para MIDI e geração de cifras de violão.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o pipeline rodando nos seus áudios e os arquivos MIDI e as cifras gerados.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/MusicAnalyzer" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>VoiceInterviewer — entrevista por voz</h3>
+      <p class="linha"><b>Problema:</b> <span>triagem inicial de entrevista consome horas de conversa repetida.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>aplicações de voz em JavaScript que conduzem a conversa no navegador, como este entrevistador por voz.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a aplicação de voz adaptada ao seu roteiro de perguntas.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/VoiceInterviewer" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>RayTracerCpp — renderização em C++</h3>
+      <p class="linha"><b>Problema:</b> <span>renderização e cálculo pesado pedem código rápido, sob controle total.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>programas em C++ com foco em desempenho, como este motor de ray tracing escrito do zero.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o programa em C++ documentado, pronto para compilar e evoluir.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/RayTracerCpp" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="programacao">
+      <h3>ECOSIM — simulador em JavaScript</h3>
+      <p class="linha"><b>Problema:</b> <span>entender como um sistema muda ao longo do tempo pede simulação, não achismo.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>simuladores interativos em JavaScript que rodam no navegador, como este ECOSIM.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o simulador ajustado aos parâmetros do seu cenário.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="https://github.com/MacielG/ECOSIM" target="_blank" rel="noopener">Ver o código no GitHub →</a>
+        <span class="estado demo">Código público no GitHub · verificado em 20/12/2026</span>
+      </div>
+    </article>
   </section>
 
   <section class="cluster" aria-labelledby="c-conteudo">
-    <h2 id="c-conteudo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" pathLength="1"/><path d="M3.5 10h17M8 3v4M16 3v4" pathLength="1"/></svg>Conteúdo &amp; Social</h2>
+    <h2 id="c-conteudo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" pathLength="1"/><path d="M3.5 10h17M8 3v4M16 3v4" pathLength="1"/></svg>Conteúdo &amp; marketing</h2>
     <p class="sub">Presença que não depende de inspiração: calendário, texto e vídeo com processo.</p>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="conteudo">
       <h3>Pacote de social media</h3>
       <p class="linha"><b>Problema:</b> <span>o perfil do negócio fica parado porque ninguém tem tempo de pensar post toda semana.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>planejamento, produção e análise de conteúdo num processo fixo: calendário, peças para aprovação e leitura do que funcionou.</span></p>
@@ -220,7 +376,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="conteudo">
       <h3>Gerador de plano de conteúdo</h3>
       <p class="linha"><b>Problema:</b> <span>trinta dias de conteúdo para montar e nenhuma estrutura para começar.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um gerador que monta o calendário de 30 dias por nicho, objetivo, frequência e tom.</span></p>
@@ -231,7 +387,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="conteudo">
       <h3>Vídeo curto para redes sociais</h3>
       <p class="linha"><b>Problema:</b> <span>o negócio precisa aparecer em vídeo, mas gravar e editar toma o tempo de quem trabalha.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>roteiro, cenas, legendas e montagem de vídeo vertical curto, com cartão final chamando para a ação.</span></p>
@@ -242,7 +398,7 @@ document.documentElement.dataset.nivel=l;})();
       </div>
     </article>
 
-    <article class="proj revela">
+    <article class="proj revela" data-generos="conteudo">
       <h3>Pacote de textos em português</h3>
       <p class="linha"><b>Problema:</b> <span>página de vendas, descrições e mensagens para escrever — e cada uma sai de um jeito.</span></p>
       <p class="linha"><b>O que eu faço:</b> <span>um pacote de textos finais a partir de uma ficha única do negócio: vendas, produtos, e-mails, legendas e script de WhatsApp.</span></p>
@@ -252,9 +408,45 @@ document.documentElement.dataset.nivel=l;})();
         <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
       </div>
     </article>
+
+    <article class="proj revela" data-generos="conteudo">
+      <h3>Kit de identidade visual básico</h3>
+      <p class="linha"><b>Problema:</b> <span>cada post sai com uma cara: sem logo, paleta e modelos fixos, nada parece da mesma empresa.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>um kit básico de identidade — logo, capa e posts em SVG editável, com guia de troca pensado para você mesmo atualizar.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>os arquivos do kit já com o nome, as cores e os textos do seu negócio.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../design-basico/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+
+    <article class="proj revela" data-generos="conteudo">
+      <h3>Planejador de tráfego pago</h3>
+      <p class="linha"><b>Problema:</b> <span>investir em anúncio sem projetar o funil é transformar orçamento em aposta.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>o planejamento da campanha com projeção em três cenários — impressões, cliques, leads e custo por resultado — antes de gastar o primeiro real.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>a projeção da sua campanha e a estrutura pronta para anunciar olhando o pior caso, não o melhor.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../trafego-pago/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
   </section>
 
-  <p class="outras revela">Outras demonstrações: <a href="../wordpress/" target="_blank" rel="noopener">site em WordPress</a> · <a href="../arquitetura-portfolio/" target="_blank" rel="noopener">portfólio de arquitetura</a> · <a href="../design-basico/" target="_blank" rel="noopener">kit de identidade visual</a> · <a href="../eletronica/" target="_blank" rel="noopener">irrigação com ESP32</a> · <a href="../qa-teste-site/" target="_blank" rel="noopener">registro de erros de site</a> · <a href="../respostas-rapidas/" target="_blank" rel="noopener">respostas rápidas de atendimento</a> · <a href="../trafego-pago/" target="_blank" rel="noopener">planejador de tráfego pago</a></p>
+  <section class="cluster" aria-labelledby="c-eletro">
+    <h2 id="c-eletro"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" pathLength="1"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3" pathLength="1"/></svg>Eletrônica &amp; embedded</h2>
+    <p class="sub">Hardware que conversa com o software: sensores, automação e protótipos com ESP32.</p>
+
+    <article class="proj revela" data-generos="eletronica sob-medida">
+      <h3>Irrigação automática com ESP32</h3>
+      <p class="linha"><b>Problema:</b> <span>regar na mão todo dia — e a planta sente cada esquecimento.</span></p>
+      <p class="linha"><b>O que eu faço:</b> <span>projetos de automação com ESP32, como este modelo de irrigação: sensor de umidade do solo, limiar ajustável, bomba por tempo limitado e pausa de segurança.</span></p>
+      <p class="linha"><b>O que você recebe:</b> <span>o protótipo do seu projeto de automação, com o código documentado.</span></p>
+      <div class="pe">
+        <a class="demo-link" href="../eletronica/" target="_blank" rel="noopener">Abrir a demonstração →</a>
+        <span class="estado demo">Demonstração · verificada em 20/12/2026</span>
+      </div>
+    </article>
+  </section>
 
   <div class="gc-cruzamento">
     Tem um comércio e quer vender pelo WhatsApp? O catálogo com pedido no WhatsApp tem página própria: <a class="cta-cruz" href="../catalogo/">conhecer o catálogo →</a>

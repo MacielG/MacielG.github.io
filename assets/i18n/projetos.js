@@ -8,8 +8,8 @@
     "Proyectos y demostraciones — GC Solutions"
   ],
   "__meta__": [
-    "Data and dashboard, automation, and content projects: the problem, the live demo to try, what I do, and what you receive. No catalog pricing here — each project is quoted by the problem.",
-    "Proyectos de datos y paneles, automatización y contenido: el problema, la demostración en vivo para probar, lo que hago y lo que recibes. Sin precio de catálogo aquí: cada proyecto se cotiza según el problema."
+    "Projects and demos in six genres — data & dashboards, automation & integrations, programming & systems, content & marketing, electronics, and custom projects: the problem, the live demo to try, what I do, and what you receive. No catalog pricing here — each project is quoted by the problem.",
+    "Proyectos y demostraciones en seis géneros — datos y paneles, automatización e integraciones, programación y sistemas, contenido y marketing, electrónica y proyectos a medida: el problema, la demostración en vivo para probar, lo que hago y lo que recibes. Sin precio de catálogo aquí: cada proyecto se cotiza según el problema."
   ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
@@ -23,9 +23,9 @@
     "Every project below follows the same order: the problem, the demo to try, what I do, and what you receive. Each one's status is stated plainly — real project, demo, or in progress — with the date it was last verified.",
     "Cada proyecto sigue el mismo orden: el problema, la demostración para probar, lo que hago y lo que recibes. El estado de cada uno se dice sin maquillaje — proyecto real, demostración o en evolución — con la fecha de la última verificación."
   ],
-  "Dados & Painéis": [
-    "Data & Dashboards",
-    "Datos y Paneles"
+  "Dados & painéis": [
+    "Data & dashboards",
+    "Datos y paneles"
   ],
   "Planilha e dado bruto virando decisão: painel, dashboard e cruzamento.": [
     "Spreadsheets and raw data becoming decisions: panels, dashboards, and cross-checks.",
@@ -135,9 +135,9 @@
     "the measures package, the organized dataset, and the dashboard in Power BI.",
     "el paquete de medidas, el dataset organizado y el dashboard en Power BI."
   ],
-  "Automação": [
-    "Automation",
-    "Automatización"
+  "Automação & integrações": [
+    "Automation & integrations",
+    "Automatización e integraciones"
   ],
   "Trabalho repetido virando rotina que roda sozinha — com alerta quando importa.": [
     "Repeated work becoming a routine that runs itself — with an alert when it matters.",
@@ -211,9 +211,9 @@
     "the module working in the browser and the base ready for the next modules.",
     "el módulo funcionando en el navegador y la base lista para los próximos módulos."
   ],
-  "Conteúdo & Social": [
-    "Content & Social",
-    "Contenido y Social"
+  "Conteúdo & marketing": [
+    "Content & marketing",
+    "Contenido y marketing"
   ],
   "Presença que não depende de inspiração: calendário, texto e vídeo com processo.": [
     "A presence that doesn't depend on inspiration: calendar, copy, and video with a process.",
@@ -283,41 +283,285 @@
     "the copy ready to use, all in the same voice.",
     "los textos listos para usar, todos con la misma voz."
   ],
-  "Dados & Painéis · Automação · Conteúdo & Social · Coleta de dados · Sistemas em módulos · Vídeo curto · Textos e redação ·": [
-    "Data & Dashboards · Automation · Content & Social · Data collection · Modular systems · Short video · Copywriting ·",
-    "Datos y Paneles · Automatización · Contenido y Social · Recolección de datos · Sistemas en módulos · Video corto · Textos y redacción ·"
+  "Dados & painéis · Automação & integrações · Programação & sistemas · Conteúdo & marketing · Eletrônica & embedded · Projetos sob medida ·": [
+    "Data & dashboards · Automation & integrations · Programming & systems · Content & marketing · Electronics & embedded · Custom projects ·",
+    "Datos y paneles · Automatización e integraciones · Programación y sistemas · Contenido y marketing · Electrónica y sistemas embebidos · Proyectos a medida ·"
   ],
-  "Outras demonstrações:": [
-    "Other demos:",
-    "Otras demostraciones:"
+  "Filtrar projetos por gênero": [
+    "Filter projects by genre",
+    "Filtrar proyectos por género"
   ],
-  "site em WordPress": [
-    "WordPress website",
-    "sitio en WordPress"
+  "Filtrar:": [
+    "Filter:",
+    "Filtrar:"
   ],
-  "portfólio de arquitetura": [
-    "architecture portfolio",
-    "portafolio de arquitectura"
+  "Todos": [
+    "All",
+    "Todos"
   ],
-  "kit de identidade visual": [
-    "visual identity kit",
-    "kit de identidad visual"
+  "Programação & sistemas": [
+    "Programming & systems",
+    "Programación y sistemas"
   ],
-  "irrigação com ESP32": [
-    "ESP32 irrigation",
-    "riego con ESP32"
+  "Eletrônica & embedded": [
+    "Electronics & embedded",
+    "Electrónica y sistemas embebidos"
   ],
-  "registro de erros de site": [
-    "website error log",
-    "registro de errores de sitio"
+  "Projetos sob medida": [
+    "Custom projects",
+    "Proyectos a medida"
   ],
-  "respostas rápidas de atendimento": [
-    "quick support replies",
-    "respuestas rápidas de atención"
+  "Código que resolve: sistemas web, sites, testes e programas sob medida — com o código aberto para conferir.": [
+    "Code that solves: web systems, websites, testing, and custom programs — with the code open for you to check.",
+    "Código que resuelve: sistemas web, sitios, pruebas y programas a medida, con el código abierto para revisar."
   ],
-  "planejador de tráfego pago": [
-    "paid traffic planner",
-    "planificador de tráfico pago"
+  "Hardware que conversa com o software: sensores, automação e protótipos com ESP32.": [
+    "Hardware that talks to software: sensors, automation, and prototypes with ESP32.",
+    "Hardware que conversa con el software: sensores, automatización y prototipos con ESP32."
+  ],
+  "Código público no GitHub · verificado em 20/12/2026": [
+    "Public code on GitHub · verified on Dec 20, 2026",
+    "Código público en GitHub · verificado el 20/12/2026"
+  ],
+  "Respostas rápidas de atendimento": [
+    "Quick support replies",
+    "Respuestas rápidas de atención"
+  ],
+  "as mesmas perguntas chegam todo dia e cada resposta sai de um jeito — ou demora para sair.": [
+    "the same questions arrive every day and each reply comes out in a different voice — or takes too long.",
+    "las mismas preguntas llegan todos los días y cada respuesta sale de una forma, o tarda en salir."
+  ],
+  "um kit de respostas rápidas adaptado aos seus produtos, prazos e políticas, acompanhado de planilha de pedidos e roteiro de rotina.": [
+    "a quick-reply kit adapted to your products, deadlines, and policies, with an order spreadsheet and a routine playbook.",
+    "un kit de respuestas rápidas adaptado a tus productos, plazos y políticas, acompañado de planilla de pedidos y guion de rutina."
+  ],
+  "o pacote de respostas pronto para usar, a planilha de pedidos e o roteiro da rotina.": [
+    "the reply package ready to use, the order spreadsheet, and the routine playbook.",
+    "el paquete de respuestas listo para usar, la planilla de pedidos y el guion de la rutina."
+  ],
+  "Site em WordPress com tema próprio": [
+    "WordPress website with a custom theme",
+    "Sitio en WordPress con tema propio"
+  ],
+  "site montado com tema pronto pesado fica lento, genérico e difícil de manter.": [
+    "a website built on a heavy off-the-shelf theme ends up slow, generic, and hard to maintain.",
+    "un sitio armado con un tema listo y pesado queda lento, genérico y difícil de mantener."
+  ],
+  "um tema WordPress sob medida para pequenos negócios — serviços, sobre, contato, blog e botão de WhatsApp; a demonstração é a prévia de um site-modelo completo.": [
+    "a custom WordPress theme for small businesses — services, about, contact, blog, and a WhatsApp button; the demo is the preview of a complete model website.",
+    "un tema de WordPress a medida para pequeños negocios — servicios, sobre, contacto, blog y botón de WhatsApp; la demostración es la vista previa de un sitio modelo completo."
+  ],
+  "o site com o tema próprio e as páginas do seu negócio prontas para publicar.": [
+    "the website with the custom theme and your business pages ready to publish.",
+    "el sitio con el tema propio y las páginas de tu negocio listas para publicar."
+  ],
+  "Site portfólio sob medida": [
+    "Custom portfolio website",
+    "Sitio portafolio a medida"
+  ],
+  "profissional com trabalho bom e nenhum lugar à altura para mostrar: o cliente decide pelo que vê.": [
+    "a professional with good work and nowhere worthy of showing it: the client decides by what they see.",
+    "un profesional con buen trabajo y ningún lugar a la altura para mostrarlo: el cliente decide por lo que ve."
+  ],
+  "sites portfólio sob medida, como este modelo para um ateliê de arquitetura — galeria de projetos, antes e depois e mesa de referências.": [
+    "custom portfolio websites, like this model for an architecture studio — project gallery, before and after, and a reference board.",
+    "sitios portafolio a medida, como este modelo para un estudio de arquitectura: galería de proyectos, antes y después y mesa de referencias."
+  ],
+  "o site portfólio com os seus projetos, textos e contatos no lugar.": [
+    "the portfolio website with your projects, copy, and contacts in place.",
+    "el sitio portafolio con tus proyectos, textos y contactos en su lugar."
+  ],
+  "Teste de site com registro de erros": [
+    "Website testing with an error log",
+    "Prueba de sitio con registro de errores"
+  ],
+  "o site vai ao ar com erro que só o cliente encontra — e cada erro vira reclamação, não relatório.": [
+    "the website goes live with errors only the client finds — and each error becomes a complaint, not a report.",
+    "el sitio sale al aire con errores que solo el cliente encuentra, y cada error se vuelve reclamo, no informe."
+  ],
+  "o teste do site com registro completo de cada erro: dispositivo, navegador, página, passos para reproduzir, resultado esperado e obtido, severidade e evidência.": [
+    "a website test with a complete record of each error: device, browser, page, steps to reproduce, expected vs. actual result, severity, and evidence.",
+    "la prueba del sitio con registro completo de cada error: dispositivo, navegador, página, pasos para reproducir, resultado esperado y obtenido, severidad y evidencia."
+  ],
+  "a planilha de erros com o resumo dos prioritários, pronta para corrigir.": [
+    "the error spreadsheet with the priority summary, ready to fix from.",
+    "la planilla de errores con el resumen de los prioritarios, lista para corregir."
+  ],
+  "WineRecommender (Ruby on Rails)": [
+    "WineRecommender (Ruby on Rails)",
+    "WineRecommender (Ruby on Rails)"
+  ],
+  "catálogo grande e o cliente sem saber o que escolher: recomendação genérica não ajuda ninguém a decidir.": [
+    "a large catalog and the customer not knowing what to pick: a generic recommendation helps nobody decide.",
+    "un catálogo grande y el cliente sin saber qué elegir: una recomendación genérica no ayuda a nadie a decidir."
+  ],
+  "sistemas web completos em Ruby on Rails com PostgreSQL e recomendação por aprendizado de máquina — esta plataforma de recomendação de vinhos é o exemplo aberto.": [
+    "complete web systems in Ruby on Rails with PostgreSQL and machine-learning recommendations — this wine recommendation platform is the open example.",
+    "sistemas web completos en Ruby on Rails con PostgreSQL y recomendación por aprendizaje automático: esta plataforma de recomendación de vinos es el ejemplo abierto."
+  ],
+  "a aplicação web funcionando, com o motor de recomendação ajustado aos seus dados.": [
+    "the web application working, with the recommendation engine tuned to your data.",
+    "la aplicación web funcionando, con el motor de recomendación ajustado a tus datos."
+  ],
+  "ia_scientist — pesquisa com IA": [
+    "ia_scientist — AI research",
+    "ia_scientist — investigación con IA"
+  ],
+  "pesquisa em literatura científica é lenta: centenas de artigos para achar os poucos que importam.": [
+    "searching scientific literature is slow: hundreds of papers to find the few that matter.",
+    "investigar la literatura científica es lento: cientos de artículos para encontrar los pocos que importan."
+  ],
+  "sistemas de busca semântica e pesquisa autônoma em Python, com FAISS, PyTorch e APIs acadêmicas.": [
+    "semantic search and autonomous research systems in Python, with FAISS, PyTorch, and academic APIs.",
+    "sistemas de búsqueda semántica e investigación autónoma en Python, con FAISS, PyTorch y APIs académicas."
+  ],
+  "o sistema de pesquisa configurado para o seu tema, com os relatórios gerados.": [
+    "the research system configured for your topic, with the generated reports.",
+    "el sistema de investigación configurado para tu tema, con los informes generados."
+  ],
+  "Corrida_DRL — aprendizado por reforço": [
+    "Corrida_DRL — reinforcement learning",
+    "Corrida_DRL — aprendizaje por refuerzo"
+  ],
+  "decisão sequencial difícil de programar na mão — e cara de testar no mundo real.": [
+    "sequential decisions that are hard to program by hand — and expensive to test in the real world.",
+    "decisiones secuenciales difíciles de programar a mano, y caras de probar en el mundo real."
+  ],
+  "simulações com aprendizado por reforço profundo (DQN, PPO, SAC) e automação de experimentos em Python.": [
+    "simulations with deep reinforcement learning (DQN, PPO, SAC) and experiment automation in Python.",
+    "simulaciones con aprendizaje por refuerzo profundo (DQN, PPO, SAC) y automatización de experimentos en Python."
+  ],
+  "a simulação, os agentes treinados e a comparação dos resultados.": [
+    "the simulation, the trained agents, and the comparison of results.",
+    "la simulación, los agentes entrenados y la comparación de los resultados."
+  ],
+  "Otimizador — rotas com OR-Tools": [
+    "Otimizador — routes with OR-Tools",
+    "Otimizador — rutas con OR-Tools"
+  ],
+  "rota de entrega montada no olho custa combustível e tempo todo dia.": [
+    "a delivery route planned by eye costs fuel and time every day.",
+    "una ruta de entrega armada a ojo cuesta combustible y tiempo todos los días."
+  ],
+  "otimização de rotas com OR-Tools: a melhor sequência viável para a lista de entregas, desenhada no mapa.": [
+    "route optimization with OR-Tools: the best feasible sequence for the delivery list, drawn on the map.",
+    "optimización de rutas con OR-Tools: la mejor secuencia viable para la lista de entregas, dibujada en el mapa."
+  ],
+  "a ferramenta de rotas ajustada à sua operação e as rotas geradas em relatório.": [
+    "the route tool tuned to your operation and the generated routes as a report.",
+    "la herramienta de rutas ajustada a tu operación y las rutas generadas en informe."
+  ],
+  "MusicAnalyzer — áudio e MIDI": [
+    "MusicAnalyzer — audio and MIDI",
+    "MusicAnalyzer — audio y MIDI"
+  ],
+  "áudio bruto que precisa virar material de estudo — transcrever na mão leva horas por música.": [
+    "raw audio that needs to become study material — transcribing by hand takes hours per song.",
+    "audio crudo que necesita convertirse en material de estudio: transcribir a mano lleva horas por canción."
+  ],
+  "processamento de áudio em Python: separação em stems, transcrição das notas para MIDI e geração de cifras de violão.": [
+    "audio processing in Python: stem separation, note transcription to MIDI, and guitar chord chart generation.",
+    "procesamiento de audio en Python: separación en stems, transcripción de las notas a MIDI y generación de acordes de guitarra."
+  ],
+  "o pipeline rodando nos seus áudios e os arquivos MIDI e as cifras gerados.": [
+    "the pipeline running on your audio and the generated MIDI files and chord charts.",
+    "el pipeline corriendo sobre tus audios y los archivos MIDI y acordes generados."
+  ],
+  "VoiceInterviewer — entrevista por voz": [
+    "VoiceInterviewer — voice interview",
+    "VoiceInterviewer — entrevista por voz"
+  ],
+  "triagem inicial de entrevista consome horas de conversa repetida.": [
+    "initial interview screening consumes hours of repeated conversation.",
+    "la selección inicial de entrevistas consume horas de conversación repetida."
+  ],
+  "aplicações de voz em JavaScript que conduzem a conversa no navegador, como este entrevistador por voz.": [
+    "voice applications in JavaScript that conduct the conversation in the browser, like this voice interviewer.",
+    "aplicaciones de voz en JavaScript que conducen la conversación en el navegador, como este entrevistador por voz."
+  ],
+  "a aplicação de voz adaptada ao seu roteiro de perguntas.": [
+    "the voice application adapted to your question script.",
+    "la aplicación de voz adaptada a tu guion de preguntas."
+  ],
+  "RayTracerCpp — renderização em C++": [
+    "RayTracerCpp — rendering in C++",
+    "RayTracerCpp — renderización en C++"
+  ],
+  "renderização e cálculo pesado pedem código rápido, sob controle total.": [
+    "rendering and heavy computation demand fast code, under total control.",
+    "la renderización y el cálculo pesado piden código rápido, bajo control total."
+  ],
+  "programas em C++ com foco em desempenho, como este motor de ray tracing escrito do zero.": [
+    "C++ programs focused on performance, like this ray tracing engine written from scratch.",
+    "programas en C++ con foco en el rendimiento, como este motor de ray tracing escrito desde cero."
+  ],
+  "o programa em C++ documentado, pronto para compilar e evoluir.": [
+    "the documented C++ program, ready to compile and evolve.",
+    "el programa en C++ documentado, listo para compilar y evolucionar."
+  ],
+  "ECOSIM — simulador em JavaScript": [
+    "ECOSIM — simulator in JavaScript",
+    "ECOSIM — simulador en JavaScript"
+  ],
+  "entender como um sistema muda ao longo do tempo pede simulação, não achismo.": [
+    "understanding how a system changes over time takes simulation, not guesswork.",
+    "entender cómo un sistema cambia con el tiempo pide simulación, no suposiciones."
+  ],
+  "simuladores interativos em JavaScript que rodam no navegador, como este ECOSIM.": [
+    "interactive simulators in JavaScript that run in the browser, like this ECOSIM.",
+    "simuladores interactivos en JavaScript que corren en el navegador, como este ECOSIM."
+  ],
+  "o simulador ajustado aos parâmetros do seu cenário.": [
+    "the simulator tuned to your scenario's parameters.",
+    "el simulador ajustado a los parámetros de tu escenario."
+  ],
+  "Kit de identidade visual básico": [
+    "Basic visual identity kit",
+    "Kit de identidad visual básico"
+  ],
+  "cada post sai com uma cara: sem logo, paleta e modelos fixos, nada parece da mesma empresa.": [
+    "every post comes out with a different face: without a logo, palette, and fixed templates, nothing looks like the same company.",
+    "cada publicación sale con una cara distinta: sin logo, paleta y modelos fijos, nada parece de la misma empresa."
+  ],
+  "um kit básico de identidade — logo, capa e posts em SVG editável, com guia de troca pensado para você mesmo atualizar.": [
+    "a basic identity kit — logo, cover, and posts in editable SVG, with a swap guide designed for you to update it yourself.",
+    "un kit básico de identidad — logo, portada y publicaciones en SVG editable, con guía de cambio pensada para que lo actualices tú mismo."
+  ],
+  "os arquivos do kit já com o nome, as cores e os textos do seu negócio.": [
+    "the kit files already carrying your business's name, colors, and copy.",
+    "los archivos del kit ya con el nombre, los colores y los textos de tu negocio."
+  ],
+  "Planejador de tráfego pago": [
+    "Paid traffic planner",
+    "Planificador de tráfico pago"
+  ],
+  "investir em anúncio sem projetar o funil é transformar orçamento em aposta.": [
+    "investing in ads without projecting the funnel turns a budget into a bet.",
+    "invertir en anuncios sin proyectar el embudo es convertir el presupuesto en una apuesta."
+  ],
+  "o planejamento da campanha com projeção em três cenários — impressões, cliques, leads e custo por resultado — antes de gastar o primeiro real.": [
+    "campaign planning with a three-scenario projection — impressions, clicks, leads, and cost per result — before spending the first cent.",
+    "la planificación de la campaña con proyección en tres escenarios — impresiones, clics, leads y costo por resultado — antes de gastar el primer real."
+  ],
+  "a projeção da sua campanha e a estrutura pronta para anunciar olhando o pior caso, não o melhor.": [
+    "your campaign projection and the structure ready to advertise looking at the worst case, not the best.",
+    "la proyección de tu campaña y la estructura lista para anunciar mirando el peor caso, no el mejor."
+  ],
+  "Irrigação automática com ESP32": [
+    "Automatic irrigation with ESP32",
+    "Riego automático con ESP32"
+  ],
+  "regar na mão todo dia — e a planta sente cada esquecimento.": [
+    "watering by hand every day — and the plant feels every time you forget.",
+    "regar a mano todos los días, y la planta siente cada olvido."
+  ],
+  "projetos de automação com ESP32, como este modelo de irrigação: sensor de umidade do solo, limiar ajustável, bomba por tempo limitado e pausa de segurança.": [
+    "automation projects with ESP32, like this irrigation model: soil moisture sensor, adjustable threshold, time-limited pump, and a safety pause.",
+    "proyectos de automatización con ESP32, como este modelo de riego: sensor de humedad del suelo, umbral ajustable, bomba por tiempo limitado y pausa de seguridad."
+  ],
+  "o protótipo do seu projeto de automação, com o código documentado.": [
+    "the prototype of your automation project, with the code documented.",
+    "el prototipo de tu proyecto de automatización, con el código documentado."
   ],
   "Tem um comércio e quer vender pelo WhatsApp? O catálogo com pedido no WhatsApp tem página própria:": [
     "Have a business and want to sell on WhatsApp? The WhatsApp-ordering catalog has its own page:",
