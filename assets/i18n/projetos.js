@@ -183,6 +183,22 @@
     "Real project · function proven on Dec 20, 2026",
     "Proyecto real · función probada el 20/12/2026"
   ],
+  "Gerador de relatórios de planilha": [
+    "Spreadsheet report generator",
+    "Generador de informes de planilla"
+  ],
+  "explorar uma planilha de pesquisa exige escrever código de gráfico para cada arquivo — e o relatório atrasa.": [
+    "exploring a survey spreadsheet means writing chart code for every file — and the report runs late.",
+    "explorar una planilla de encuesta exige escribir código de gráfico para cada archivo — y el informe se atrasa."
+  ],
+  "aplicativo em Python (Dash + Plotly) que recebe o Excel, trata os dados e gera os gráficos sozinho, com estatísticas e PCA no mesmo pipeline.": [
+    "a Python app (Dash + Plotly) that takes the Excel file, processes the data and generates the charts on its own, with statistics and PCA in the same pipeline.",
+    "aplicación en Python (Dash + Plotly) que recibe el Excel, trata los datos y genera los gráficos sola, con estadísticas y PCA en el mismo pipeline."
+  ],
+  "os gráficos prontos a partir da sua planilha, sem montar gráfico por gráfico.": [
+    "the ready-made charts from your spreadsheet, without building chart by chart.",
+    "los gráficos listos a partir de tu planilla, sin armar gráfico por gráfico."
+  ],
   "Projeto real · em operação · verificado em 20/12/2026": [
     "Real project · in operation · verified on Dec 20, 2026",
     "Proyecto real · en operación · verificado el 20/12/2026"

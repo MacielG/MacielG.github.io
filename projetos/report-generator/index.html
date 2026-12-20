@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de relatórios — planilha vira gráfico sozinha — GC Solutions</title>
+<meta name="description" content="Report Generator: aplicativo Dash (Plotly) que recebe uma planilha Excel e gera os gráficos sozinho, com estatísticas descritivas e análise PCA em Python. Função provada em 20/12/2026: o pipeline completo foi executado (3 figuras geradas + analytics), incluindo a correção de um bug real do pandas que quebrava qualquer upload.">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>Gerador de relatórios de planilha</h1>
+    <p class="apr-frase">Aplicativo web em Python que recebe uma planilha Excel e devolve os gráficos prontos — sem escrever código de gráfico para cada arquivo novo. É a automação planilha → painel funcionando de ponta a ponta.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Dados &amp; painéis</span>
+      <span class="apr-selo nat-venda">Venda — dados e relatórios</span>
+      <span class="apr-selo">Função provada em teste real · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/report-generator" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: o aplicativo roda localmente (servidor Dash). A demonstração dele é o pipeline executado com uma planilha de exemplo — a saída real está abaixo.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>app Dash importado OK
+linhas processadas: 4 | colunas: ['âge ?', 'Sexe?', 'Quel est votre revenu net mensuel ( en dinars tunisien) / ou de votre ménage ?', 'score']
+figuras geradas: 3
+figura-1.html salva: Histogram of âge ?
+figura-2.html salva: Histogram of Sexe?
+figura-3.html salva: Distribution of Income
+analytics keys: ['desc_stats', 'pca']
+PCA: Explained variance ratio: [1.]
+PIPELINE OK</span>
+        <figcaption>A saída real da execução do pipeline, sem edição: a planilha de exemplo entrou, foi processada e saiu do outro lado com as 3 figuras e o analytics calculados.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>figura-1.html — Histogram of âge ?
+figura-2.html — Histogram of Sexe?
+figura-3.html — Distribution of Income</span>
+        <figcaption>As 3 figuras geradas na execução são arquivos HTML interativos (Plotly) com estes títulos reais: dois histogramas demográficos e a distribuição de renda da pesquisa.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O aplicativo foi feito para explorar dados de pesquisa (perfil demográfico e renda) sem programar gráfico por gráfico: você sobe a planilha e ele monta as visualizações sozinho, com uma linha de status dizendo quantos gráficos foram gerados.</p>
+    <ul>
+      <li>Upload de planilha .xlsx por arrastar e soltar, na própria página.</li>
+      <li>Pré-processamento com pandas: colunas vazias fora, valores faltantes preenchidos, colunas da pesquisa tipadas e faixas de renda normalizadas.</li>
+      <li>Gráficos Plotly automáticos: histogramas das colunas demográficas e gráfico de barras da distribuição de renda.</li>
+      <li>Módulo de analytics com estatísticas descritivas e análise PCA (scikit-learn) — pronto e testado; ainda não ligado à tela, como o README declara.</li>
+    </ul>
+    <p>Para rodar (com Python instalado):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/report-generator
+pip install -r requirements.txt
+python app.py</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada · teste executado em 20/12/2026</p>
+      <p>O pipeline completo foi executado de verdade, com uma planilha de exemplo montada com as colunas da pesquisa original: o aplicativo Dash importou, os dados foram carregados e pré-processados (4 linhas, 4 colunas), as 3 figuras foram geradas e salvas e o analytics respondeu com estatísticas descritivas e PCA — a execução terminou em “PIPELINE OK”.</p>
+      <p>Bug real corrigido nesta rodada: o pré-processamento usava fillna(method='ffill'), um recurso removido no pandas 3 — qualquer upload quebrava o aplicativo. A correção para df.ffill() destravou o pipeline inteiro; sem ela, nenhuma planilha era processada.</p>
+      <p>Peças de vitrine que faltavam: o repositório não tinha README nem requirements.txt — os dois foram criados. O README registra honestamente o estado do projeto: estudo de 2024 mantido como exemplo funcional de automação planilha → painel, com o pré-processamento ajustado às colunas da pesquisa original.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-report-generator.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
