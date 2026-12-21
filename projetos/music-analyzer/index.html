@@ -27,7 +27,7 @@ document.documentElement.dataset.nivel=l;})();
 
   <section class="apr-hero coreo" style="--cd:0s">
     <h1>MusicAnalyzer</h1>
-    <p class="apr-frase">Ferramenta de código aberto que transforma gravação em material de estudo: separa a música em trilhas (stems), transcreve as notas para MIDI e gera as cifras de violão — o trabalho de horas de transcrição manual virando pipeline.</p>
+    <p class="apr-frase">Ferramenta de código aberto que transforma gravação em <strong>arranjo completo</strong>: a partitura da música — melodia do vocal com tempo e durações, grade de acordes com tempo e a tablatura de violão com ritmo — pro músico pegar, ler e tocar. O trabalho de horas de transcrição manual virando pipeline.</p>
     <div class="apr-selos">
       <span class="apr-selo">Programação &amp; sistemas</span>
       <span class="apr-selo nat-vitrine">Vitrine — expertise técnica</span>
@@ -40,10 +40,15 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="apr-secao">
-    <h2>O que ele gera: diagramas de acordes</h2>
+    <h2>O entregável: o arranjo completo</h2>
     <figure>
-      <img data-print="principal" width="1690" height="676" alt="Quatro diagramas de acordes gerados pelo MusicAnalyzer: dó maior, sol maior e lá menor no violão e dó no ukulele, com as posições dos dedos no braço">
-      <figcaption>Diagramas desenhados a partir da saída do gerador de formas do próprio projeto (ChordFormsGenerator), executado nesta rodada: dó maior (x32010), sol maior (320003) e lá menor (x02210) no violão e dó (0003) no ukulele — as posições, os x (corda não tocada) e os o (corda solta) são os que o gerador devolve.</figcaption>
+      <img data-print="principal" width="1690" height="780" alt="Folha de arranjo gerada pelo MusicAnalyzer: pauta com a melodia e os acordes C, Am, F e G marcados no tempo, e abaixo a tablatura de violão com o ritmo de cada nota">
+      <figcaption>A folha do arranjo gerada pela execução do módulo de arranjo do projeto: em cima, a pauta com a melodia e a grade de acordes no tempo (C – Am – F – G, um por compasso); embaixo, a tablatura de violão com a posição e o ritmo de cada nota. O exemplo é uma frase sintética declarada (os MIDIs guardados no repositório são ponteiros de armazenamento, sem áudio utilizável aqui) — o pipeline que gera a folha é o do projeto, e a letra aparece marcada como pendente: sem transcrição do vocal, ela não é inventada.</figcaption>
+    </figure>
+    <p>O arranjo é montado a partir do que o pipeline já produz (stems → MIDI): a melodia sai do MIDI do vocal, a grade de acordes do MIDI do acompanhamento, a tablatura é calculada nota a nota com duração, e tudo é exportado em <strong>MusicXML</strong> — o formato padrão de partitura, que abre em MuseScore, Finale e Dorico. A letra, quando houver, entra por uma única rota: a transcrição do stem vocal com tempos, alinhada às notas; trecho sem transcrição fica marcado como instrumental/pendente.</p>
+    <figure>
+      <img data-print="eixos" width="1690" height="676" alt="Quatro diagramas de acordes gerados pelo MusicAnalyzer: dó maior, sol maior e lá menor no violão e dó no ukulele">
+      <figcaption>Peça menor dentro do arranjo: os diagramas de acordes do gerador de formas do projeto (dó, sol e lá menor no violão; dó no ukulele) — apoio de estudo, não o produto. O produto é a folha acima.</figcaption>
     </figure>
   </section>
 
@@ -93,6 +98,7 @@ streamlit run src/ui/app.py</span>
       <p class="rot">Função: provada na lógica e na API · teste executado em 20/12/2026</p>
       <p>A suíte do projeto foi executada em camadas, com as dependências declaradas no Poetry: 20 testes passando — 9 de utilidades, sanitização e diagramas de acordes, 8 do núcleo musical (formas de acordes, voicings e heurística de tablatura) e 3 de banco de dados e API, com a API respondendo pelo cliente de teste do FastAPI.</p>
       <p>Ressalva nomeada: o teste de upload da API não passa neste ambiente porque ele conversa com um servidor Redis de verdade (o broker da fila Celery) e não há Redis aqui — a pilha do erro, com o kombu tentando reconectar, mostra que é o serviço faltando. O pipeline pesado de áudio (separar stems e transcrever com Spleeter/Basic Pitch) também não foi executado nesta rodada: o que está provado é a lógica, as cifras e a API — não a qualidade da transcrição de um áudio real.</p>
+      <p><strong>Camada do arranjo (construída nesta rodada, no repositório):</strong> o módulo <span data-i18n-skip>src/core/arranjo.py</span> monta a partitura e a tablatura a partir dos MIDIs do pipeline e exporta MusicXML — provado de ponta a ponta no exemplo sintético declarado (15 notas, grade C–Am–F–G recuperada nos tempos certos, tablatura com 15 eventos e 0 notas fora do braço, testes do módulo 4/4). <strong>Limites nomeados:</strong> a prova com música real depende de um áudio processável (os MIDIs do repositório são ponteiros LFS); a letra depende de acoplar a transcrição (Whisper) ao stem vocal real — a função de alinhamento existe e é testada, e sem ela nada é cantado por chute; o PDF da partitura exige um gravador externo (MuseScore/LilyPond), ausente aqui — o MusicXML é o entregável portátil; o símbolo de acorde por compasso é heurística simples e a digitação da tablatura é escolha algorítmica, declarados no código.</p>
       <p>Nesta rodada o repositório também ganhou README na raiz e foi organizado.</p>
     </div>
   </section>
