@@ -107,10 +107,6 @@
     "Named caveat: the API upload test does not pass in this environment because it talks to a real Redis server (the Celery queue broker) and there is no Redis here — the error stack, with kombu trying to reconnect, shows it is the missing service. The heavy audio pipeline (separating stems and transcribing with Spleeter/Basic Pitch) was not executed in this round either: what is proven is the logic, the chords and the API — not the transcription quality on a real audio file.",
     "Salvedad nombrada: el test de subida de la API no pasa en este ambiente porque conversa con un servidor Redis real (el broker de la fila Celery) y no hay Redis aquí — la pila del error, con kombu intentando reconectar, muestra que es el servicio faltante. El pipeline pesado de audio (separar stems y transcribir con Spleeter/Basic Pitch) tampoco fue ejecutado en esta ronda: lo que está probado es la lógica, los cifrados y la API — no la calidad de la transcripción de un audio real."
   ],
-  "Duas peças de vitrine foram corrigidas pela frente de repos nesta rodada: o repositório não tinha README na raiz (só dentro de docs/) — quem abria o projeto não via nada — e arquivos de cobertura de teste estavam versionados por engano; foram removidos e o .gitignore foi corrigido.": [
-    "Two showcase pieces were fixed by the repos front in this round: the repository had no README at the root (only inside docs/) — anyone opening the project saw nothing — and test coverage files had been committed by mistake; they were removed and the .gitignore was fixed.",
-    "Dos piezas de vitrina fueron corregidas por el frente de repos en esta ronda: el repositorio no tenía README en la raíz (solo dentro de docs/) — quien abría el proyecto no veía nada — y archivos de cobertura de tests estaban versionados por error; fueron removidos y el .gitignore fue corregido."
-  ],
   "Guilherme Maciel · GC Solutions": [
     "Guilherme Maciel · GC Solutions",
     "Guilherme Maciel · GC Solutions"
