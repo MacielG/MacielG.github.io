@@ -76,11 +76,12 @@ E|---------------------------------------------|
 
   <section class="apr-secao">
     <h2>Testar ao vivo (com limites declarados)</h2>
-    <p>A ideia: você envia a sua música e recebe a tablatura completa pro violão — ou a partitura do outro instrumento que escolher. O processamento pesado (separar stems e transcrever) não roda numa página estática: ele vai rodar num <strong>Space gratuito no Hugging Face</strong>, cuja aplicação já está pronta no repositório do projeto — a ativação do Space (login na conta) é o passo que falta, e esta página só ganha o botão ativo quando ele estiver no ar de verdade. Sem promessa vazia.</p>
+    <p>A ideia: você envia a sua música e recebe a tablatura completa pro violão e a partitura em MusicXML, pra abrir no MuseScore ou no seu editor. O processamento pesado (transcrever o áudio) não roda numa página estática: ele roda num aplicativo Gradio hospedado na <strong>Modal</strong>, no ar desde 20/12/2026 — o botão abaixo leva direto pra ele. A transcrição é automática a partir da mix (Basic Pitch, da Spotify): sem separação de stems nesta versão, a melodia é a nota mais aguda de cada instante e a grade de acordes é uma heurística por compasso — o próprio app declara isso na tela.</p>
     <ul>
-      <li><strong>Limites desde o nascimento:</strong> áudio de até 90 segundos e 15 MB por envio; fila pública (um processamento por vez); teto de uso do tier gratuito declarado aqui quando o Space ativar — estourou, o teste pausa em vez de gerar custo.</li>
-      <li><strong>Custo:</strong> zero — tier gratuito, sem cartão. Qualquer mudança disso é decisão do dono do projeto, em outra conversa.</li>
-      <li>Enquanto o Space não ativa, o que dá pra testar já é a folha acima: pauta renderizada do MusicXML, tablatura e o arquivo pra baixar e abrir no MuseScore.</li>
+      <li><strong>Limites desde o nascimento:</strong> áudio de até 90 segundos e 15 MB por envio; fila pública (um processamento por vez, até 20 na fila); o consumo fica dentro do crédito do plano — estourou, o teste pausa em vez de gerar custo.</li>
+      <li><strong>Custo:</strong> zero pra quem testa — a hospedagem roda na conta do projeto na Modal, dentro do crédito do plano Starter.</li>
+      <li><strong>Prova de estreia (20/12/2026):</strong> uma melodia de exemplo de 7,5 s enviada pela interface pública voltou com 17 notas transcritas, a tablatura completa e um MusicXML válido de 7,5 KB — 30 s de processamento, contando a primeira carga do modelo.</li>
+      <li>E a folha acima continua valendo como amostra do formato: pauta renderizada do MusicXML, tablatura e o arquivo pra baixar — o mesmo MusicXML que o teste ao vivo devolve.</li>
     </ul>
     <div class="apr-acoes" data-space-acao hidden>
       <a class="gc-btn" data-space-botao href="#" target="_blank" rel="noopener">Testar ao vivo: enviar minha música</a>
@@ -153,10 +154,10 @@ streamlit run src/ui/app.py</span>
 <script src="../../assets/prints/music-analyzer.js"></script>
 <script>
 (function(){var P=(window.__GC_PRINTS__||{})["music-analyzer"];if(!P)return;
-/* Botão do Space: a fiação fica PRONTA e INERTE — o botão só aparece
-   quando assets/prints/music-analyzer.js trouxer P.spaceUrl (a URL real
-   do Space, gravada na rodada da ativação pelo Guilherme). Sem URL,
-   nada aparece: nenhum botão falso no ar. */
+/* Botão do teste ao vivo: a fiação fica PRONTA e INERTE — o botão só
+   aparece quando assets/prints/music-analyzer.js trouxer P.spaceUrl
+   (a URL real do app na Modal, gravada na rodada do deploy em
+   20/12/2026). Sem URL, nada aparece: nenhum botão falso no ar. */
 if(P.spaceUrl){var ac=document.querySelector("[data-space-acao]"),bt=document.querySelector("[data-space-botao]");
 if(ac&&bt){bt.href=P.spaceUrl;ac.hidden=false;}}
 var ims=document.querySelectorAll("img[data-print]");
