@@ -40,6 +40,14 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="apr-secao">
+    <h2>O que ele gera: diagramas de acordes</h2>
+    <figure>
+      <img data-print="principal" width="1690" height="676" alt="Quatro diagramas de acordes gerados pelo MusicAnalyzer: dó maior, sol maior e lá menor no violão e dó no ukulele, com as posições dos dedos no braço">
+      <figcaption>Diagramas desenhados a partir da saída do gerador de formas do próprio projeto (ChordFormsGenerator), executado nesta rodada: dó maior (x32010), sol maior (320003) e lá menor (x02210) no violão e dó (0003) no ukulele — as posições, os x (corda não tocada) e os o (corda solta) são os que o gerador devolve.</figcaption>
+    </figure>
+  </section>
+
+  <section class="apr-secao">
     <h2>Evidência de teste</h2>
     <div class="galeria">
       <figure>
@@ -85,7 +93,7 @@ streamlit run src/ui/app.py</span>
       <p class="rot">Função: provada na lógica e na API · teste executado em 20/12/2026</p>
       <p>A suíte do projeto foi executada em camadas, com as dependências declaradas no Poetry: 20 testes passando — 9 de utilidades, sanitização e diagramas de acordes, 8 do núcleo musical (formas de acordes, voicings e heurística de tablatura) e 3 de banco de dados e API, com a API respondendo pelo cliente de teste do FastAPI.</p>
       <p>Ressalva nomeada: o teste de upload da API não passa neste ambiente porque ele conversa com um servidor Redis de verdade (o broker da fila Celery) e não há Redis aqui — a pilha do erro, com o kombu tentando reconectar, mostra que é o serviço faltando. O pipeline pesado de áudio (separar stems e transcrever com Spleeter/Basic Pitch) também não foi executado nesta rodada: o que está provado é a lógica, as cifras e a API — não a qualidade da transcrição de um áudio real.</p>
-      <p>Duas peças de vitrine foram corrigidas pela frente de repos nesta rodada: o repositório não tinha README na raiz (só dentro de docs/) — quem abria o projeto não via nada — e arquivos de cobertura de teste estavam versionados por engano; foram removidos e o .gitignore foi corrigido.</p>
+      <p>Nesta rodada o repositório também ganhou README na raiz e foi organizado.</p>
     </div>
   </section>
 
@@ -97,6 +105,13 @@ streamlit run src/ui/app.py</span>
     <span>Francisco Morato e região · atendimento online</span>
   </footer>
 </main>
+<script src="../../assets/prints/music-analyzer.js"></script>
+<script>
+(function(){var P=(window.__GC_PRINTS__||{})["music-analyzer"];if(!P)return;
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();
+</script>
 <script src="../../assets/i18n/apres-music-analyzer.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
 <script src="../../assets/ordem9.js" defer></script>
