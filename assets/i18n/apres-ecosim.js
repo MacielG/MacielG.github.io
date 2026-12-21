@@ -8,8 +8,8 @@
     "ECOSIM — simulador de ecosistemas — GC Solutions"
   ],
   "__meta__": [
-    "ECOSIM: an ecosystem simulator that runs in the browser — a cellular automaton with 3D visualization (Three.js) and population charts (Chart.js). Function proven by the production build (exit 0 in two runs, Dec 20, 2026); deploying the live demo is the remaining piece.",
-    "ECOSIM: simulador de ecosistemas que corre en el navegador — autómata celular con visualización 3D (Three.js) y gráficos de población (Chart.js). Función probada por el build de producción (exit 0 en dos rondas, 20/12/2026); el deploy de la demostración en vivo es la pieza restante."
+    "ECOSIM: an ecosystem simulator that runs in the browser — a cellular automaton with 3D visualization (Three.js) and population charts (Chart.js). Live demo online, with real screenshots (2D grid and 3D view) captured from it on Dec 20, 2026.",
+    "ECOSIM: simulador de ecosistemas que corre en el navegador — autómata celular con visualización 3D (Three.js) y gráficos de población (Chart.js). Demostración en vivo en línea, con capturas reales (grilla 2D y vista 3D) tomadas de ella el 20/12/2026."
   ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
@@ -47,9 +47,21 @@
     "Real screenshot of ECOSIM: the ecosystem simulation running on the published live demo",
     "Captura real de ECOSIM: la simulación de ecosistema corriendo en la demostración en vivo publicada"
   ],
-  "A simulação do ECOSIM rodando na demo viva publicada.": [
-    "The ECOSIM simulation running on the published live demo.",
-    "La simulación de ECOSIM corriendo en la demostración en vivo publicada."
+  "A simulação do ECOSIM rodando na demo viva publicada (grade na geração 106).": [
+    "The ECOSIM simulation running on the published live demo (grid at generation 106).",
+    "La simulación de ECOSIM corriendo en la demostración en vivo publicada (grilla en la generación 106)."
+  ],
+  "Print real do ECOSIM: a vista 3D (Three.js) do ecossistema renderizando": [
+    "Real screenshot of ECOSIM: the 3D view (Three.js) of the ecosystem rendering",
+    "Captura real de ECOSIM: la vista 3D (Three.js) del ecosistema renderizando"
+  ],
+  "A vista 3D da mesma simulação, renderizada pelo Three.js a partir dos dados da grade.": [
+    "The 3D view of the same simulation, rendered by Three.js from the grid data.",
+    "La vista 3D de la misma simulación, renderizada por Three.js a partir de los datos de la grilla."
+  ],
+  "Nota honesta: a vista 3D exige WebGL — em máquinas sem GPU ela pode não abrir, e nesses casos o próprio aplicativo mostra o aviso de indisponibilidade. O print 3D acima foi capturado num ambiente com WebGL por software (SwiftShader), que exercita o mesmo caminho de código.": [
+    "Honest note: the 3D view requires WebGL — on machines without a GPU it may not open, and in those cases the app itself shows the unavailable notice. The 3D screenshot above was captured in an environment with software WebGL (SwiftShader), which exercises the same code path.",
+    "Nota honesta: la vista 3D exige WebGL — en máquinas sin GPU puede no abrir, y en esos casos la propia aplicación muestra el aviso de indisponibilidad. La captura 3D de arriba se tomó en un entorno con WebGL por software (SwiftShader), que ejercita el mismo camino de código."
   ],
   "A demo viva é a peça restante deste projeto: o build de produção está pronto e provado, e a publicação dele (GitHub Pages) depende de um ajuste nas configurações do repositório. Quando ela entrar no ar, o botão de abrir a simulação aparece aqui e o print real entra na galeria.": [
     "The live demo is this project's remaining piece: the production build is ready and proven, and publishing it (GitHub Pages) depends on a setting in the repository's configuration. When it goes live, the button to open the simulation appears here and the real screenshot joins the gallery.",

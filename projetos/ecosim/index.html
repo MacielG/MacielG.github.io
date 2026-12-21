@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ECOSIM — simulador de ecossistemas — GC Solutions</title>
-<meta name="description" content="ECOSIM: simulador de ecossistemas no navegador — autômato celular com visualização 3D (Three.js) e gráficos de população (Chart.js). Função provada pelo build de produção (exit 0 em duas rodadas, 20/12/2026); o deploy da demo viva é a peça restante.">
+<meta name="description" content="ECOSIM: simulador de ecossistemas no navegador — autômato celular com visualização 3D (Three.js) e gráficos de população (Chart.js). Demo viva no ar, com prints reais (grade 2D e vista 3D) capturados dela em 20/12/2026.">
 <script>
 /* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
    para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
@@ -43,9 +43,14 @@ document.documentElement.dataset.nivel=l;})();
     <h2>Prints reais</h2>
     <div class="galeria" id="ecosim-galeria" hidden style="display:none">
       <figure>
-        <img data-print="principal" width="1280" height="720" alt="Print real do ECOSIM: a simulação de ecossistema rodando na demo viva publicada">
-        <figcaption>A simulação do ECOSIM rodando na demo viva publicada.</figcaption>
+        <img data-print="principal" width="329" height="329" alt="Print real do ECOSIM: a simulação de ecossistema rodando na demo viva publicada">
+        <figcaption>A simulação do ECOSIM rodando na demo viva publicada (grade na geração 106).</figcaption>
       </figure>
+      <figure>
+        <img data-print="vista3d" width="400" height="400" alt="Print real do ECOSIM: a vista 3D (Three.js) do ecossistema renderizando">
+        <figcaption>A vista 3D da mesma simulação, renderizada pelo Three.js a partir dos dados da grade.</figcaption>
+      </figure>
+      <p class="apr-nota">Nota honesta: a vista 3D exige WebGL — em máquinas sem GPU ela pode não abrir, e nesses casos o próprio aplicativo mostra o aviso de indisponibilidade. O print 3D acima foi capturado num ambiente com WebGL por software (SwiftShader), que exercita o mesmo caminho de código.</p>
     </div>
     <div class="prova pendente" id="ecosim-print-pendente">
       <p class="rot">Print pendente — entra com o deploy</p>
@@ -93,20 +98,20 @@ npm run dev</span>
 <script src="../../assets/i18n.js" defer></script>
 <script src="../../assets/ordem9.js" defer></script>
 <script>
-/* Ativação da demo viva do ECOSIM — o mecanismo fica pronto e a página
-   continua declarando a pendência. A etapa de navegador (deploy provado no
-   GitHub Pages + print real capturado da simulação no ar) publica
-   assets/prints/ecosim.js com:
-     window.__GC_PRINTS__.ecosim = { principal: "data:image/...", demoViva: true }
-   Só com esse arquivo presente este script monta o print, mostra a
-   galeria, esconde os blocos de pendência e — se demoViva for true —
-   mostra o botão da demo. Sem o arquivo, nada muda nesta página. */
+/* Ativação da demo viva do ECOSIM — com assets/prints/ecosim.js
+   publicado (prints reais capturados da demo no ar em 20/12/2026:
+   grade 2D na geração 106 + vista 3D renderizando via WebGL por
+   software), este script monta os prints, mostra a galeria, esconde os
+   blocos de pendência e — com demoViva: true — mostra o botão da demo.
+   Sem o arquivo, nada muda nesta página. */
 (function(){var s=document.createElement("script");
 s.src="../../assets/prints/ecosim.js";
 s.onload=function(){var P=(window.__GC_PRINTS__||{}).ecosim;
 if(!P||!P.principal)return;
 var img=document.querySelector("#ecosim-galeria img[data-print]");
 if(img)img.src=P.principal;
+var img3=document.querySelector("#ecosim-galeria img[data-print=\"vista3d\"]");
+if(img3&&P.vista3d)img3.src=P.vista3d;
 var g=document.getElementById("ecosim-galeria");if(g){g.style.display="";g.hidden=false;}
 ["ecosim-print-pendente","ecosim-nota-pendente","ecosim-prova-pendente"].forEach(function(id){
 var e=document.getElementById(id);if(e)e.style.display="none";});
