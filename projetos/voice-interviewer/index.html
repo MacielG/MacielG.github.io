@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoiceInterviewer — entrevistador por voz com Twilio — GC Solutions</title>
+<meta name="description" content="VoiceInterviewer: entrevistador automático por voz — backend Express + Twilio que conduz a entrevista por telefone (perguntas por voz sintetizada, respostas gravadas), API de perguntas e respostas, MongoDB e front React. Função parcial provada em 20/12/2026: o backend instala, sobe e responde às rotas; o front ainda não está ligado à API e a ligação real depende das credenciais do dono, configuradas localmente e fora do repositório.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* Decoração temática DESTA página (voz): enfeite declarado, não é
+   tela do aplicativo. Barras de um equalizador de voz, em ciclo. */
+.voz-deco{position:relative;overflow:hidden;border-radius:18px;margin:6px 0 4px;
+  background:linear-gradient(135deg,#12100e 0%,#2a2118 60%,#40301d 100%);
+  padding:26px 20px 18px;text-align:center}
+.voz-eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:64px}
+.voz-eq i{display:block;width:9px;border-radius:5px;background:linear-gradient(180deg,#f2b25c,#c47b2a);
+  animation:voz-barra 1.15s ease-in-out infinite}
+.voz-eq i:nth-child(1){height:38%;animation-delay:0s}
+.voz-eq i:nth-child(2){height:72%;animation-delay:.12s}
+.voz-eq i:nth-child(3){height:100%;animation-delay:.24s}
+.voz-eq i:nth-child(4){height:56%;animation-delay:.36s}
+.voz-eq i:nth-child(5){height:84%;animation-delay:.48s}
+.voz-eq i:nth-child(6){height:44%;animation-delay:.6s}
+.voz-eq i:nth-child(7){height:66%;animation-delay:.72s}
+@keyframes voz-barra{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.voz-legenda{color:#e8d5b5;font-size:.82rem;margin-top:14px;letter-spacing:.02em}
+@media (prefers-reduced-motion: reduce){.voz-eq i{animation:none}}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <a class="gc-marca-link" href="../" aria-label="Voltar para todos os projetos"><span class="gc-selo" aria-hidden="true">GC</span> <span class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></span></a>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>VoiceInterviewer — entrevistas por voz, sozinho</h1>
+    <p class="apr-frase">Um entrevistador que liga sozinho: o backend chama o candidato, faz as perguntas do roteiro com voz sintetizada, grava as respostas e guarda tudo — para a triagem inicial não consumir horas de conversa repetida.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Aplicação de voz — Node.js + Twilio</span>
+      <span class="apr-selo">Função parcial provada · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/VoiceInterviewer" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: o fluxo real é uma ligação telefônica conduzida pelo Twilio. Aqui, a prova é a execução real do backend — instalação, boot e resposta das rotas, abaixo.</p>
+    <div class="voz-deco" aria-hidden="true">
+      <div class="voz-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="voz-legenda">Decoração temática da página — não é tela do aplicativo.</div>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>== backend: instalação (npm install, do package.json criado nesta rodada)
+157 pacotes instalados · exit 0
+== boot do servidor (PORT=3457, sem MongoDB no ar)
+Server is running...
+== requisição real a uma rota (GET /api/questions, sem MongoDB)
+HTTP 500 · "Error retrieving questions" — o erro tratado do próprio código; o servidor permaneceu de pé depois da requisição</span>
+        <figcaption>Os resultados medidos da execução do backend, sem edição: ele instala a partir do manifesto que faltava, sobe mesmo sem o banco no ar e responde a uma rota real com o erro tratado — não com uma queda.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <ul>
+      <li>Conduz a entrevista por telefone: o endpoint POST /interview devolve o TwiML que cumprimenta o candidato, faz cada pergunta guardada com voz sintetizada e grava as respostas.</li>
+      <li>API de perguntas e respostas: GET/POST /api/questions administra o roteiro da entrevista; GET /api/responses lista as entrevistas guardadas.</li>
+      <li>Respostas persistidas no MongoDB (via Mongoose): cada entrevista guarda o número chamado e o conjunto de respostas.</li>
+      <li>Front-end React para acompanhar as entrevistas — presente no repositório, ainda não ligado à API (declarado na prova, abaixo).</li>
+    </ul>
+    <p>Para rodar o backend, são estes os passos — e a ligação acontece apontando o webhook de voz do Twilio para o POST /interview:</p>
+    <p><span class="apr-cmd" data-i18n-skip>cd backend &amp;&amp; npm install
+# criar o .env a partir do .env.example (MongoDB e Twilio)
+npm start</span></p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: parcial · teste executado em 20/12/2026</p>
+      <p>O que está provado em execução: o backend instala (157 pacotes, exit 0), sobe e serve as rotas, tratando o erro de banco fora do ar sem cair. As peças que faltavam foram encontradas medindo: o backend não tinha package.json — não havia como instalar nem rodar (criado, commit 11950b86) — e o README afirmava uma estrutura que o teste desmentiu (reescrito com o estado real, commit e272d3d9).</p>
+      <p>Segurança, no estado atual: um arquivo .env com credenciais chegou a ser versionado neste repositório. Ele foi removido da árvore atual, o .gitignore passou a barrá-lo e um .env.example sem valores tomou o lugar (commits 9eccf3cb, 7c86f4d3 e 0da45323); e as credenciais foram rotacionadas nas contas — o console do Twilio confirma o token novo como o primário, e o MongoDB Atlas confirmou a troca da senha. Os valores atuais vivem só no arquivo local do dono, fora do repositório.</p>
+      <p>Os limites, nomeados: o front-end React ainda não está ligado à API; e a prova de ponta a ponta — uma ligação real, com pergunta feita e resposta gravada — aguarda o dono colar os valores novos, do cofre dele, no .env local do projeto. Sem isso, o que está provado é o servidor; a conversa por telefone, ainda não.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-voice-interviewer.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>

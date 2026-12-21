@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS SLA Hunter — caçador de créditos de SLA na AWS — GC Solutions</title>
+<meta name="description" content="AWS SLA Hunter: CLI em Python (Boto3) que varre os eventos do AWS Health dos últimos 90 dias e aponta os elegíveis a crédito de SLA não reclamado. Função provada nos testes em 20/12/2026: a suíte do próprio repositório passa 15/15 e a CLI executa com erro tratado; a varredura real exige credenciais AWS válidas e plano de suporte Business ou Enterprise — não exercitada aqui.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* Decoração temática DESTA página (radar de caça): enfeite declarado,
+   não é saída da ferramenta. Uma varredura de radar girando. */
+.radar-deco{position:relative;overflow:hidden;border-radius:18px;margin:6px 0 4px;
+  background:linear-gradient(135deg,#0b141c 0%,#12242f 60%,#17394a 100%);
+  padding:26px 20px 18px;text-align:center}
+.radar-disco{display:block;position:relative;width:118px;height:118px;margin:0 auto;border-radius:50%;
+  border:2px solid rgba(126,211,252,.55);
+  background:
+    radial-gradient(circle, rgba(126,211,252,.16) 0 31%, transparent 32%),
+    radial-gradient(circle, rgba(126,211,252,.10) 0 62%, transparent 63%),
+    radial-gradient(circle, rgba(14,42,58,.9), rgba(9,26,36,.95));
+  overflow:hidden}
+.radar-disco::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg, rgba(126,211,252,.5), transparent 22%);
+  animation:radar-giro 3.6s linear infinite}
+.radar-disco::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;
+  border-radius:50%;background:#7dd3fc;box-shadow:0 0 10px #7dd3fc}
+@keyframes radar-giro{to{transform:rotate(360deg)}}
+.radar-legenda{color:#c3dcee;font-size:.82rem;margin-top:14px;letter-spacing:.02em}
+@media (prefers-reduced-motion: reduce){.radar-disco::before{animation:none}}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <a class="gc-marca-link" href="../" aria-label="Voltar para todos os projetos"><span class="gc-selo" aria-hidden="true">GC</span> <span class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></span></a>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>AWS SLA Hunter — créditos de SLA que a AWS deve e ninguém pede</h1>
+    <p class="apr-frase">A AWS deve créditos de SLA quando um serviço cai — mas não avisa ninguém. Esta ferramenta de linha de comando varre os eventos da conta e mostra onde há crédito a reclamar, antes que o prazo passe.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Ferramenta de nuvem — Python + Boto3</span>
+      <span class="apr-selo">Função provada nos testes · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/aws-sla-hunter" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é uma ferramenta de terminal. A demonstração é a suíte do próprio repositório executada e a CLI rodando, abaixo.</p>
+    <div class="radar-deco" aria-hidden="true">
+      <span class="radar-disco"></span>
+      <div class="radar-legenda">Decoração temática da página — não é saída da ferramenta.</div>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>== suíte do próprio repositório (venv com o requirements do repo)
+pytest test_hunter.py test_free_tier.py -q
+15 passed em 0,37s · 47 warnings (depreciação de datetime.utcnow)
+== compilação e execução real da CLI (sem credenciais AWS)
+py_compile: 5/5 arquivos compilam
+python main.py → banner exibido; verificação de credenciais iniciada; parada com erro tratado (proxy/credencial), sem traceback</span>
+        <figcaption>A saída medida da suíte e da execução, sem edição: os 15 testes do repositório passam e a CLI, sem credencial, para com erro tratado — não com uma pilha de exceção.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <ul>
+      <li>Varre a API do AWS Health (eventos dos últimos 90 dias) e filtra os eventos do tipo issue elegíveis a crédito de SLA.</li>
+      <li>Detecta as credenciais sozinha — SSO, AWS CLI, variáveis de ambiente ou papel IAM — com assistente interativo de configuração: <span class="apr-cmd" data-i18n-skip>python main.py --setup</span>.</li>
+      <li>Saída de terminal formatada, com tabelas e cores, mostrando os eventos com potencial de crédito.</li>
+      <li>Permissões mínimas, só de leitura: health:DescribeEvents e health:DescribeEventDetails.</li>
+    </ul>
+    <p>Para rodar, são três comandos:</p>
+    <p><span class="apr-cmd" data-i18n-skip>pip install -r requirements.txt
+python main.py --setup
+python main.py</span></p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: provada no nível testável sem conta AWS · teste executado em 20/12/2026</p>
+      <p>O que está provado: a suíte do próprio repositório passa inteira (15 testes em 0,37s), os 5 arquivos Python compilam e a CLI executa de verdade, tratando a ausência de credencial com erro limpo, sem traceback. Nenhuma peça faltava no código nesta rodada — o trabalho foi provar, não corrigir.</p>
+      <p>O limite, nomeado: a varredura real — os eventos de uma conta de verdade virando uma lista de créditos — NÃO foi exercitada: exige credenciais AWS válidas e plano de suporte Business ou Enterprise, porque a API do AWS Health não abre fora deles. Registrado também, sem reforma: o main.py usa datetime.utcnow(), deprecado nas versões atuais do Python (são os 47 warnings da suíte); a correção é trivial e cosmética, anotada no pacote de evidência do projeto.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-aws-sla-hunter.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>

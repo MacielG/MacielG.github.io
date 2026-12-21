@@ -618,6 +618,38 @@
   "Francisco Morato e região · atendimento online": [
     "Francisco Morato area · online service",
     "Francisco Morato y región · atención en línea"
+  ],
+  "AdMute — extensão que silencia anúncios": [
+    "AdMute — extension that mutes ads",
+    "AdMute — extensión que silencia anuncios"
+  ],
+  "o anúncio do YouTube entra no meio do vídeo — e o som dele é sempre mais alto que o do conteúdo.": [
+    "the YouTube ad cuts into the middle of the video — and its sound is always louder than the content's.",
+    "el anuncio de YouTube entra en medio del video — y su sonido siempre es más alto que el del contenido."
+  ],
+  "extensões de navegador sob medida (Manifest V3) que automatizam o player sem bloquear o conteúdo — esta detecta o anúncio, silencia e devolve o som quando o vídeo volta.": [
+    "custom browser extensions (Manifest V3) that automate the player without blocking the content — this one detects the ad, mutes it and gives the sound back when the video returns.",
+    "extensiones de navegador a medida (Manifest V3) que automatizan el reproductor sin bloquear el contenido — esta detecta el anuncio, lo silencia y devuelve el sonido cuando vuelve el video."
+  ],
+  "a extensão pronta para instalar no seu navegador, com as automações ajustadas ao seu uso.": [
+    "the extension ready to install in your browser, with the automations tuned to your use.",
+    "la extensión lista para instalar en tu navegador, con las automatizaciones ajustadas a tu uso."
+  ],
+  "AWS SLA Hunter — créditos de SLA na AWS": [
+    "AWS SLA Hunter — SLA credits on AWS",
+    "AWS SLA Hunter — créditos de SLA en AWS"
+  ],
+  "a AWS deve créditos quando um serviço cai, mas não avisa ninguém: quem não varre a conta, perde o dinheiro.": [
+    "AWS owes credits when a service goes down, but notifies nobody: whoever does not scan the account loses the money.",
+    "AWS debe créditos cuando un servicio cae, pero no avisa a nadie: quien no recorre la cuenta, pierde el dinero."
+  ],
+  "ferramentas de nuvem em Python que auditam a conta e apontam o que há para reclamar — este caçador lê os eventos do AWS Health e filtra os elegíveis a crédito de SLA.": [
+    "Python cloud tools that audit the account and point out what there is to claim — this hunter reads the AWS Health events and filters those eligible for SLA credit.",
+    "herramientas de nube en Python que auditan la cuenta y señalan lo que hay para reclamar — este cazador lee los eventos de AWS Health y filtra los elegibles a crédito de SLA."
+  ],
+  "a varredura rodando na sua conta e a lista dos eventos com potencial de crédito.": [
+    "the scan running on your account and the list of events with credit potential.",
+    "el escaneo corriendo en tu cuenta y la lista de los eventos con potencial de crédito."
   ]
 }
 });
