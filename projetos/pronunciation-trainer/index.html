@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pronunciation Trainer — treino de pronúncia em inglês — GC Solutions</title>
+<meta name="description" content="Pronunciation Trainer: aplicativo desktop em Python para treino de pronúncia e fluência em inglês, com voz de referência neural local (Piper), reconhecimento de fala (Vosk) e análise de fluência (Praat). Função parcial provada em 20/12/2026: a voz sintetizou áudio real (WAV de 112.684 bytes a 16 kHz); microfone e interface não foram exercitados nesta máquina.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>Pronunciation Trainer — treino de pronúncia em inglês</h1>
+    <p class="apr-frase">Um treinador de pronúncia feito para falantes de português: o aplicativo lê a frase de referência com voz neural local, grava a sua tentativa, transcreve o que você disse e compara — apontando onde a pronúncia e a fluência desviaram.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Projeto de estudo — voz e linguagem</span>
+      <span class="apr-selo">Função parcial provada · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/pronunciation-trainer" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador: é um aplicativo desktop em Python. A demonstração dele é o artefato real abaixo — o áudio que a voz do próprio projeto sintetizou nesta máquina, pronto para ouvir.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <audio id="audio-tts" controls preload="metadata" style="width:100%"></audio>
+        <figcaption>O áudio real da prova: a voz neural do projeto (Piper, modelo en_US-amy-low incluído no repositório) sintetizando a frase de teste “Hello! This is a pronunciation trainer test.” — WAV de 112.684 bytes a 16.000 Hz, gerado nesta máquina em 20/12/2026. É a voz de referência que o aluno ouve antes de repetir.</figcaption>
+      </figure>
+      <figure>
+        <img data-print="principal" width="800" alt="Forma de onda de um áudio processado pelo Pronunciation Trainer, gerada pelo módulo de áudio do projeto">
+        <figcaption>A forma de onda que o módulo de áudio do projeto gera ao processar uma gravação (arquivo waveform.png do próprio repositório): é a visualização que acompanha a análise da tentativa do aluno.</figcaption>
+      </figure>
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>modelo de voz carregado: 16000 Hz
+WAV sintetizado para a frase: Hello! This is a pronunciation trainer test.
+tamanho do WAV: 112.684 bytes</span>
+        <figcaption>O log da síntese executada, sem edição: o modelo de voz carregou e o WAV saiu — a parte da função que esta máquina consegue provar.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como roda</h2>
+    <p>O ciclo de treino é: ouvir a referência, repetir no microfone, receber a comparação. Cada etapa tem um módulo próprio no código.</p>
+    <ul>
+      <li>Voz de referência local (Piper TTS): o modelo de voz vem incluído no repositório e sintetiza a frase-alvo sem internet.</li>
+      <li>Gravação e processamento de áudio: remove ruídos e silêncios, normaliza e filtra a tentativa do aluno.</li>
+      <li>Reconhecimento de fala (Vosk): transcreve o áudio gravado para comparar com o texto de referência.</li>
+      <li>Análise de pronúncia: compara referência e transcrição, detectando erros de palavras e de fonemas críticos para falantes de português.</li>
+      <li>Análise de fluência (Parselmouth/Praat): ritmo, entonação, intensidade e taxa de fala, com gráficos de forma de onda e entonação.</li>
+      <li>Sugestões pedagógicas e modo de treino: dicas específicas por fonema e prática dirigida de palavras e fonemas.</li>
+    </ul>
+    <p>Para rodar (com Python instalado e um microfone):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/pronunciation-trainer
+pip install -r requirements.txt
+python main.py</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: parcial · teste executado em 20/12/2026</p>
+      <p>O núcleo de voz está provado com artefato real: os 9 arquivos Python do projeto compilam (9/9) e o modelo de voz incluído no repositório (en_US-amy-low.onnx) carregou e sintetizou a frase de teste para um WAV de verdade — 112.684 bytes, voz a 16.000 Hz —, que é o áudio embutido nesta página. O script de teste do próprio repositório termina tentando TOCAR o áudio (sounddevice.play); a prova aqui sintetizou para arquivo, que é a parte que demonstra a função sem depender de alto-falante.</p>
+      <p>O que NÃO foi exercitado, declarado sem maquiagem: a gravação por microfone, o reconhecimento da fala do usuário (Vosk), a análise de fluência e a interface — esta máquina virtual não tem dispositivo de áudio, então o ciclo completo de treino (ouvir → repetir → comparar) não rodou aqui. O rótulo desta página é “parcial” por isso: a voz de referência, provada; a conversa com o microfone, pendente de uma máquina com áudio.</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/prints/pronunciation-trainer.js"></script>
+<script src="../../assets/audio-pronunciation-trainer.js"></script>
+<script>
+(function(){var P=(window.__GC_PRINTS__||{})["pronunciation-trainer"];if(P){
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}}
+var A=(window.__GC_AUDIO__||{})["pronunciation-trainer"];
+var au=document.getElementById("audio-tts");if(A&&au)au.src=A;})();
+</script>
+<script src="../../assets/i18n/apres-pronunciation-trainer.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>

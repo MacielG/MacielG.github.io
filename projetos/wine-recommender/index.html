@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WineRecommender — recomendação de vinhos em Rails — GC Solutions</title>
+<meta name="description" content="WineRecommender: aplicação Ruby on Rails 7.1 completa de recomendação de vinhos, com PostgreSQL, Redis/Sidekiq e suíte RSpec. Função NÃO provada neste ambiente em 20/12/2026: a rota de prova (docker-compose do próprio repo) foi tentada nesta máquina e o bloqueio é do ambiente — a VM não tem /dev/fuse, então nenhum contêiner monta aqui.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <span class="gc-selo" aria-hidden="true">GC</span>
+    <div class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></div>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>WineRecommender — recomendação de vinhos em Rails</h1>
+    <p class="apr-frase">Uma aplicação web completa de recomendação de vinhos: catálogo, perfis e sugestões, construída em Ruby on Rails com PostgreSQL e processamento em segundo plano — o maior sistema web deste portfólio.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Sistema web — Rails</span>
+      <span class="apr-selo">Função não provada neste ambiente · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/WineRecommender" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Esta página declara o estado sem maquiagem: o projeto nunca foi executado nesta máquina. A rota de prova foi tentada de verdade (abaixo) e o bloqueio é do ambiente, não um defeito encontrado no código — que, justamente por nunca ter rodado aqui, também não recebe selo de “provado”.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que é o projeto</h2>
+    <ul>
+      <li>Aplicação Ruby on Rails 7.1 completa: estrutura inteira do framework (app/, config/, db/, spec/), com Gemfile, Dockerfile, docker-compose.yml e Procfile no repositório.</li>
+      <li>Banco PostgreSQL, Redis com Sidekiq para tarefas em segundo plano e Node para os assets — a pilha que o docker-compose do próprio repo sobe.</li>
+      <li>Suíte de testes RSpec em spec/, esperando a primeira execução.</li>
+      <li>O README do repositório já é completo e está no padrão das apresentações — camada (a) pronta sem reescrita.</li>
+    </ul>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: não provada neste ambiente · tentativa executada em 20/12/2026</p>
+      <p>A rota registrada de prova é o docker-compose do próprio repo (app + PostgreSQL + Redis). Ela foi executada nesta máquina virtual: o Podman 4.9.3 foi instalado, o provedor de compose foi instalado, e as três imagens foram baixadas (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — a primeira tentativa de download falhou num timeout de TLS e a segunda passou). Na hora de CONSTRUIR a imagem do app, o build morreu no primeiro passo: o fuse-overlayfs não consegue montar o sistema de arquivos porque esta VM não tem /dev/fuse (“fuse: device not found”) — sem isso, nenhum contêiner roda aqui, de nenhum projeto.</p>
+      <p>Antes disso, o diagnóstico por leitura já tinha medido o outro caminho: esta VM não tem Ruby, e o app exige Ruby 3.3 + PostgreSQL + Redis — instalar a cadeia inteira fora de contêiner é uma frente de ambiente própria. O destravamento é objetivo: numa máquina com Docker funcional (ou com /dev/fuse disponível), subir o compose e rodar a suíte spec/ é a prova que falta — e esta página muda de rótulo quando ela acontecer.</p>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência da tentativa</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>podman --version → podman version 4.9.3
+imagens baixadas: postgres:15-alpine (308 MB) · redis:7-alpine (40 MB) · ruby:3.3.0-slim
+podman compose up --build → STEP 1/6: FROM ruby:3.3.0-slim AS builder
+fuse-overlayfs: cannot mount → fuse: device not found, try 'modprobe fuse' first
+ls /dev/fuse → No such file or directory</span>
+        <figcaption>As linhas da tentativa real, sem edição: ambiente preparado até o limite em que a VM permite — o bloqueio é o dispositivo /dev/fuse ausente, medido, não uma opinião sobre o projeto.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-wine-recommender.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
