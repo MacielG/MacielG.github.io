@@ -11,6 +11,14 @@
     "Route Optimizer: a Python system using OR-Tools that builds delivery routes with time windows and vehicle capacity, an interactive map and AI modules (demand forecasting, anomalies, reinforcement learning). Function proven on Dec 20, 2026: suite 11/11, after fixing a function that did not exist, a missing input file and a bug in the test itself.",
     "Optimizador de Rutas: sistema en Python con OR-Tools que arma rutas de entrega con ventanas de tiempo y capacidad, mapa interactivo y módulos de IA (previsión de demanda, anomalías, aprendizaje por refuerzo). Función probada el 20/12/2026: suite 11/11, después de corregir una función que no existía, un archivo de entrada que faltaba y un bug en el propio test."
   ],
+  "O mapa que o sistema gera": [
+    "The map the system generates",
+    "El mapa que genera el sistema"
+  ],
+  "A mesma rota, em imagem: o depósito (marcador vermelho) e as cinco entregas ligadas na ordem que o otimizador escolheu.": [
+    "The same route, as an image: the depot (red marker) and the five deliveries linked in the order the optimizer chose.",
+    "La misma ruta, en imagen: el depósito (marcador rojo) y las cinco entregas unidas en el orden que eligió el optimizador."
+  ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
     "Guilherme Maciel · Francisco Morato/SP, Brasil"
