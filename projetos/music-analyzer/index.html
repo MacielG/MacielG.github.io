@@ -83,6 +83,9 @@ E|---------------------------------------------|
       <li><strong>Custo:</strong> zero — tier gratuito, sem cartão. Qualquer mudança disso é decisão do dono do projeto, em outra conversa.</li>
       <li>Enquanto o Space não ativa, o que dá pra testar já é a folha acima: pauta renderizada do MusicXML, tablatura e o arquivo pra baixar e abrir no MuseScore.</li>
     </ul>
+    <div class="apr-acoes" data-space-acao hidden>
+      <a class="gc-btn" data-space-botao href="#" target="_blank" rel="noopener">Testar ao vivo: enviar minha música</a>
+    </div>
     <figure>
       <img data-print="eixos" width="1690" height="676" alt="Quatro diagramas de acordes gerados pelo MusicAnalyzer: dó maior, sol maior e lá menor no violão e dó no ukulele">
       <figcaption>Peça menor dentro do arranjo: os diagramas de acordes do gerador de formas do projeto (dó, sol e lá menor no violão; dó no ukulele) — apoio de estudo, não o produto. O produto é a folha acima.</figcaption>
@@ -151,6 +154,12 @@ streamlit run src/ui/app.py</span>
 <script src="../../assets/prints/music-analyzer.js"></script>
 <script>
 (function(){var P=(window.__GC_PRINTS__||{})["music-analyzer"];if(!P)return;
+/* Botão do Space: a fiação fica PRONTA e INERTE — o botão só aparece
+   quando assets/prints/music-analyzer.js trouxer P.spaceUrl (a URL real
+   do Space, gravada na rodada da ativação pelo Guilherme). Sem URL,
+   nada aparece: nenhum botão falso no ar. */
+if(P.spaceUrl){var ac=document.querySelector("[data-space-acao]"),bt=document.querySelector("[data-space-botao]");
+if(ac&&bt){bt.href=P.spaceUrl;ac.hidden=false;}}
 var ims=document.querySelectorAll("img[data-print]");
 for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
 var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();

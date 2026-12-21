@@ -11,6 +11,10 @@
     "MusicAnalyzer: an open-source Python tool that separates audio into stems, transcribes notes to MIDI and generates guitar chords — FastAPI API, Streamlit interface and async tasks. Function proven in the logic and the API on Dec 20, 2026 (20 tests passing); the upload test needs a Redis server, a caveat stated on the page.",
     "MusicAnalyzer: herramienta open source en Python que separa el audio en stems, transcribe las notas a MIDI y genera cifrados de guitarra — API FastAPI, interfaz Streamlit y tareas asíncronas. Función probada en la lógica y en la API el 20/12/2026 (20 tests pasando); el test de subida pide un servidor Redis, salvedad dicha en la página."
   ],
+  "Testar ao vivo: enviar minha música": [
+    "Live test: send my song",
+    "Probar en vivo: enviar mi música"
+  ],
   "Guilherme Maciel · Francisco Morato/SP": [
     "Guilherme Maciel · Francisco Morato/SP, Brazil",
     "Guilherme Maciel · Francisco Morato/SP, Brasil"
