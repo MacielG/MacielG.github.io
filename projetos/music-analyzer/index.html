@@ -39,13 +39,50 @@ document.documentElement.dataset.nivel=l;})();
     <p class="apr-nota">Sem demo no navegador: é um pipeline local (API FastAPI + interface Streamlit). A demonstração dele é a suíte de testes executada — a evidência está abaixo, com os comandos e os resultados reais.</p>
   </section>
 
-  <section class="apr-secao">
+  <section class="apr-secao" id="folha">
     <h2>O entregável: o arranjo completo</h2>
+    <div class="folha-arranjo" style="background:#fff;color:#111;border:1px solid #d5dce4;border-radius:12px;padding:18px">
+      <p style="margin:0 0 4px"><strong>Exemplo de arranjo</strong> — frase sintética declarada · 100 BPM · 4/4 · grade: C – Am – F – G</p>
+      <div id="osmd" style="min-height:180px"></div>
+      <pre data-i18n-skip style="overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 0">e|---0--3--0--5--3--0-----1--5--3--0-----0-----|
+B|1--------------------3--------------3-----1--|
+G|---------------------------------------------|
+D|---------------------------------------------|
+A|---------------------------------------------|
+E|---------------------------------------------|
+  q  q  q  q  q  q  q  q  q  q  q  q  q  q  h</pre>
+      <p style="margin:8px 0 0;font-size:13px;color:#5B6B7B">Tablatura de violão com ritmo (q = semínima, h = mínima). Letra: sem transcrição neste exemplo — trecho marcado como pendente; letra nunca é inventada.</p>
+    </div>
+    <p style="margin-top:10px">
+      <button type="button" class="gc-btn" onclick="window.print()">Imprimir / salvar a folha em PDF</button>
+      <a class="gc-btn" href="arranjo/exemplo.musicxml" download>Baixar o MusicXML</a>
+    </p>
+    <style>
+      @media print { body * { visibility: hidden; } #folha, #folha * { visibility: visible; } #folha { position: absolute; inset: 0; } #folha button, #folha a.gc-btn { display: none; } }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.8.8/build/opensheetmusicdisplay.min.js"></script>
+    <script>
+      (function(){ if(!window.opensheetmusicdisplay) return;
+        var osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay("osmd", {autoResize:false, backend:"svg"});
+        osmd.load("arranjo/exemplo.musicxml").then(function(){ osmd.render(); }).catch(function(){ document.getElementById("osmd").textContent = "A notação não carregou aqui — baixe o MusicXML ao lado para abrir no MuseScore."; });
+      })();
+    </script>
     <figure>
       <img data-print="principal" width="1690" height="780" alt="Folha de arranjo gerada pelo MusicAnalyzer: pauta com a melodia e os acordes C, Am, F e G marcados no tempo, e abaixo a tablatura de violão com o ritmo de cada nota">
-      <figcaption>A folha do arranjo gerada pela execução do módulo de arranjo do projeto: em cima, a pauta com a melodia e a grade de acordes no tempo (C – Am – F – G, um por compasso); embaixo, a tablatura de violão com a posição e o ritmo de cada nota. O exemplo é uma frase sintética declarada (os MIDIs guardados no repositório são ponteiros de armazenamento, sem áudio utilizável aqui) — o pipeline que gera a folha é o do projeto, e a letra aparece marcada como pendente: sem transcrição do vocal, ela não é inventada.</figcaption>
+      <figcaption>A mesma folha, em imagem, gerada pela execução do módulo de arranjo: pauta com a melodia e a grade de acordes no tempo (C – Am – F – G) e a tablatura com ritmo. A pauta acima é a notação de verdade, renderizada no navegador a partir do MusicXML que o projeto exporta — e a folha é imprimível pelo botão.</figcaption>
     </figure>
-    <p>O arranjo é montado a partir do que o pipeline já produz (stems → MIDI): a melodia sai do MIDI do vocal, a grade de acordes do MIDI do acompanhamento, a tablatura é calculada nota a nota com duração, e tudo é exportado em <strong>MusicXML</strong> — o formato padrão de partitura, que abre em MuseScore, Finale e Dorico. A letra, quando houver, entra por uma única rota: a transcrição do stem vocal com tempos, alinhada às notas; trecho sem transcrição fica marcado como instrumental/pendente.</p>
+    <p>O arranjo é montado a partir do que o pipeline já produz (stems → MIDI): a melodia sai do MIDI do vocal, a grade de acordes do MIDI do acompanhamento, a tablatura é calculada nota a nota com duração, e tudo é exportado em <strong>MusicXML</strong> — o formato padrão de partitura, que abre em MuseScore, Finale e Dorico.</p>
+    <p><strong>E a letra?</strong> Solução combinada, gratuita, já implementada no módulo: (a) se a música for identificável, a letra vem da <strong>LRCLIB</strong> (base aberta de letras sincronizadas, sem chave — conferida ao vivo nesta rodada); (b) nos demais casos, da <strong>transcrição do stem vocal via Whisper (Groq)</strong>, com as palavras alinhadas às notas pela função de alinhamento do projeto. Sem fonte e sem transcrição, o trecho fica marcado pendente — letra nunca é inventada.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Testar ao vivo (com limites declarados)</h2>
+    <p>A ideia: você envia a sua música e recebe a tablatura completa pro violão — ou a partitura do outro instrumento que escolher. O processamento pesado (separar stems e transcrever) não roda numa página estática: ele vai rodar num <strong>Space gratuito no Hugging Face</strong>, cuja aplicação já está pronta no repositório do projeto — a ativação do Space (login na conta) é o passo que falta, e esta página só ganha o botão ativo quando ele estiver no ar de verdade. Sem promessa vazia.</p>
+    <ul>
+      <li><strong>Limites desde o nascimento:</strong> áudio de até 90 segundos e 15 MB por envio; fila pública (um processamento por vez); teto de uso do tier gratuito declarado aqui quando o Space ativar — estourou, o teste pausa em vez de gerar custo.</li>
+      <li><strong>Custo:</strong> zero — tier gratuito, sem cartão. Qualquer mudança disso é decisão do dono do projeto, em outra conversa.</li>
+      <li>Enquanto o Space não ativa, o que dá pra testar já é a folha acima: pauta renderizada do MusicXML, tablatura e o arquivo pra baixar e abrir no MuseScore.</li>
+    </ul>
     <figure>
       <img data-print="eixos" width="1690" height="676" alt="Quatro diagramas de acordes gerados pelo MusicAnalyzer: dó maior, sol maior e lá menor no violão e dó no ukulele">
       <figcaption>Peça menor dentro do arranjo: os diagramas de acordes do gerador de formas do projeto (dó, sol e lá menor no violão; dó no ukulele) — apoio de estudo, não o produto. O produto é a folha acima.</figcaption>
