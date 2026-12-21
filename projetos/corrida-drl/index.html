@@ -35,8 +35,9 @@ document.documentElement.dataset.nivel=l;})();
     </div>
     <div class="apr-acoes">
       <a class="gc-btn" href="https://github.com/MacielG/Corrida_DRL" target="_blank" rel="noopener">Código no GitHub</a>
+      <a class="gc-btn" href="https://github.com/MacielG/Corrida_DRL/archive/refs/heads/main.zip">Baixar o jogo (.zip)</a>
     </div>
-    <p class="apr-nota">Sem demo no navegador: é um simulador local em Python (Pygame). A demonstração dele é a execução real — o treino executado e o episódio dirigido pela política, capturados abaixo.</p>
+    <p class="apr-nota">É um jogo de observar: você treina o piloto e assiste à corrida. Não roda no navegador — os agentes usam PyTorch, que não tem versão para WebAssembly (verificado: não existe distribuição wasm do torch 2.2.2), então o jogo é baixável e roda na sua máquina; aqui na página, a demonstração é a execução real: o episódio completo em vídeo e os prints da auditoria, logo abaixo.</p>
   </section>
 
   <section class="apr-secao">
@@ -53,6 +54,16 @@ algoritmo: DQN | learn(1000 passos) concluído
 avaliação (5 episódios): -182.02 | modelo salvo: 111.340 bytes
 pytest tests/ -q → 100 passed em 128s</span>
         <figcaption>As linhas da prova executada, sem edição: o ambiente reseta, o episódio aleatório roda, o DQN treina 1.000 passos, a avaliação roda em 5 episódios, o modelo é salvo pelo próprio projeto — e a suíte do repositório passa inteira.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Assista a um episódio completo</h2>
+    <div class="galeria">
+      <figure>
+        <img data-gameplay width="480" height="360" alt="Episódio completo do Corrida_DRL em movimento: o carro dirigido pela política DQN percorre a pista corridor do início ao fim do episódio">
+        <figcaption>Um episódio inteiro, do reset ao fim (54 passos, recompensa +2,94 — acima do episódio aleatório de referência), dirigido pela política DQN após o treino curto de prova e renderizado pela interface do próprio projeto, quadro a quadro. É o modo “Assistir corrida” do jogo, gravado da execução real.</figcaption>
       </figure>
     </div>
   </section>
@@ -97,6 +108,19 @@ SDL_VIDEODRIVER=dummy venv/bin/python main.py</span>
   </section>
 
   <section class="apr-secao">
+    <h2>O jogo, recurso por recurso</h2>
+    <p>Auditoria completa executada em 20/12/2026, recurso por recurso, com o código do próprio projeto (a suíte agregada 100/100 não bastava):</p>
+    <ul>
+      <li>Menu — PROVADO. Os 5 botões desenham (Treinar agente, Assistir corrida, Ranking, Sair, Gestão de Agentes) e cada clique retorna a própria ação; a prova de clique rodou com ponteiro real sob Xvfb, porque o handler lê a posição física do mouse. ESC sai do menu (−1).</li>
+      <li>Pistas — PROVADAS, 3 de 3. corridor, curve e circle carregam, rodam 120 passos sem erro e renderizam (frames capturados de cada uma).</li>
+      <li>Treinamentos — PROVADOS. DQN, PPO e A2C treinam (300 passos nesta prova), salvam o modelo (107–157 KB), recarregam e preveem ações válidas. O SAC é a exceção declarada no próprio código: com ações discretas ele é substituído por A2C — o fallback foi exercitado e é esse o comportamento real.</li>
+      <li>Ranking — PROVADO. Registra o melhor score por agente e mapa (só substitui quando o novo score é maior, regra do loop principal), a tela ordena do maior para o menor e o resultado PERSISTE em ranking.json — sobrevive a fechar e reabrir (round-trip conferido).</li>
+      <li>Modo de observação — PROVADO. Um episódio completo foi assistido do início ao fim pela interface (54 passos até o término) — é o vídeo da seção “Assista a um episódio completo”.</li>
+    </ul>
+    <p>Para jogar na sua máquina: baixe o .zip (botão no topo), descompacte e rode <span class="apr-cmd" data-i18n-skip>python3 -m venv venv &amp;&amp; venv/bin/pip install -r requirements.txt &amp;&amp; venv/bin/python main.py</span> — o menu abre com as cinco opções acima.</p>
+  </section>
+
+  <section class="apr-secao">
     <h2>Prova de teste</h2>
     <div class="prova">
       <p class="rot">Função: provada · teste executado em 20/12/2026</p>
@@ -120,7 +144,8 @@ SDL_VIDEODRIVER=dummy venv/bin/python main.py</span>
 (function(){var P=(window.__GC_PRINTS__||{})["corrida-drl"];if(!P)return;
 var ims=document.querySelectorAll("img[data-print]");
 for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
-var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}
+var gm=document.querySelector("img[data-gameplay]");if(gm&&P.gameplay)gm.src=P.gameplay;})();
 </script>
 <script src="../../assets/i18n/apres-corrida-drl.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
