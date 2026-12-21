@@ -43,6 +43,26 @@
       "This page states the situation without makeup: the project has never run on this machine. The proof route was genuinely attempted (below) and the blocker is the environment, not a defect found in the code — which, precisely because it never ran here, also gets no “proven” seal.",
       "Esta página declara el estado sin maquillaje: el proyecto nunca fue ejecutado en esta máquina. La ruta de prueba fue intentada de verdad (abajo) y el bloqueo es del ambiente, no un defecto encontrado en el código — que, justamente por nunca haber corrido aquí, tampoco recibe sello de “probado”."
     ],
+    "🍷": [
+      "🍷",
+      "🍷"
+    ],
+    "Decoração temática da página — não é tela do aplicativo.": [
+      "Thematic page decoration — not an app screen.",
+      "Decoración temática de la página — no es una pantalla de la aplicación."
+    ],
+    "Os dados do projeto": [
+      "The project's data",
+      "Los datos del proyecto"
+    ],
+    "Gráfico de barras: as 10 vinícolas fixas do seed do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada": [
+      "Bar chart: the WineRecommender seed's 10 fixed wineries, by country — France, the United States and Australia with 2 each; Italy, Germany, Portugal and Spain with 1 each",
+      "Gráfico de barras: las 10 vinícolas fijas del seed del WineRecommender, por país — Francia, Estados Unidos y Australia con 2 cada uno; Italia, Alemania, Portugal y España con 1 cada uno"
+    ],
+    "Artefato real dos dados do projeto (não é tela do app): o seed do repositório (db/seeds.rb) cadastra 10 vinícolas nomeadas — de Château Bordeaux a Hunter Valley Premium — com o país de cada uma saindo de uma rotação fixa da lista do próprio seed. O gráfico foi gerado desse dado determinístico. O restante do seed (usuários, vinhos, preços) é gerado com Faker e sorteio a cada execução — por isso não entra em gráfico: não é dado, é ruído de preenchimento.": [
+      "A real artifact from the project's data (not an app screen): the repository's seed (db/seeds.rb) registers 10 named wineries — from Château Bordeaux to Hunter Valley Premium — with each one's country coming from a fixed rotation of the seed's own list. The chart was generated from that deterministic data. The rest of the seed (users, wines, prices) is generated with Faker and drawn at random on every run — which is why it does not go into a chart: it is not data, it is filler noise.",
+      "Artefacto real de los datos del proyecto (no es pantalla de la app): el seed del repositorio (db/seeds.rb) registra 10 vinícolas nombradas — de Château Bordeaux a Hunter Valley Premium — con el país de cada una saliendo de una rotación fija de la lista del propio seed. El gráfico fue generado de ese dato determinístico. El resto del seed (usuarios, vinos, precios) se genera con Faker y sorteo en cada ejecución — por eso no entra en gráfico: no es dato, es ruido de relleno."
+    ],
     "O que é o projeto": [
       "What the project is",
       "Qué es el proyecto"

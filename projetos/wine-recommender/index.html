@@ -10,6 +10,23 @@
 document.documentElement.dataset.nivel=l;})();
 </script>
 <link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* Decoração temática DESTA página (vinho): enfeite declarado, não é tela
+   do aplicativo. A taça balança como quem gira o vinho; as bolhas sobem. */
+.vinho-deco{position:relative;overflow:hidden;border-radius:18px;margin:6px 0 4px;
+  background:linear-gradient(135deg,#3d0a10 0%,#722f37 55%,#8e3b46 100%);
+  padding:26px 20px 18px;text-align:center}
+.vinho-taca{display:inline-block;font-size:74px;line-height:1;
+  animation:vinho-giro 3.6s ease-in-out infinite;transform-origin:50% 85%;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+@keyframes vinho-giro{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.vinho-bolha{position:absolute;bottom:-12px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ffe9ec,#e8a0aa 70%);
+  opacity:.75;animation:vinho-sobe linear infinite}
+@keyframes vinho-sobe{to{transform:translateY(-190px);opacity:0}}
+.vinho-legenda{color:#f6dfe2;font-size:.82rem;margin-top:12px;letter-spacing:.02em}
+@media (prefers-reduced-motion: reduce){.vinho-taca,.vinho-bolha{animation:none}}
+</style>
 </head>
 <body class="gc-chassis">
 <main class="gc-wrap">
@@ -33,6 +50,24 @@ document.documentElement.dataset.nivel=l;})();
       <a class="gc-btn" href="https://github.com/MacielG/WineRecommender" target="_blank" rel="noopener">Código no GitHub</a>
     </div>
     <p class="apr-nota">Esta página declara o estado sem maquiagem: o projeto nunca foi executado nesta máquina. A rota de prova foi tentada de verdade (abaixo) e o bloqueio é do ambiente, não um defeito encontrado no código — que, justamente por nunca ter rodado aqui, também não recebe selo de “provado”.</p>
+    <div class="vinho-deco" aria-hidden="true">
+      <span class="vinho-bolha" style="left:16%;width:9px;height:9px;animation-duration:3.4s"></span>
+      <span class="vinho-bolha" style="left:30%;width:6px;height:6px;animation-duration:4.3s;animation-delay:.8s"></span>
+      <span class="vinho-bolha" style="left:64%;width:7px;height:7px;animation-duration:3.9s;animation-delay:.4s"></span>
+      <span class="vinho-bolha" style="left:79%;width:10px;height:10px;animation-duration:4.8s;animation-delay:1.2s"></span>
+      <span class="vinho-taca">🍷</span>
+      <div class="vinho-legenda">Decoração temática da página — não é tela do aplicativo.</div>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Os dados do projeto</h2>
+    <div class="galeria">
+      <figure>
+        <img data-print="principal" width="800" alt="Gráfico de barras: as 10 vinícolas fixas do seed do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada">
+        <figcaption>Artefato real dos dados do projeto (não é tela do app): o seed do repositório (db/seeds.rb) cadastra 10 vinícolas nomeadas — de Château Bordeaux a Hunter Valley Premium — com o país de cada uma saindo de uma rotação fixa da lista do próprio seed. O gráfico foi gerado desse dado determinístico. O restante do seed (usuários, vinhos, preços) é gerado com Faker e sorteio a cada execução — por isso não entra em gráfico: não é dado, é ruído de preenchimento.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="apr-secao">
@@ -76,6 +111,13 @@ ls /dev/fuse → No such file or directory</span>
     <span>Francisco Morato e região · atendimento online</span>
   </footer>
 </main>
+<script src="../../assets/prints/wine-recommender.js"></script>
+<script>
+(function(){var P=(window.__GC_PRINTS__||{})["wine-recommender"];if(!P)return;
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();
+</script>
 <script src="../../assets/i18n/apres-wine-recommender.js" defer></script>
 <script src="../../assets/i18n.js" defer></script>
 <script src="../../assets/ordem9.js" defer></script>
