@@ -111,6 +111,12 @@
 }
 .gc-marca{ font-weight:750; font-size:17px; }
 .gc-marca small{ display:block; font-weight:550; color:var(--gc-tinta-apoio); font-size:13px; }
+/* A marca é o caminho de volta (defeito relatado em 20/12/2026: o logo não
+   voltava). O selo + o nome formam UM link: da página do projeto para
+   /projetos; de /projetos e do /catalogo para a home. */
+.gc-marca-link{ display:flex; align-items:center; gap:12px; text-decoration:none; color:inherit; border-radius:12px; }
+.gc-marca-link:hover .gc-marca{ text-decoration:underline; }
+.gc-marca-link:focus-visible{ outline:2px solid var(--gc-azul); outline-offset:3px; }
 .gc-rodape{
   margin-top:52px; padding-top:20px; border-top:1px solid var(--gc-linha);
   color:var(--gc-tinta-apoio); font-size:14px;

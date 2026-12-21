@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdMute — silencia anúncios do YouTube sozinho — GC Solutions</title>
+<meta name="description" content="AdMute: extensão de navegador (Manifest V3) que silencia automaticamente os anúncios do YouTube e devolve o som quando o conteúdo volta. Função parcial provada em 20/12/2026: código e manifesto validados por checagem (o popup tinha um SyntaxError real, corrigido); o silenciamento num anúncio de verdade exige um navegador com a extensão carregada — e o ícone icon128.png segue faltando no repo.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* Decoração temática DESTA página (silêncio): enfeite declarado, não é
+   tela da extensão. As ondas de som aparecem e são cortadas, em ciclo. */
+.mudo-deco{position:relative;overflow:hidden;border-radius:18px;margin:6px 0 4px;
+  background:linear-gradient(135deg,#101418 0%,#1d2733 60%,#27384a 100%);
+  padding:26px 20px 18px;text-align:center}
+.mudo-icone{display:inline-block;font-size:70px;line-height:1;
+  animation:mudo-pulso 2.8s ease-in-out infinite;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+@keyframes mudo-pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.mudo-legenda{color:#c8d6e2;font-size:.82rem;margin-top:12px;letter-spacing:.02em}
+@media (prefers-reduced-motion: reduce){.mudo-icone{animation:none}}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <a class="gc-marca-link" href="../" aria-label="Voltar para todos os projetos"><span class="gc-selo" aria-hidden="true">GC</span> <span class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></span></a>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>AdMute — silencia anúncios do YouTube sozinho</h1>
+    <p class="apr-frase">Uma extensão de navegador que tira o som do anúncio, não o vídeo: quando o anúncio do YouTube começa, ela muta o player; quando o conteúdo volta, o som retorna ao estado anterior — sem bloquear nada e sem quebrar o player.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Extensão de navegador — Manifest V3</span>
+      <span class="apr-selo">Função parcial provada · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/AdMute" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Sem demo no navegador desta página: a demonstração dela é num navegador de verdade, com a extensão instalada (instruções abaixo). Aqui, a prova é a checagem executada no código — que encontrou e corrigiu defeitos reais.</p>
+    <div class="mudo-deco" aria-hidden="true">
+      <span class="mudo-icone">🔇</span>
+      <div class="mudo-legenda">Decoração temática da página — não é tela da extensão.</div>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Evidência de teste</h2>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>== node --check (sintaxe)
+OK background.js
+OK content.js
+popup.js (original): SyntaxError: Identifier 'reportBtn' has already been declared
+== manifest.json
+JSON válido; permissions: ['tabs', 'activeTab', 'webRequest', 'storage', 'scripting', 'webNavigation', 'notifications']
+== popup.js REMOTO (pós-correção, baixado do GitHub)
+OK popup remoto sem SyntaxError</span>
+        <figcaption>As checagens executadas no código, sem edição: o popup original tinha um SyntaxError de verdade (variável declarada duas vezes) que o impedia de abrir — corrigido e revalidado no arquivo remoto. O manifesto também não declarava as permissões que o código usa; foram declaradas.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que faz e como instala</h2>
+    <ul>
+      <li>Muta anúncios automaticamente: detecta o anúncio no player e no tráfego de rede (googlevideo.com com ctier=L) e silencia o vídeo até o conteúdo voltar.</li>
+      <li>Auto-pula anúncios puláveis, clicando em “Pular anúncio” assim que o botão aparece (opcional).</li>
+      <li>Remove banners e overlays de anúncio sobre o player (opcional) e mantém estatísticas locais: quantos anúncios foram mutados, pulados e quantos banners saíram.</li>
+      <li>Popup de status ao vivo com as configurações das funções extras e modo escuro forçado (opcional).</li>
+      <li>Reinjeção automática do script de conteúdo nas navegações internas do YouTube (SPA), para continuar funcionando ao trocar de vídeo sem recarregar a página.</li>
+    </ul>
+    <p>Para instalar (modo desenvolvedor): baixe o repositório, abra <span class="apr-cmd" data-i18n-skip>chrome://extensions</span>, ative o Modo do desenvolvedor, clique em “Carregar sem compactação” e selecione a pasta do projeto.</p>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função: parcial · teste executado em 20/12/2026</p>
+      <p>O que está provado por checagem executada: os três scripts passam na checagem de sintaxe (o popup, depois da correção da declaração duplicada — commit ddb90fd1), o manifesto faz parse e declara as 7 permissões que o código realmente usa (commit 4627cdff) e o repositório ganhou o README que não tinha (commit c533e230). Eram defeitos reais, que quebravam a extensão no uso — encontrados medindo, não lendo por cima.</p>
+      <p>Os limites, nomeados: o silenciamento de um anúncio de verdade NÃO foi exercitado — exige um navegador com a extensão carregada tocando um vídeo com anúncio, o que esta máquina virtual não faz; e o manifesto referencia um ícone <span class="apr-cmd" data-i18n-skip>icon128.png</span> que não existe no repositório (arquivo binário não viaja pelo canal de publicação usado nas correções — fica registrado como peça faltante conhecida, sem maquiagem).</p>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/i18n/apres-admute.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
