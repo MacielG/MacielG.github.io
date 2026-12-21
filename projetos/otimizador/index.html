@@ -40,14 +40,40 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="apr-secao">
-    <h2>O mapa que o sistema gera</h2>
+    <h2>Estudo de caso: 32 entregas em São Paulo e na região metropolitana</h2>
     <figure>
-      <iframe src="mapa/mapa.html" title="Mapa interativo da rota otimizada gerado pelo Otimizador" loading="lazy" style="width:100%;height:480px;border:1px solid var(--gc-borda, #ccc);border-radius:12px"></iframe>
-      <figcaption>O mapa interativo que o próprio sistema gera ao rodar (Folium): a rota calculada pelo otimizador sobre as matrizes reais do OSRM público para a base de exemplo do repositório — depósito e 5 entregas em São Paulo, atendidas por 1 veículo na ordem 0 → 3 → 5 → 1 → 2 → 4 → 0, com 18,9 km e cerca de 37 minutos de percurso. As janelas de entrega da base foram convertidas para segundos desde as 8h, como o modelo de tempo do sistema espera. Arraste e dê zoom: o mapa é o artefato real da execução, não uma ilustração.</figcaption>
+      <iframe src="mapa/mapa-grande.html" title="Mapa interativo do estudo de caso grande do Otimizador: 32 entregas em São Paulo e na região metropolitana" loading="lazy" style="width:100%;height:520px;border:1px solid var(--gc-borda, #ccc);border-radius:12px"></iframe>
+      <figcaption>O estudo de caso grande, resolvido pelo sistema: depósito na Sé e <strong>32 entregas</strong> espalhadas pela capital e pela região metropolitana — de Cajamar ao Grajaú, de Barueri a Mauá — em dois turnos, com matriz de distâncias e tempos real do OSRM público. Resultado: <strong>32 de 32 entregas atendidas, 5 veículos usados, 561,9 km no total</strong>. Os pontos são lugares reais com endereços de entrega fictícios (exemplo declarado); a computação — matriz, otimização e rotas — é real. Arraste e dê zoom: cada linha é a rota de um veículo, com entregas e carga no clique.</figcaption>
     </figure>
     <figure>
-      <img data-print="principal" width="1280" height="853" alt="Foto do mapa gerado pelo Otimizador: a rota ligando o depósito e as cinco entregas em São Paulo">
-      <figcaption>A mesma rota, em imagem: o depósito (marcador vermelho) e as cinco entregas ligadas na ordem que o otimizador escolheu.</figcaption>
+      <img data-print="principal" width="1280" height="800" alt="Mapa do estudo de caso grande: as rotas dos cinco veículos cruzando São Paulo e a região metropolitana, de Cajamar ao Grajaú">
+      <figcaption>O caso grande em imagem: as rotas dos 5 veículos cruzando a capital e a região metropolitana.</figcaption>
+    </figure>
+    <div class="prova">
+      <p class="rot">Os números do caso grande · execução de 20/12/2026</p>
+      <p><strong>Turno A (6h–14h):</strong> 18 entregas, 3 veículos disponíveis (capacidade 70 cada), <strong>2 usados</strong> — 224,9 km, 5h13 de percurso somado, 18/18 atendidas. <strong>Turno B (12h–20h):</strong> 14 entregas, 3 veículos (capacidade 65), <strong>3 usados</strong> — 337,0 km, 7h08 somadas, 14/14 atendidas.</p>
+      <p><strong>Comparação com o baseline ingênuo</strong> (vizinho mais próximo guloso, mesmas matrizes): sem respeitar janelas, ele soma 505,6 km — número inviável, porque as rotas dele furam as janelas de entrega. Respeitando capacidade <em>e</em> janelas, o mesmo guloso <strong>atende só 12 de 18</strong> no turno A (6 entregas ficam de fora: Campo Limpo, Santo Amaro, Saúde, Itaquera, São Mateus e Taboão da Serra) e, no turno B, fecha os mesmos 14 pontos com <strong>365,1 km — o otimizador faz com 337,0 km, economia de 28,1 km (7,7%)</strong> com a mesma cobertura. Resumo honesto: onde o guloso alcança, o método economiza; onde o guloso se encurrala nas janelas, só o método atende todo mundo.</p>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Método (o problema, com rigor)</h2>
+    <p><strong>Classe do problema: VRPTW</strong> — Vehicle Routing Problem with Time Windows (roteamento de veículos com janelas de tempo), sobre matrizes reais de distância e tempo do OSRM (OpenStreetMap).</p>
+    <p><strong>Função objetivo</strong> (a do código do projeto): minimizar o custo total dos arcos, onde cada arco custa <span data-i18n-skip>custo(i,j) = 0,5 × distância_km(i,j) + 30 × tempo_horas(i,j)</span> — meio real por quilômetro mais trinta por hora de percurso.</p>
+    <ul>
+      <li><strong>Restrição de capacidade:</strong> a soma das demandas da rota de cada veículo não passa da capacidade dele (dimensão Capacity do modelo).</li>
+      <li><strong>Restrição de janela:</strong> a chegada a cada ponto cai dentro da janela dele (dimensão Time: tempo acumulado por ponto dentro de [início, fim] da janela).</li>
+      <li><strong>Restrições de operação:</strong> no máximo 8h por veículo, espera máxima de 5 minutos por ponto, saída e retorno ao depósito.</li>
+      <li><strong>Solver e estratégia:</strong> OR-Tools (RoutingModel), estratégia de primeira solução <span data-i18n-skip>PATH_CHEAPEST_ARC</span> com limite de 1 solução e 30 s por turno — declarado sem enfeite: é a solução construtiva do solver, não uma busca local exaustiva; os valores objetivos foram 259 (turno A) e 373 (turno B) nas unidades da função de custo.</li>
+      <li><strong>Parâmetros reproduzíveis:</strong> depósito na Sé (−23,5505, −46,6333); 32 pontos com coordenadas, demandas (5–10) e janelas listados na execução registrada; capacidades 70/70/70 (turno A) e 65/65/65 (turno B); janelas em segundos desde o início de cada turno (A: 6h, B: 12h); matrizes do OSRM público via routingpy, cacheadas na execução.</li>
+    </ul>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O caso pequeno é o teste unitário</h2>
+    <figure>
+      <iframe src="mapa/mapa.html" title="Mapa do caso pequeno do Otimizador (teste unitário)" loading="lazy" style="width:100%;height:420px;border:1px solid var(--gc-borda, #ccc);border-radius:12px"></iframe>
+      <figcaption>Depósito + 5 entregas em São Paulo, 1 veículo, 18,9 km: este é o caso do <strong>teste unitário</strong> do sistema (a base de exemplo do repositório que a suíte carrega) — fica aqui rotulado como o que é: prova de funcionamento, não vitrine. A vitrine é o caso grande, acima.</figcaption>
     </figure>
   </section>
 
@@ -92,7 +118,7 @@ pip install -r requirements.txt</span>
     <div class="prova">
       <p class="rot">Função: provada · teste executado em 20/12/2026</p>
       <p>A suíte própria do projeto terminou 11/11 OK em 6,3 s: carregamento de dados (arquivo válido, corrompido, inexistente, formato inválido e API de geocodificação offline), inicialização e robustez do otimizador — incluindo um dataset de 1.000 pontos — e os três módulos de IA (previsão de demanda, anomalias e Q-Learning).</p>
-      <p>E a execução completa gerou o mapa da seção anterior: com as matrizes reais do OSRM público, o otimizador atendeu as 5 entregas da base de exemplo com 1 veículo — 18.879 m e 2.246 s de percurso, carga 51 — e o segundo veículo ficou ocioso por decisão do próprio otimizador.</p>
+      <p>E a execução completa do caso de teste gerou o mapa dele (na seção do teste unitário): com as matrizes reais do OSRM público, o otimizador atendeu as 5 entregas da base de exemplo com 1 veículo — 18.879 m e 2.246 s de percurso, carga 51 — e o segundo veículo ficou ocioso por decisão do próprio otimizador. O estudo de caso grande, com 32 entregas, está na seção própria, acima.</p>
       <p>Ressalva nomeada: a suíte prova a otimização no ambiente de teste; a matriz de distâncias real depende do serviço de roteamento (OSRM) configurado — sem ele, o GeoProcessor levanta o erro explícito “Cliente de roteamento não inicializado”. É o comportamento honesto: ele não inventa distância.</p>
     </div>
   </section>
