@@ -44,16 +44,16 @@ document.documentElement.dataset.nivel=l;})();
     <p>Estes são os três gráficos que o pipeline produziu na execução de prova, a partir da planilha de exemplo — os arquivos reais gerados pelo projeto, embutidos nesta página: dá para passar o mouse sobre as barras, aproximar e explorar cada um.</p>
     <div class="galeria">
       <figure>
-        <iframe src="figuras/figura-1.html" title="Gráfico interativo gerado pelo projeto: Histogram of âge ?" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
-        <figcaption>“Histogram of âge ?” — o histograma de idade da planilha de exemplo, gerado pelo projeto.</figcaption>
+        <iframe src="figuras/figura-1.html" title="Gráfico interativo gerado pelo projeto: Idade dos respondentes" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
+        <figcaption>“Idade dos respondentes” — gerado pelo projeto já com o acabamento novo: título limpo derivado dos dados, contagens rotuladas e paleta única. As figuras desta página foram regeneradas rodando o pipeline depois da elevação do código de geração.</figcaption>
       </figure>
       <figure>
-        <iframe src="figuras/figura-2.html" title="Gráfico interativo gerado pelo projeto: Histogram of Sexe?" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
-        <figcaption>“Histogram of Sexe?” — o histograma de sexo da planilha de exemplo, gerado pelo projeto.</figcaption>
+        <iframe src="figuras/figura-2.html" title="Gráfico interativo gerado pelo projeto: Sexo dos respondentes" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
+        <figcaption>“Sexo dos respondentes” — idem: o título cru da coluna virou rótulo legível na própria geração.</figcaption>
       </figure>
       <figure>
-        <iframe src="figuras/figura-3.html" title="Gráfico interativo gerado pelo projeto: Distribution of Income" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
-        <figcaption>“Distribution of Income” — a distribuição de renda da planilha de exemplo, gerada pelo projeto.</figcaption>
+        <iframe src="figuras/figura-3.html" title="Gráfico interativo gerado pelo projeto: Revenu net mensuel" loading="lazy" style="width:100%;height:360px;border:0;border-radius:10px;background:#fff"></iframe>
+        <figcaption>“Revenu net mensuel (dinars tunisiens)” — a pergunta longa da planilha virou título curto, com o texto completo como subtítulo no gráfico.</figcaption>
       </figure>
     </div>
   </section>
@@ -84,10 +84,10 @@ python app.py</span>
       <figure>
         <span class="apr-cmd" data-i18n-skip>app Dash importado OK
 linhas processadas: 4 | colunas: ['âge ?', 'Sexe?', 'Quel est votre revenu net mensuel ( en dinars tunisien) / ou de votre ménage ?', 'score']
-figuras geradas: 3
-figura-1.html salva: Histogram of âge ?
-figura-2.html salva: Histogram of Sexe?
-figura-3.html salva: Distribution of Income
+figuras geradas: 3 (geração elevada, 20/12/2026)
+figura-1: Idade dos respondentes
+figura-2: Sexo dos respondentes
+figura-3: Revenu net mensuel (dinars tunisiens)
 analytics keys: ['desc_stats', 'pca']
 PCA: Explained variance ratio: [1.]
 PIPELINE OK</span>
