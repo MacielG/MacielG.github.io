@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulação de Partículas — dinâmica com Coulomb e Newton — GC Solutions</title>
+<meta name="description" content="Simulador de dinâmica de partículas em 2D com duas forças nomeadas — eletrostática de Coulomb e gravitação de Newton — integradas por Runge-Kutta de 4ª ordem. Suíte 14/14 e animação real gerada pelo próprio código.">
+<script>
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* Decoração temática DESTA página (física): enfeite declarado — os
+   artefatos de verdade são a animação e o retrato gerados pelo código. */
+.part-deco{position:relative;overflow:hidden;border-radius:18px;margin:6px 0 4px;
+  background:linear-gradient(135deg,#0b1026 0%,#1b2a52 55%,#27407c 100%);
+  padding:22px 20px 14px;text-align:center}
+.part-atomo{display:inline-block;font-size:64px;line-height:1;
+  animation:part-giro 9s linear infinite;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+@keyframes part-giro{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.part-legenda{color:#cfdcff;font-size:.82rem;margin-top:10px;letter-spacing:.02em}
+@media (prefers-reduced-motion: reduce){.part-atomo{animation:none}}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap">
+
+  <header class="gc-topo">
+    <a class="gc-marca-link" href="../" aria-label="Voltar para todos os projetos"><span class="gc-selo" aria-hidden="true">GC</span> <span class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></span></a>
+  </header>
+
+  <a class="apr-voltar" href="../">← Todos os projetos</a>
+
+  <section class="apr-hero coreo" style="--cd:0s">
+    <h1>Simulação de Partículas — dinâmica com Coulomb e Newton</h1>
+    <p class="apr-frase">Um simulador de dinâmica de partículas em 2D com física de verdade: cada partícula tem massa, carga, posição e velocidade; duas forças nomeadas agem sobre todos os pares; e um integrador de Runge-Kutta de 4ª ordem avança o sistema no tempo, gerando o retrato e a animação que você vê nesta página.</p>
+    <div class="apr-selos">
+      <span class="apr-selo">Programação &amp; sistemas</span>
+      <span class="apr-selo nat-vitrine">Simulação científica — Python</span>
+      <span class="apr-selo">Função provada · 20/12/2026</span>
+    </div>
+    <div class="apr-acoes">
+      <a class="gc-btn" href="https://github.com/MacielG/Simulacao-Particulas" target="_blank" rel="noopener">Código no GitHub</a>
+    </div>
+    <p class="apr-nota">Nada aqui é ilustração de estoque: a animação e o retrato abaixo foram gerados pelo código do projeto, do histórico de posições da simulação — e a suíte de 14 testes prova a física (valores conhecidos, ação-reação, órbita estável), não só que o código roda.</p>
+    <div class="part-deco" aria-hidden="true">
+      <span class="part-atomo">⚛️</span>
+      <div class="part-legenda">Decoração temática da página — os artefatos reais são a animação e o retrato abaixo.</div>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>A simulação, em movimento</h2>
+    <div class="galeria">
+      <figure>
+        <img data-print="gameplay" width="800" alt="Animação real da simulação: três partículas se movendo sob as forças combinadas de Coulomb e gravitação">
+        <figcaption>Animação gerada pelo próprio código (matplotlib + Pillow) a partir do histórico de posições do cenário de demonstração: 3 partículas, 30 segundos simulados. A versão completa, no repositório, tem 601 quadros; esta é 1 a cada 3, o mesmo movimento.</figcaption>
+      </figure>
+      <figure>
+        <img data-print="principal" width="800" alt="Retrato do estado final da simulação, com as trajetórias das três partículas">
+        <figcaption>O retrato do estado final (simulacao.png): as trajetórias completas das três partículas do demo, desenhadas do mesmo histórico.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Método, com rigor</h2>
+    <ul>
+      <li>Força eletrostática de Coulomb: F = k·q₁·q₂/r², com a constante de Coulomb k = 8,99×10⁹ — cargas de mesmo sinal se repelem, de sinais opostos se atraem.</li>
+      <li>Gravitação universal de Newton: F = G·m₁·m₂/r², com G = 6,674×10⁻¹¹ — sempre atrativa, proporcional ao produto das massas.</li>
+      <li>As duas forças são calculadas como vetores na direção do outro corpo e somadas par a par para formar a força total sobre cada partícula; a aceleração sai da segunda lei de Newton (a = F/m).</li>
+      <li>Integrador Runge-Kutta de 4ª ordem (RK4): o estado é o conjunto de posições e velocidades; cada passo avalia a derivada em quatro pontos (k₁, k₂, k₃, k₄) e avança pela média ponderada (k₁ + 2k₂ + 2k₃ + k₄)/6 — é o que mantém a órbita de teste estável, onde um Euler simples espirala para fora.</li>
+      <li>Como a suíte prova a física: valores conhecidos calculados à mão (força entre duas cargas a 1 m; duas massas sob gravidade), direção e ação-reação (a força sobre A é o negativo exato da sobre B), partícula livre exata (sem força, o RK4 reproduz o movimento retilíneo uniforme sem erro) e órbita circular com a velocidade teórica mantendo o raio com deriva menor que 2%.</li>
+    </ul>
+  </section>
+
+  <section class="apr-secao">
+    <h2>O que é o projeto</h2>
+    <ul>
+      <li><span class="apr-cmd" data-i18n-skip>particle.py</span> — a partícula: posição, velocidade, massa e carga.</li>
+      <li><span class="apr-cmd" data-i18n-skip>forces.py</span> — Coulomb e gravitação como funções vetoriais sobre pares.</li>
+      <li><span class="apr-cmd" data-i18n-skip>solver.py</span> — o passo de integração RK4 do estado completo.</li>
+      <li><span class="apr-cmd" data-i18n-skip>simulation.py</span> — o laço que soma as forças por pares, integra e grava o histórico de posições.</li>
+      <li><span class="apr-cmd" data-i18n-skip>visualization.py</span> — o retrato final e a animação a partir do histórico.</li>
+      <li><span class="apr-cmd" data-i18n-skip>main.py</span> — modo interativo (você define as partículas) e o modo <span class="apr-cmd" data-i18n-skip>--demo</span>, que gera os artefatos desta página.</li>
+    </ul>
+    <p>Para rodar na sua máquina (Python + as dependências do requirements.txt):</p>
+    <span class="apr-cmd" data-i18n-skip>git clone https://github.com/MacielG/Simulacao-Particulas
+pip install -r requirements.txt
+python main.py --demo     # gera simulacao.png e animacao.gif
+python -m pytest tests/   # a suíte: 14 testes</span>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Prova de teste</h2>
+    <div class="prova">
+      <p class="rot">Função provada nesta máquina · 20/12/2026</p>
+      <p>A suíte completa passou (14/14 no pytest) e o demo rodou de ponta a ponta: 601 quadros gravados, retrato e animação gerados. Os números da execução estão na evidência abaixo — são a saída real dos comandos, sem edição.</p>
+    </div>
+    <div class="galeria">
+      <figure>
+        <span class="apr-cmd" data-i18n-skip>$ python -m pytest tests/ -q
+..............                                                           [100%]
+14 passed
+
+$ python main.py --demo
+Simulação concluída: 601 quadros gravados.
+  Partícula 1: posição final (31.42, -20.86), velocidade (2.31, -0.26)
+  Partícula 2: posição final (-25.05, 12.66), velocidade (-1.28, -0.83)
+  Partícula 3: posição final (-8.15, -2.86), velocidade (-0.41, 1.04)
+  Retrato salvo em simulacao.png · animação em animacao.gif</span>
+        <figcaption>A saída real da prova: a suíte inteira verde e o demo gerando os artefatos que ilustram esta página.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../../assets/prints/simulacao-particulas.js"></script>
+<script>
+(function(){var P=(window.__GC_PRINTS__||{})["simulacao-particulas"];if(!P)return;
+var ims=document.querySelectorAll("img[data-print]");
+for(var i=0;i<ims.length;i++){var k=ims[i].getAttribute("data-print");
+var v=k==="principal"?P.principal:((P.galeria||{})[k]||P[k]);if(v)ims[i].src=v;}})();
+</script>
+<script src="../../assets/i18n/apres-simulacao-particulas.js" defer></script>
+<script src="../../assets/i18n.js" defer></script>
+<script src="../../assets/ordem9.js" defer></script>
+</body>
+</html>
