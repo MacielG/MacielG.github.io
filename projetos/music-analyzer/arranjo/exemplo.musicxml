@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE score-partwise  PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
-  <movement-title>Music21 Fragment</movement-title>
+  <work>
+    <work-title>Arranjo - MusicAnalyzer</work-title>
+  </work>
+  <movement-title>Arranjo - MusicAnalyzer</movement-title>
   <identification>
-    <creator type="composer">Music21</creator>
+    <creator type="composer">MusicAnalyzer (arranjo automatico)</creator>
     <encoding>
       <encoding-date>2026-12-21</encoding-date>
       <software>music21 v.10.5.2</software>
@@ -19,12 +22,13 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P12648441bf00f6e391cc64cce4f9296d">
-      <part-name />
+    <score-part id="P20f6c377675ff3b0f98904bfcb7bffa6">
+      <part-name>Melodia</part-name>
+      <part-abbreviation>Mel.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P12648441bf00f6e391cc64cce4f9296d">
+  <part id="P20f6c377675ff3b0f98904bfcb7bffa6">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
