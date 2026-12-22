@@ -1,6 +1,8 @@
 /* Dicionário da apresentação /projetos/wine-recommender (Ordem 9) — PT fonte → [EN, ES].
-   Os blocos de comando/saída ficam fora da tradução
-   (data-i18n-skip na página): saída de terminal não se traduz. */
+   Reescrito em 22/12/2026 em linguagem de visitante (correção do defeito
+   apontado pelo Guilherme: a página falava jargão de laboratório e não
+   explicava o que o sistema faz). Os blocos de comando/saída ficam fora
+   da tradução (data-i18n-skip na página): saída de terminal não se traduz. */
 (window.__GC_DICTS__ = window.__GC_DICTS__ || []).push({
   "strings": {
     "__title__": [
@@ -8,8 +10,8 @@
       "WineRecommender — recomendación de vinos en Rails — GC Solutions"
     ],
     "__meta__": [
-      "WineRecommender: a complete Ruby on Rails 7.1 wine recommendation app, with PostgreSQL, Redis/Sidekiq and an RSpec suite. Function NOT proven in this environment on Dec 20, 2026: the proof route (the repo's own docker-compose) was attempted on this machine and the blocker is the environment — the VM has no /dev/fuse, so no container mounts here.",
-      "WineRecommender: aplicación Ruby on Rails 7.1 completa de recomendación de vinos, con PostgreSQL, Redis/Sidekiq y suite RSpec. Función NO probada en este ambiente el 20/12/2026: la ruta de prueba (el docker-compose del propio repo) fue intentada en esta máquina y el bloqueo es del ambiente — la VM no tiene /dev/fuse, así que ningún contenedor monta aquí."
+      "WineRecommender: a web system that registers wines with the composition of each bottle, learns each user's taste and recommends the next wine — with PDF and CSV reports notified by email and winery visit routes. Function proven on Dec 22, 2026: 91 of 91 tests passing and the main flows responding.",
+      "WineRecommender: un sistema web que registra vinos con la composición de cada botella, aprende el gusto de cada usuario y recomienda el próximo vino — con informes en PDF y CSV avisados por correo y rutas de visita entre bodegas. Función probada el 22/12/2026: 91 de 91 pruebas pasando y los flujos principales respondiendo."
     ],
     "← Todos os projetos": [
       "← All projects",
@@ -19,9 +21,9 @@
       "WineRecommender — wine recommendation in Rails",
       "WineRecommender — recomendación de vinos en Rails"
     ],
-    "Uma aplicação web completa de recomendação de vinhos: catálogo, perfis e sugestões, construída em Ruby on Rails com PostgreSQL e processamento em segundo plano — o maior sistema web deste portfólio.": [
-      "A complete wine recommendation web app: catalog, profiles and suggestions, built in Ruby on Rails with PostgreSQL and background processing — the largest web system in this portfolio.",
-      "Una aplicación web completa de recomendación de vinos: catálogo, perfiles y sugerencias, construida en Ruby on Rails con PostgreSQL y procesamiento en segundo plano — el sistema web más grande de este portafolio."
+    "Um sistema web para acertar a próxima garrafa: ele cadastra cada vinho com a composição completa, aprende o gosto de cada pessoa pelas notas que ela dá e recomenda os vinhos mais parecidos com esse gosto — e ainda gera relatórios e monta rotas de visita entre vinícolas.": [
+      "A web system for getting the next bottle right: it registers each wine with its full composition, learns each person's taste from the scores they give and recommends the wines most similar to that taste — and it also generates reports and builds winery visit routes.",
+      "Un sistema web para acertar la próxima botella: registra cada vino con la composición completa, aprende el gusto de cada persona por las notas que da y recomienda los vinos más parecidos a ese gusto — y además genera informes y arma rutas de visita entre bodegas."
     ],
     "Programação & sistemas": [
       "Programming & systems",
@@ -39,9 +41,9 @@
       "Code on GitHub",
       "Código en GitHub"
     ],
-    "Esta página declara o estado sem maquiagem: nesta máquina o projeto nunca executou — a VM não roda contêineres, e a tentativa local está registrada abaixo. A prova rodou no ambiente do GitHub Actions em 22/12/2026 e passou completa: suíte verde e os fluxos principais respondendo. O selo de “provado” está na seção Prova de teste, com o link da execução.": [
-      "This page states the situation without makeup: the project has never run on this machine — the VM cannot run containers, and the local attempt is recorded below. The proof ran in the GitHub Actions environment on Dec 22, 2026 and passed in full: the suite green and the main flows responding. The “proven” seal is in the Test proof section, with the run link.",
-      "Esta página declara el estado sin maquillaje: en esta máquina el proyecto nunca ejecutó — la VM no corre contenedores, y el intento local está registrado abajo. La prueba corrió en el ambiente de GitHub Actions el 22/12/2026 y pasó completa: la suite verde y los flujos principales respondiendo. El sello de “probado” está en la sección Prueba de test, con el enlace de la ejecución."
+    "O que dá para fazer agora: ler o código no GitHub e ver a prova de funcionamento na seção Prova de teste, com o link da execução. O sistema ainda não está no ar num endereço público para testar no navegador — uma demonstração ao vivo está em estudo.": [
+      "What you can do now: read the code on GitHub and see the proof that it works in the Test proof section, with the run link. The system is not yet live at a public address to try in the browser — a live demo is being studied.",
+      "Lo que se puede hacer ahora: leer el código en GitHub y ver la prueba de funcionamiento en la sección Prueba de test, con el enlace de la ejecución. El sistema todavía no está en línea en una dirección pública para probarlo en el navegador — una demostración en vivo está en estudio."
     ],
     "🍷": [
       "🍷",
@@ -51,37 +53,57 @@
       "Thematic page decoration — not an app screen.",
       "Decoración temática de la página — no es una pantalla de la aplicación."
     ],
-    "Os dados do projeto": [
-      "The project's data",
-      "Los datos del proyecto"
+    "Os dados da demonstração": [
+      "The demo's data",
+      "Los datos de la demostración"
     ],
-    "Gráfico de barras: as 10 vinícolas fixas do seed do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada": [
-      "Bar chart: the WineRecommender seed's 10 fixed wineries, by country — France, the United States and Australia with 2 each; Italy, Germany, Portugal and Spain with 1 each",
-      "Gráfico de barras: las 10 vinícolas fijas del seed del WineRecommender, por país — Francia, Estados Unidos y Australia con 2 cada uno; Italia, Alemania, Portugal y España con 1 cada uno"
+    "Gráfico de barras: as 10 vinícolas do cadastro inicial do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada": [
+      "Bar chart: the 10 wineries in the WineRecommender's initial dataset, by country — France, the United States and Australia with 2 each; Italy, Germany, Portugal and Spain with 1 each",
+      "Gráfico de barras: las 10 bodegas del registro inicial del WineRecommender, por país — Francia, Estados Unidos y Australia con 2 cada una; Italia, Alemania, Portugal y España con 1 cada una"
     ],
-    "Artefato real dos dados do projeto (não é tela do app): o seed do repositório (db/seeds.rb) cadastra 10 vinícolas nomeadas — de Château Bordeaux a Hunter Valley Premium — com o país de cada uma saindo de uma rotação fixa da lista do próprio seed. O gráfico foi gerado desse dado determinístico. O restante do seed (usuários, vinhos, preços) é gerado com Faker e sorteio a cada execução — por isso não entra em gráfico: não é dado, é ruído de preenchimento.": [
-      "A real artifact from the project's data (not an app screen): the repository's seed (db/seeds.rb) registers 10 named wineries — from Château Bordeaux to Hunter Valley Premium — with each one's country coming from a fixed rotation of the seed's own list. The chart was generated from that deterministic data. The rest of the seed (users, wines, prices) is generated with Faker and drawn at random on every run — which is why it does not go into a chart: it is not data, it is filler noise.",
-      "Artefacto real de los datos del proyecto (no es pantalla de la app): el seed del repositorio (db/seeds.rb) registra 10 vinícolas nombradas — de Château Bordeaux a Hunter Valley Premium — con el país de cada una saliendo de una rotación fija de la lista del propio seed. El gráfico fue generado de ese dato determinístico. El resto del seed (usuarios, vinos, precios) se genera con Faker y sorteo en cada ejecución — por eso no entra en gráfico: no es dato, es ruido de relleno."
+    "As 10 vinícolas que já vêm cadastradas no pacote inicial de dados do sistema, por país — é com essa base, mais 50 vinhos e 5 usuários de exemplo, que a demonstração começa.": [
+      "The 10 wineries that come registered in the system's initial data pack, by country — the demo starts from this base, plus 50 wines and 5 sample users.",
+      "Las 10 bodegas que ya vienen registradas en el paquete inicial de datos del sistema, por país — la demostración empieza con esa base, más 50 vinos y 5 usuarios de ejemplo."
     ],
-    "O que é o projeto": [
-      "What the project is",
-      "Qué es el proyecto"
+    "O que ele faz": [
+      "What it does",
+      "Qué hace"
     ],
-    "Aplicação Ruby on Rails 7.1 completa: estrutura inteira do framework (app/, config/, db/, spec/), com Gemfile, Dockerfile, docker-compose.yml e Procfile no repositório.": [
-      "A complete Ruby on Rails 7.1 application: the framework's full structure (app/, config/, db/, spec/), with Gemfile, Dockerfile, docker-compose.yml and Procfile in the repository.",
-      "Aplicación Ruby on Rails 7.1 completa: estructura entera del framework (app/, config/, db/, spec/), con Gemfile, Dockerfile, docker-compose.yml y Procfile en el repositorio."
+    "Catálogo de vinhos com ficha completa: cada garrafa entra com uva, região, preço e a composição registrada item a item — teor alcoólico, acidez, açúcar e pH. É essa ficha que alimenta as recomendações.": [
+      "A wine catalog with a complete record for each bottle: grape, region, price and the composition registered item by item — alcohol content, acidity, sugar and pH. That record is what feeds the recommendations.",
+      "Catálogo de vinos con ficha completa: cada botella entra con uva, región, precio y la composición registrada ítem por ítem — graduación alcohólica, acidez, azúcar y pH. Esa ficha es la que alimenta las recomendaciones."
     ],
-    "Banco PostgreSQL, Redis com Sidekiq para tarefas em segundo plano e Node para os assets — a pilha que o docker-compose do próprio repo sobe.": [
-      "A PostgreSQL database, Redis with Sidekiq for background jobs and Node for the assets — the stack the repo's own docker-compose brings up.",
-      "Base de datos PostgreSQL, Redis con Sidekiq para tareas en segundo plano y Node para los assets — la pila que el docker-compose del propio repo levanta."
+    "Recomendação pelo gosto: o sistema transforma a ficha de cada vinho e as preferências de cada usuário em números e compara os dois lados; a sugestão que cada um recebe é a dos vinhos mais parecidos com o próprio gosto.": [
+      "Recommendation by taste: the system turns each wine's record and each user's preferences into numbers and compares both sides; the suggestion each person gets is the wines most similar to their own taste.",
+      "Recomendación por el gusto: el sistema transforma la ficha de cada vino y las preferencias de cada usuario en números y compara los dos lados; la sugerencia que cada uno recibe es la de los vinos más parecidos a su propio gusto."
     ],
-    "Suíte de testes RSpec em spec/ — executada e verde na prova de 22/12/2026 (91 exemplos, 0 falhas nas duas execuções).": [
-      "An RSpec test suite in spec/ — run and green in the Dec 22, 2026 proof (91 examples, 0 failures in both runs).",
-      "Suite de pruebas RSpec en spec/ — ejecutada y verde en la prueba del 22/12/2026 (91 ejemplos, 0 fallos en las dos ejecuciones)."
+    "Relatórios em PDF e CSV: o usuário pede o relatório das próprias recomendações, ele é gerado em segundo plano, sem travar a tela, e o aviso chega por e-mail com o link para baixar.": [
+      "PDF and CSV reports: the user requests a report of their own recommendations, it is generated in the background, without freezing the screen, and the notice arrives by email with the download link.",
+      "Informes en PDF y CSV: el usuario pide el informe de sus propias recomendaciones, se genera en segundo plano, sin trabar la pantalla, y el aviso llega por correo con el enlace para descargar."
     ],
-    "O README do repositório já é completo e está no padrão das apresentações — camada (a) pronta sem reescrita.": [
-      "The repository's README is already complete and in the presentation standard — layer (a) ready with no rewrite.",
-      "El README del repositorio ya es completo y está en el estándar de las presentaciones — capa (a) lista sin reescritura."
+    "Rotas de vinícolas: a partir da localização do usuário, o sistema monta a ordem de visita mais curta entre as vinícolas próximas.": [
+      "Winery routes: from the user's location, the system builds the shortest visiting order among the nearby wineries.",
+      "Rutas de bodegas: a partir de la ubicación del usuario, el sistema arma el orden de visita más corto entre las bodegas cercanas."
+    ],
+    "Conta de cada um, regra clara: qualquer visitante lê o catálogo; cadastrar, editar e apagar vinhos é só do dono de cada conta — e cada usuário guarda as próprias preferências de recomendação.": [
+      "One account each, a clear rule: any visitor can read the catalog; registering, editing and deleting wines is only for each account's owner — and each user keeps their own recommendation preferences.",
+      "Cuenta de cada uno, regla clara: cualquier visitante lee el catálogo; registrar, editar y borrar vinos es solo del dueño de cada cuenta — y cada usuario guarda sus propias preferencias de recomendación."
+    ],
+    "Para quem é: quem coleciona vinhos e quer acertar a próxima compra, e adegas e lojas que querem sugerir a garrafa certa para cada cliente.": [
+      "Who it is for: people who collect wine and want to get the next purchase right, and wine shops and stores that want to suggest the right bottle to each customer.",
+      "Para quién es: quienes coleccionan vinos y quieren acertar la próxima compra, y bodegas y tiendas que quieren sugerir la botella correcta a cada cliente."
+    ],
+    "Por dentro": [
+      "Under the hood",
+      "La parte técnica"
+    ],
+    "Construído em Ruby on Rails 7.1, com banco de dados PostgreSQL e as tarefas demoradas rodando em segundo plano (Redis/Sidekiq) — é o maior sistema web deste portfólio.": [
+      "Built in Ruby on Rails 7.1, with a PostgreSQL database and the slow tasks running in the background (Redis/Sidekiq) — it is the largest web system in this portfolio.",
+      "Construido en Ruby on Rails 7.1, con base de datos PostgreSQL y las tareas lentas corriendo en segundo plano (Redis/Sidekiq) — es el sistema web más grande de este portafolio."
+    ],
+    "O repositório traz o docker-compose que sobe o sistema inteiro (aplicação, banco e fila) com um comando.": [
+      "The repository ships the docker-compose that brings the whole system up (app, database and queue) with one command.",
+      "El repositorio trae el docker-compose que levanta el sistema entero (aplicación, base de datos y cola) con un comando."
     ],
     "Prova de teste": [
       "Test proof",
@@ -91,25 +113,21 @@
       "Function: proven · proof run on Dec 22, 2026 (GitHub Actions)",
       "Función: probada · prueba ejecutada el 22/12/2026 (GitHub Actions)"
     ],
-    "A rota registrada de prova é o docker-compose do próprio repo (app + PostgreSQL + Redis). Ela foi executada nesta máquina virtual: o Podman 4.9.3 foi instalado, o provedor de compose foi instalado, e as três imagens foram baixadas (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — a primeira tentativa de download falhou num timeout de TLS e a segunda passou). Na hora de CONSTRUIR a imagem do app, o build morreu no primeiro passo: o fuse-overlayfs não consegue montar o sistema de arquivos porque esta VM não tem /dev/fuse (“fuse: device not found”) — sem isso, nenhum contêiner roda aqui, de nenhum projeto.": [
-      "The registered proof route is the repo's own docker-compose (app + PostgreSQL + Redis). It was run on this virtual machine: Podman 4.9.3 was installed, the compose provider was installed, and the three images were downloaded (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — the first download attempt failed on a TLS timeout and the second went through). When it was time to BUILD the app image, the build died on the first step: fuse-overlayfs cannot mount the filesystem because this VM has no /dev/fuse (“fuse: device not found”) — without it, no container runs here, from any project.",
-      "La ruta registrada de prueba es el docker-compose del propio repo (app + PostgreSQL + Redis). Fue ejecutada en esta máquina virtual: se instaló Podman 4.9.3, se instaló el proveedor de compose, y las tres imágenes fueron descargadas (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — el primer intento de descarga falló en un timeout de TLS y el segundo pasó). A la hora de CONSTRUIR la imagen de la app, el build murió en el primer paso: fuse-overlayfs no puede montar el sistema de archivos porque esta VM no tiene /dev/fuse (“fuse: device not found”) — sin eso, ningún contenedor corre aquí, de ningún proyecto."
+    "91 de 91 testes automáticos passando: a suíte completa rodou duas vezes seguidas, nos dois formatos de relatório, com zero falhas.": [
+      "91 of 91 automated tests passing: the full suite ran twice in a row, in both report formats, with zero failures.",
+      "91 de 91 pruebas automáticas pasando: la suite completa corrió dos veces seguidas, en los dos formatos de informe, con cero fallos."
     ],
-    "Antes disso, o diagnóstico por leitura já tinha medido o outro caminho: esta VM não tem Ruby, e o app exige Ruby 3.3 + PostgreSQL + Redis — instalar a cadeia inteira fora de contêiner é uma frente de ambiente própria. O destravamento é objetivo: numa máquina com Docker funcional (ou com /dev/fuse disponível), subir o compose e rodar a suíte spec/ é a prova que faltava.": [
-      "Before that, the read-only diagnosis had already measured the other path: this VM has no Ruby, and the app requires Ruby 3.3 + PostgreSQL + Redis — installing the whole chain outside containers is an environment effort of its own. The unlock is objective: on a machine with a working Docker (or with /dev/fuse available), bringing the compose up and running the spec/ suite was the missing proof.",
-      "Antes de eso, el diagnóstico por lectura ya había medido el otro camino: esta VM no tiene Ruby, y la app exige Ruby 3.3 + PostgreSQL + Redis — instalar la cadena entera fuera de contenedores es un frente de ambiente propio. El desbloqueo es objetivo: en una máquina con Docker funcional (o con /dev/fuse disponible), levantar el compose y correr la suite spec/ era la prueba que faltaba."
+    "Os fluxos principais respondendo no servidor da prova: entrar no sistema, página inicial com e sem sessão, lista de vinhos, página de um vinho, rotas e recomendações — cada um com a resposta certa.": [
+      "The main flows answering on the proof server: signing in, the home page with and without a session, the wine list, a wine's page, routes and recommendations — each with the right response.",
+      "Los flujos principales respondiendo en el servidor de la prueba: entrar al sistema, página inicial con y sin sesión, lista de vinos, página de un vino, rutas y recomendaciones — cada uno con la respuesta correcta."
     ],
-    "A prova aconteceu em 22/12/2026, no GitHub Actions, pela harness versionada na branch prova-wine do repositório — a mesma rota do compose, num runner com Docker: build da stack exit 0, db:prepare exit 0, boot com GET /health 200 e a suíte RSpec completa: 91 exemplos, 0 falhas nas duas execuções (progress e JSON). No smoke contra o servidor da própria prova, os fluxos principais responderam como o app promete: página de login 200, raiz sem sessão 302, raiz com sessão 200, /wines 200, /wines/:id 200, /wine_routes 200 e /recommendations 200. A execução completa está em https://github.com/MacielG/WineRecommender/actions/runs/51059150696 e o resultado integral fica gravado em prova/resultado.md, na branch prova-wine.": [
-      "The proof happened on Dec 22, 2026, in GitHub Actions, through the harness versioned on the repository's prova-wine branch — the same compose route, on a runner with Docker: stack build exit 0, db:prepare exit 0, boot with GET /health 200 and the full RSpec suite: 91 examples, 0 failures in both runs (progress and JSON). In the smoke against the proof's own server, the main flows answered as the app promises: login page 200, root without session 302, root with session 200, /wines 200, /wines/:id 200, /wine_routes 200 and /recommendations 200. The full run is at https://github.com/MacielG/WineRecommender/actions/runs/51059150696 and the complete result is recorded in prova/resultado.md, on the prova-wine branch.",
-      "La prueba sucedió el 22/12/2026, en GitHub Actions, por la harness versionada en la branch prova-wine del repositorio — la misma ruta del compose, en un runner con Docker: build de la stack exit 0, db:prepare exit 0, boot con GET /health 200 y la suite RSpec completa: 91 ejemplos, 0 fallos en las dos ejecuciones (progress y JSON). En el smoke contra el servidor de la propia prueba, los flujos principales respondieron como la app promete: página de login 200, raíz sin sesión 302, raíz con sesión 200, /wines 200, /wines/:id 200, /wine_routes 200 y /recommendations 200. La ejecución completa está en https://github.com/MacielG/WineRecommender/actions/runs/51059150696 y el resultado integral queda grabado en prova/resultado.md, en la branch prova-wine."
+    "E uma amostra conferida regra a regra: 10 regras do produto testadas uma a uma contra o que o sistema promete — o e-mail de uma conta não se repete nem mudando maiúsculas e minúsculas; o relatório só sai em PDF ou CSV; as recomendações vêm ordenadas da maior nota para a menor; o arquivo do relatório é um PDF de verdade; e só o dono altera os próprios vinhos. Resultado: 10 de 10 conformes.": [
+      "And a sample checked rule by rule: 10 product rules tested one by one against what the system promises — an account's email never repeats, not even by changing upper and lower case; the report only comes out as PDF or CSV; recommendations come ordered from the highest score to the lowest; the report file is a real PDF; and only the owner changes their own wines. Result: 10 of 10 conforming.",
+      "Y una muestra conferida regla por regla: 10 reglas del producto probadas una por una contra lo que el sistema promete — el correo de una cuenta no se repite ni cambiando mayúsculas y minúsculas; el informe solo sale en PDF o CSV; las recomendaciones vienen ordenadas de la mayor nota a la menor; el archivo del informe es un PDF de verdad; y solo el dueño altera sus propios vinos. Resultado: 10 de 10 conformes."
     ],
-    "Evidência da tentativa": [
-      "Evidence of the attempt",
-      "Evidencia del intento"
-    ],
-    "As linhas da tentativa real, sem edição: ambiente preparado até o limite em que a VM permite — o bloqueio é o dispositivo /dev/fuse ausente, medido, não uma opinião sobre o projeto.": [
-      "The lines of the real attempt, unedited: the environment prepared up to the limit the VM allows — the blocker is the missing /dev/fuse device, measured, not an opinion about the project.",
-      "Las líneas del intento real, sin editar: ambiente preparado hasta el límite en que la VM permite — el bloqueo es el dispositivo /dev/fuse ausente, medido, no una opinión sobre el proyecto."
+    "Ver a execução da prova no GitHub": [
+      "See the proof run on GitHub",
+      "Ver la ejecución de la prueba en GitHub"
     ],
     "Francisco Morato e região · atendimento online": [
       "Francisco Morato and region · online service",

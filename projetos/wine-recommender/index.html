@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WineRecommender — recomendação de vinhos em Rails — GC Solutions</title>
-<meta name="description" content="WineRecommender: aplicação Ruby on Rails 7.1 completa de recomendação de vinhos, com PostgreSQL, Redis/Sidekiq e suíte RSpec. Função provada em 22/12/2026 no GitHub Actions: suíte RSpec 91/91 verde nas duas execuções e smoke dos fluxos principais respondendo (login, raiz, /wines, recomendações).">
+<meta name="description" content="WineRecommender: um sistema web que cadastra vinhos com a composição de cada garrafa, aprende o gosto de cada usuário e recomenda o próximo vinho — com relatórios em PDF e CSV avisados por e-mail e rotas de visita entre vinícolas. Função provada em 22/12/2026: 91 de 91 testes passando e os fluxos principais respondendo.">
 <script>
 (function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
 document.documentElement.dataset.nivel=l;})();
@@ -39,7 +39,7 @@ document.documentElement.dataset.nivel=l;})();
 
   <section class="apr-hero coreo" style="--cd:0s">
     <h1>WineRecommender — recomendação de vinhos em Rails</h1>
-    <p class="apr-frase">Uma aplicação web completa de recomendação de vinhos: catálogo, perfis e sugestões, construída em Ruby on Rails com PostgreSQL e processamento em segundo plano — o maior sistema web deste portfólio.</p>
+    <p class="apr-frase">Um sistema web para acertar a próxima garrafa: ele cadastra cada vinho com a composição completa, aprende o gosto de cada pessoa pelas notas que ela dá e recomenda os vinhos mais parecidos com esse gosto — e ainda gera relatórios e monta rotas de visita entre vinícolas.</p>
     <div class="apr-selos">
       <span class="apr-selo">Programação &amp; sistemas</span>
       <span class="apr-selo nat-vitrine">Sistema web — Rails</span>
@@ -48,7 +48,7 @@ document.documentElement.dataset.nivel=l;})();
     <div class="apr-acoes">
       <a class="gc-btn" href="https://github.com/MacielG/WineRecommender" target="_blank" rel="noopener">Código no GitHub</a>
     </div>
-    <p class="apr-nota">Esta página declara o estado sem maquiagem: nesta máquina o projeto nunca executou — a VM não roda contêineres, e a tentativa local está registrada abaixo. A prova rodou no ambiente do GitHub Actions em 22/12/2026 e passou completa: suíte verde e os fluxos principais respondendo. O selo de “provado” está na seção Prova de teste, com o link da execução.</p>
+    <p class="apr-nota">O que dá para fazer agora: ler o código no GitHub e ver a prova de funcionamento na seção Prova de teste, com o link da execução. O sistema ainda não está no ar num endereço público para testar no navegador — uma demonstração ao vivo está em estudo.</p>
     <div class="vinho-deco" aria-hidden="true">
       <span class="vinho-bolha" style="left:16%;width:9px;height:9px;animation-duration:3.4s"></span>
       <span class="vinho-bolha" style="left:30%;width:6px;height:6px;animation-duration:4.3s;animation-delay:.8s"></span>
@@ -60,22 +60,32 @@ document.documentElement.dataset.nivel=l;})();
   </section>
 
   <section class="apr-secao">
-    <h2>Os dados do projeto</h2>
+    <h2>Os dados da demonstração</h2>
     <div class="galeria">
       <figure>
-        <img data-print="principal" width="800" alt="Gráfico de barras: as 10 vinícolas fixas do seed do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada">
-        <figcaption>Artefato real dos dados do projeto (não é tela do app): o seed do repositório (db/seeds.rb) cadastra 10 vinícolas nomeadas — de Château Bordeaux a Hunter Valley Premium — com o país de cada uma saindo de uma rotação fixa da lista do próprio seed. O gráfico foi gerado desse dado determinístico. O restante do seed (usuários, vinhos, preços) é gerado com Faker e sorteio a cada execução — por isso não entra em gráfico: não é dado, é ruído de preenchimento.</figcaption>
+        <img data-print="principal" width="800" alt="Gráfico de barras: as 10 vinícolas do cadastro inicial do WineRecommender, por país — França, Estados Unidos e Austrália com 2 cada; Itália, Alemanha, Portugal e Espanha com 1 cada">
+        <figcaption>As 10 vinícolas que já vêm cadastradas no pacote inicial de dados do sistema, por país — é com essa base, mais 50 vinhos e 5 usuários de exemplo, que a demonstração começa.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="apr-secao">
-    <h2>O que é o projeto</h2>
+    <h2>O que ele faz</h2>
     <ul>
-      <li>Aplicação Ruby on Rails 7.1 completa: estrutura inteira do framework (app/, config/, db/, spec/), com Gemfile, Dockerfile, docker-compose.yml e Procfile no repositório.</li>
-      <li>Banco PostgreSQL, Redis com Sidekiq para tarefas em segundo plano e Node para os assets — a pilha que o docker-compose do próprio repo sobe.</li>
-      <li>Suíte de testes RSpec em spec/ — executada e verde na prova de 22/12/2026 (91 exemplos, 0 falhas nas duas execuções).</li>
-      <li>O README do repositório já é completo e está no padrão das apresentações — camada (a) pronta sem reescrita.</li>
+      <li>Catálogo de vinhos com ficha completa: cada garrafa entra com uva, região, preço e a composição registrada item a item — teor alcoólico, acidez, açúcar e pH. É essa ficha que alimenta as recomendações.</li>
+      <li>Recomendação pelo gosto: o sistema transforma a ficha de cada vinho e as preferências de cada usuário em números e compara os dois lados; a sugestão que cada um recebe é a dos vinhos mais parecidos com o próprio gosto.</li>
+      <li>Relatórios em PDF e CSV: o usuário pede o relatório das próprias recomendações, ele é gerado em segundo plano, sem travar a tela, e o aviso chega por e-mail com o link para baixar.</li>
+      <li>Rotas de vinícolas: a partir da localização do usuário, o sistema monta a ordem de visita mais curta entre as vinícolas próximas.</li>
+      <li>Conta de cada um, regra clara: qualquer visitante lê o catálogo; cadastrar, editar e apagar vinhos é só do dono de cada conta — e cada usuário guarda as próprias preferências de recomendação.</li>
+      <li>Para quem é: quem coleciona vinhos e quer acertar a próxima compra, e adegas e lojas que querem sugerir a garrafa certa para cada cliente.</li>
+    </ul>
+  </section>
+
+  <section class="apr-secao">
+    <h2>Por dentro</h2>
+    <ul>
+      <li>Construído em Ruby on Rails 7.1, com banco de dados PostgreSQL e as tarefas demoradas rodando em segundo plano (Redis/Sidekiq) — é o maior sistema web deste portfólio.</li>
+      <li>O repositório traz o docker-compose que sobe o sistema inteiro (aplicação, banco e fila) com um comando.</li>
     </ul>
   </section>
 
@@ -83,23 +93,10 @@ document.documentElement.dataset.nivel=l;})();
     <h2>Prova de teste</h2>
     <div class="prova">
       <p class="rot">Função: provada · prova executada em 22/12/2026 (GitHub Actions)</p>
-      <p>A rota registrada de prova é o docker-compose do próprio repo (app + PostgreSQL + Redis). Ela foi executada nesta máquina virtual: o Podman 4.9.3 foi instalado, o provedor de compose foi instalado, e as três imagens foram baixadas (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — a primeira tentativa de download falhou num timeout de TLS e a segunda passou). Na hora de CONSTRUIR a imagem do app, o build morreu no primeiro passo: o fuse-overlayfs não consegue montar o sistema de arquivos porque esta VM não tem /dev/fuse (“fuse: device not found”) — sem isso, nenhum contêiner roda aqui, de nenhum projeto.</p>
-      <p>Antes disso, o diagnóstico por leitura já tinha medido o outro caminho: esta VM não tem Ruby, e o app exige Ruby 3.3 + PostgreSQL + Redis — instalar a cadeia inteira fora de contêiner é uma frente de ambiente própria. O destravamento é objetivo: numa máquina com Docker funcional (ou com /dev/fuse disponível), subir o compose e rodar a suíte spec/ é a prova que faltava.</p>
-      <p>A prova aconteceu em 22/12/2026, no GitHub Actions, pela harness versionada na branch prova-wine do repositório — a mesma rota do compose, num runner com Docker: build da stack exit 0, db:prepare exit 0, boot com GET /health 200 e a suíte RSpec completa: 91 exemplos, 0 falhas nas duas execuções (progress e JSON). No smoke contra o servidor da própria prova, os fluxos principais responderam como o app promete: página de login 200, raiz sem sessão 302, raiz com sessão 200, /wines 200, /wines/:id 200, /wine_routes 200 e /recommendations 200. A execução completa está em https://github.com/MacielG/WineRecommender/actions/runs/51059150696 e o resultado integral fica gravado em prova/resultado.md, na branch prova-wine.</p>
-    </div>
-  </section>
-
-  <section class="apr-secao">
-    <h2>Evidência da tentativa</h2>
-    <div class="galeria">
-      <figure>
-        <span class="apr-cmd" data-i18n-skip>podman --version → podman version 4.9.3
-imagens baixadas: postgres:15-alpine (308 MB) · redis:7-alpine (40 MB) · ruby:3.3.0-slim
-podman compose up --build → STEP 1/6: FROM ruby:3.3.0-slim AS builder
-fuse-overlayfs: cannot mount → fuse: device not found, try 'modprobe fuse' first
-ls /dev/fuse → No such file or directory</span>
-        <figcaption>As linhas da tentativa real, sem edição: ambiente preparado até o limite em que a VM permite — o bloqueio é o dispositivo /dev/fuse ausente, medido, não uma opinião sobre o projeto.</figcaption>
-      </figure>
+      <p>91 de 91 testes automáticos passando: a suíte completa rodou duas vezes seguidas, nos dois formatos de relatório, com zero falhas.</p>
+      <p>Os fluxos principais respondendo no servidor da prova: entrar no sistema, página inicial com e sem sessão, lista de vinhos, página de um vinho, rotas e recomendações — cada um com a resposta certa.</p>
+      <p>E uma amostra conferida regra a regra: 10 regras do produto testadas uma a uma contra o que o sistema promete — o e-mail de uma conta não se repete nem mudando maiúsculas e minúsculas; o relatório só sai em PDF ou CSV; as recomendações vêm ordenadas da maior nota para a menor; o arquivo do relatório é um PDF de verdade; e só o dono altera os próprios vinhos. Resultado: 10 de 10 conformes.</p>
+      <p><a class="gc-btn" href="https://github.com/MacielG/WineRecommender/actions/runs/51059150696" target="_blank" rel="noopener">Ver a execução da prova no GitHub</a></p>
     </div>
   </section>
 
