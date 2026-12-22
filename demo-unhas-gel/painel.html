@@ -96,6 +96,9 @@ button.mais{background:none;border:0;color:var(--cor-escura);font:inherit;font-w
 .dia-semana .titulo{font-weight:700;text-transform:capitalize}
 .dia-semana .item{font-size:.93rem;margin-left:.4rem;margin-top:.15rem}
 .dia-semana .item .estado-semana{color:var(--amarelo);font-weight:700}
+.dia-semana .item .estado-semana.ok{color:var(--verde)}
+.dia-semana{cursor:pointer}
+.dia-semana:hover .titulo{color:var(--cor-escura)}
 .chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 .2rem}
 .chip{min-height:48px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:650;font-size:.93rem;cursor:pointer;padding:.55rem .95rem;box-shadow:var(--sombra-n1);transition:transform .35s var(--curva),box-shadow .35s var(--curva),background .35s var(--curva)}
 .chip.ativo{background:var(--cor);border-color:var(--cor);color:#fff;box-shadow:var(--sombra-n2)}
@@ -194,7 +197,14 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
 
     <div id="visaoSemana" hidden>
       <section aria-label="Agenda da semana">
-        <h2>Sua semana, a partir de hoje</h2>
+        <h2>Sua semana</h2>
+        <p class="ajuda">Toque num dia para abrir a agenda dele. Use os botões para andar pelas semanas sem se perder.</p>
+        <div class="navegacao-dia">
+          <span class="qual-dia" id="qualSemana"></span>
+          <button type="button" class="botao suave pequeno" id="btnSemanaAntes">← Semana anterior</button>
+          <button type="button" class="botao suave pequeno" id="btnSemanaHoje">Esta semana</button>
+          <button type="button" class="botao suave pequeno" id="btnSemanaDepois">Próxima semana →</button>
+        </div>
         <div id="agendaSemana"></div>
       </section>
     </div>
@@ -206,6 +216,7 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
         <div class="navegacao-dia">
           <span class="qual-dia" id="qualDiaBloq"></span>
           <button type="button" class="botao suave pequeno" id="btnBloqAntes">← Dia anterior</button>
+          <button type="button" class="botao suave pequeno" id="btnBloqHoje">Hoje</button>
           <button type="button" class="botao suave pequeno" id="btnBloqDepois">Próximo dia →</button>
         </div>
         <div class="chips" role="group" aria-label="Motivo do bloqueio">
@@ -260,13 +271,41 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
         </div>
       </section>
 
+      <section aria-label="Cancelamentos e remarcações">
+        <h2>Cancelamentos e remarcações</h2>
+        <p class="ajuda">Você decide quem pode cancelar uma reserva e com quanta antecedência. A cliente só enxerga os botões que estas regras permitem — igual à regra do sinal.</p>
+        <div class="campo-grupo">
+          <label for="ajCancQuem">Quem pode cancelar uma reserva</label>
+          <select id="ajCancQuem">
+            <option value="cliente">A cliente, pela página dela — e eu, por aqui</option>
+            <option value="dona">Só eu, por aqui no painel</option>
+            <option value="ninguem">Ninguém cancela por aqui — só conversando comigo</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label for="ajCancAntecedencia">A cliente pode cancelar ou remarcar até quantas horas antes do horário?</label>
+          <input type="number" id="ajCancAntecedencia" min="0" max="168" step="1">
+        </div>
+        <label class="check"><input type="checkbox" id="ajCancRemarcar"> A cliente pode remarcar (trocar o dia ou o horário) pela página dela</label>
+        <p class="ajuda" id="ajCancResumo"></p>
+      </section>
+
+      <section aria-label="Calendário liberado para as clientes">
+        <h2>Calendário liberado para as clientes</h2>
+        <p class="ajuda">Você decide até quantos dias à frente as clientes enxergam o calendário e conseguem marcar. Mudou aqui e salvou, a página delas respeita.</p>
+        <div class="campo-grupo">
+          <label for="ajHorizonte">Mostrar e liberar para marcar até quantos dias à frente?</label>
+          <input type="number" id="ajHorizonte" min="1" max="60" step="1">
+        </div>
+      </section>
+
       <section aria-label="Serviços e preços">
         <h2>Serviços e preços</h2>
         <p class="ajuda">Mude o nome, o preço, o tempo ou a regra do sinal de cada serviço e toque em “Salvar mudanças”. O que mudar aqui aparece na hora na página das clientes.</p>
         <div style="overflow-x:auto">
         <table>
           <thead>
-            <tr><th>Serviço</th><th>Tipo</th><th>Preço (R$)</th><th>Tempo (min)</th><th>Sinal deste serviço</th><th>Aparece p/ clientes</th></tr>
+            <tr><th>Serviço</th><th>Tipo</th><th>Preço (R$)</th><th>Tempo (min)</th><th>Sinal deste serviço</th><th>Aparece p/ clientes</th><th>Apagar</th></tr>
           </thead>
           <tbody id="tabelaServicos"></tbody>
         </table>
@@ -323,6 +362,7 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
 let estado = carregarEstado();
 let diaVisto = isoData(new Date());
 let diaBloqueio = isoData(new Date());
+let semanaOffset = 0; // 0 = a semana que começa hoje; 1 = a próxima, e assim por diante
 let visaoAtual = "hoje";
 let motivoBloqueio = null; // null = só este horário · { rotulo, duracaoMin }
 
@@ -377,6 +417,10 @@ $("btnDiaDepois").addEventListener("click", () => { diaVisto = moverDia(diaVisto
 $("btnHoje").addEventListener("click", () => { diaVisto = isoData(new Date()); renderResumoHoje(); renderAgendaDia(); });
 $("btnBloqAntes").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, -1); renderBloqueios(); });
 $("btnBloqDepois").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, 1); renderBloqueios(); });
+$("btnBloqHoje").addEventListener("click", () => { diaBloqueio = isoData(new Date()); renderBloqueios(); });
+$("btnSemanaAntes").addEventListener("click", () => { semanaOffset--; renderAgendaSemana(); });
+$("btnSemanaDepois").addEventListener("click", () => { semanaOffset++; renderAgendaSemana(); });
+$("btnSemanaHoje").addEventListener("click", () => { semanaOffset = 0; renderAgendaSemana(); });
 
 /* ------------------------------- agenda do dia ------------------------------- */
 function agendamentosDoDia(iso) {
@@ -456,7 +500,9 @@ function cartaoAgendamento(a, ehProxima) {
   const det = document.createElement("div"); det.className = "detalhe";
   det.textContent = "WhatsApp " + a.clienteWhats + " · " + fmtPreco(a.precoFinal) +
     (a.desconto > 0 ? " (cupom " + a.cupom + ": −" + fmtPreco(a.desconto) + ")" : "") +
-    (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "");
+    (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "") +
+    (a.estado === "cancelado" && a.canceladoPor === "cliente" ? " · cancelada pela cliente" : "") +
+    (a.estado === "cancelado" && a.canceladoPor === "dona" ? " · cancelada por você" : "");
   div.append(topo, quem, det);
   if (a.estado !== "cancelado") {
     const hojeISO = isoData(new Date());
@@ -469,7 +515,10 @@ function cartaoAgendamento(a, ehProxima) {
   }
   // UM botão principal por reserva: o que faz sentido para o estado dela.
   // O restante fica a um toque, em "Outras ações" — nada foi removido.
+  // Cancelar só aparece quando a política que a própria dona configurou
+  // permite (com "ninguém cancela por aqui", nem o painel mostra o botão).
   if (a.estado !== "cancelado") {
+    const podeCancelar = donaPodeCancelar(estado);
     const acoes = document.createElement("div");
     acoes.className = "acoes";
     const principal = document.createElement("button");
@@ -484,28 +533,37 @@ function cartaoAgendamento(a, ehProxima) {
         atualizarTudo();
       });
       acoes.appendChild(principal);
-      const mais = document.createElement("button");
-      mais.type = "button";
-      mais.className = "mais";
-      mais.textContent = "Outras ações";
-      const caixaMais = document.createElement("div");
-      caixaMais.className = "mais-acoes";
-      caixaMais.hidden = true;
-      const cancelar = document.createElement("button");
-      cancelar.type = "button";
-      cancelar.className = "botao perigo";
-      cancelar.textContent = "Cancelar reserva";
-      cancelar.addEventListener("click", () => cancelarReserva(a.id));
-      caixaMais.appendChild(cancelar);
-      mais.addEventListener("click", () => { caixaMais.hidden = !caixaMais.hidden; });
-      acoes.appendChild(mais);
-      div.append(acoes, caixaMais);
-    } else {
+      if (podeCancelar) {
+        const mais = document.createElement("button");
+        mais.type = "button";
+        mais.className = "mais";
+        mais.textContent = "Outras ações";
+        const caixaMais = document.createElement("div");
+        caixaMais.className = "mais-acoes";
+        caixaMais.hidden = true;
+        const cancelar = document.createElement("button");
+        cancelar.type = "button";
+        cancelar.className = "botao perigo";
+        cancelar.textContent = "Cancelar reserva";
+        cancelar.addEventListener("click", () => cancelarReserva(a.id));
+        caixaMais.appendChild(cancelar);
+        mais.addEventListener("click", () => { caixaMais.hidden = !caixaMais.hidden; });
+        acoes.appendChild(mais);
+        div.append(acoes, caixaMais);
+      } else {
+        div.appendChild(acoes);
+      }
+    } else if (podeCancelar) {
       principal.className = "botao perigo principal";
       principal.textContent = "Cancelar reserva";
       principal.addEventListener("click", () => cancelarReserva(a.id));
       acoes.appendChild(principal);
       div.appendChild(acoes);
+    } else {
+      const nota = document.createElement("div");
+      nota.className = "detalhe";
+      nota.textContent = "Cancelamentos por aqui estão desligados nas suas regras (em “Meus serviços”).";
+      div.appendChild(nota);
     }
   }
   return div;
@@ -534,7 +592,7 @@ $("btnFolhaConfirmar").addEventListener("click", () => {
   if (!cancelamentoPendente) { fecharFolha(); return; }
   estado = carregarEstado();
   const alvo = estado.agendamentos.find(x => x.id === cancelamentoPendente);
-  if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
+  if (alvo) { alvo.estado = "cancelado"; alvo.canceladoPor = "dona"; salvarEstado(estado); }
   fecharFolha();
   atualizarTudo();
 });
@@ -593,7 +651,7 @@ function linhaBloqueio(f) {
 
 function renderAgendaDia() {
   estado = carregarEstado();
-  $("qualDia").textContent = dataPorExtenso(diaVisto);
+  $("qualDia").textContent = dataPorExtenso(diaVisto) + (diaVisto === isoData(new Date()) ? " (hoje)" : "");
   const caixa = $("agendaDia");
   caixa.innerHTML = "";
   if (!negocioAberto(diaVisto)) {
@@ -620,20 +678,31 @@ function renderAgendaSemana() {
   const caixa = $("agendaSemana");
   caixa.innerHTML = "";
   const hoje = new Date();
+  const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + semanaOffset * 7);
+  const fim = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 6);
+  // O período por extenso, para a dona nunca se perder na navegação.
+  $("qualSemana").textContent = "de " + inicio.getDate() + " de " + MESES[inicio.getMonth()] +
+    " a " + fim.getDate() + " de " + MESES[fim.getMonth()] +
+    (semanaOffset === 0 ? " (esta semana)" : "");
   for (let i = 0; i < 7; i++) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
     const iso = isoData(d);
+    const ehHoje = iso === isoData(hoje);
     const bloco = document.createElement("div");
     bloco.className = "dia-semana";
+    // Tocar no dia abre a agenda dele — navegar sem se perder.
+    bloco.title = "Abrir a agenda deste dia";
+    bloco.addEventListener("click", () => { diaVisto = iso; mostrarVisao("hoje"); });
     const titulo = document.createElement("span");
     titulo.className = "titulo";
-    titulo.textContent = (i === 0 ? "hoje — " : "") + DIAS_SEMANA[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+    const lista = agendamentosDoDia(iso).filter(a => a.estado !== "cancelado");
+    titulo.textContent = (ehHoje ? "hoje — " : "") + DIAS_SEMANA[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1) +
+      (lista.length ? " · " + lista.length + (lista.length === 1 ? " reserva" : " reservas") : "");
     bloco.appendChild(titulo);
     if (!negocioAberto(iso)) {
       const p = document.createElement("span"); p.className = "item"; p.textContent = "fechado";
       bloco.appendChild(p);
     } else {
-      const lista = agendamentosDoDia(iso).filter(a => a.estado !== "cancelado");
       if (!lista.length) {
         const p = document.createElement("span"); p.className = "item"; p.textContent = "sem reservas";
         bloco.appendChild(p);
@@ -641,12 +710,12 @@ function renderAgendaSemana() {
       lista.forEach(a => {
         const p = document.createElement("div"); p.className = "item";
         p.appendChild(document.createTextNode(a.hora + " — " + a.servicoNome + " (" + a.clienteNome + ")"));
-        if (a.estado === "aguardando sinal") {
-          const s = document.createElement("span");
-          s.className = "estado-semana";
-          s.textContent = " · aguardando sinal";
-          p.appendChild(s);
-        }
+        // Estado SEMPRE nomeado, para toda reserva não cancelada —
+        // cor E palavra (a confirmada também: " · confirmado").
+        const s = document.createElement("span");
+        s.className = "estado-semana " + (a.estado === "confirmado" ? "ok" : "espera");
+        s.textContent = " · " + a.estado;
+        p.appendChild(s);
         bloco.appendChild(p);
       });
     }
@@ -771,6 +840,12 @@ function renderAjustes() {
   $("ajSinalTipo").value = estado.ajustes.sinalPadrao.tipo === "fixo" ? "fixo" : "percentual";
   $("ajSinalPercentual").value = estado.ajustes.sinalPadrao.percentual;
   $("ajSinalValorFixo").value = estado.ajustes.sinalPadrao.valorFixo;
+  const pol = politicaCancelamento(estado);
+  $("ajCancQuem").value = pol.quemPode;
+  $("ajCancAntecedencia").value = pol.antecedenciaHoras;
+  $("ajCancRemarcar").checked = pol.remarcar;
+  $("ajCancResumo").textContent = "Na prática: " + textoPoliticaCancelamento(pol) + ".";
+  $("ajHorizonte").value = horizonteDias(estado);
 }
 
 function renderServicos() {
@@ -780,7 +855,7 @@ function renderServicos() {
   if (!estado.servicos.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 6;
+    td.colSpan = 7;
     td.className = "vazio";
     td.textContent = "Nenhum serviço cadastrado. Toque em “Adicionar serviço” para criar o primeiro.";
     tr.appendChild(td);
@@ -850,9 +925,38 @@ function renderServicos() {
     inAtivo.type = "checkbox"; inAtivo.checked = !!s.ativo;
     inAtivo.dataset.id = s.id; inAtivo.dataset.campo = "ativo";
     tdAtivo.appendChild(inAtivo);
-    tr.append(tdNome, tdCat, tdPreco, tdDur, tdSinal, tdAtivo);
+    // Excluir de verdade (diferente de só esconder): pede a confirmação
+    // no próprio botão, para não apagar por engano.
+    const tdApagar = document.createElement("td");
+    const btnApagar = document.createElement("button");
+    btnApagar.type = "button";
+    btnApagar.className = "botao perigo pequeno";
+    btnApagar.textContent = "Excluir";
+    btnApagar.addEventListener("click", () => {
+      if (btnApagar.dataset.confirmando) { excluirServico(s.id); return; }
+      btnApagar.dataset.confirmando = "1";
+      btnApagar.textContent = "Tem certeza? Toque de novo para excluir";
+      setTimeout(() => {
+        if (btnApagar.isConnected) { delete btnApagar.dataset.confirmando; btnApagar.textContent = "Excluir"; }
+      }, 5000);
+    });
+    tdApagar.appendChild(btnApagar);
+    tr.append(tdNome, tdCat, tdPreco, tdDur, tdSinal, tdAtivo, tdApagar);
     corpo.appendChild(tr);
   });
+}
+
+/* Excluir um serviço tira ele da lista e da página das clientes.
+   As reservas já feitas com ele continuam na agenda, com o nome
+   guardado na própria reserva — nada some do histórico. */
+function excluirServico(id) {
+  estado = carregarEstado();
+  estado.servicos = estado.servicos.filter(s => s.id !== id);
+  salvarEstado(estado);
+  renderServicos();
+  const msg = $("msgServicos");
+  msg.textContent = "Serviço excluído da lista. As reservas já feitas com ele continuam na agenda.";
+  msg.className = "mensagem ok";
 }
 
 $("btnSalvarServicos").addEventListener("click", () => {
@@ -867,6 +971,14 @@ $("btnSalvarServicos").addEventListener("click", () => {
     percentual: Math.max(0, Math.min(100, Number($("ajSinalPercentual").value) || 0)),
     valorFixo: Math.max(0, Number($("ajSinalValorFixo").value) || 0)
   };
+  // Cancelamentos e remarcações: a regra é dela, como a do sinal.
+  estado.ajustes.cancelamento = {
+    quemPode: ["cliente", "dona", "ninguem"].includes($("ajCancQuem").value) ? $("ajCancQuem").value : "cliente",
+    antecedenciaHoras: Math.max(0, Math.min(168, Number($("ajCancAntecedencia").value) || 0)),
+    remarcar: $("ajCancRemarcar").checked
+  };
+  // Horizonte do calendário liberado para as clientes.
+  estado.ajustes.horizonteDias = Math.max(1, Math.min(60, Number($("ajHorizonte").value) || CONFIG.diasParaReservar));
   // Serviços, campo a campo.
   const tiposPorServico = {};
   document.querySelectorAll("#tabelaServicos [data-campo='sinalTipo']").forEach(c => { tiposPorServico[c.dataset.id] = c.value; });
@@ -897,6 +1009,7 @@ $("btnSalvarServicos").addEventListener("click", () => {
   });
   salvarEstado(estado);
   renderServicos();
+  renderAjustes();
   const msg = $("msgServicos");
   msg.textContent = "Mudanças salvas. A página das clientes já mostra os preços e as regras novas.";
   msg.className = "mensagem ok";
