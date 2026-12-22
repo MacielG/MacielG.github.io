@@ -12,7 +12,12 @@ const CONFIG = {
     nome: "Salão Bela Flor",
     aviso: "Página de demonstração: negócio fictício, nenhum agendamento aqui é de verdade.",
     endereco: "Rua das Flores, 123 — Centro (endereço fictício)",
-    telefone: "(11) 99999-0000"
+    telefone: "(11) 99999-0000",
+    // A marca do negócio: UMA variável de cor que veste as DUAS páginas
+    // (a da cliente e o painel da dona) — tema único por negócio (§6B).
+    cor: "#9d2c5f",
+    corEscura: "#7c1d49",
+    corSuave: "#fdf0f5"
   },
   // Como a cliente paga o sinal — é a DONA quem define (ela pode mudar
   // tudo isto no painel, em "Meus serviços"). Valores fictícios.
