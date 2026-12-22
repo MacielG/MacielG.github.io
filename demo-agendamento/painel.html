@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel da dona — Salão Bela Flor (demonstração)</title>
+<meta name="theme-color" content="#9d2c5f">
+<style>
+:root{
+  --cor:#9d2c5f; --cor-escura:#7c1d49; --cor-suave:#fdf0f5;
+  --fundo:#fdf8f6; --cartao:#ffffff; --texto:#2b2126; --suave:#7a6a72;
+  --linha:#f0dde6; --verde:#177245; --verde-suave:#e6f4ec;
+  --amarelo:#8a5a00; --amarelo-suave:#fdf3d7; --vermelho:#b3261e;
+  --raio:16px; --largura:880px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.2rem 1.1rem;text-align:center}
+header h1{font-size:1.35rem}
+header p{opacity:.92;font-size:.92rem;margin-top:.25rem}
+.aviso-demo{background:#fff7db;color:#6b5200;font-size:.86rem;text-align:center;padding:.55rem 1rem;border-bottom:1px solid #f0df9a}
+main{max-width:var(--largura);margin:0 auto;padding:1.1rem 1rem 2.5rem}
+section{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1.05rem;margin-bottom:1rem}
+h2{font-size:1.08rem;margin-bottom:.75rem}
+button.botao{border:0;border-radius:10px;padding:.6rem 1rem;font:inherit;font-weight:700;cursor:pointer;background:var(--cor);color:#fff}
+button.botao:hover{background:var(--cor-escura)}
+button.botao.suave{background:#fff;color:var(--cor-escura);border:1.5px solid var(--cor)}
+button.botao.perigo{background:#fff;color:var(--vermelho);border:1.5px solid var(--vermelho)}
+button.botao.pequeno{padding:.4rem .75rem;font-size:.88rem}
+input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{border:1.5px solid var(--linha);border-radius:10px;padding:.6rem .7rem;font:inherit;background:#fff;color:inherit}
+input:focus,select:focus{outline:2px solid var(--cor);outline-offset:1px;border-color:var(--cor)}
+.mensagem{font-size:.9rem;margin-top:.5rem;min-height:1.2em}
+.mensagem.ok{color:var(--verde)}
+.mensagem.erro{color:var(--vermelho)}
+.entrar{max-width:420px;margin:2rem auto;text-align:center}
+.entrar input{width:100%;text-align:center;font-size:1.3rem;letter-spacing:.4rem;margin:.7rem 0}
+.entrar button{width:100%;padding:.85rem;font-size:1.02rem}
+.navegacao-dia{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+.navegacao-dia .qual-dia{font-weight:700;font-size:1.02rem;text-transform:capitalize}
+.cartao-ag{border:1.5px solid var(--linha);border-radius:12px;padding:.75rem .85rem;margin-bottom:.55rem;display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.cartao-ag .hora{font-size:1.15rem;font-weight:800;color:var(--cor-escura);white-space:nowrap}
+.cartao-ag .quem{font-weight:600}
+.cartao-ag .detalhe{font-size:.88rem;color:var(--suave)}
+.cartao-ag .acoes{display:flex;gap:.45rem;align-items:flex-start;flex-wrap:wrap}
+.selo{display:inline-block;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}
+.selo.confirmado{background:var(--verde-suave);color:var(--verde)}
+.selo.aguardando{background:var(--amarelo-suave);color:var(--amarelo)}
+.selo.cancelado{background:#f3e2e2;color:var(--vermelho)}
+.vazio{color:var(--suave);font-size:.93rem}
+.dia-semana{border-top:1px solid var(--linha);padding:.6rem 0}
+.dia-semana:first-of-type{border-top:0}
+.dia-semana .titulo{font-weight:700;text-transform:capitalize}
+.dia-semana .item{font-size:.92rem;color:var(--texto);margin-left:.4rem}
+.grade-bloqueio{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.hora-b{border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:.45rem .9rem;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.hora-b:hover{border-color:var(--cor)}
+.hora-b.bloqueado{background:#f3e2e2;border-color:var(--vermelho);color:var(--vermelho)}
+.hora-b.ocupado{opacity:.4;cursor:not-allowed}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.45rem .35rem;border-bottom:1px solid var(--linha);text-align:left;font-size:.93rem;vertical-align:middle}
+th{color:var(--suave);font-size:.82rem}
+td input[type=text]{width:100%;min-width:7rem}
+td input[type=number]{width:6.2rem}
+td select{max-width:8rem}
+.linha-botoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+footer{max-width:var(--largura);margin:0 auto;padding:0 1rem 2rem;text-align:center;color:var(--suave);font-size:.86rem}
+footer a{color:var(--cor-escura);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:640px){ th:nth-child(1),td:nth-child(1){min-width:8rem} }
+</style>
+</head>
+<body>
+<div class="aviso-demo" id="avisoDemo"></div>
+<header>
+  <h1>💅 Painel da dona — <span id="nomeSalao"></span></h1>
+  <p>Aqui você vê a agenda, bloqueia horários e muda serviços e preços.</p>
+</header>
+<main>
+  <section class="entrar" id="telaEntrar" aria-label="Entrar no painel">
+    <h2>Digite o código de acesso</h2>
+    <p style="color:var(--suave);font-size:.93rem">Na demonstração, o código é <strong>1234</strong>.</p>
+    <input type="password" id="campoCodigo" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <button type="button" class="botao" id="btnEntrar">Entrar</button>
+    <p class="mensagem erro" id="msgCodigo" role="alert"></p>
+  </section>
+
+  <div id="conteudoPainel" hidden>
+    <section aria-label="Agenda do dia">
+      <h2>Agenda do dia</h2>
+      <div class="navegacao-dia">
+        <button type="button" class="botao suave pequeno" id="btnDiaAntes">← Dia anterior</button>
+        <span class="qual-dia" id="qualDia"></span>
+        <button type="button" class="botao suave pequeno" id="btnDiaDepois">Próximo dia →</button>
+        <button type="button" class="botao suave pequeno" id="btnHoje">Hoje</button>
+      </div>
+      <div id="agendaDia"></div>
+    </section>
+
+    <section aria-label="Agenda da semana">
+      <h2>Agenda da semana</h2>
+      <div id="agendaSemana"></div>
+    </section>
+
+    <section aria-label="Bloquear horário">
+      <h2>Bloquear horário</h2>
+      <p style="font-size:.93rem;color:var(--suave)">Toque num horário para bloquear (ele some da página das clientes) ou para desbloquear.</p>
+      <div class="navegacao-dia" style="margin-top:.7rem">
+        <button type="button" class="botao suave pequeno" id="btnBloqAntes">← Dia anterior</button>
+        <span class="qual-dia" id="qualDiaBloq"></span>
+        <button type="button" class="botao suave pequeno" id="btnBloqDepois">Próximo dia →</button>
+      </div>
+      <div class="grade-bloqueio" id="gradeBloqueio"></div>
+      <p class="mensagem" id="msgBloqueio" role="status"></p>
+    </section>
+
+    <section aria-label="Serviços e preços">
+      <h2>Serviços e preços</h2>
+      <p style="font-size:.93rem;color:var(--suave)">Mude o nome, o preço ou o tempo de cada serviço e toque em “Salvar mudanças”. O que mudar aqui aparece na hora na página das clientes.</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Serviço</th><th>Tipo</th><th>Preço (R$)</th><th>Tempo (min)</th><th>Aparece p/ clientes</th></tr>
+        </thead>
+        <tbody id="tabelaServicos"></tbody>
+      </table>
+      </div>
+      <div class="linha-botoes">
+        <button type="button" class="botao" id="btnSalvarServicos">Salvar mudanças</button>
+        <button type="button" class="botao suave" id="btnNovoServico">Adicionar serviço</button>
+      </div>
+      <p class="mensagem" id="msgServicos" role="status"></p>
+    </section>
+
+    <section aria-label="Recomeçar a demonstração">
+      <h2>Recomeçar a demonstração</h2>
+      <p style="font-size:.93rem;color:var(--suave)">Apaga as reservas, os bloqueios e as mudanças de preço feitas nesta demonstração e volta tudo ao começo.</p>
+      <div class="linha-botoes">
+        <button type="button" class="botao perigo" id="btnRecomecar">Apagar tudo e recomeçar</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p><a href="index.html">← Ver a página das clientes</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+let estado = carregarEstado();
+let diaVisto = isoData(new Date());
+let diaBloqueio = isoData(new Date());
+
+const $ = id => document.getElementById(id);
+$("avisoDemo").textContent = CONFIG.salao.aviso;
+$("nomeSalao").textContent = CONFIG.salao.nome;
+
+function entrar() {
+  if ($("campoCodigo").value.trim() === CONFIG.codigoPainel) {
+    sessionStorage.setItem("demoAgendamentoEntrou", "1");
+    mostrarPainel();
+  } else {
+    $("msgCodigo").textContent = "Código não confere. Tente de novo.";
+  }
+}
+function mostrarPainel() {
+  $("telaEntrar").hidden = true;
+  $("conteudoPainel").hidden = false;
+  atualizarTudo();
+}
+$("btnEntrar").addEventListener("click", entrar);
+$("campoCodigo").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+if (sessionStorage.getItem("demoAgendamentoEntrou") === "1") mostrarPainel();
+
+function moverDia(atual, delta) {
+  const d = dataDeISO(atual);
+  d.setDate(d.getDate() + delta);
+  return isoData(d);
+}
+$("btnDiaAntes").addEventListener("click", () => { diaVisto = moverDia(diaVisto, -1); renderAgendaDia(); });
+$("btnDiaDepois").addEventListener("click", () => { diaVisto = moverDia(diaVisto, 1); renderAgendaDia(); });
+$("btnHoje").addEventListener("click", () => { diaVisto = isoData(new Date()); renderAgendaDia(); });
+$("btnBloqAntes").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, -1); renderBloqueios(); });
+$("btnBloqDepois").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, 1); renderBloqueios(); });
+
+function seloEstado(a) {
+  const s = document.createElement("span");
+  if (a.estado === "confirmado") { s.className = "selo confirmado"; s.textContent = "Confirmado"; }
+  else if (a.estado === "aguardando sinal") { s.className = "selo aguardando"; s.textContent = "Aguardando sinal"; }
+  else { s.className = "selo cancelado"; s.textContent = "Cancelado"; }
+  return s;
+}
+
+function cartaoAgendamento(a) {
+  const div = document.createElement("div");
+  div.className = "cartao-ag";
+  const esq = document.createElement("div");
+  const hora = document.createElement("span"); hora.className = "hora"; hora.textContent = a.hora;
+  const quem = document.createElement("span"); quem.className = "quem"; quem.textContent = " " + a.servicoNome + " — " + a.clienteNome;
+  const det = document.createElement("div"); det.className = "detalhe";
+  det.textContent = "WhatsApp " + a.clienteWhats + " · " + fmtPreco(a.precoFinal) +
+    (a.desconto > 0 ? " (cupom " + a.cupom + ": −" + fmtPreco(a.desconto) + ")" : "") +
+    (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "");
+  esq.append(hora, quem, det);
+  if (a.estado !== "cancelado") {
+    const hojeISO = isoData(new Date());
+    const agoraMin = new Date().getHours() * 60 + new Date().getMinutes();
+    const vespera = a.data <= hojeISO ? "enviado" : "programado";
+    const doDia = (a.data < hojeISO || (a.data === hojeISO && agoraMin >= paraMinutos(a.hora) - 120)) ? "enviado" : "programado";
+    const lembretes = document.createElement("div"); lembretes.className = "detalhe";
+    lembretes.textContent = "Lembretes para a cliente: da véspera (" + vespera + ") · do dia, 2 horas antes (" + doDia + ")";
+    esq.appendChild(lembretes);
+  }
+  const acoes = document.createElement("div");
+  acoes.className = "acoes";
+  acoes.appendChild(seloEstado(a));
+  if (a.estado === "aguardando sinal") {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "botao pequeno"; b.textContent = "Sinal recebido";
+    b.addEventListener("click", () => {
+      estado = carregarEstado();
+      const alvo = estado.agendamentos.find(x => x.id === a.id);
+      if (alvo) { alvo.estado = "confirmado"; salvarEstado(estado); }
+      atualizarTudo();
+    });
+    acoes.appendChild(b);
+  }
+  if (a.estado !== "cancelado") {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "botao perigo pequeno"; b.textContent = "Cancelar reserva";
+    b.addEventListener("click", () => {
+      estado = carregarEstado();
+      const alvo = estado.agendamentos.find(x => x.id === a.id);
+      if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
+      atualizarTudo();
+    });
+    acoes.appendChild(b);
+  }
+  div.append(esq, acoes);
+  return div;
+}
+
+function agendamentosDoDia(iso) {
+  return estado.agendamentos
+    .filter(a => a.data === iso)
+    .sort((x, y) => x.hora.localeCompare(y.hora));
+}
+
+function renderAgendaDia() {
+  estado = carregarEstado();
+  $("qualDia").textContent = dataPorExtenso(diaVisto);
+  const caixa = $("agendaDia");
+  caixa.innerHTML = "";
+  if (!salaoAberto(diaVisto)) {
+    caixa.innerHTML = '<p class="vazio">Salão fechado neste dia.</p>';
+    return;
+  }
+  const lista = agendamentosDoDia(diaVisto);
+  const bloqueios = estado.bloqueios.filter(b => b.data === diaVisto);
+  if (!lista.length && !bloqueios.length) {
+    caixa.innerHTML = '<p class="vazio">Nenhuma reserva neste dia.</p>';
+    return;
+  }
+  lista.forEach(a => caixa.appendChild(cartaoAgendamento(a)));
+  bloqueios
+    .sort((x, y) => x.hora.localeCompare(y.hora))
+    .forEach(b => {
+      const p = document.createElement("p");
+      p.className = "vazio";
+      p.textContent = "⛔ " + b.hora + " — horário bloqueado por você";
+      caixa.appendChild(p);
+    });
+}
+
+function renderAgendaSemana() {
+  estado = carregarEstado();
+  const caixa = $("agendaSemana");
+  caixa.innerHTML = "";
+  const hoje = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const iso = isoData(d);
+    const bloco = document.createElement("div");
+    bloco.className = "dia-semana";
+    const titulo = document.createElement("span");
+    titulo.className = "titulo";
+    titulo.textContent = (i === 0 ? "hoje — " : "") + DIAS_SEMANA[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+    bloco.appendChild(titulo);
+    if (!salaoAberto(iso)) {
+      const p = document.createElement("span"); p.className = "item"; p.textContent = "fechado";
+      bloco.appendChild(p);
+    } else {
+      const lista = agendamentosDoDia(iso).filter(a => a.estado !== "cancelado");
+      if (!lista.length) {
+        const p = document.createElement("span"); p.className = "item"; p.textContent = "sem reservas";
+        bloco.appendChild(p);
+      }
+      lista.forEach(a => {
+        const p = document.createElement("div"); p.className = "item";
+        p.textContent = a.hora + " — " + a.servicoNome + " (" + a.clienteNome + ")" + (a.estado === "aguardando sinal" ? " · aguardando sinal" : "");
+        bloco.appendChild(p);
+      });
+    }
+    caixa.appendChild(bloco);
+  }
+}
+
+function renderBloqueios() {
+  estado = carregarEstado();
+  $("qualDiaBloq").textContent = dataPorExtenso(diaBloqueio);
+  const grade = $("gradeBloqueio");
+  grade.innerHTML = "";
+  $("msgBloqueio").textContent = "";
+  if (!salaoAberto(diaBloqueio)) {
+    grade.innerHTML = '<p class="vazio">Salão fechado neste dia.</p>';
+    return;
+  }
+  horariosGrade(diaBloqueio, CONFIG.intervaloMin).forEach(hora => {
+    const bloqueado = estado.bloqueios.some(b => b.data === diaBloqueio && b.hora === hora);
+    const ocupado = estado.agendamentos.some(a =>
+      a.data === diaBloqueio && a.estado !== "cancelado" &&
+      cruza(paraMinutos(hora), paraMinutos(hora) + CONFIG.intervaloMin, paraMinutos(a.hora), paraMinutos(a.hora) + a.duracaoMin));
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hora-b" + (bloqueado ? " bloqueado" : "") + (!bloqueado && ocupado ? " ocupado" : "");
+    b.textContent = hora + (bloqueado ? " ⛔" : "");
+    if (!bloqueado && ocupado) {
+      b.disabled = true;
+      b.title = "Já tem reserva neste horário";
+    } else {
+      b.addEventListener("click", () => {
+        estado = carregarEstado();
+        const idx = estado.bloqueios.findIndex(x => x.data === diaBloqueio && x.hora === hora);
+        if (idx >= 0) estado.bloqueios.splice(idx, 1);
+        else estado.bloqueios.push({ data: diaBloqueio, hora });
+        salvarEstado(estado);
+        renderBloqueios(); renderAgendaDia();
+        const msg = $("msgBloqueio");
+        msg.textContent = idx >= 0 ? "Horário desbloqueado." : "Horário bloqueado: ele não aparece mais para as clientes.";
+        msg.className = "mensagem ok";
+      });
+    }
+    grade.appendChild(b);
+  });
+}
+
+function renderServicos() {
+  estado = carregarEstado();
+  const corpo = $("tabelaServicos");
+  corpo.innerHTML = "";
+  const categorias = [...new Set(CONFIG.servicosPadrao.map(s => s.categoria))];
+  estado.servicos.forEach(s => {
+    const tr = document.createElement("tr");
+    const tdNome = document.createElement("td");
+    const inNome = document.createElement("input");
+    inNome.type = "text"; inNome.value = s.nome; inNome.dataset.id = s.id; inNome.dataset.campo = "nome";
+    tdNome.appendChild(inNome);
+    const tdCat = document.createElement("td");
+    const sel = document.createElement("select");
+    sel.dataset.id = s.id; sel.dataset.campo = "categoria";
+    [...new Set([...categorias, s.categoria])].forEach(cat => {
+      const op = document.createElement("option");
+      op.value = cat; op.textContent = cat;
+      if (cat === s.categoria) op.selected = true;
+      sel.appendChild(op);
+    });
+    tdCat.appendChild(sel);
+    const tdPreco = document.createElement("td");
+    const inPreco = document.createElement("input");
+    inPreco.type = "number"; inPreco.min = "0"; inPreco.step = "0.50"; inPreco.value = s.preco;
+    inPreco.dataset.id = s.id; inPreco.dataset.campo = "preco";
+    tdPreco.appendChild(inPreco);
+    const tdDur = document.createElement("td");
+    const inDur = document.createElement("input");
+    inDur.type = "number"; inDur.min = "10"; inDur.step = "5"; inDur.value = s.duracaoMin;
+    inDur.dataset.id = s.id; inDur.dataset.campo = "duracaoMin";
+    tdDur.appendChild(inDur);
+    const tdAtivo = document.createElement("td");
+    const inAtivo = document.createElement("input");
+    inAtivo.type = "checkbox"; inAtivo.checked = !!s.ativo;
+    inAtivo.dataset.id = s.id; inAtivo.dataset.campo = "ativo";
+    inAtivo.style.width = "1.2rem"; inAtivo.style.height = "1.2rem"; inAtivo.style.accentColor = "var(--cor)";
+    tdAtivo.appendChild(inAtivo);
+    tr.append(tdNome, tdCat, tdPreco, tdDur, tdAtivo);
+    corpo.appendChild(tr);
+  });
+}
+
+$("btnSalvarServicos").addEventListener("click", () => {
+  estado = carregarEstado();
+  document.querySelectorAll("#tabelaServicos [data-id]").forEach(campo => {
+    const servico = estado.servicos.find(s => s.id === campo.dataset.id);
+    if (!servico) return;
+    if (campo.dataset.campo === "nome") servico.nome = campo.value.trim() || servico.nome;
+    if (campo.dataset.campo === "categoria") servico.categoria = campo.value;
+    if (campo.dataset.campo === "preco") servico.preco = Math.max(0, Number(campo.value) || 0);
+    if (campo.dataset.campo === "duracaoMin") servico.duracaoMin = Math.max(10, Number(campo.value) || 10);
+    if (campo.dataset.campo === "ativo") servico.ativo = campo.checked;
+  });
+  salvarEstado(estado);
+  const msg = $("msgServicos");
+  msg.textContent = "Mudanças salvas. A página das clientes já mostra os preços novos.";
+  msg.className = "mensagem ok";
+});
+
+$("btnNovoServico").addEventListener("click", () => {
+  estado = carregarEstado();
+  estado.servicos.push({
+    id: "servico-" + Date.now().toString(36),
+    categoria: "Cabelo",
+    nome: "Novo serviço",
+    preco: 50,
+    duracaoMin: 60,
+    ativo: true
+  });
+  salvarEstado(estado);
+  renderServicos();
+  const msg = $("msgServicos");
+  msg.textContent = "Serviço novo criado no fim da lista. Mude o nome, o preço e o tempo e toque em “Salvar mudanças”.";
+  msg.className = "mensagem ok";
+});
+
+$("btnRecomecar").addEventListener("click", () => {
+  apagarEstado();
+  estado = carregarEstado();
+  atualizarTudo();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function atualizarTudo() {
+  renderAgendaDia();
+  renderAgendaSemana();
+  renderBloqueios();
+  renderServicos();
+}
+if (!$("conteudoPainel").hidden) atualizarTudo();
+</script>
+</body>
+</html>
