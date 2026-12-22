@@ -1,0 +1,95 @@
+# Checagens mecânicas do portfólio (Item 10 do inventário de
+# externalização, 21/12/2026). Pacote e conta de cota:
+# ~/workspace/criando/atestados/2026-12-21-checagens-mecanicas-portfolio-atestado.md
+#
+# Semanal (segunda 12:00 America/Sao_Paulo) + disparo manual. Roda:
+# (a) links vivos, (b) laboratório jsdom de navegação, (c) travas de
+# tamanho. Reporta a quebra numa issue fixa e no artefato do run —
+# NUNCA corrige nem empurra nada: a correção é decisão da frente.
+name: checagens-portfolio
+
+on:
+  schedule:
+    - cron: "0 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: checagens-portfolio
+  cancel-in-progress: false
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Servir o site localmente (porta do lab)
+        run: |
+          python3 -m http.server 8901 >/dev/null 2>&1 &
+          sleep 2
+          curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8901/
+
+      - name: Laboratório jsdom (navegação)
+        id: lab
+        continue-on-error: true
+        working-directory: checagens/lab
+        run: |
+          npm install --no-audit --no-fund
+          node lab-navegacao.js
+
+      - name: Checker (links + travas)
+        id: checker
+        continue-on-error: true
+        run: |
+          set +e
+          python3 checagens/checagens.py --raiz . --saida relatorio-checagens.md
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Subir o relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-checagens
+          path: relatorio-checagens.md
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Abrir/atualizar a issue de quebras
+        if: always() && (steps.lab.outcome == 'failure' || steps.checker.outputs.codigo != '0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create checagens --description "Checagens mecanicas do portfolio" --force || true
+          RESUMO=$(head -c 6000 relatorio-checagens.md 2>/dev/null || echo "relatorio nao gerado")
+          if [ "${{ steps.lab.outcome }}" = "failure" ]; then
+            RESUMO=$(printf 'LAB JSDOM FALHOU neste run (ver o log do passo do lab).\n\n%s' "$RESUMO")
+          fi
+          NUM=$(gh issue list --label checagens --state open --json number --jq '.[0].number // empty')
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$RESUMO"
+          else
+            gh issue create --title "Checagens mecânicas — quebras encontradas" --label checagens --body "$RESUMO" \
+              || gh issue create --title "Checagens mecânicas — quebras encontradas" --body "$RESUMO"
+          fi
+
+      - name: Veredito do run
+        if: always()
+        run: |
+          if [ "${{ steps.lab.outcome }}" = "failure" ]; then
+            echo "lab jsdom falhou"; exit 1
+          fi
+          if [ "${{ steps.checker.outputs.codigo }}" = "1" ]; then
+            echo "quebra dura (link interno ou trava)"; exit 1
+          fi
+          echo "sem quebra dura (codigo do checker: ${{ steps.checker.outputs.codigo }})"
