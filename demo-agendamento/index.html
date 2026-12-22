@@ -113,7 +113,40 @@ label.opcao-sinal input{width:1.2rem;height:1.2rem;margin-top:.15rem;accent-colo
 .selo{display:inline-block;border-radius:999px;padding:.28rem .8rem;font-weight:700;font-size:.88rem}
 .selo.confirmado{background:var(--verde-suave);color:var(--verde)}
 .selo.aguardando{background:var(--amarelo-suave);color:var(--amarelo)}
+.selo.cancelado{background:#f9e8e6;color:#b3261e}
 .confirmacao{text-align:center}
+/* calendário legível (critérios de design): estado com palavra e forma,
+   nunca só cor; dia indisponível continua legível */
+.dia{min-height:4.4rem}
+.dia .dinfo{font-size:.7rem;color:var(--suave);font-weight:600}
+.dia.hoje .dsem{color:var(--cor-escura);font-weight:700}
+.dia.fechado{opacity:1;background:#f7f5f2;border-style:dashed;cursor:pointer}
+.dia.fechado .dnum{color:var(--texto)}
+.dia.lotado{cursor:pointer}
+.dia.lotado .dnum{text-decoration:line-through}
+.dia.poucos .dinfo{color:var(--cor-escura);font-weight:700}
+/* Selecionado = inversão total (fundo da marca, texto branco): é o
+   estado mais forte da grade (critérios de design §2.2) — supera a
+   regra antiga de borda + fundo claro. */
+.dia.escolhido{background:var(--cor);border-color:var(--cor-escura);color:#fff;box-shadow:var(--sombra-n2);transform:translateY(-2px)}
+.dia.escolhido .dsem,.dia.escolhido .dinfo{color:#fff}
+.dia:focus-visible,.hora:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.legenda-dias{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.8rem;color:var(--suave);margin-bottom:.55rem}
+.legenda-dias .amostra{display:inline-block;width:.85rem;height:.85rem;border-radius:4px;border:1.5px solid var(--linha);vertical-align:-2px;margin-right:.3rem;background:#fff}
+.legenda-dias .amostra.poucos{border-color:var(--cor)}
+.legenda-dias .amostra.lotado{background:repeating-linear-gradient(135deg,#fff 0 3px,#e3ddd8 3px 5px)}
+.legenda-dias .amostra.fechado{border-style:dashed;background:#f7f5f2}
+.frase-escolha{font-weight:700;font-size:1rem;margin-top:.8rem;min-height:1.3em}
+.hora .ultimo{display:block;font-size:.68rem;font-weight:700;color:var(--cor-escura)}
+.hora{min-height:2.75rem}
+/* minhas reservas: a cliente acha, cancela e remarca as próprias reservas */
+.minhas .cartao-reserva{border:1.5px solid var(--linha);border-radius:var(--raio-sm);padding:.85rem .95rem;margin-top:.7rem;background:#fff;box-shadow:var(--sombra-n1)}
+.minhas .cartao-reserva .linha-topo{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.minhas .cartao-reserva .serv{font-weight:700;font-size:1.02rem}
+.minhas .cartao-reserva .det{color:var(--suave);font-size:.92rem;margin-top:.25rem}
+.acoes-reserva{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.remarcar-caixa{margin-top:.8rem;border-top:1px dashed var(--linha);padding-top:.8rem}
+.dica{font-size:.86rem;color:var(--suave)}
 .confirmacao .grande{font-size:1.25rem;font-weight:700;margin:.4rem 0 .2rem}
 .confirmacao .resumo{text-align:left;margin-top:1rem}
 .confirmacao .selo{animation:gc-pulso 1.2s ease-out 1 both}
@@ -166,9 +199,16 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
     <section aria-label="Escolha o dia e o horário">
       <h2><span class="num">2</span> Escolha o dia e o horário</h2>
       <p class="aviso-global" id="avisoGlobal" hidden></p>
+      <div class="legenda-dias" aria-label="Legenda dos dias">
+        <span><i class="amostra"></i>tem horário</span>
+        <span><i class="amostra poucos"></i>poucos horários (mostra quantos)</span>
+        <span><i class="amostra lotado"></i>lotado</span>
+        <span><i class="amostra fechado"></i>fechado</span>
+      </div>
       <div class="dias" id="listaDias"></div>
       <div class="horarios" id="listaHorarios"></div>
       <p class="sem-horario" id="semHorario" hidden></p>
+      <p class="frase-escolha" id="fraseEscolha" role="status"></p>
     </section>
 
     <section aria-label="Seus dados">
@@ -219,12 +259,28 @@ html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="lev
     <p id="textoConfirmacao"></p>
     <div style="margin-top:.7rem"><span class="selo" id="seloEstado"></span></div>
     <div class="resumo" id="resumoFinal"></div>
+    <div class="acoes-reserva" id="acoesConfirmacao" style="justify-content:center"></div>
+    <p class="mensagem" id="msgConfirmacao" role="status"></p>
+    <div class="remarcar-caixa" id="remarcarConfirmacao" hidden></div>
     <p style="margin-top:1.1rem;font-weight:700">Como fica a conversa no seu WhatsApp:</p>
     <div class="celular" aria-label="Conversa de WhatsApp de exemplo">
       <div class="topo"><span id="topoWhatsNome"></span><small>conversa de exemplo</small></div>
       <div class="conversa" id="conversaWhats"></div>
     </div>
     <button type="button" class="botao suave" id="btnOutra" style="margin-top:1rem">Fazer outra reserva</button>
+  </section>
+
+  <section class="minhas" id="secaoMinhas" aria-label="Minhas reservas">
+    <h2>Minhas reservas</h2>
+    <p class="dica">Já reservou e precisa cancelar ou remarcar? Digite o WhatsApp que você usou na reserva para achar suas reservas.</p>
+    <label class="campo">Seu WhatsApp (com DDD)
+      <span class="linha-cupom">
+        <input type="tel" id="campoBuscaWhats" autocomplete="tel" inputmode="tel" placeholder="Ex.: (11) 98765-4321">
+        <button type="button" class="botao suave" id="btnBuscarReservas">Ver minhas reservas</button>
+      </span>
+    </label>
+    <p class="mensagem" id="msgMinhas" role="status"></p>
+    <div id="listaMinhas"></div>
   </section>
 </main>
 <footer>
@@ -297,7 +353,7 @@ function renderServicos() {
       b.addEventListener("click", () => {
         escolha.servicoId = s.id;
         escolha.hora = null;
-        renderServicos(); renderHorarios(); renderResumo();
+        renderServicos(); renderDias(); renderHorarios(); renderResumo();
       });
       caixa.appendChild(b);
     });
@@ -308,20 +364,43 @@ function renderDias() {
   const caixa = $("listaDias");
   caixa.innerHTML = "";
   const hoje = new Date();
-  for (let i = 0; i < CONFIG.diasParaReservar; i++) {
+  const servico = servicoEscolhido();
+  const janela = horizonteDias(estado); // quantos dias a dona liberou
+  for (let i = 0; i < janela; i++) {
     const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
     const iso = isoData(d);
     const aberto = CONFIG.diasFuncionamento.includes(d.getDay());
+    // A disponibilidade se lê ANTES do toque (critérios de design §1):
+    // com o serviço escolhido, o dia já nasce dizendo se tem horário,
+    // se restam poucos (com a contagem) ou se lotou.
+    let livres = null;
+    if (aberto && servico) livres = horariosLivres(estado, iso, servico).length;
+    const lotado = livres === 0;
+    const poucos = livres !== null && livres > 0 && livres <= 3;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "dia" + (iso === escolha.data ? " escolhido" : "") + (aberto ? "" : " fechado");
+    b.className = "dia" + (iso === escolha.data ? " escolhido" : "") + (i === 0 ? " hoje" : "") +
+      (!aberto ? " fechado" : "") + (lotado ? " lotado" : "") + (poucos ? " poucos" : "");
     const dsem = document.createElement("span"); dsem.className = "dsem"; dsem.textContent = i === 0 ? "hoje" : DIAS_CURTO[d.getDay()];
     const dnum = document.createElement("span"); dnum.className = "dnum"; dnum.textContent = d.getDate();
-    const dmes = document.createElement("span"); dmes.className = "dmes"; dmes.textContent = MESES[d.getMonth()].slice(0, 3);
-    b.append(dsem, document.createElement("br"), dnum, document.createElement("br"), dmes);
-    if (!aberto) {
-      b.disabled = true;
-      b.title = "Fechado neste dia";
+    const dinfo = document.createElement("span"); dinfo.className = "dinfo";
+    // Estado com PALAVRA no próprio dia (§2): fechado e lotado são
+    // causas diferentes, com palavras diferentes — nunca só cor.
+    if (!aberto) dinfo.textContent = "fechado";
+    else if (lotado) dinfo.textContent = "lotado";
+    else if (poucos) dinfo.textContent = livres + (livres === 1 ? " horário" : " horários");
+    else dinfo.textContent = MESES[d.getMonth()].slice(0, 3);
+    b.append(dsem, document.createElement("br"), dnum, document.createElement("br"), dinfo);
+    // Nome acessível = a data completa, com o estado (§6).
+    b.setAttribute("aria-label", dataPorExtenso(iso) +
+      (!aberto ? " — fechado" : lotado ? " — lotado, sem horário livre" :
+        poucos ? " — restam " + livres + (livres === 1 ? " horário" : " horários") : ""));
+    b.setAttribute("aria-pressed", iso === escolha.data ? "true" : "false");
+    if (!aberto || lotado) {
+      // Dia indisponível não some nem fica mudo: tocar EXPLICA o porquê
+      // em palavra e sugere o caminho (§4.4) — mas não seleciona.
+      b.setAttribute("aria-disabled", "true");
+      b.addEventListener("click", () => explicarDiaIndisponivel(iso, !aberto ? "fechado" : "lotado"));
     } else {
       b.addEventListener("click", () => {
         escolha.data = iso;
@@ -331,6 +410,30 @@ function renderDias() {
     }
     caixa.appendChild(b);
   }
+}
+
+/* Tocar num dia fechado ou lotado explica em palavra e sugere outro
+   dia — nunca silêncio (critérios de design §4.4). */
+function explicarDiaIndisponivel(iso, tipo) {
+  const aviso = $("semHorario");
+  if (tipo === "fechado") {
+    aviso.textContent = "Fechado: " + dataPorExtenso(iso) + " o negócio não abre. Escolha outro dia aqui em cima.";
+  } else {
+    const servico = servicoEscolhido();
+    let sugestao = "";
+    if (servico) {
+      const hoje = new Date();
+      const janela = horizonteDias(estado);
+      for (let i = 0; i < janela; i++) {
+        const dd = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+        const ii = isoData(dd);
+        if (ii > iso && horariosLivres(estado, ii, servico).length) { sugestao = dataPorExtenso(ii); break; }
+      }
+    }
+    aviso.textContent = "Agenda cheia neste dia — não há horário livre." +
+      (sugestao ? " Que tal " + sugestao + "?" : " Escolha outro dia aqui em cima.");
+  }
+  aviso.hidden = false;
 }
 
 function renderHorarios() {
@@ -346,13 +449,14 @@ function renderHorarios() {
   if (servico) {
     let algumLivre = false;
     const hoje = new Date();
-    for (let i = 0; i < CONFIG.diasParaReservar && !algumLivre; i++) {
+    const janela = horizonteDias(estado); // o texto cita o horizonte que a dona configurou
+    for (let i = 0; i < janela && !algumLivre; i++) {
       const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
       if (horariosLivres(estado, isoData(d), servico).length) algumLivre = true;
     }
     global.hidden = algumLivre;
     if (!algumLivre) {
-      global.textContent = "No momento, não há nenhum horário livre nos próximos " + CONFIG.diasParaReservar +
+      global.textContent = "No momento, não há nenhum horário livre nos próximos " + janela +
         " dias para este serviço. Chame no WhatsApp " + CONFIG.negocio.telefone + " para combinar.";
     }
   } else {
@@ -379,6 +483,14 @@ function renderHorarios() {
     b.type = "button";
     b.className = "hora" + (hora === escolha.hora ? " escolhido" : "");
     b.textContent = hora;
+    if (livres.length === 1) {
+      // Restando um só, o horário diz isso em palavra (§5.1).
+      const u = document.createElement("span");
+      u.className = "ultimo";
+      u.textContent = "último horário";
+      b.appendChild(u);
+      b.setAttribute("aria-label", hora + " — último horário livre");
+    }
     b.addEventListener("click", () => {
       escolha.hora = hora;
       renderHorarios(); renderResumo();
@@ -505,6 +617,18 @@ function renderResumo() {
       (escolha.data && escolha.hora
         ? " · " + dataPorExtenso(escolha.data) + " às " + escolha.hora
         : " · escolha o dia e o horário");
+  }
+  // O resumo em FRASE COMPLETA, antes de confirmar (§5.2): a cliente
+  // confirma o que leu — "Corte — quarta, 23 de dezembro, às 10:00".
+  const frase = $("fraseEscolha");
+  if (servico && escolha.data && escolha.hora) {
+    frase.textContent = servico.nome + " — " + dataPorExtenso(escolha.data) + ", às " + escolha.hora + ".";
+  } else if (servico && escolha.data) {
+    frase.textContent = servico.nome + " — " + dataPorExtenso(escolha.data) + ". Agora escolha o horário.";
+  } else if (servico) {
+    frase.textContent = servico.nome + " escolhido. Agora escolha o dia.";
+  } else {
+    frase.textContent = "";
   }
 }
 
@@ -645,6 +769,7 @@ function mostrarConfirmacao(a) {
     add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
   }
   montarConversa(a);
+  renderAcoesConfirmacao(a);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -719,6 +844,260 @@ function montarConversa(a) {
 }
 
 $("btnOutra").addEventListener("click", () => window.location.reload());
+
+/* ------------- cancelar e remarcar (as regras são da dona) -------------
+   A cliente mexe na própria reserva SÓ como a política que a dona
+   configurou no painel permite (quem pode, até quando, se remarca).
+   Fora da regra, a página explica em palavra e aponta o WhatsApp.   */
+function seloDaReserva(a) {
+  const s = document.createElement("span");
+  if (a.estado === "confirmado") { s.className = "selo confirmado"; s.textContent = "Confirmado"; }
+  else if (a.estado === "aguardando sinal") { s.className = "selo aguardando"; s.textContent = "Aguardando sinal"; }
+  else { s.className = "selo cancelado"; s.textContent = "Cancelado"; }
+  return s;
+}
+
+/* A caixa de remarcar: dias e horários livres para o MESMO serviço,
+   sem contar a própria reserva como ocupante do horário dela. */
+function montarRemarcacao(a, caixa, aoTerminar) {
+  caixa.innerHTML = "";
+  caixa.hidden = false;
+  estado = carregarEstado();
+  const atual = estado.agendamentos.find(x => x.id === a.id);
+  const servico = atual ? estado.servicos.find(s => s.id === atual.servicoId) : null;
+  if (!atual || !servico) {
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.textContent = "Este serviço não está mais na lista do negócio. Para remarcar, fale com o negócio pelo WhatsApp " + CONFIG.negocio.telefone + ".";
+    caixa.appendChild(p);
+    return;
+  }
+  const titulo = document.createElement("p");
+  titulo.style.fontWeight = "700";
+  titulo.textContent = "Escolha o novo dia e o novo horário:";
+  caixa.appendChild(titulo);
+  const diasCaixa = document.createElement("div"); diasCaixa.className = "dias";
+  const horasCaixa = document.createElement("div"); horasCaixa.className = "horarios";
+  const aviso = document.createElement("p"); aviso.className = "sem-horario"; aviso.hidden = true;
+  const btnOk = document.createElement("button");
+  btnOk.type = "button"; btnOk.className = "botao"; btnOk.textContent = "Confirmar remarcação";
+  btnOk.style.marginTop = ".7rem"; btnOk.disabled = true;
+  let novaData = null, novaHora = null;
+  const semEla = Object.assign({}, estado, { agendamentos: estado.agendamentos.filter(x => x.id !== a.id) });
+  const hoje = new Date();
+  const janela = horizonteDias(estado);
+  for (let i = 0; i < janela; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const iso = isoData(d);
+    if (!CONFIG.diasFuncionamento.includes(d.getDay())) continue;
+    if (!horariosLivres(semEla, iso, servico).length) continue;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dia";
+    b.setAttribute("aria-label", dataPorExtenso(iso));
+    const dsem = document.createElement("span"); dsem.className = "dsem"; dsem.textContent = i === 0 ? "hoje" : DIAS_CURTO[d.getDay()];
+    const dnum = document.createElement("span"); dnum.className = "dnum"; dnum.textContent = d.getDate();
+    const dinfo = document.createElement("span"); dinfo.className = "dinfo"; dinfo.textContent = MESES[d.getMonth()].slice(0, 3);
+    b.append(dsem, document.createElement("br"), dnum, document.createElement("br"), dinfo);
+    b.addEventListener("click", () => {
+      novaData = iso; novaHora = null; btnOk.disabled = true;
+      diasCaixa.querySelectorAll(".dia").forEach(x => x.classList.remove("escolhido"));
+      b.classList.add("escolhido");
+      horasCaixa.innerHTML = "";
+      horariosLivres(semEla, iso, servico).forEach(hora => {
+        const hb = document.createElement("button");
+        hb.type = "button"; hb.className = "hora"; hb.textContent = hora;
+        hb.addEventListener("click", () => {
+          novaHora = hora; btnOk.disabled = false;
+          horasCaixa.querySelectorAll(".hora").forEach(x => x.classList.remove("escolhido"));
+          hb.classList.add("escolhido");
+        });
+        horasCaixa.appendChild(hb);
+      });
+    });
+    diasCaixa.appendChild(b);
+  }
+  if (!diasCaixa.children.length) {
+    aviso.textContent = "Não há outro horário livre nos próximos " + janela + " dias para remarcar. Fale com o negócio pelo WhatsApp " + CONFIG.negocio.telefone + ".";
+    aviso.hidden = false;
+  }
+  btnOk.addEventListener("click", () => {
+    if (!novaData || !novaHora) return;
+    estado = carregarEstado();
+    const alvo = estado.agendamentos.find(x => x.id === a.id);
+    if (!alvo || alvo.estado === "cancelado") { aoTerminar("Esta reserva não pode mais ser remarcada."); return; }
+    alvo.data = novaData;
+    alvo.hora = novaHora;
+    alvo.remarcadaEm = new Date().toISOString();
+    salvarEstado(estado);
+    aoTerminar("Reserva remarcada para " + dataPorExtenso(novaData) + ", às " + novaHora + ".");
+  });
+  const btnVoltar = document.createElement("button");
+  btnVoltar.type = "button"; btnVoltar.className = "botao suave"; btnVoltar.textContent = "Voltar, sem remarcar";
+  btnVoltar.style.marginTop = ".7rem"; btnVoltar.style.marginLeft = ".5rem";
+  btnVoltar.addEventListener("click", () => { caixa.hidden = true; caixa.innerHTML = ""; });
+  caixa.append(diasCaixa, horasCaixa, aviso, btnOk, btnVoltar);
+}
+
+/* Cancelar em dois tempos: o primeiro toque pede a confirmação no
+   próprio lugar — nada cancela por engano. */
+function montarCancelamento(a, caixa, rotulo, aoTerminar) {
+  caixa.innerHTML = "";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "botao perigo"; btn.textContent = rotulo || "Cancelar reserva";
+  btn.addEventListener("click", () => {
+    caixa.innerHTML = "";
+    const p = document.createElement("p");
+    p.style.fontWeight = "700";
+    p.textContent = "Cancelar " + a.servicoNome + " de " + dataPorExtenso(a.data) + ", às " + a.hora + "? O horário volta a ficar livre.";
+    const sim = document.createElement("button");
+    sim.type = "button"; sim.className = "botao perigo"; sim.textContent = "Sim, cancelar";
+    sim.addEventListener("click", () => {
+      estado = carregarEstado();
+      const alvo = estado.agendamentos.find(x => x.id === a.id);
+      if (alvo && alvo.estado !== "cancelado") {
+        alvo.estado = "cancelado";
+        alvo.canceladoPor = "cliente";
+        salvarEstado(estado);
+      }
+      aoTerminar("Reserva cancelada. O horário ficou livre para outras clientes.");
+    });
+    const nao = document.createElement("button");
+    nao.type = "button"; nao.className = "botao suave"; nao.textContent = "Não, manter a reserva";
+    nao.style.marginLeft = ".5rem";
+    nao.addEventListener("click", () => montarCancelamento(a, caixa, rotulo, aoTerminar));
+    const linha = document.createElement("div");
+    linha.className = "acoes-reserva";
+    linha.append(sim, nao);
+    caixa.append(p, linha);
+  });
+  caixa.appendChild(btn);
+}
+
+/* Os botões da tela de confirmação, conforme a política da dona. */
+function renderAcoesConfirmacao(a) {
+  const caixa = $("acoesConfirmacao");
+  const caixaRemarcar = $("remarcarConfirmacao");
+  caixaRemarcar.hidden = true; caixaRemarcar.innerHTML = "";
+  $("msgConfirmacao").textContent = "";
+  caixa.innerHTML = "";
+  estado = carregarEstado();
+  const atual = estado.agendamentos.find(x => x.id === a.id) || a;
+  if (atual.estado === "cancelado") {
+    const selo = $("seloEstado");
+    selo.textContent = "Cancelado"; selo.className = "selo cancelado";
+    return;
+  }
+  const mexer = clientePodeMexer(estado, atual, new Date());
+  if (!mexer.pode) {
+    const p = document.createElement("p");
+    p.className = "dica";
+    p.textContent = mexer.motivo;
+    caixa.appendChild(p);
+    return;
+  }
+  const pol = politicaCancelamento(estado);
+  if (pol.remarcar) {
+    const btnR = document.createElement("button");
+    btnR.type = "button"; btnR.className = "botao suave"; btnR.textContent = "Remarcar";
+    btnR.addEventListener("click", () => montarRemarcacao(atual, caixaRemarcar, msg => {
+      $("msgConfirmacao").textContent = msg;
+      $("msgConfirmacao").className = "mensagem ok";
+      renderAcoesConfirmacao(atual);
+      renderDias(); renderHorarios(); renderResumo();
+    }));
+    caixa.appendChild(btnR);
+  }
+  const caixaCancela = document.createElement("span");
+  caixa.appendChild(caixaCancela);
+  montarCancelamento(atual, caixaCancela, "Cancelar reserva", msg => {
+    $("msgConfirmacao").textContent = msg;
+    $("msgConfirmacao").className = "mensagem ok";
+    renderAcoesConfirmacao(atual);
+    renderDias(); renderHorarios(); renderResumo();
+  });
+}
+
+/* ------------------------- minhas reservas ------------------------- */
+let buscaWhatsDigitos = "";
+function renderMinhas() {
+  const caixa = $("listaMinhas");
+  const msg = $("msgMinhas");
+  caixa.innerHTML = "";
+  msg.textContent = "";
+  if (!buscaWhatsDigitos) return;
+  estado = carregarEstado();
+  const minhas = estado.agendamentos
+    .filter(a => a.clienteWhats.replace(/\D/g, "") === buscaWhatsDigitos)
+    .sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
+  if (!minhas.length) {
+    // Ausência com texto (critério 11): nunca uma lista vazia muda.
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.textContent = "Nenhuma reserva encontrada para este número. Confira o número que você usou na reserva — ou faça uma reserva aqui em cima.";
+    caixa.appendChild(p);
+    return;
+  }
+  minhas.forEach(a => {
+    const card = document.createElement("div");
+    card.className = "cartao-reserva";
+    const topo = document.createElement("div");
+    topo.className = "linha-topo";
+    const serv = document.createElement("span"); serv.className = "serv"; serv.textContent = a.servicoNome;
+    topo.append(serv, seloDaReserva(a));
+    const det = document.createElement("div");
+    det.className = "det";
+    det.textContent = dataPorExtenso(a.data) + ", às " + a.hora + " · " + fmtPreco(a.precoFinal) +
+      (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "");
+    card.append(topo, det);
+    if (a.estado !== "cancelado") {
+      const mexer = clientePodeMexer(estado, a, new Date());
+      if (!mexer.pode) {
+        const p = document.createElement("p");
+        p.className = "dica";
+        p.style.marginTop = ".5rem";
+        p.textContent = mexer.motivo;
+        card.appendChild(p);
+      } else {
+        const acoes = document.createElement("div");
+        const pol = politicaCancelamento(estado);
+        if (pol.remarcar) {
+          const btnR = document.createElement("button");
+          btnR.type = "button"; btnR.className = "botao suave"; btnR.textContent = "Remarcar";
+          const caixaR = document.createElement("div");
+          caixaR.className = "remarcar-caixa"; caixaR.hidden = true;
+          btnR.addEventListener("click", () => montarRemarcacao(a, caixaR, m => {
+            msg.textContent = m; msg.className = "mensagem ok";
+            renderMinhas(); renderDias(); renderHorarios(); renderResumo();
+          }));
+          acoes.appendChild(btnR);
+          card.append(acoes, caixaR);
+        } else {
+          card.appendChild(acoes);
+        }
+        const caixaC = document.createElement("span");
+        acoes.appendChild(caixaC);
+        montarCancelamento(a, caixaC, "Cancelar reserva", m => {
+          msg.textContent = m; msg.className = "mensagem ok";
+          renderMinhas(); renderDias(); renderHorarios(); renderResumo();
+        });
+      }
+    }
+    caixa.appendChild(card);
+  });
+}
+$("btnBuscarReservas").addEventListener("click", () => {
+  const digitos = $("campoBuscaWhats").value.replace(/\D/g, "");
+  const msg = $("msgMinhas");
+  if (digitos.length < 10) {
+    buscaWhatsDigitos = "";
+    $("listaMinhas").innerHTML = "";
+    msg.textContent = "Confira seu WhatsApp: falta algum número (lembre do DDD).";
+    msg.className = "mensagem erro";
+    return;
+  }
+  buscaWhatsDigitos = digitos;
+  renderMinhas();
+});
 
 renderServicos();
 renderDias();
