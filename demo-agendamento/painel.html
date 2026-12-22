@@ -348,6 +348,16 @@ function renderServicos() {
   estado = carregarEstado();
   const corpo = $("tabelaServicos");
   corpo.innerHTML = "";
+  if (!estado.servicos.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "vazio";
+    td.textContent = "Nenhum serviço cadastrado. Toque em “Adicionar serviço” para criar o primeiro.";
+    tr.appendChild(td);
+    corpo.appendChild(tr);
+    return;
+  }
   const categorias = [...new Set(CONFIG.servicosPadrao.map(s => s.categoria))];
   estado.servicos.forEach(s => {
     const tr = document.createElement("tr");

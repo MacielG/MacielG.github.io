@@ -43,7 +43,8 @@ h3.categoria:first-of-type{margin-top:0}
 .hora{border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:.5rem .95rem;font:inherit;font-weight:600;cursor:pointer;color:inherit}
 .hora:hover{border-color:var(--cor)}
 .hora.escolhido{background:var(--cor);border-color:var(--cor);color:#fff}
-.sem-horario{color:var(--suave);font-size:.92rem;margin-top:.7rem}
+.sem-horario,.lista-vazia{color:var(--texto);font-size:.95rem;margin-top:.7rem;background:var(--amarelo-suave);border:1.5px dashed var(--amarelo);border-radius:12px;padding:.7rem .85rem}
+.aviso-global{background:var(--amarelo-suave);border:1.5px solid var(--amarelo);color:#6b5200;border-radius:12px;padding:.75rem .9rem;font-weight:600;font-size:.95rem;margin-bottom:.75rem}
 label.campo{display:block;font-size:.9rem;font-weight:600;margin-bottom:.85rem}
 label.campo input{margin-top:.35rem}
 input[type=text],input[type=tel]{width:100%;border:1.5px solid var(--linha);border-radius:10px;padding:.7rem .8rem;font:inherit;background:#fff;color:inherit}
@@ -102,6 +103,7 @@ footer a{color:var(--cor-escura);font-weight:600}
 
     <section aria-label="Escolha o dia e o horário">
       <h2><span class="num">2</span> Escolha o dia e o horário</h2>
+      <p class="aviso-global" id="avisoGlobal" hidden></p>
       <div class="dias" id="listaDias"></div>
       <div class="horarios" id="listaHorarios"></div>
       <p class="sem-horario" id="semHorario" hidden></p>
@@ -188,6 +190,13 @@ function servicoEscolhido() {
 function renderServicos() {
   const caixa = $("listaServicos");
   caixa.innerHTML = "";
+  if (!estado.servicos.some(s => s.ativo)) {
+    const p = document.createElement("p");
+    p.className = "lista-vazia";
+    p.textContent = "Nenhum serviço disponível para reserva no momento. Fale com o salão pelo WhatsApp " + CONFIG.salao.telefone + ".";
+    caixa.appendChild(p);
+    return;
+  }
   const categorias = [];
   estado.servicos.filter(s => s.ativo).forEach(s => {
     if (!categorias.includes(s.categoria)) categorias.push(s.categoria);
@@ -250,9 +259,28 @@ function renderDias() {
 function renderHorarios() {
   const caixa = $("listaHorarios");
   const aviso = $("semHorario");
+  const global = $("avisoGlobal");
   caixa.innerHTML = "";
   aviso.hidden = true;
   const servico = servicoEscolhido();
+  // Estado global: com o serviço escolhido, confere a janela inteira de dias.
+  // Se NENHUM dia tiver horário livre, a página diz isso com todas as letras —
+  // a grade nunca fica só vazia, sem explicação.
+  if (servico) {
+    let algumLivre = false;
+    const hoje = new Date();
+    for (let i = 0; i < CONFIG.diasParaReservar && !algumLivre; i++) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+      if (horariosLivres(estado, isoData(d), servico).length) algumLivre = true;
+    }
+    global.hidden = algumLivre;
+    if (!algumLivre) {
+      global.textContent = "No momento, não há nenhum horário livre nos próximos " + CONFIG.diasParaReservar +
+        " dias para este serviço. Fale com o salão pelo WhatsApp " + CONFIG.salao.telefone + " para combinar.";
+    }
+  } else {
+    global.hidden = true;
+  }
   if (!servico) {
     aviso.textContent = "Primeiro escolha um serviço, aqui em cima.";
     aviso.hidden = false;
@@ -265,7 +293,7 @@ function renderHorarios() {
   }
   const livres = horariosLivres(estado, escolha.data, servico);
   if (!livres.length) {
-    aviso.textContent = "Neste dia não há horário livre para este serviço. Tente outro dia.";
+    aviso.textContent = "Não há horário livre neste dia. Escolha outro dia ou fale com o salão.";
     aviso.hidden = false;
     return;
   }
