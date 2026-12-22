@@ -523,8 +523,13 @@ function linhasResumo(valores) {
     linhas.push(div);
   };
   add("Serviço", servico ? servico.nome : "—");
+  // Duração é dado de decisão da cliente (falha nº 3): ela existe no
+  // sistema e computa a grade — precisa estar VISÍVEL onde ela decide.
+  add("Duração", servico ? fmtDuracao(servico.duracaoMin) : "—");
   add("Dia", escolha.data ? dataPorExtenso(escolha.data) : "—");
-  add("Horário", escolha.hora || "—");
+  add("Horário", escolha.hora
+    ? (servico ? escolha.hora + "–" + paraHora(paraMinutos(escolha.hora) + servico.duracaoMin) : escolha.hora)
+    : "—");
   add("Valor", valores ? fmtPreco(valores.base) : "—");
   if (valores && valores.desconto > 0) add("Desconto do cupom " + escolha.cupom.codigo, "− " + fmtPreco(valores.desconto), "desconto");
   add("Total", valores ? fmtPreco(valores.total) : "—", "total");
@@ -533,6 +538,13 @@ function linhasResumo(valores) {
     const pag = estado.ajustes.pagamento;
     add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
   }
+  // A política de cancelar/remarcar que vale para ELA, em palavras,
+  // ANTES de confirmar (falha nº 3): a regra existia no sistema e só
+  // aparecia depois, quando ela já não podia mexer na reserva.
+  const pol = politicaCancelamento(estado);
+  add("Se precisar mudar", pol.quemPode === "cliente"
+    ? "você pode cancelar" + (pol.remarcar ? " ou remarcar" : "") + " por aqui, até " + pol.antecedenciaHoras + "h antes do horário"
+    : "fale com o negócio pelo WhatsApp " + CONFIG.negocio.telefone);
   return linhas;
 }
 
@@ -615,14 +627,18 @@ function renderResumo() {
     $("barraTotal").textContent = valores ? fmtPreco(valores.total) : "—";
     $("barraDetalhe").textContent = servico.nome +
       (escolha.data && escolha.hora
-        ? " · " + dataPorExtenso(escolha.data) + " às " + escolha.hora
+        ? " · " + dataPorExtenso(escolha.data) + " das " + escolha.hora +
+          " às " + paraHora(paraMinutos(escolha.hora) + servico.duracaoMin)
         : " · escolha o dia e o horário");
   }
   // O resumo em FRASE COMPLETA, antes de confirmar (§5.2): a cliente
   // confirma o que leu — "Corte — quarta, 23 de dezembro, às 10:00".
   const frase = $("fraseEscolha");
   if (servico && escolha.data && escolha.hora) {
-    frase.textContent = servico.nome + " — " + dataPorExtenso(escolha.data) + ", às " + escolha.hora + ".";
+    // A frase traz início–fim: a cliente confirma o intervalo inteiro,
+    // não só a hora de chegar (falha nº 3).
+    frase.textContent = servico.nome + " — " + dataPorExtenso(escolha.data) +
+      ", das " + escolha.hora + " às " + paraHora(paraMinutos(escolha.hora) + servico.duracaoMin) + ".";
   } else if (servico && escolha.data) {
     frase.textContent = servico.nome + " — " + dataPorExtenso(escolha.data) + ". Agora escolha o horário.";
   } else if (servico) {
@@ -659,7 +675,8 @@ function textoProntoWhats() {
   if (!servico || !escolha.data || !escolha.hora) return "";
   const d = dataDeISO(escolha.data);
   const diaCurto = DIAS_CURTO[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
-  return "Olá! Acabei de reservar " + servico.nome + " para " + diaCurto + " às " + escolha.hora + " pelo site.";
+  return "Olá! Acabei de reservar " + servico.nome + " para " + diaCurto +
+    " das " + escolha.hora + " às " + paraHora(paraMinutos(escolha.hora) + servico.duracaoMin) + " pelo site.";
 }
 
 function confirmarReserva() {
@@ -735,8 +752,9 @@ function mostrarConfirmacao(a) {
   $("fluxoReserva").hidden = true;
   const tela = $("telaConfirmacao");
   tela.hidden = false;
+  const fimConf = paraHora(paraMinutos(a.hora) + a.duracaoMin);
   $("textoConfirmacao").textContent =
-    a.servicoNome + " · " + dataPorExtenso(a.data) + " às " + a.hora + ", para " + a.clienteNome + ".";
+    a.servicoNome + " · " + dataPorExtenso(a.data) + " das " + a.hora + " às " + fimConf + ", para " + a.clienteNome + ".";
   const selo = $("seloEstado");
   if (a.estado === "confirmado") {
     selo.textContent = "Confirmado";
@@ -756,8 +774,9 @@ function mostrarConfirmacao(a) {
     caixa.appendChild(div);
   };
   add("Serviço", a.servicoNome);
+  add("Duração", fmtDuracao(a.duracaoMin));
   add("Dia", dataPorExtenso(a.data));
-  add("Horário", a.hora);
+  add("Horário", a.hora + "–" + fimConf);
   add("Nome", a.clienteNome);
   add("WhatsApp", a.clienteWhats);
   add("Valor", fmtPreco(a.precoBase));
@@ -768,6 +787,9 @@ function mostrarConfirmacao(a) {
     const pag = estado.ajustes.pagamento;
     add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
   }
+  // O endereço entra no resumo final (falha nº 3): é aqui que ela
+  // confere para onde vai — não só no rodapé da página.
+  add("Endereço", CONFIG.negocio.endereco);
   montarConversa(a);
   renderAcoesConfirmacao(a);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -812,8 +834,9 @@ function montarConversa(a) {
   // 1) a mensagem dela para o negócio (texto pronto)
   const d = dataDeISO(a.data);
   const diaCurto = DIAS_CURTO[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+  const fimMock = paraHora(paraMinutos(a.hora) + a.duracaoMin);
   caixa.appendChild(balao(
-    "Olá! Acabei de reservar *" + a.servicoNome + "* para *" + diaCurto + "* às *" + a.hora + "* pelo site.",
+    "Olá! Acabei de reservar *" + a.servicoNome + "* para *" + diaCurto + "* das *" + a.hora + "* às *" + fimMock + "* pelo site.",
     "dela", a.hora));
   // 2) a confirmação do negócio
   const linhaSinal = a.sinalValor > 0
@@ -821,7 +844,7 @@ function montarConversa(a) {
     : "Sinal: *não foi pedido*";
   caixa.appendChild(balao(
     "Oi, " + primeiroNome + "! Sua reserva no *" + CONFIG.negocio.nome + "* está confirmada ✅\n" +
-    "*" + a.servicoNome + "* — *" + diaExtenso + "* às *" + a.hora + "*\n" +
+    "*" + a.servicoNome + "* — *" + diaExtenso + "* das *" + a.hora + "* às *" + fimMock + "*\n" +
     "Valor total: *" + fmtPreco(a.precoFinal) + "*\n" +
     linhaSinal + "\n" +
     "Endereço: " + CONFIG.negocio.endereco + "\n" +
@@ -929,7 +952,8 @@ function montarRemarcacao(a, caixa, aoTerminar) {
     alvo.hora = novaHora;
     alvo.remarcadaEm = new Date().toISOString();
     salvarEstado(estado);
-    aoTerminar("Reserva remarcada para " + dataPorExtenso(novaData) + ", às " + novaHora + ".");
+    aoTerminar("Reserva remarcada para " + dataPorExtenso(novaData) + ", das " + novaHora +
+      " às " + paraHora(paraMinutos(novaHora) + servico.duracaoMin) + ".");
   });
   const btnVoltar = document.createElement("button");
   btnVoltar.type = "button"; btnVoltar.className = "botao suave"; btnVoltar.textContent = "Voltar, sem remarcar";
@@ -948,7 +972,8 @@ function montarCancelamento(a, caixa, rotulo, aoTerminar) {
     caixa.innerHTML = "";
     const p = document.createElement("p");
     p.style.fontWeight = "700";
-    p.textContent = "Cancelar " + a.servicoNome + " de " + dataPorExtenso(a.data) + ", às " + a.hora + "? O horário volta a ficar livre.";
+    p.textContent = "Cancelar " + a.servicoNome + " de " + dataPorExtenso(a.data) +
+      ", das " + a.hora + " às " + paraHora(paraMinutos(a.hora) + a.duracaoMin) + "? O horário volta a ficar livre.";
     const sim = document.createElement("button");
     sim.type = "button"; sim.className = "botao perigo"; sim.textContent = "Sim, cancelar";
     sim.addEventListener("click", () => {
@@ -1049,7 +1074,9 @@ function renderMinhas() {
     topo.append(serv, seloDaReserva(a));
     const det = document.createElement("div");
     det.className = "det";
-    det.textContent = dataPorExtenso(a.data) + ", às " + a.hora + " · " + fmtPreco(a.precoFinal) +
+    det.textContent = dataPorExtenso(a.data) + ", das " + a.hora +
+      " às " + paraHora(paraMinutos(a.hora) + a.duracaoMin) +
+      " (" + fmtDuracao(a.duracaoMin) + ") · " + fmtPreco(a.precoFinal) +
       (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "");
     card.append(topo, det);
     if (a.estado !== "cancelado") {

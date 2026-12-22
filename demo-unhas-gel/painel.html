@@ -466,7 +466,8 @@ function renderResumoHoje() {
     " · primeira às " + lista[0].hora +
     " · " + (pendentes === 0 ? "nenhum sinal pendente" : pendentes === 1 ? "1 sinal pendente" : pendentes + " sinais pendentes");
   const ultima = lista[lista.length - 1];
-  miudo.textContent = "Última do dia: " + ultima.hora + " — " + ultima.servicoNome + " (" + ultima.clienteNome + ").";
+  miudo.textContent = "Última do dia: " + ultima.hora + " — " + ultima.servicoNome + " (" + ultima.clienteNome + ")" +
+    ", termina às " + paraHora(paraMinutos(ultima.hora) + ultima.duracaoMin) + ".";
   caixa.append(grande, miudo);
 }
 
@@ -487,7 +488,10 @@ function cartaoAgendamento(a, ehProxima) {
   div.className = "cartao-ag" + (ehProxima ? " proxima" : "") + (recente ? " nova" : "");
   const topo = document.createElement("div");
   topo.className = "ag-topo";
-  const hora = document.createElement("span"); hora.className = "hora"; hora.textContent = a.hora;
+  // Início–fim no cartão (falha nº 3): a dona decide o dia dela pelo
+  // intervalo inteiro da reserva, não só pela hora de começar.
+  const hora = document.createElement("span"); hora.className = "hora";
+  hora.textContent = a.hora + "–" + paraHora(paraMinutos(a.hora) + a.duracaoMin);
   topo.append(hora, seloEstado(a));
   if (ehProxima) {
     const tag = document.createElement("span");
@@ -498,7 +502,7 @@ function cartaoAgendamento(a, ehProxima) {
   const quem = document.createElement("div"); quem.className = "quem";
   quem.textContent = a.servicoNome + " — " + a.clienteNome;
   const det = document.createElement("div"); det.className = "detalhe";
-  det.textContent = "WhatsApp " + a.clienteWhats + " · " + fmtPreco(a.precoFinal) +
+  det.textContent = "leva " + fmtDuracao(a.duracaoMin) + " · WhatsApp " + a.clienteWhats + " · " + fmtPreco(a.precoFinal) +
     (a.desconto > 0 ? " (cupom " + a.cupom + ": −" + fmtPreco(a.desconto) + ")" : "") +
     (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "") +
     (a.estado === "cancelado" && a.canceladoPor === "cliente" ? " · cancelada pela cliente" : "") +
@@ -709,7 +713,7 @@ function renderAgendaSemana() {
       }
       lista.forEach(a => {
         const p = document.createElement("div"); p.className = "item";
-        p.appendChild(document.createTextNode(a.hora + " — " + a.servicoNome + " (" + a.clienteNome + ")"));
+        p.appendChild(document.createTextNode(a.hora + "–" + paraHora(paraMinutos(a.hora) + a.duracaoMin) + " — " + a.servicoNome + " (" + a.clienteNome + ")"));
         // Estado SEMPRE nomeado, para toda reserva não cancelada —
         // cor E palavra (a confirmada também: " · confirmado").
         const s = document.createElement("span");
