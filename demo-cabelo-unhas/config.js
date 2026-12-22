@@ -33,6 +33,15 @@ const CONFIG = {
   // cobrar: pedir ou não pedir · tipo: "percentual" (parte do valor) ou
   // "fixo" (valor fechado em R$) · os 30% são só o exemplo de partida.
   sinalPadrao: { cobrar: true, tipo: "percentual", percentual: 30, valorFixo: 50 },
+  // Regra de cancelamento e remarcação — também é a DONA quem define,
+  // no painel, em "Meus serviços" (mesmo padrão da regra do sinal).
+  // Estes valores são só o ponto de partida.
+  // quemPode: "cliente" (a cliente cancela e remarca pela página dela, e
+  // a dona pelo painel) · "dona" (só a dona, pelo painel) · "ninguem"
+  // (ninguém cancela por aqui — só conversando com o negócio).
+  // antecedenciaHoras: a cliente só mexe na reserva até X horas antes.
+  // remarcar: a cliente pode trocar o dia/horário pela página dela.
+  cancelamentoPadrao: { quemPode: "cliente", antecedenciaHoras: 2, remarcar: true },
   codigoPainel: "1234",          // código de acesso do painel
   diasFuncionamento: [1, 2, 3, 4, 5, 6], // 0 = domingo ... 6 = sábado (domingo fechado)
   abre: "09:00",
@@ -70,7 +79,9 @@ function estadoInicial() {
     // Ajustes da loja, editáveis no painel ("Meus serviços"):
     ajustes: {
       sinalPadrao: JSON.parse(JSON.stringify(CONFIG.sinalPadrao)),
-      pagamento: JSON.parse(JSON.stringify(CONFIG.pagamentoPadrao))
+      pagamento: JSON.parse(JSON.stringify(CONFIG.pagamentoPadrao)),
+      cancelamento: JSON.parse(JSON.stringify(CONFIG.cancelamentoPadrao)),
+      horizonteDias: CONFIG.diasParaReservar
     }
   };
 }
@@ -82,6 +93,8 @@ function completarEstado(estado) {
   if (!estado.ajustes) estado.ajustes = estadoInicial().ajustes;
   if (!estado.ajustes.sinalPadrao) estado.ajustes.sinalPadrao = JSON.parse(JSON.stringify(CONFIG.sinalPadrao));
   if (!estado.ajustes.pagamento) estado.ajustes.pagamento = JSON.parse(JSON.stringify(CONFIG.pagamentoPadrao));
+  if (!estado.ajustes.cancelamento) estado.ajustes.cancelamento = JSON.parse(JSON.stringify(CONFIG.cancelamentoPadrao));
+  if (!estado.ajustes.horizonteDias) estado.ajustes.horizonteDias = CONFIG.diasParaReservar;
   estado.servicos.forEach(s => { if (s.sinal === undefined) s.sinal = null; });
   return estado;
 }
@@ -164,6 +177,60 @@ function textoPoliticaSinal(pol) {
   return pol.tipo === "fixo"
     ? "sinal de " + fmtPreco(pol.valorFixo)
     : "sinal de " + pol.percentual + "% do valor";
+}
+
+/* --------------------- política de cancelamento ---------------------
+   Quem manda é a dona, como no sinal: quem pode cancelar, até quando
+   a cliente pode mexer na reserva e se remarcar pela página pode.   */
+function politicaCancelamento(estado) {
+  const p = (estado && estado.ajustes && estado.ajustes.cancelamento) || CONFIG.cancelamentoPadrao;
+  return {
+    quemPode: ["cliente", "dona", "ninguem"].includes(p.quemPode) ? p.quemPode : "cliente",
+    antecedenciaHoras: Math.max(0, Number(p.antecedenciaHoras) || 0),
+    remarcar: p.remarcar !== false
+  };
+}
+// A dona pode cancelar pelo painel? (Com "ninguem", nem ela usa o botão:
+// cancelar vira conversa, como ela mesma definiu.)
+function donaPodeCancelar(estado) {
+  return politicaCancelamento(estado).quemPode !== "ninguem";
+}
+// O instante em que a reserva acontece (dia + hora), para comparar prazos.
+function instanteReserva(a) {
+  const d = dataDeISO(a.data);
+  const m = paraMinutos(a.hora);
+  d.setHours(Math.floor(m / 60), m % 60, 0, 0);
+  return d;
+}
+// A cliente pode mexer nesta reserva agora (cancelar/remarcar pela
+// página)? Devolve { pode, motivo } — o motivo é a explicação em
+// palavra que a página mostra quando não pode.
+function clientePodeMexer(estado, a, agora) {
+  const pol = politicaCancelamento(estado);
+  if (a.estado === "cancelado") return { pode: false, motivo: "Esta reserva já foi cancelada." };
+  if (pol.quemPode !== "cliente") {
+    return { pode: false, motivo: "Para cancelar ou remarcar, fale com o negócio pelo WhatsApp " + CONFIG.negocio.telefone + "." };
+  }
+  const limite = new Date(instanteReserva(a).getTime() - pol.antecedenciaHoras * 3600 * 1000);
+  if (agora > limite) {
+    return { pode: false, motivo: "Falta pouco para o horário (menos de " + pol.antecedenciaHoras +
+      "h). Para mudar algo agora, fale com o negócio pelo WhatsApp " + CONFIG.negocio.telefone + "." };
+  }
+  return { pode: true, motivo: "" };
+}
+// A regra escrita em palavras, para o painel mostrar o que está valendo.
+function textoPoliticaCancelamento(pol) {
+  if (pol.quemPode === "ninguem") return "ninguém cancela por aqui — só conversando com o negócio";
+  if (pol.quemPode === "dona") return "só a dona cancela, pelo painel";
+  return "a cliente pode cancelar" + (pol.remarcar ? " e remarcar" : "") +
+    " pela página, até " + pol.antecedenciaHoras + "h antes do horário — e a dona pode cancelar pelo painel";
+}
+// Quantos dias à frente a cliente enxerga e pode marcar: é a DONA quem
+// define no painel (o CONFIG só traz o valor inicial).
+function horizonteDias(estado) {
+  const v = estado && estado.ajustes ? Number(estado.ajustes.horizonteDias) : NaN;
+  if (Number.isFinite(v) && v >= 1) return Math.min(60, Math.floor(v));
+  return CONFIG.diasParaReservar;
 }
 
 /* --------------------------- grade de horários --------------------------- */
