@@ -1000,20 +1000,23 @@ function renderAcoesConfirmacao(a) {
     const btnR = document.createElement("button");
     btnR.type = "button"; btnR.className = "botao suave"; btnR.textContent = "Remarcar";
     btnR.addEventListener("click", () => montarRemarcacao(atual, caixaRemarcar, msg => {
-      $("msgConfirmacao").textContent = msg;
-      $("msgConfirmacao").className = "mensagem ok";
       renderAcoesConfirmacao(atual);
       renderDias(); renderHorarios(); renderResumo();
+      // a frase de retorno entra DEPOIS de renderizar: renderAcoesConfirmacao
+      // limpa a mensagem ao abrir, e a frase precisa continuar visível
+      $("msgConfirmacao").textContent = msg;
+      $("msgConfirmacao").className = "mensagem ok";
     }));
     caixa.appendChild(btnR);
   }
   const caixaCancela = document.createElement("span");
   caixa.appendChild(caixaCancela);
   montarCancelamento(atual, caixaCancela, "Cancelar reserva", msg => {
-    $("msgConfirmacao").textContent = msg;
-    $("msgConfirmacao").className = "mensagem ok";
     renderAcoesConfirmacao(atual);
     renderDias(); renderHorarios(); renderResumo();
+    // idem: a frase entra depois das renderizações, senão é apagada no mesmo gesto
+    $("msgConfirmacao").textContent = msg;
+    $("msgConfirmacao").className = "mensagem ok";
   });
 }
 
@@ -1066,8 +1069,10 @@ function renderMinhas() {
           const caixaR = document.createElement("div");
           caixaR.className = "remarcar-caixa"; caixaR.hidden = true;
           btnR.addEventListener("click", () => montarRemarcacao(a, caixaR, m => {
-            msg.textContent = m; msg.className = "mensagem ok";
             renderMinhas(); renderDias(); renderHorarios(); renderResumo();
+            // a frase entra DEPOIS de renderizar: renderMinhas limpa a
+            // mensagem ao abrir, e a frase precisa continuar visível
+            msg.textContent = m; msg.className = "mensagem ok";
           }));
           acoes.appendChild(btnR);
           card.append(acoes, caixaR);
@@ -1077,8 +1082,9 @@ function renderMinhas() {
         const caixaC = document.createElement("span");
         acoes.appendChild(caixaC);
         montarCancelamento(a, caixaC, "Cancelar reserva", m => {
-          msg.textContent = m; msg.className = "mensagem ok";
           renderMinhas(); renderDias(); renderHorarios(); renderResumo();
+          // idem: a frase entra depois das renderizações, senão é apagada no mesmo gesto
+          msg.textContent = m; msg.className = "mensagem ok";
         });
       }
     }

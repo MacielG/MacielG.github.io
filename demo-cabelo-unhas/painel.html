@@ -763,7 +763,7 @@ $("chipFolga").addEventListener("click", () => {
 function renderBloqueios() {
   estado = carregarEstado();
   marcarChips();
-  $("qualDiaBloq").textContent = dataPorExtenso(diaBloqueio);
+  $("qualDiaBloq").textContent = dataPorExtenso(diaBloqueio) + (diaBloqueio === isoData(new Date()) ? " (hoje)" : "");
   const grade = $("gradeBloqueio");
   grade.innerHTML = "";
   $("msgBloqueio").textContent = "";
