@@ -515,7 +515,7 @@ function montarConversa(a) {
   const duasAntes = paraHora(Math.max(0, paraMinutos(a.hora) - 120));
   caixa.appendChild(balao(
     "Oi, " + primeiroNome + "! Hoje às *" + a.hora + "* você tem *" + a.servicoNome + "* no *" + CONFIG.salao.nome +
-    "*. Estamos te esperando! Se precisar mudar, responda *REMARCAR*.",
+    "*. Estamos te esperando! Responda *SIM* para confirmar ou *REMARCAR* para mudar.",
     "salao", duasAntes));
 }
 
