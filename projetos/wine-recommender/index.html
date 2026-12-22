@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WineRecommender — recomendação de vinhos em Rails — GC Solutions</title>
-<meta name="description" content="WineRecommender: aplicação Ruby on Rails 7.1 completa de recomendação de vinhos, com PostgreSQL, Redis/Sidekiq e suíte RSpec. Função NÃO provada neste ambiente em 20/12/2026: a rota de prova (docker-compose do próprio repo) foi tentada nesta máquina e o bloqueio é do ambiente — a VM não tem /dev/fuse, então nenhum contêiner monta aqui.">
+<meta name="description" content="WineRecommender: aplicação Ruby on Rails 7.1 completa de recomendação de vinhos, com PostgreSQL, Redis/Sidekiq e suíte RSpec. Função provada em 22/12/2026 no GitHub Actions: suíte RSpec 91/91 verde nas duas execuções e smoke dos fluxos principais respondendo (login, raiz, /wines, recomendações).">
 <script>
 (function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
 document.documentElement.dataset.nivel=l;})();
@@ -43,12 +43,12 @@ document.documentElement.dataset.nivel=l;})();
     <div class="apr-selos">
       <span class="apr-selo">Programação &amp; sistemas</span>
       <span class="apr-selo nat-vitrine">Sistema web — Rails</span>
-      <span class="apr-selo">Função não provada neste ambiente · 20/12/2026</span>
+      <span class="apr-selo">Função provada · 22/12/2026</span>
     </div>
     <div class="apr-acoes">
       <a class="gc-btn" href="https://github.com/MacielG/WineRecommender" target="_blank" rel="noopener">Código no GitHub</a>
     </div>
-    <p class="apr-nota">Esta página declara o estado sem maquiagem: o projeto nunca foi executado nesta máquina. A rota de prova foi tentada de verdade (abaixo) e o bloqueio é do ambiente, não um defeito encontrado no código — que, justamente por nunca ter rodado aqui, também não recebe selo de “provado”.</p>
+    <p class="apr-nota">Esta página declara o estado sem maquiagem: nesta máquina o projeto nunca executou — a VM não roda contêineres, e a tentativa local está registrada abaixo. A prova rodou no ambiente do GitHub Actions em 22/12/2026 e passou completa: suíte verde e os fluxos principais respondendo. O selo de “provado” está na seção Prova de teste, com o link da execução.</p>
     <div class="vinho-deco" aria-hidden="true">
       <span class="vinho-bolha" style="left:16%;width:9px;height:9px;animation-duration:3.4s"></span>
       <span class="vinho-bolha" style="left:30%;width:6px;height:6px;animation-duration:4.3s;animation-delay:.8s"></span>
@@ -74,7 +74,7 @@ document.documentElement.dataset.nivel=l;})();
     <ul>
       <li>Aplicação Ruby on Rails 7.1 completa: estrutura inteira do framework (app/, config/, db/, spec/), com Gemfile, Dockerfile, docker-compose.yml e Procfile no repositório.</li>
       <li>Banco PostgreSQL, Redis com Sidekiq para tarefas em segundo plano e Node para os assets — a pilha que o docker-compose do próprio repo sobe.</li>
-      <li>Suíte de testes RSpec em spec/, esperando a primeira execução.</li>
+      <li>Suíte de testes RSpec em spec/ — executada e verde na prova de 22/12/2026 (91 exemplos, 0 falhas nas duas execuções).</li>
       <li>O README do repositório já é completo e está no padrão das apresentações — camada (a) pronta sem reescrita.</li>
     </ul>
   </section>
@@ -82,9 +82,10 @@ document.documentElement.dataset.nivel=l;})();
   <section class="apr-secao">
     <h2>Prova de teste</h2>
     <div class="prova">
-      <p class="rot">Função: não provada neste ambiente · tentativa executada em 20/12/2026</p>
+      <p class="rot">Função: provada · prova executada em 22/12/2026 (GitHub Actions)</p>
       <p>A rota registrada de prova é o docker-compose do próprio repo (app + PostgreSQL + Redis). Ela foi executada nesta máquina virtual: o Podman 4.9.3 foi instalado, o provedor de compose foi instalado, e as três imagens foram baixadas (postgres:15-alpine, redis:7-alpine, ruby:3.3.0-slim — a primeira tentativa de download falhou num timeout de TLS e a segunda passou). Na hora de CONSTRUIR a imagem do app, o build morreu no primeiro passo: o fuse-overlayfs não consegue montar o sistema de arquivos porque esta VM não tem /dev/fuse (“fuse: device not found”) — sem isso, nenhum contêiner roda aqui, de nenhum projeto.</p>
-      <p>Antes disso, o diagnóstico por leitura já tinha medido o outro caminho: esta VM não tem Ruby, e o app exige Ruby 3.3 + PostgreSQL + Redis — instalar a cadeia inteira fora de contêiner é uma frente de ambiente própria. O destravamento é objetivo: numa máquina com Docker funcional (ou com /dev/fuse disponível), subir o compose e rodar a suíte spec/ é a prova que falta — e esta página muda de rótulo quando ela acontecer.</p>
+      <p>Antes disso, o diagnóstico por leitura já tinha medido o outro caminho: esta VM não tem Ruby, e o app exige Ruby 3.3 + PostgreSQL + Redis — instalar a cadeia inteira fora de contêiner é uma frente de ambiente própria. O destravamento é objetivo: numa máquina com Docker funcional (ou com /dev/fuse disponível), subir o compose e rodar a suíte spec/ é a prova que faltava.</p>
+      <p>A prova aconteceu em 22/12/2026, no GitHub Actions, pela harness versionada na branch prova-wine do repositório — a mesma rota do compose, num runner com Docker: build da stack exit 0, db:prepare exit 0, boot com GET /health 200 e a suíte RSpec completa: 91 exemplos, 0 falhas nas duas execuções (progress e JSON). No smoke contra o servidor da própria prova, os fluxos principais responderam como o app promete: página de login 200, raiz sem sessão 302, raiz com sessão 200, /wines 200, /wines/:id 200, /wine_routes 200 e /recommendations 200. A execução completa está em https://github.com/MacielG/WineRecommender/actions/runs/51059150696 e o resultado integral fica gravado em prova/resultado.md, na branch prova-wine.</p>
     </div>
   </section>
 
