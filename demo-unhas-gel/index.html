@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reserve seu horário (demonstração)</title>
+<meta name="description" content="Escolha o serviço, o dia e o horário e reserve pelo WhatsApp. Página de demonstração.">
+<meta name="theme-color" content="#9d2c5f">
+<style>
+:root{
+  --cor:#9d2c5f; --cor-escura:#7c1d49; --cor-suave:#fdf0f5;
+  --fundo:#fdf8f6; --cartao:#ffffff; --texto:#2b2126; --suave:#7a6a72;
+  --linha:#f0dde6; --verde:#177245; --verde-suave:#e6f4ec;
+  --amarelo:#8a5a00; --amarelo-suave:#fdf3d7;
+  --raio:16px; --largura:680px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.4rem 1.1rem 1.2rem;text-align:center}
+header h1{font-size:1.55rem;letter-spacing:.2px}
+header p{opacity:.92;font-size:.95rem;margin-top:.3rem}
+.aviso-demo{background:#fff7db;color:#6b5200;font-size:.86rem;text-align:center;padding:.55rem 1rem;border-bottom:1px solid #f0df9a}
+main{max-width:var(--largura);margin:0 auto;padding:1.1rem 1rem 2.5rem}
+section{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1.05rem;margin-bottom:1rem}
+h2{font-size:1.08rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+h2 .num{background:var(--cor);color:#fff;width:1.55rem;height:1.55rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.92rem;flex:none}
+h3.categoria{font-size:.95rem;color:var(--cor-escura);margin:.85rem 0 .45rem}
+h3.categoria:first-of-type{margin-top:0}
+.servico{display:flex;justify-content:space-between;align-items:center;gap:.8rem;width:100%;text-align:left;border:1.5px solid var(--linha);border-radius:12px;padding:.75rem .85rem;margin-bottom:.55rem;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.servico:hover{border-color:var(--cor)}
+.servico.escolhido{border-color:var(--cor);background:var(--cor-suave);box-shadow:0 0 0 1px var(--cor)}
+.servico .nome{font-weight:600}
+.servico .detalhe{font-size:.85rem;color:var(--suave)}
+.servico .preco{font-weight:700;color:var(--cor-escura);white-space:nowrap}
+.dias{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.35rem}
+.dia{flex:none;width:4.1rem;border:1.5px solid var(--linha);border-radius:12px;background:#fff;padding:.5rem .2rem;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.dia .dsem{font-size:.78rem;color:var(--suave);text-transform:capitalize}
+.dia .dnum{font-size:1.15rem;font-weight:700}
+.dia .dmes{font-size:.72rem;color:var(--suave)}
+.dia.escolhido{border-color:var(--cor);background:var(--cor-suave);box-shadow:0 0 0 1px var(--cor)}
+.dia.fechado{opacity:.45;cursor:not-allowed}
+.horarios{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.hora{border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:.5rem .95rem;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.hora:hover{border-color:var(--cor)}
+.hora.escolhido{background:var(--cor);border-color:var(--cor);color:#fff}
+.sem-horario,.lista-vazia{color:var(--texto);font-size:.95rem;margin-top:.7rem;background:var(--amarelo-suave);border:1.5px dashed var(--amarelo);border-radius:12px;padding:.7rem .85rem}
+.aviso-global{background:var(--amarelo-suave);border:1.5px solid var(--amarelo);color:#6b5200;border-radius:12px;padding:.75rem .9rem;font-weight:600;font-size:.95rem;margin-bottom:.75rem}
+label.campo{display:block;font-size:.9rem;font-weight:600;margin-bottom:.85rem}
+label.campo input{margin-top:.35rem}
+input[type=text],input[type=tel]{width:100%;border:1.5px solid var(--linha);border-radius:10px;padding:.7rem .8rem;font:inherit;background:#fff;color:inherit}
+input:focus{outline:2px solid var(--cor);outline-offset:1px;border-color:var(--cor)}
+.linha-cupom{display:flex;gap:.5rem}
+.linha-cupom input{flex:1;text-transform:uppercase}
+button.botao{border:0;border-radius:10px;padding:.7rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;background:var(--cor);color:#fff}
+button.botao:hover{background:var(--cor-escura)}
+button.botao.suave{background:#fff;color:var(--cor-escura);border:1.5px solid var(--cor)}
+.mensagem{font-size:.9rem;margin-top:.5rem;min-height:1.2em}
+.mensagem.ok{color:var(--verde)}
+.mensagem.erro{color:#b3261e}
+.caixa-sinal{border:1.5px dashed var(--cor);border-radius:12px;padding:.85rem;background:var(--cor-suave);margin-top:.7rem}
+.caixa-sinal .chave{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:.5rem .7rem;font-weight:600;word-break:break-all;margin-top:.4rem}
+label.opcao-sinal{display:flex;gap:.6rem;align-items:flex-start;font-size:.95rem;cursor:pointer}
+label.opcao-sinal input{width:1.2rem;height:1.2rem;margin-top:.15rem;accent-color:var(--cor)}
+.resumo-linha{display:flex;justify-content:space-between;gap:1rem;padding:.32rem 0;font-size:.96rem}
+.resumo-linha span:first-child{color:var(--suave)}
+.resumo-linha.total{border-top:1px solid var(--linha);margin-top:.4rem;padding-top:.55rem;font-weight:700;font-size:1.05rem}
+.resumo-linha.total span:first-child{color:var(--texto)}
+.resumo-linha.desconto span:last-child{color:var(--verde);font-weight:600}
+#btnConfirmar{width:100%;padding:.95rem;font-size:1.05rem;margin-top:.9rem}
+#btnWhats{width:100%;padding:.85rem;font-size:1rem;margin-top:.55rem;display:block;text-align:center;text-decoration:none}
+.celular{max-width:360px;margin:1.2rem auto 0;border:2px solid #d8d2cc;border-radius:22px;overflow:hidden;background:#ece5dd;text-align:left;box-shadow:0 8px 24px rgba(43,33,38,.12)}
+.celular .topo{background:#128c7e;color:#fff;padding:.6rem .85rem;font-weight:700;font-size:.95rem}
+.celular .topo small{display:block;font-weight:400;opacity:.85;font-size:.76rem}
+.celular .conversa{padding:.7rem .6rem .85rem;display:flex;flex-direction:column;gap:.45rem}
+.balao{max-width:85%;border-radius:10px;padding:.5rem .65rem;font-size:.9rem;line-height:1.45;white-space:pre-line;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.balao.dela{background:#dcf8c6;align-self:flex-end}
+.balao.negocio{background:#fff;align-self:flex-start}
+.balao .hora-msg{display:block;text-align:right;font-size:.68rem;color:#8a7f87;margin-top:.25rem}
+.etiqueta{align-self:center;background:#fdf3c6;color:#6b5b00;font-size:.72rem;font-weight:700;border-radius:999px;padding:.22rem .7rem;margin-top:.35rem}
+.selo{display:inline-block;border-radius:999px;padding:.28rem .8rem;font-weight:700;font-size:.88rem}
+.selo.confirmado{background:var(--verde-suave);color:var(--verde)}
+.selo.aguardando{background:var(--amarelo-suave);color:var(--amarelo)}
+.confirmacao{text-align:center}
+.confirmacao .grande{font-size:1.25rem;font-weight:700;margin:.4rem 0 .2rem}
+.confirmacao .resumo{text-align:left;margin-top:1rem}
+footer{max-width:var(--largura);margin:0 auto;padding:0 1rem 2rem;text-align:center;color:var(--suave);font-size:.86rem}
+footer a{color:var(--cor-escura);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="aviso-demo" id="avisoDemo"></div>
+<header>
+  <h1 id="nomeNegocio"></h1>
+  <p>Escolha o serviço, o dia e o horário — leva menos de um minuto.</p>
+</header>
+<main>
+  <div id="fluxoReserva">
+    <section aria-label="Escolha o serviço">
+      <h2><span class="num">1</span> Escolha o serviço</h2>
+      <div id="listaServicos"></div>
+    </section>
+
+    <section aria-label="Escolha o dia e o horário">
+      <h2><span class="num">2</span> Escolha o dia e o horário</h2>
+      <p class="aviso-global" id="avisoGlobal" hidden></p>
+      <div class="dias" id="listaDias"></div>
+      <div class="horarios" id="listaHorarios"></div>
+      <p class="sem-horario" id="semHorario" hidden></p>
+    </section>
+
+    <section aria-label="Seus dados">
+      <h2><span class="num">3</span> Seus dados</h2>
+      <label class="campo">Seu nome
+        <input type="text" id="campoNome" autocomplete="name" placeholder="Ex.: Maria Silva">
+      </label>
+      <label class="campo">Seu WhatsApp (com DDD)
+        <input type="tel" id="campoWhats" autocomplete="tel" inputmode="tel" placeholder="Ex.: (11) 98765-4321">
+      </label>
+      <label class="campo">Tem cupom de desconto? (não é obrigatório)
+        <span class="linha-cupom">
+          <input type="text" id="campoCupom" placeholder="Digite o cupom">
+          <button type="button" class="botao suave" id="btnCupom">Usar cupom</button>
+        </span>
+      </label>
+      <p class="mensagem" id="msgCupom" role="status"></p>
+      <p style="font-size:.86rem;color:var(--suave)">Dica da demonstração: o cupom <strong>BEMVINDA10</strong> dá 10% de desconto.</p>
+    </section>
+
+    <section aria-label="Sinal para guardar o horário">
+      <h2><span class="num">4</span> Sinal para guardar o horário</h2>
+      <div id="conteudoSinal"></div>
+    </section>
+
+    <section aria-label="Resumo da reserva">
+      <h2><span class="num">5</span> Confira e confirme</h2>
+      <div id="resumo"></div>
+      <p class="mensagem erro" id="msgErro" role="alert"></p>
+      <button type="button" class="botao" id="btnConfirmar">Confirmar reserva</button>
+      <a class="botao suave" id="btnWhats" href="#" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
+      <p style="font-size:.86rem;color:var(--suave);margin-top:.45rem">A reserva fica guardada aqui na página dos dois jeitos. Pelo WhatsApp, abre a conversa já com a mensagem pronta.</p>
+    </section>
+  </div>
+
+  <section class="confirmacao" id="telaConfirmacao" hidden aria-label="Reserva feita">
+    <p style="font-size:2rem" aria-hidden="true">✅</p>
+    <p class="grande">Reserva feita!</p>
+    <p id="textoConfirmacao"></p>
+    <div style="margin-top:.7rem"><span class="selo" id="seloEstado"></span></div>
+    <div class="resumo" id="resumoFinal"></div>
+    <p style="margin-top:1.1rem;font-weight:700">Como fica a conversa no seu WhatsApp:</p>
+    <div class="celular" aria-label="Conversa de WhatsApp de exemplo">
+      <div class="topo"><span id="topoWhatsNome"></span><small>conversa de exemplo</small></div>
+      <div class="conversa" id="conversaWhats"></div>
+    </div>
+    <button type="button" class="botao suave" id="btnOutra" style="margin-top:1rem">Fazer outra reserva</button>
+  </section>
+</main>
+<footer>
+  <p id="enderecoNegocio"></p>
+  <p style="margin-top:.4rem">É a dona deste negócio? <a href="painel.html">Abrir o painel da dona</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+let estado = carregarEstado();
+const escolha = { servicoId: null, data: null, hora: null, cupom: null };
+
+const $ = id => document.getElementById(id);
+$("avisoDemo").textContent = CONFIG.negocio.aviso;
+$("nomeNegocio").textContent = CONFIG.negocio.nome;
+document.title = CONFIG.negocio.nome + " — reserve seu horário (demonstração)";
+$("enderecoNegocio").textContent = CONFIG.negocio.endereco + " · WhatsApp " + CONFIG.negocio.telefone;
+
+function servicoEscolhido() {
+  return estado.servicos.find(s => s.id === escolha.servicoId) || null;
+}
+
+function renderServicos() {
+  const caixa = $("listaServicos");
+  caixa.innerHTML = "";
+  if (!estado.servicos.some(s => s.ativo)) {
+    const p = document.createElement("p");
+    p.className = "lista-vazia";
+    p.textContent = "Nenhum serviço disponível para reserva no momento. Chame no WhatsApp " + CONFIG.negocio.telefone + " para combinar.";
+    caixa.appendChild(p);
+    return;
+  }
+  const categorias = [];
+  estado.servicos.filter(s => s.ativo).forEach(s => {
+    if (!categorias.includes(s.categoria)) categorias.push(s.categoria);
+  });
+  categorias.forEach(cat => {
+    const h = document.createElement("h3");
+    h.className = "categoria";
+    h.textContent = cat;
+    caixa.appendChild(h);
+    estado.servicos.filter(s => s.ativo && s.categoria === cat).forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "servico" + (s.id === escolha.servicoId ? " escolhido" : "");
+      b.innerHTML = "";
+      const esq = document.createElement("span");
+      const nome = document.createElement("span"); nome.className = "nome"; nome.textContent = s.nome;
+      const det = document.createElement("span"); det.className = "detalhe"; det.textContent = "leva " + fmtDuracao(s.duracaoMin);
+      esq.append(nome, document.createElement("br"), det);
+      const preco = document.createElement("span"); preco.className = "preco"; preco.textContent = fmtPreco(s.preco);
+      b.append(esq, preco);
+      b.addEventListener("click", () => {
+        escolha.servicoId = s.id;
+        escolha.hora = null;
+        renderServicos(); renderHorarios(); renderResumo();
+      });
+      caixa.appendChild(b);
+    });
+  });
+}
+
+function renderDias() {
+  const caixa = $("listaDias");
+  caixa.innerHTML = "";
+  const hoje = new Date();
+  for (let i = 0; i < CONFIG.diasParaReservar; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const iso = isoData(d);
+    const aberto = CONFIG.diasFuncionamento.includes(d.getDay());
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dia" + (iso === escolha.data ? " escolhido" : "") + (aberto ? "" : " fechado");
+    const dsem = document.createElement("span"); dsem.className = "dsem"; dsem.textContent = i === 0 ? "hoje" : DIAS_CURTO[d.getDay()];
+    const dnum = document.createElement("span"); dnum.className = "dnum"; dnum.textContent = d.getDate();
+    const dmes = document.createElement("span"); dmes.className = "dmes"; dmes.textContent = MESES[d.getMonth()].slice(0, 3);
+    b.append(dsem, document.createElement("br"), dnum, document.createElement("br"), dmes);
+    if (!aberto) {
+      b.disabled = true;
+      b.title = "Fechado neste dia";
+    } else {
+      b.addEventListener("click", () => {
+        escolha.data = iso;
+        escolha.hora = null;
+        renderDias(); renderHorarios(); renderResumo();
+      });
+    }
+    caixa.appendChild(b);
+  }
+}
+
+function renderHorarios() {
+  const caixa = $("listaHorarios");
+  const aviso = $("semHorario");
+  const global = $("avisoGlobal");
+  caixa.innerHTML = "";
+  aviso.hidden = true;
+  const servico = servicoEscolhido();
+  // Estado global: com o serviço escolhido, confere a janela inteira de dias.
+  // Se NENHUM dia tiver horário livre, a página diz isso com todas as letras —
+  // a grade nunca fica só vazia, sem explicação.
+  if (servico) {
+    let algumLivre = false;
+    const hoje = new Date();
+    for (let i = 0; i < CONFIG.diasParaReservar && !algumLivre; i++) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+      if (horariosLivres(estado, isoData(d), servico).length) algumLivre = true;
+    }
+    global.hidden = algumLivre;
+    if (!algumLivre) {
+      global.textContent = "No momento, não há nenhum horário livre nos próximos " + CONFIG.diasParaReservar +
+        " dias para este serviço. Chame no WhatsApp " + CONFIG.negocio.telefone + " para combinar.";
+    }
+  } else {
+    global.hidden = true;
+  }
+  if (!servico) {
+    aviso.textContent = "Primeiro escolha um serviço, aqui em cima.";
+    aviso.hidden = false;
+    return;
+  }
+  if (!escolha.data) {
+    aviso.textContent = "Agora escolha um dia.";
+    aviso.hidden = false;
+    return;
+  }
+  const livres = horariosLivres(estado, escolha.data, servico);
+  if (!livres.length) {
+    aviso.textContent = "Não há horário livre neste dia. Escolha outro dia ou chame no WhatsApp.";
+    aviso.hidden = false;
+    return;
+  }
+  livres.forEach(hora => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hora" + (hora === escolha.hora ? " escolhido" : "");
+    b.textContent = hora;
+    b.addEventListener("click", () => {
+      escolha.hora = hora;
+      renderHorarios(); renderResumo();
+    });
+    caixa.appendChild(b);
+  });
+}
+
+function calcular() {
+  const servico = servicoEscolhido();
+  if (!servico) return null;
+  const base = servico.preco;
+  const desconto = escolha.cupom ? Math.round(base * escolha.cupom.percentual) / 100 : 0;
+  const total = Math.round((base - desconto) * 100) / 100;
+  // O sinal é regra da dona (do serviço ou a geral da loja), nunca um
+  // percentual fixo da página — ver politicaSinal() no config.js.
+  const sinal = calcularSinal(estado, servico, total);
+  return { base, desconto, total, sinal };
+}
+
+function linhasResumo(valores) {
+  const servico = servicoEscolhido();
+  const linhas = [];
+  const add = (rotulo, valor, classe) => {
+    const div = document.createElement("div");
+    div.className = "resumo-linha" + (classe ? " " + classe : "");
+    const a = document.createElement("span"); a.textContent = rotulo;
+    const b = document.createElement("span"); b.textContent = valor;
+    div.append(a, b);
+    linhas.push(div);
+  };
+  add("Serviço", servico ? servico.nome : "—");
+  add("Dia", escolha.data ? dataPorExtenso(escolha.data) : "—");
+  add("Horário", escolha.hora || "—");
+  add("Valor", valores ? fmtPreco(valores.base) : "—");
+  if (valores && valores.desconto > 0) add("Desconto do cupom " + escolha.cupom.codigo, "− " + fmtPreco(valores.desconto), "desconto");
+  add("Total", valores ? fmtPreco(valores.total) : "—", "total");
+  if (valores && valores.sinal > 0) {
+    add("Sinal para guardar o horário", fmtPreco(valores.sinal));
+    const pag = estado.ajustes.pagamento;
+    add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
+  }
+  return linhas;
+}
+
+/* A seção 4 muda com o serviço escolhido: quem pede sinal mostra o
+   valor e o como pagar ANTES de confirmar; quem não pede, não tem
+   passo de sinal nenhum — a reserva já nasce confirmada. */
+function renderSinal() {
+  const caixa = $("conteudoSinal");
+  caixa.innerHTML = "";
+  const servico = servicoEscolhido();
+  if (!servico) {
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.style.marginTop = "0";
+    p.textContent = "Primeiro escolha um serviço, aqui em cima.";
+    caixa.appendChild(p);
+    return;
+  }
+  const valores = calcular();
+  if (!valores || valores.sinal <= 0) {
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.style.marginTop = "0";
+    p.textContent = "Este serviço não pede sinal. Quando você confirmar, sua reserva já entra confirmada.";
+    caixa.appendChild(p);
+    return;
+  }
+  const pag = estado.ajustes.pagamento;
+  const div = document.createElement("div");
+  div.className = "caixa-sinal";
+  div.style.marginTop = "0";
+  const p1 = document.createElement("p");
+  const forte = document.createElement("strong");
+  forte.textContent = "Simulação — nenhum valor é cobrado de verdade.";
+  p1.appendChild(forte);
+  const p2 = document.createElement("p");
+  p2.style.marginTop = ".35rem";
+  p2.textContent = "Para guardar seu horário, este serviço pede um sinal de ";
+  const v = document.createElement("strong");
+  v.id = "valorSinal";
+  v.textContent = fmtPreco(valores.sinal);
+  p2.appendChild(v);
+  p2.appendChild(document.createTextNode(". Você paga pelo Pix, nesta chave:"));
+  const chave = document.createElement("p");
+  chave.className = "chave";
+  chave.textContent = pag.chavePix;
+  const p3 = document.createElement("p");
+  p3.style.marginTop = ".4rem";
+  p3.textContent = "Quem recebe: " + pag.nomeRecebe;
+  const p4 = document.createElement("p");
+  p4.style.marginTop = ".35rem";
+  p4.style.fontSize = ".9rem";
+  p4.textContent = pag.instrucoes;
+  const p5 = document.createElement("p");
+  p5.style.marginTop = ".35rem";
+  p5.style.fontSize = ".9rem";
+  p5.innerHTML = "Enquanto o sinal não é confirmado, sua reserva fica como <strong>“aguardando sinal”</strong>.";
+  div.append(p1, p2, chave, p3, p4, p5);
+  caixa.appendChild(div);
+}
+
+function renderResumo() {
+  const caixa = $("resumo");
+  caixa.innerHTML = "";
+  linhasResumo(calcular()).forEach(l => caixa.appendChild(l));
+  renderSinal();
+  const texto = textoProntoWhats();
+  const numero = "55" + CONFIG.negocio.telefone.replace(/\D/g, "");
+  $("btnWhats").href = texto
+    ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto)
+    : "#";
+}
+
+$("btnCupom").addEventListener("click", () => {
+  const digitado = $("campoCupom").value.trim().toUpperCase();
+  const msg = $("msgCupom");
+  if (!digitado) {
+    escolha.cupom = null;
+    msg.textContent = "";
+    renderResumo();
+    return;
+  }
+  const achado = CONFIG.cupons.find(c => c.codigo.toUpperCase() === digitado);
+  if (achado) {
+    escolha.cupom = achado;
+    msg.textContent = "Cupom aceito: " + achado.percentual + "% de desconto aplicado no resumo.";
+    msg.className = "mensagem ok";
+  } else {
+    escolha.cupom = null;
+    msg.textContent = "Este cupom não vale nesta demonstração. Confira a escrita e tente de novo.";
+    msg.className = "mensagem erro";
+  }
+  renderResumo();
+});
+
+function textoProntoWhats() {
+  const servico = servicoEscolhido();
+  if (!servico || !escolha.data || !escolha.hora) return "";
+  const d = dataDeISO(escolha.data);
+  const diaCurto = DIAS_CURTO[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+  return "Olá! Acabei de reservar " + servico.nome + " para " + diaCurto + " às " + escolha.hora + " pelo site.";
+}
+
+function confirmarReserva() {
+  estado = carregarEstado(); // relê: a dona pode ter mudado algo em outra aba
+  const erro = $("msgErro");
+  erro.textContent = "";
+  const servico = servicoEscolhido();
+  const nome = $("campoNome").value.trim();
+  const whats = $("campoWhats").value.replace(/\D/g, "");
+  if (!servico) { erro.textContent = "Escolha um serviço para continuar."; return null; }
+  if (!escolha.data || !escolha.hora) { erro.textContent = "Escolha o dia e o horário para continuar."; return null; }
+  if (nome.length < 2) { erro.textContent = "Escreva seu nome para continuar."; return null; }
+  if (whats.length < 10) { erro.textContent = "Confira seu WhatsApp: falta algum número (lembre do DDD)."; return null; }
+  if (!horariosLivres(estado, escolha.data, servico).includes(escolha.hora)) {
+    erro.textContent = "Este horário acabou de ser ocupado. Escolha outro, por favor.";
+    renderHorarios();
+    return null;
+  }
+  const valores = calcular();
+  // "Aguardando sinal" só nasce quando ESTE serviço pede sinal (regra da dona).
+  const comSinal = valores.sinal > 0;
+  const agendamento = {
+    id: "ag" + Date.now().toString(36),
+    servicoId: servico.id,
+    servicoNome: servico.nome,
+    duracaoMin: servico.duracaoMin,
+    data: escolha.data,
+    hora: escolha.hora,
+    clienteNome: nome,
+    clienteWhats: $("campoWhats").value.trim(),
+    precoBase: valores.base,
+    cupom: escolha.cupom ? escolha.cupom.codigo : null,
+    desconto: valores.desconto,
+    precoFinal: valores.total,
+    sinalValor: comSinal ? valores.sinal : 0,
+    estado: comSinal ? "aguardando sinal" : "confirmado",
+    criadoEm: new Date().toISOString()
+  };
+  estado.agendamentos.push(agendamento);
+  salvarEstado(estado);
+  return agendamento;
+}
+
+$("btnConfirmar").addEventListener("click", () => {
+  const a = confirmarReserva();
+  if (a) mostrarConfirmacao(a);
+});
+
+$("btnWhats").addEventListener("click", ev => {
+  const a = confirmarReserva();
+  if (!a) { ev.preventDefault(); return; }
+  mostrarConfirmacao(a); // a reserva fica guardada na página; o WhatsApp abre em outra aba
+});
+
+function mostrarConfirmacao(a) {
+  $("fluxoReserva").hidden = true;
+  const tela = $("telaConfirmacao");
+  tela.hidden = false;
+  $("textoConfirmacao").textContent =
+    a.servicoNome + " · " + dataPorExtenso(a.data) + " às " + a.hora + ", para " + a.clienteNome + ".";
+  const selo = $("seloEstado");
+  if (a.estado === "confirmado") {
+    selo.textContent = "Confirmado";
+    selo.className = "selo confirmado";
+  } else {
+    selo.textContent = "Aguardando sinal";
+    selo.className = "selo aguardando";
+  }
+  const caixa = $("resumoFinal");
+  caixa.innerHTML = "";
+  const add = (rotulo, valor, classe) => {
+    const div = document.createElement("div");
+    div.className = "resumo-linha" + (classe ? " " + classe : "");
+    const x = document.createElement("span"); x.textContent = rotulo;
+    const y = document.createElement("span"); y.textContent = valor;
+    div.append(x, y);
+    caixa.appendChild(div);
+  };
+  add("Serviço", a.servicoNome);
+  add("Dia", dataPorExtenso(a.data));
+  add("Horário", a.hora);
+  add("Nome", a.clienteNome);
+  add("WhatsApp", a.clienteWhats);
+  add("Valor", fmtPreco(a.precoBase));
+  if (a.desconto > 0) add("Desconto do cupom " + a.cupom, "− " + fmtPreco(a.desconto), "desconto");
+  add("Total", fmtPreco(a.precoFinal), "total");
+  if (a.sinalValor > 0) {
+    add("Sinal (simulação)", fmtPreco(a.sinalValor));
+    const pag = estado.ajustes.pagamento;
+    add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
+  }
+  montarConversa(a);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function balao(texto, lado, horaMsg) {
+  const div = document.createElement("div");
+  div.className = "balao " + lado;
+  texto.split("\n").forEach((linha, i, arr) => {
+    linha.split("*").forEach((parte, j) => {
+      if (j % 2 === 1) {
+        const forte = document.createElement("strong");
+        forte.textContent = parte;
+        div.appendChild(forte);
+      } else if (parte) {
+        div.appendChild(document.createTextNode(parte));
+      }
+    });
+    if (i < arr.length - 1) div.appendChild(document.createElement("br"));
+  });
+  if (horaMsg) {
+    const h = document.createElement("span");
+    h.className = "hora-msg";
+    h.textContent = horaMsg;
+    div.appendChild(h);
+  }
+  return div;
+}
+function etiqueta(texto) {
+  const div = document.createElement("div");
+  div.className = "etiqueta";
+  div.textContent = texto;
+  return div;
+}
+
+function montarConversa(a) {
+  $("topoWhatsNome").textContent = CONFIG.negocio.nome;
+  const caixa = $("conversaWhats");
+  caixa.innerHTML = "";
+  const primeiroNome = a.clienteNome.split(" ")[0];
+  const diaExtenso = dataPorExtenso(a.data);
+  // 1) a mensagem dela para o negócio (texto pronto)
+  const d = dataDeISO(a.data);
+  const diaCurto = DIAS_CURTO[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+  caixa.appendChild(balao(
+    "Olá! Acabei de reservar *" + a.servicoNome + "* para *" + diaCurto + "* às *" + a.hora + "* pelo site.",
+    "dela", a.hora));
+  // 2) a confirmação do negócio
+  const linhaSinal = a.sinalValor > 0
+    ? "Sinal: *pendente — " + fmtPreco(a.sinalValor) + "* (simulação)"
+    : "Sinal: *não foi pedido*";
+  caixa.appendChild(balao(
+    "Oi, " + primeiroNome + "! Sua reserva no *" + CONFIG.negocio.nome + "* está confirmada ✅\n" +
+    "*" + a.servicoNome + "* — *" + diaExtenso + "* às *" + a.hora + "*\n" +
+    "Valor total: *" + fmtPreco(a.precoFinal) + "*\n" +
+    linhaSinal + "\n" +
+    "Endereço: " + CONFIG.negocio.endereco + "\n" +
+    "Para remarcar ou cancelar, responda por aqui.",
+    "negocio", a.hora));
+  // 3) lembrete da véspera
+  caixa.appendChild(etiqueta("Na véspera do atendimento"));
+  caixa.appendChild(balao(
+    "Oi, " + primeiroNome + "! Passando para lembrar: amanhã, *" + diaExtenso + "* às *" + a.hora +
+    "*, você tem *" + a.servicoNome + "* no *" + CONFIG.negocio.nome + "* (" + CONFIG.negocio.endereco + ").\n" +
+    "Responda *SIM* para confirmar ou *REMARCAR* para mudar.",
+    "negocio", "19:00"));
+  // 4) lembrete do dia, 2 horas antes
+  caixa.appendChild(etiqueta("No dia, 2 horas antes"));
+  const duasAntes = paraHora(Math.max(0, paraMinutos(a.hora) - 120));
+  caixa.appendChild(balao(
+    "Oi, " + primeiroNome + "! Hoje às *" + a.hora + "* você tem *" + a.servicoNome + "* no *" + CONFIG.negocio.nome +
+    "*. Estamos te esperando! Responda *SIM* para confirmar ou *REMARCAR* para mudar.",
+    "negocio", duasAntes));
+}
+
+$("btnOutra").addEventListener("click", () => window.location.reload());
+
+renderServicos();
+renderDias();
+renderHorarios();
+renderResumo();
+</script>
+</body>
+</html>
