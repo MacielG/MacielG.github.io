@@ -3,141 +3,237 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Painel da dona — Salão Bela Flor (demonstração)</title>
-<meta name="theme-color" content="#9d2c5f">
+<title>Painel da dona (demonstração)</title>
+<meta name="theme-color" content="#1C1D20">
 <style>
+/* Identidade Ordem 9 (tokens da casa): superfície clara #F4F4F2, tinta
+   #1C1D20, miolo escuro #1C1D20, acento azul #455CE9, verde #177245. */
 :root{
-  --cor:#9d2c5f; --cor-escura:#7c1d49; --cor-suave:#fdf0f5;
-  --fundo:#fdf8f6; --cartao:#ffffff; --texto:#2b2126; --suave:#7a6a72;
-  --linha:#f0dde6; --verde:#177245; --verde-suave:#e6f4ec;
-  --amarelo:#8a5a00; --amarelo-suave:#fdf3d7; --vermelho:#b3261e;
-  --raio:16px; --largura:880px;
+  --fundo:#F4F4F2; --cartao:#FFFFFF; --tinta:#1C1D20; --apoio:#5A5E63; --linha:#D9D9D3;
+  --azul:#455CE9; --azul-escuro:#334BD3; --verde:#177245; --verde-suave:#E6F4EC;
+  --amarelo:#8A5A00; --amarelo-suave:#FDF3D7; --vermelho:#B3261E; --vermelho-suave:#F9E8E7;
+  --miolo:#1C1D20; --miolo-apoio:#C9CCCF;
+  --raio:18px; --raio-sm:12px; --largura:880px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);-webkit-font-smoothing:antialiased}
-header{background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.2rem 1.1rem;text-align:center}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--tinta);-webkit-font-smoothing:antialiased}
+header{background:var(--miolo);color:#fff;padding:1.25rem 1.1rem 1.1rem;text-align:center}
 header h1{font-size:1.35rem}
-header p{opacity:.92;font-size:.92rem;margin-top:.25rem}
-.aviso-demo{background:#fff7db;color:#6b5200;font-size:.86rem;text-align:center;padding:.55rem 1rem;border-bottom:1px solid #f0df9a}
+header p{color:var(--miolo-apoio);font-size:.92rem;margin-top:.25rem}
+.aviso-demo{background:#FFF7DB;color:#6B5200;font-size:.86rem;text-align:center;padding:.55rem 1rem;border-bottom:1px solid #F0DF9A}
 main{max-width:var(--largura);margin:0 auto;padding:1.1rem 1rem 2.5rem}
 section{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1.05rem;margin-bottom:1rem}
 h2{font-size:1.08rem;margin-bottom:.75rem}
-button.botao{border:0;border-radius:10px;padding:.6rem 1rem;font:inherit;font-weight:700;cursor:pointer;background:var(--cor);color:#fff}
-button.botao:hover{background:var(--cor-escura)}
-button.botao.suave{background:#fff;color:var(--cor-escura);border:1.5px solid var(--cor)}
+h3{font-size:1rem;margin-bottom:.5rem}
+button.botao{border:0;border-radius:var(--raio-sm);padding:.7rem 1.15rem;min-height:48px;font:inherit;font-weight:700;cursor:pointer;background:var(--azul);color:#fff}
+button.botao:hover{background:var(--azul-escuro)}
+button.botao.suave{background:#fff;color:var(--tinta);border:1.5px solid var(--linha)}
+button.botao.suave:hover{border-color:var(--azul)}
 button.botao.perigo{background:#fff;color:var(--vermelho);border:1.5px solid var(--vermelho)}
-button.botao.pequeno{padding:.4rem .75rem;font-size:.88rem}
-input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{border:1.5px solid var(--linha);border-radius:10px;padding:.6rem .7rem;font:inherit;background:#fff;color:inherit}
-input:focus,select:focus{outline:2px solid var(--cor);outline-offset:1px;border-color:var(--cor)}
-.mensagem{font-size:.9rem;margin-top:.5rem;min-height:1.2em}
-.mensagem.ok{color:var(--verde)}
-.mensagem.erro{color:var(--vermelho)}
-.entrar{max-width:420px;margin:2rem auto;text-align:center}
+button.botao.principal{width:100%;font-size:1rem;padding:.85rem 1rem}
+button.botao.pequeno{min-height:44px;padding:.5rem .85rem;font-size:.9rem}
+input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{border:1.5px solid var(--linha);border-radius:10px;padding:.65rem .7rem;font:inherit;background:#fff;color:inherit;min-height:48px}
+input:focus,select:focus{outline:2px solid var(--azul);outline-offset:1px;border-color:var(--azul)}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--azul)}
+.mensagem{font-size:.92rem;margin-top:.55rem;min-height:1.2em}
+.mensagem.ok{color:var(--verde);font-weight:600}
+.mensagem.erro{color:var(--vermelho);font-weight:600}
+.entrar{max-width:430px;margin:2rem auto;text-align:center}
 .entrar input{width:100%;text-align:center;font-size:1.3rem;letter-spacing:.4rem;margin:.7rem 0}
 .entrar button{width:100%;padding:.85rem;font-size:1.02rem}
-.navegacao-dia{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
-.navegacao-dia .qual-dia{font-weight:700;font-size:1.02rem;text-transform:capitalize}
-.cartao-ag{border:1.5px solid var(--linha);border-radius:12px;padding:.75rem .85rem;margin-bottom:.55rem;display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
-.cartao-ag .hora{font-size:1.15rem;font-weight:800;color:var(--cor-escura);white-space:nowrap}
-.cartao-ag .quem{font-weight:600}
-.cartao-ag .detalhe{font-size:.88rem;color:var(--suave)}
-.cartao-ag .acoes{display:flex;gap:.45rem;align-items:flex-start;flex-wrap:wrap}
-.selo{display:inline-block;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}
+/* abas: as quatro coisas da dona, todas a um toque */
+.abas{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem}
+.aba{flex:1 1 9rem;min-height:52px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;padding:.6rem .5rem}
+.aba.ativa{background:var(--miolo);color:#fff;border-color:var(--miolo)}
+/* cartão-resumo: responde as três perguntas dela antes de ela perguntar */
+.resumo-hoje{background:var(--miolo);color:#fff;border-radius:var(--raio);padding:1.05rem 1.1rem;margin-bottom:1rem}
+.resumo-hoje .grande{font-size:1.18rem;font-weight:800;line-height:1.35}
+.resumo-hoje .miudo{color:var(--miolo-apoio);font-size:.93rem;margin-top:.3rem}
+.navegacao-dia{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.85rem}
+.navegacao-dia .qual-dia{font-weight:700;font-size:1.02rem;text-transform:capitalize;margin-right:auto}
+.cartao-ag{border:1.5px solid var(--linha);border-radius:var(--raio-sm);padding:.85rem .9rem;margin-bottom:.6rem;background:#fff}
+.cartao-ag.proxima{border-color:var(--azul);box-shadow:0 0 0 1px var(--azul)}
+.cartao-ag .ag-topo{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.cartao-ag .hora{font-size:1.25rem;font-weight:800;white-space:nowrap}
+.cartao-ag .quem{font-weight:700;font-size:1.02rem;margin-top:.3rem}
+.cartao-ag .detalhe{font-size:.9rem;color:var(--apoio);margin-top:.2rem}
+.cartao-ag .acoes{margin-top:.7rem}
+.cartao-ag .mais-acoes{margin-top:.5rem}
+.tag-proxima{background:var(--azul);color:#fff;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.78rem}
+.selo{display:inline-block;border-radius:999px;padding:.24rem .7rem;font-weight:700;font-size:.82rem}
 .selo.confirmado{background:var(--verde-suave);color:var(--verde)}
 .selo.aguardando{background:var(--amarelo-suave);color:var(--amarelo)}
-.selo.cancelado{background:#f3e2e2;color:var(--vermelho)}
-.vazio{color:var(--suave);font-size:.93rem}
-.dia-semana{border-top:1px solid var(--linha);padding:.6rem 0}
-.dia-semana:first-of-type{border-top:0}
+.selo.cancelado{background:var(--vermelho-suave);color:var(--vermelho)}
+button.mais{background:none;border:0;color:var(--azul);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;padding:.45rem .2rem;min-height:44px}
+.linha-bloqueio{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border:1.5px dashed var(--linha);border-radius:var(--raio-sm);padding:.65rem .9rem;margin-bottom:.6rem;color:var(--apoio);font-size:.94rem}
+.linha-bloqueio button{margin-left:auto}
+.vazio{color:var(--apoio);font-size:.95rem;background:#fff;border:1.5px dashed var(--linha);border-radius:var(--raio-sm);padding:.75rem .9rem}
+.dia-semana{border-top:1px solid var(--linha);padding:.65rem 0}
+.dia-semana:first-of-type{border-top:0;padding-top:0}
 .dia-semana .titulo{font-weight:700;text-transform:capitalize}
-.dia-semana .item{font-size:.92rem;color:var(--texto);margin-left:.4rem}
-.grade-bloqueio{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
-.hora-b{border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:.45rem .9rem;font:inherit;font-weight:600;cursor:pointer;color:inherit}
-.hora-b:hover{border-color:var(--cor)}
-.hora-b.bloqueado{background:#f3e2e2;border-color:var(--vermelho);color:var(--vermelho)}
+.dia-semana .item{font-size:.93rem;margin-left:.4rem;margin-top:.15rem}
+.dia-semana .item .estado-semana{color:var(--amarelo);font-weight:700}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 .2rem}
+.chip{min-height:48px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:700;font-size:.93rem;cursor:pointer;padding:.55rem .95rem}
+.chip.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
+.grade-bloqueio{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+.hora-b{border:1.5px solid var(--linha);background:#fff;border-radius:var(--raio-sm);padding:.5rem .8rem;min-height:52px;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:center}
+.hora-b small{display:block;font-weight:600;font-size:.74rem;color:var(--vermelho)}
+.hora-b:hover{border-color:var(--azul)}
+.hora-b.bloqueado{background:var(--vermelho-suave);border-color:var(--vermelho);color:var(--vermelho)}
 .hora-b.ocupado{opacity:.4;cursor:not-allowed}
 table{width:100%;border-collapse:collapse}
-th,td{padding:.45rem .35rem;border-bottom:1px solid var(--linha);text-align:left;font-size:.93rem;vertical-align:middle}
-th{color:var(--suave);font-size:.82rem}
+th,td{padding:.5rem .35rem;border-bottom:1px solid var(--linha);text-align:left;font-size:.93rem;vertical-align:top}
+th{color:var(--apoio);font-size:.82rem}
 td input[type=text]{width:100%;min-width:7rem}
-td input[type=number]{width:6.2rem}
-td select{max-width:8rem}
-.linha-botoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
-footer{max-width:var(--largura);margin:0 auto;padding:0 1rem 2rem;text-align:center;color:var(--suave);font-size:.86rem}
-footer a{color:var(--cor-escura);font-weight:600}
+td input[type=number]{width:6.4rem}
+td select{max-width:11rem}
+td .sinal-extra{display:flex;gap:.35rem;margin-top:.4rem;flex-wrap:wrap}
+td .sinal-extra input[type=number]{width:5.6rem}
+td .sinal-resumo{font-size:.82rem;color:var(--apoio);margin-top:.35rem}
+.campo-grupo{margin-bottom:.85rem}
+.campo-grupo label{display:block;font-size:.92rem;font-weight:600;margin-bottom:.35rem}
+.campo-grupo input[type=text]{width:100%}
+.campo-linha{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end}
+.campo-linha .campo-grupo{margin-bottom:0}
+label.check{display:flex;gap:.6rem;align-items:center;font-size:.97rem;font-weight:600;cursor:pointer;margin-bottom:.7rem}
+.ajuda{font-size:.88rem;color:var(--apoio);margin-bottom:.7rem}
+.linha-botoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem}
+footer{max-width:var(--largura);margin:0 auto;padding:0 1rem 2rem;text-align:center;color:var(--apoio);font-size:.88rem}
+footer a{color:var(--azul);font-weight:600}
 [hidden]{display:none!important}
-@media(max-width:640px){ th:nth-child(1),td:nth-child(1){min-width:8rem} }
 </style>
 </head>
 <body>
 <div class="aviso-demo" id="avisoDemo"></div>
 <header>
-  <h1>💅 Painel da dona — <span id="nomeSalao"></span></h1>
-  <p>Aqui você vê a agenda, bloqueia horários e muda serviços e preços.</p>
+  <h1>Painel da dona — <span id="nomeNegocio"></span></h1>
+  <p>Hoje, sua semana e seus serviços — tudo a um toque, sem complicação.</p>
 </header>
 <main>
   <section class="entrar" id="telaEntrar" aria-label="Entrar no painel">
     <h2>Digite o código de acesso</h2>
-    <p style="color:var(--suave);font-size:.93rem">Na demonstração, o código é <strong>1234</strong>.</p>
+    <p style="color:var(--apoio);font-size:.93rem">Na demonstração, o código é <strong>1234</strong>.</p>
     <input type="password" id="campoCodigo" inputmode="numeric" autocomplete="off" placeholder="••••">
     <button type="button" class="botao" id="btnEntrar">Entrar</button>
     <p class="mensagem erro" id="msgCodigo" role="alert"></p>
   </section>
 
   <div id="conteudoPainel" hidden>
-    <section aria-label="Agenda do dia">
-      <h2>Agenda do dia</h2>
-      <div class="navegacao-dia">
-        <button type="button" class="botao suave pequeno" id="btnDiaAntes">← Dia anterior</button>
-        <span class="qual-dia" id="qualDia"></span>
-        <button type="button" class="botao suave pequeno" id="btnDiaDepois">Próximo dia →</button>
-        <button type="button" class="botao suave pequeno" id="btnHoje">Hoje</button>
-      </div>
-      <div id="agendaDia"></div>
-    </section>
+    <nav class="abas" aria-label="Partes do painel">
+      <button type="button" class="aba ativa" id="abaHoje">Hoje</button>
+      <button type="button" class="aba" id="abaSemana">Semana</button>
+      <button type="button" class="aba" id="abaBloquear">Bloquear horário</button>
+      <button type="button" class="aba" id="abaServicos">Meus serviços</button>
+    </nav>
 
-    <section aria-label="Agenda da semana">
-      <h2>Agenda da semana</h2>
-      <div id="agendaSemana"></div>
-    </section>
+    <div id="visaoHoje">
+      <div class="resumo-hoje" id="resumoHoje" aria-label="Resumo do dia"></div>
+      <section aria-label="Agenda do dia">
+        <div class="navegacao-dia">
+          <span class="qual-dia" id="qualDia"></span>
+          <button type="button" class="botao suave pequeno" id="btnDiaAntes">← Dia anterior</button>
+          <button type="button" class="botao suave pequeno" id="btnHoje">Hoje</button>
+          <button type="button" class="botao suave pequeno" id="btnDiaDepois">Próximo dia →</button>
+        </div>
+        <div id="agendaDia"></div>
+      </section>
+    </div>
 
-    <section aria-label="Bloquear horário">
-      <h2>Bloquear horário</h2>
-      <p style="font-size:.93rem;color:var(--suave)">Toque num horário para bloquear (ele some da página das clientes) ou para desbloquear.</p>
-      <div class="navegacao-dia" style="margin-top:.7rem">
-        <button type="button" class="botao suave pequeno" id="btnBloqAntes">← Dia anterior</button>
-        <span class="qual-dia" id="qualDiaBloq"></span>
-        <button type="button" class="botao suave pequeno" id="btnBloqDepois">Próximo dia →</button>
-      </div>
-      <div class="grade-bloqueio" id="gradeBloqueio"></div>
-      <p class="mensagem" id="msgBloqueio" role="status"></p>
-    </section>
+    <div id="visaoSemana" hidden>
+      <section aria-label="Agenda da semana">
+        <h2>Sua semana, a partir de hoje</h2>
+        <div id="agendaSemana"></div>
+      </section>
+    </div>
 
-    <section aria-label="Serviços e preços">
-      <h2>Serviços e preços</h2>
-      <p style="font-size:.93rem;color:var(--suave)">Mude o nome, o preço ou o tempo de cada serviço e toque em “Salvar mudanças”. O que mudar aqui aparece na hora na página das clientes.</p>
-      <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr><th>Serviço</th><th>Tipo</th><th>Preço (R$)</th><th>Tempo (min)</th><th>Aparece p/ clientes</th></tr>
-        </thead>
-        <tbody id="tabelaServicos"></tbody>
-      </table>
-      </div>
-      <div class="linha-botoes">
-        <button type="button" class="botao" id="btnSalvarServicos">Salvar mudanças</button>
-        <button type="button" class="botao suave" id="btnNovoServico">Adicionar serviço</button>
-      </div>
-      <p class="mensagem" id="msgServicos" role="status"></p>
-    </section>
+    <div id="visaoBloquear" hidden>
+      <section aria-label="Bloquear horário">
+        <h2>Bloquear horário</h2>
+        <p class="ajuda">Escolha o motivo e toque no horário de começo: ele some da página das clientes. Para voltar atrás, toque num horário bloqueado ou em “Desbloquear” na agenda do dia.</p>
+        <div class="navegacao-dia">
+          <span class="qual-dia" id="qualDiaBloq"></span>
+          <button type="button" class="botao suave pequeno" id="btnBloqAntes">← Dia anterior</button>
+          <button type="button" class="botao suave pequeno" id="btnBloqDepois">Próximo dia →</button>
+        </div>
+        <div class="chips" role="group" aria-label="Motivo do bloqueio">
+          <button type="button" class="chip ativo" id="chipSimples">Só este horário</button>
+          <button type="button" class="chip" id="chipAlmoco">Almoço · 1 hora</button>
+          <button type="button" class="chip" id="chipCompromisso">Compromisso · 1 hora</button>
+          <button type="button" class="chip" id="chipFolga">Folga · o dia todo</button>
+        </div>
+        <div class="grade-bloqueio" id="gradeBloqueio"></div>
+        <p class="mensagem" id="msgBloqueio" role="status"></p>
+      </section>
+    </div>
 
-    <section aria-label="Recomeçar a demonstração">
-      <h2>Recomeçar a demonstração</h2>
-      <p style="font-size:.93rem;color:var(--suave)">Apaga as reservas, os bloqueios e as mudanças de preço feitas nesta demonstração e volta tudo ao começo.</p>
-      <div class="linha-botoes">
-        <button type="button" class="botao perigo" id="btnRecomecar">Apagar tudo e recomeçar</button>
-      </div>
-    </section>
+    <div id="visaoServicos" hidden>
+      <section aria-label="Como a cliente paga o sinal">
+        <h2>Como a cliente paga o sinal</h2>
+        <p class="ajuda">Isto aparece para a cliente na página dela quando o serviço pede sinal — antes de ela confirmar a reserva.</p>
+        <div class="campo-grupo">
+          <label for="ajChavePix">Sua chave Pix</label>
+          <input type="text" id="ajChavePix" autocomplete="off">
+        </div>
+        <div class="campo-grupo">
+          <label for="ajNomeRecebe">Nome de quem recebe</label>
+          <input type="text" id="ajNomeRecebe" autocomplete="off">
+        </div>
+        <div class="campo-grupo">
+          <label for="ajInstrucoes">Um recado simples para a cliente</label>
+          <input type="text" id="ajInstrucoes" autocomplete="off">
+        </div>
+      </section>
+
+      <section aria-label="Regra geral do sinal">
+        <h2>Sinal — regra geral</h2>
+        <p class="ajuda">Vale para todo serviço que não tiver regra própria na lista abaixo. Um serviço caro pode pedir sinal e um simples, não — você decide serviço por serviço.</p>
+        <label class="check"><input type="checkbox" id="ajSinalCobrar"> Pedir sinal nas reservas</label>
+        <div class="campo-linha">
+          <div class="campo-grupo">
+            <label for="ajSinalTipo">Como conta o sinal</label>
+            <select id="ajSinalTipo">
+              <option value="percentual">Parte do valor (%)</option>
+              <option value="fixo">Valor fechado (R$)</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
+            <label for="ajSinalPercentual">Parte do valor (%)</label>
+            <input type="number" id="ajSinalPercentual" min="0" max="100" step="1">
+          </div>
+          <div class="campo-grupo">
+            <label for="ajSinalValorFixo">Valor fechado (R$)</label>
+            <input type="number" id="ajSinalValorFixo" min="0" step="1">
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Serviços e preços">
+        <h2>Serviços e preços</h2>
+        <p class="ajuda">Mude o nome, o preço, o tempo ou a regra do sinal de cada serviço e toque em “Salvar mudanças”. O que mudar aqui aparece na hora na página das clientes.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Serviço</th><th>Tipo</th><th>Preço (R$)</th><th>Tempo (min)</th><th>Sinal deste serviço</th><th>Aparece p/ clientes</th></tr>
+          </thead>
+          <tbody id="tabelaServicos"></tbody>
+        </table>
+        </div>
+        <div class="linha-botoes">
+          <button type="button" class="botao" id="btnSalvarServicos">Salvar mudanças</button>
+          <button type="button" class="botao suave" id="btnNovoServico">Adicionar serviço</button>
+        </div>
+        <p class="mensagem" id="msgServicos" role="status"></p>
+      </section>
+
+      <section aria-label="Recomeçar a demonstração">
+        <h2>Recomeçar a demonstração</h2>
+        <p class="ajuda">Apaga as reservas, os bloqueios e todas as mudanças feitas nesta demonstração e volta tudo ao começo.</p>
+        <div class="linha-botoes">
+          <button type="button" class="botao perigo" id="btnRecomecar">Apagar tudo e recomeçar</button>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 <footer>
@@ -150,10 +246,13 @@ footer a{color:var(--cor-escura);font-weight:600}
 let estado = carregarEstado();
 let diaVisto = isoData(new Date());
 let diaBloqueio = isoData(new Date());
+let visaoAtual = "hoje";
+let motivoBloqueio = null; // null = só este horário · { rotulo, duracaoMin }
 
 const $ = id => document.getElementById(id);
-$("avisoDemo").textContent = CONFIG.salao.aviso;
-$("nomeSalao").textContent = CONFIG.salao.nome;
+$("avisoDemo").textContent = CONFIG.negocio.aviso;
+$("nomeNegocio").textContent = CONFIG.negocio.nome;
+document.title = "Painel da dona — " + CONFIG.negocio.nome + " (demonstração)";
 
 function entrar() {
   if ($("campoCodigo").value.trim() === CONFIG.codigoPainel) {
@@ -172,17 +271,42 @@ $("btnEntrar").addEventListener("click", entrar);
 $("campoCodigo").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
 if (sessionStorage.getItem("demoAgendamentoEntrou") === "1") mostrarPainel();
 
+/* ------------------------------- visões (abas) ------------------------------- */
+const VISOES = { hoje: "visaoHoje", semana: "visaoSemana", bloquear: "visaoBloquear", servicos: "visaoServicos" };
+const ABAS = { hoje: "abaHoje", semana: "abaSemana", bloquear: "abaBloquear", servicos: "abaServicos" };
+function mostrarVisao(nome) {
+  visaoAtual = nome;
+  Object.keys(VISOES).forEach(k => {
+    $(VISOES[k]).hidden = k !== nome;
+    $(ABAS[k]).classList.toggle("ativa", k === nome);
+  });
+  if (nome === "hoje") { renderResumoHoje(); renderAgendaDia(); }
+  if (nome === "semana") renderAgendaSemana();
+  if (nome === "bloquear") renderBloqueios();
+  if (nome === "servicos") { renderAjustes(); renderServicos(); }
+}
+$("abaHoje").addEventListener("click", () => mostrarVisao("hoje"));
+$("abaSemana").addEventListener("click", () => mostrarVisao("semana"));
+$("abaBloquear").addEventListener("click", () => mostrarVisao("bloquear"));
+$("abaServicos").addEventListener("click", () => mostrarVisao("servicos"));
+
 function moverDia(atual, delta) {
   const d = dataDeISO(atual);
   d.setDate(d.getDate() + delta);
   return isoData(d);
 }
-$("btnDiaAntes").addEventListener("click", () => { diaVisto = moverDia(diaVisto, -1); renderAgendaDia(); });
-$("btnDiaDepois").addEventListener("click", () => { diaVisto = moverDia(diaVisto, 1); renderAgendaDia(); });
-$("btnHoje").addEventListener("click", () => { diaVisto = isoData(new Date()); renderAgendaDia(); });
+$("btnDiaAntes").addEventListener("click", () => { diaVisto = moverDia(diaVisto, -1); renderResumoHoje(); renderAgendaDia(); });
+$("btnDiaDepois").addEventListener("click", () => { diaVisto = moverDia(diaVisto, 1); renderResumoHoje(); renderAgendaDia(); });
+$("btnHoje").addEventListener("click", () => { diaVisto = isoData(new Date()); renderResumoHoje(); renderAgendaDia(); });
 $("btnBloqAntes").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, -1); renderBloqueios(); });
 $("btnBloqDepois").addEventListener("click", () => { diaBloqueio = moverDia(diaBloqueio, 1); renderBloqueios(); });
 
+/* ------------------------------- agenda do dia ------------------------------- */
+function agendamentosDoDia(iso) {
+  return estado.agendamentos
+    .filter(a => a.data === iso)
+    .sort((x, y) => x.hora.localeCompare(y.hora));
+}
 function seloEstado(a) {
   const s = document.createElement("span");
   if (a.estado === "confirmado") { s.className = "selo confirmado"; s.textContent = "Confirmado"; }
@@ -191,17 +315,69 @@ function seloEstado(a) {
   return s;
 }
 
-function cartaoAgendamento(a) {
+/* O cartão-resumo responde as três perguntas dela: quem vem, a que horas
+   começa e quem ainda não pagou o sinal. */
+function renderResumoHoje() {
+  estado = carregarEstado();
+  const caixa = $("resumoHoje");
+  caixa.innerHTML = "";
+  const hojeISO = isoData(new Date());
+  const rotuloDia = diaVisto === hojeISO ? "Hoje" : dataPorExtenso(diaVisto);
+  const grande = document.createElement("p");
+  grande.className = "grande";
+  const miudo = document.createElement("p");
+  miudo.className = "miudo";
+  if (!negocioAberto(diaVisto)) {
+    grande.textContent = rotuloDia + ": fechado.";
+    miudo.textContent = "Neste dia não há atendimento. Toque em “Próximo dia” para ver outro dia.";
+    caixa.append(grande, miudo);
+    return;
+  }
+  const lista = agendamentosDoDia(diaVisto).filter(a => a.estado !== "cancelado");
+  if (!lista.length) {
+    grande.textContent = rotuloDia + ": nenhuma cliente por enquanto.";
+    miudo.textContent = "Quando alguém reservar pelo site, aparece aqui na hora.";
+    caixa.append(grande, miudo);
+    return;
+  }
+  const pendentes = lista.filter(a => a.estado === "aguardando sinal").length;
+  grande.textContent = rotuloDia + ": " + lista.length + (lista.length === 1 ? " cliente" : " clientes") +
+    " · primeira às " + lista[0].hora +
+    " · " + (pendentes === 0 ? "nenhum sinal pendente" : pendentes === 1 ? "1 sinal pendente" : pendentes + " sinais pendentes");
+  const ultima = lista[lista.length - 1];
+  miudo.textContent = "Última do dia: " + ultima.hora + " — " + ultima.servicoNome + " (" + ultima.clienteNome + ").";
+  caixa.append(grande, miudo);
+}
+
+function proximaClienteId(iso) {
+  if (iso !== isoData(new Date())) return null;
+  const agora = new Date();
+  const agoraMin = agora.getHours() * 60 + agora.getMinutes();
+  const futura = agendamentosDoDia(iso).find(a =>
+    a.estado !== "cancelado" && paraMinutos(a.hora) + a.duracaoMin > agoraMin);
+  return futura ? futura.id : null;
+}
+
+function cartaoAgendamento(a, ehProxima) {
   const div = document.createElement("div");
-  div.className = "cartao-ag";
-  const esq = document.createElement("div");
+  div.className = "cartao-ag" + (ehProxima ? " proxima" : "");
+  const topo = document.createElement("div");
+  topo.className = "ag-topo";
   const hora = document.createElement("span"); hora.className = "hora"; hora.textContent = a.hora;
-  const quem = document.createElement("span"); quem.className = "quem"; quem.textContent = " " + a.servicoNome + " — " + a.clienteNome;
+  topo.append(hora, seloEstado(a));
+  if (ehProxima) {
+    const tag = document.createElement("span");
+    tag.className = "tag-proxima";
+    tag.textContent = "Próxima cliente";
+    topo.appendChild(tag);
+  }
+  const quem = document.createElement("div"); quem.className = "quem";
+  quem.textContent = a.servicoNome + " — " + a.clienteNome;
   const det = document.createElement("div"); det.className = "detalhe";
   det.textContent = "WhatsApp " + a.clienteWhats + " · " + fmtPreco(a.precoFinal) +
     (a.desconto > 0 ? " (cupom " + a.cupom + ": −" + fmtPreco(a.desconto) + ")" : "") +
     (a.sinalValor > 0 ? " · sinal de " + fmtPreco(a.sinalValor) : "");
-  esq.append(hora, quem, det);
+  div.append(topo, quem, det);
   if (a.estado !== "cancelado") {
     const hojeISO = isoData(new Date());
     const agoraMin = new Date().getHours() * 60 + new Date().getMinutes();
@@ -209,41 +385,93 @@ function cartaoAgendamento(a) {
     const doDia = (a.data < hojeISO || (a.data === hojeISO && agoraMin >= paraMinutos(a.hora) - 120)) ? "enviado" : "programado";
     const lembretes = document.createElement("div"); lembretes.className = "detalhe";
     lembretes.textContent = "Lembretes para a cliente: da véspera (" + vespera + ") · do dia, 2 horas antes (" + doDia + ")";
-    esq.appendChild(lembretes);
+    div.appendChild(lembretes);
   }
-  const acoes = document.createElement("div");
-  acoes.className = "acoes";
-  acoes.appendChild(seloEstado(a));
-  if (a.estado === "aguardando sinal") {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "botao pequeno"; b.textContent = "Sinal recebido";
-    b.addEventListener("click", () => {
-      estado = carregarEstado();
-      const alvo = estado.agendamentos.find(x => x.id === a.id);
-      if (alvo) { alvo.estado = "confirmado"; salvarEstado(estado); }
-      atualizarTudo();
-    });
-    acoes.appendChild(b);
-  }
+  // UM botão principal por reserva: o que faz sentido para o estado dela.
+  // O restante fica a um toque, em "Outras ações" — nada foi removido.
   if (a.estado !== "cancelado") {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "botao perigo pequeno"; b.textContent = "Cancelar reserva";
-    b.addEventListener("click", () => {
-      estado = carregarEstado();
-      const alvo = estado.agendamentos.find(x => x.id === a.id);
-      if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
-      atualizarTudo();
-    });
-    acoes.appendChild(b);
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+    const principal = document.createElement("button");
+    principal.type = "button";
+    if (a.estado === "aguardando sinal") {
+      principal.className = "botao principal";
+      principal.textContent = "Sinal recebido";
+      principal.addEventListener("click", () => {
+        estado = carregarEstado();
+        const alvo = estado.agendamentos.find(x => x.id === a.id);
+        if (alvo) { alvo.estado = "confirmado"; salvarEstado(estado); }
+        atualizarTudo();
+      });
+      acoes.appendChild(principal);
+      const mais = document.createElement("button");
+      mais.type = "button";
+      mais.className = "mais";
+      mais.textContent = "Outras ações";
+      const caixaMais = document.createElement("div");
+      caixaMais.className = "mais-acoes";
+      caixaMais.hidden = true;
+      const cancelar = document.createElement("button");
+      cancelar.type = "button";
+      cancelar.className = "botao perigo";
+      cancelar.textContent = "Cancelar reserva";
+      cancelar.addEventListener("click", () => cancelarReserva(a.id));
+      caixaMais.appendChild(cancelar);
+      mais.addEventListener("click", () => { caixaMais.hidden = !caixaMais.hidden; });
+      acoes.appendChild(mais);
+      div.append(acoes, caixaMais);
+    } else {
+      principal.className = "botao perigo principal";
+      principal.textContent = "Cancelar reserva";
+      principal.addEventListener("click", () => cancelarReserva(a.id));
+      acoes.appendChild(principal);
+      div.appendChild(acoes);
+    }
   }
-  div.append(esq, acoes);
   return div;
 }
+function cancelarReserva(id) {
+  estado = carregarEstado();
+  const alvo = estado.agendamentos.find(x => x.id === id);
+  if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
+  atualizarTudo();
+}
 
-function agendamentosDoDia(iso) {
-  return estado.agendamentos
-    .filter(a => a.data === iso)
+/* Bloqueios do dia juntados em faixas (12:00 às 13:00 — Almoço). */
+function faixasBloqueio(iso) {
+  const slots = estado.bloqueios
+    .filter(b => b.data === iso)
     .sort((x, y) => x.hora.localeCompare(y.hora));
+  const faixas = [];
+  slots.forEach(b => {
+    const ult = faixas[faixas.length - 1];
+    if (ult && paraMinutos(b.hora) === paraMinutos(ult.fim) && (ult.motivo || null) === (b.motivo || null)) {
+      ult.fim = paraHora(paraMinutos(b.hora) + CONFIG.intervaloMin);
+      ult.horas.push(b.hora);
+    } else {
+      faixas.push({ inicio: b.hora, fim: paraHora(paraMinutos(b.hora) + CONFIG.intervaloMin), motivo: b.motivo || null, horas: [b.hora] });
+    }
+  });
+  return faixas;
+}
+function linhaBloqueio(f) {
+  const div = document.createElement("div");
+  div.className = "linha-bloqueio";
+  const txt = document.createElement("span");
+  const trecho = f.horas.length === 1 ? f.inicio : f.inicio + " às " + f.fim;
+  txt.textContent = "⛔ " + trecho + " — horário bloqueado por você" + (f.motivo ? " (" + f.motivo + ")" : "");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "botao suave pequeno";
+  b.textContent = "Desbloquear";
+  b.addEventListener("click", () => {
+    estado = carregarEstado();
+    estado.bloqueios = estado.bloqueios.filter(x => !(x.data === diaVisto && f.horas.includes(x.hora)));
+    salvarEstado(estado);
+    atualizarTudo();
+  });
+  div.append(txt, b);
+  return div;
 }
 
 function renderAgendaDia() {
@@ -251,27 +479,25 @@ function renderAgendaDia() {
   $("qualDia").textContent = dataPorExtenso(diaVisto);
   const caixa = $("agendaDia");
   caixa.innerHTML = "";
-  if (!salaoAberto(diaVisto)) {
-    caixa.innerHTML = '<p class="vazio">Salão fechado neste dia.</p>';
+  if (!negocioAberto(diaVisto)) {
+    caixa.innerHTML = '<p class="vazio">Fechado neste dia.</p>';
     return;
   }
   const lista = agendamentosDoDia(diaVisto);
-  const bloqueios = estado.bloqueios.filter(b => b.data === diaVisto);
-  if (!lista.length && !bloqueios.length) {
+  const faixas = faixasBloqueio(diaVisto);
+  if (!lista.length && !faixas.length) {
     caixa.innerHTML = '<p class="vazio">Nenhuma reserva neste dia.</p>';
     return;
   }
-  lista.forEach(a => caixa.appendChild(cartaoAgendamento(a)));
-  bloqueios
-    .sort((x, y) => x.hora.localeCompare(y.hora))
-    .forEach(b => {
-      const p = document.createElement("p");
-      p.className = "vazio";
-      p.textContent = "⛔ " + b.hora + " — horário bloqueado por você";
-      caixa.appendChild(p);
-    });
+  const proxId = proximaClienteId(diaVisto);
+  const itens = [
+    ...lista.map(a => ({ hora: a.hora, no: cartaoAgendamento(a, a.id === proxId) })),
+    ...faixas.map(f => ({ hora: f.inicio, no: linhaBloqueio(f) }))
+  ].sort((x, y) => x.hora.localeCompare(y.hora));
+  itens.forEach(i => caixa.appendChild(i.no));
 }
 
+/* ------------------------------- agenda da semana ------------------------------- */
 function renderAgendaSemana() {
   estado = carregarEstado();
   const caixa = $("agendaSemana");
@@ -286,7 +512,7 @@ function renderAgendaSemana() {
     titulo.className = "titulo";
     titulo.textContent = (i === 0 ? "hoje — " : "") + DIAS_SEMANA[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
     bloco.appendChild(titulo);
-    if (!salaoAberto(iso)) {
+    if (!negocioAberto(iso)) {
       const p = document.createElement("span"); p.className = "item"; p.textContent = "fechado";
       bloco.appendChild(p);
     } else {
@@ -297,7 +523,13 @@ function renderAgendaSemana() {
       }
       lista.forEach(a => {
         const p = document.createElement("div"); p.className = "item";
-        p.textContent = a.hora + " — " + a.servicoNome + " (" + a.clienteNome + ")" + (a.estado === "aguardando sinal" ? " · aguardando sinal" : "");
+        p.appendChild(document.createTextNode(a.hora + " — " + a.servicoNome + " (" + a.clienteNome + ")"));
+        if (a.estado === "aguardando sinal") {
+          const s = document.createElement("span");
+          s.className = "estado-semana";
+          s.textContent = " · aguardando sinal";
+          p.appendChild(s);
+        }
         bloco.appendChild(p);
       });
     }
@@ -305,43 +537,123 @@ function renderAgendaSemana() {
   }
 }
 
+/* ------------------------------- bloquear horário ------------------------------- */
+function marcarChips() {
+  $("chipSimples").classList.toggle("ativo", motivoBloqueio === null);
+  $("chipAlmoco").classList.toggle("ativo", !!motivoBloqueio && motivoBloqueio.rotulo === "Almoço");
+  $("chipCompromisso").classList.toggle("ativo", !!motivoBloqueio && motivoBloqueio.rotulo === "Compromisso");
+}
+$("chipSimples").addEventListener("click", () => { motivoBloqueio = null; marcarChips(); });
+$("chipAlmoco").addEventListener("click", () => { motivoBloqueio = { rotulo: "Almoço", duracaoMin: 60 }; marcarChips(); });
+$("chipCompromisso").addEventListener("click", () => { motivoBloqueio = { rotulo: "Compromisso", duracaoMin: 60 }; marcarChips(); });
+$("chipFolga").addEventListener("click", () => {
+  const msg = $("msgBloqueio");
+  estado = carregarEstado();
+  if (!negocioAberto(diaBloqueio)) {
+    msg.textContent = "Neste dia já está fechado — não precisa bloquear.";
+    msg.className = "mensagem erro";
+    return;
+  }
+  let novos = 0;
+  horariosGrade(diaBloqueio, CONFIG.intervaloMin).forEach(hora => {
+    const jaBloqueado = estado.bloqueios.some(b => b.data === diaBloqueio && b.hora === hora);
+    const ocupado = estado.agendamentos.some(a =>
+      a.data === diaBloqueio && a.estado !== "cancelado" &&
+      cruza(paraMinutos(hora), paraMinutos(hora) + CONFIG.intervaloMin, paraMinutos(a.hora), paraMinutos(a.hora) + a.duracaoMin));
+    if (!jaBloqueado && !ocupado) {
+      estado.bloqueios.push({ data: diaBloqueio, hora, motivo: "Folga" });
+      novos++;
+    }
+  });
+  salvarEstado(estado);
+  renderBloqueios();
+  const m2 = $("msgBloqueio");
+  m2.textContent = novos
+    ? "Dia de folga marcado: nenhum horário deste dia aparece para as clientes. (Os horários que já tinham reserva continuam valendo.)"
+    : "Este dia já estava todo bloqueado ou com reservas.";
+  m2.className = "mensagem ok";
+});
+
 function renderBloqueios() {
   estado = carregarEstado();
+  marcarChips();
   $("qualDiaBloq").textContent = dataPorExtenso(diaBloqueio);
   const grade = $("gradeBloqueio");
   grade.innerHTML = "";
   $("msgBloqueio").textContent = "";
-  if (!salaoAberto(diaBloqueio)) {
-    grade.innerHTML = '<p class="vazio">Salão fechado neste dia.</p>';
+  if (!negocioAberto(diaBloqueio)) {
+    grade.innerHTML = '<p class="vazio">Fechado neste dia.</p>';
     return;
   }
   horariosGrade(diaBloqueio, CONFIG.intervaloMin).forEach(hora => {
-    const bloqueado = estado.bloqueios.some(b => b.data === diaBloqueio && b.hora === hora);
+    const bloq = estado.bloqueios.find(b => b.data === diaBloqueio && b.hora === hora);
     const ocupado = estado.agendamentos.some(a =>
       a.data === diaBloqueio && a.estado !== "cancelado" &&
       cruza(paraMinutos(hora), paraMinutos(hora) + CONFIG.intervaloMin, paraMinutos(a.hora), paraMinutos(a.hora) + a.duracaoMin));
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "hora-b" + (bloqueado ? " bloqueado" : "") + (!bloqueado && ocupado ? " ocupado" : "");
-    b.textContent = hora + (bloqueado ? " ⛔" : "");
-    if (!bloqueado && ocupado) {
+    b.className = "hora-b" + (bloq ? " bloqueado" : "") + (!bloq && ocupado ? " ocupado" : "");
+    b.textContent = hora;
+    if (bloq && bloq.motivo) {
+      const s = document.createElement("small");
+      s.textContent = bloq.motivo;
+      b.appendChild(s);
+    }
+    if (bloq) b.title = "Bloqueado" + (bloq.motivo ? " — " + bloq.motivo : "");
+    if (!bloq && ocupado) {
       b.disabled = true;
       b.title = "Já tem reserva neste horário";
     } else {
       b.addEventListener("click", () => {
         estado = carregarEstado();
         const idx = estado.bloqueios.findIndex(x => x.data === diaBloqueio && x.hora === hora);
-        if (idx >= 0) estado.bloqueios.splice(idx, 1);
-        else estado.bloqueios.push({ data: diaBloqueio, hora });
+        if (idx >= 0) {
+          estado.bloqueios.splice(idx, 1);
+          salvarEstado(estado);
+          renderBloqueios();
+          const msg = $("msgBloqueio");
+          msg.textContent = "Horário desbloqueado: " + hora + " voltou a aparecer para as clientes.";
+          msg.className = "mensagem ok";
+          return;
+        }
+        const duracao = motivoBloqueio ? motivoBloqueio.duracaoMin : CONFIG.intervaloMin;
+        const rotulo = motivoBloqueio ? motivoBloqueio.rotulo : null;
+        let feitos = 0;
+        for (let t = paraMinutos(hora); t < paraMinutos(hora) + duracao; t += CONFIG.intervaloMin) {
+          const h = paraHora(t);
+          if (!horariosGrade(diaBloqueio, CONFIG.intervaloMin).includes(h)) break;
+          const jaTem = estado.bloqueios.some(x => x.data === diaBloqueio && x.hora === h);
+          const ocupadoT = estado.agendamentos.some(a =>
+            a.data === diaBloqueio && a.estado !== "cancelado" &&
+            cruza(t, t + CONFIG.intervaloMin, paraMinutos(a.hora), paraMinutos(a.hora) + a.duracaoMin));
+          if (!jaTem && !ocupadoT) {
+            estado.bloqueios.push({ data: diaBloqueio, hora: h, motivo: rotulo });
+            feitos++;
+          }
+        }
         salvarEstado(estado);
-        renderBloqueios(); renderAgendaDia();
+        renderBloqueios();
         const msg = $("msgBloqueio");
-        msg.textContent = idx >= 0 ? "Horário desbloqueado." : "Horário bloqueado: ele não aparece mais para as clientes.";
-        msg.className = "mensagem ok";
+        msg.textContent = feitos
+          ? "Horário bloqueado" + (rotulo ? " (" + rotulo + ")" : "") + ": não aparece mais para as clientes."
+          : "Não deu para bloquear: este horário já está ocupado.";
+        msg.className = "mensagem " + (feitos ? "ok" : "erro");
       });
     }
     grade.appendChild(b);
   });
+}
+
+/* ------------------------------- meus serviços ------------------------------- */
+function renderAjustes() {
+  estado = carregarEstado();
+  $("ajChavePix").value = estado.ajustes.pagamento.chavePix || "";
+  $("ajNomeRecebe").value = estado.ajustes.pagamento.nomeRecebe || "";
+  $("ajInstrucoes").value = estado.ajustes.pagamento.instrucoes || "";
+  $("ajSinalCobrar").checked = !!estado.ajustes.sinalPadrao.cobrar;
+  $("ajSinalTipo").value = estado.ajustes.sinalPadrao.tipo === "fixo" ? "fixo" : "percentual";
+  $("ajSinalPercentual").value = estado.ajustes.sinalPadrao.percentual;
+  $("ajSinalValorFixo").value = estado.ajustes.sinalPadrao.valorFixo;
 }
 
 function renderServicos() {
@@ -351,7 +663,7 @@ function renderServicos() {
   if (!estado.servicos.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 5;
+    td.colSpan = 6;
     td.className = "vazio";
     td.textContent = "Nenhum serviço cadastrado. Toque em “Adicionar serviço” para criar o primeiro.";
     tr.appendChild(td);
@@ -385,19 +697,62 @@ function renderServicos() {
     inDur.type = "number"; inDur.min = "10"; inDur.step = "5"; inDur.value = s.duracaoMin;
     inDur.dataset.id = s.id; inDur.dataset.campo = "duracaoMin";
     tdDur.appendChild(inDur);
+    // Sinal deste serviço: segue a regra geral, pede a sua própria ou não pede.
+    const tdSinal = document.createElement("td");
+    const selModo = document.createElement("select");
+    selModo.dataset.id = s.id; selModo.dataset.campo = "sinalModo";
+    [["padrao", "Segue a regra geral"], ["cobrar", "Pedir sinal"], ["nao", "Não pedir"]].forEach(([valor, rotulo]) => {
+      const op = document.createElement("option");
+      op.value = valor; op.textContent = rotulo;
+      selModo.appendChild(op);
+    });
+    selModo.value = !s.sinal ? "padrao" : (s.sinal.cobrar ? "cobrar" : "nao");
+    const extra = document.createElement("span");
+    extra.className = "sinal-extra";
+    extra.hidden = selModo.value !== "cobrar";
+    const selTipo = document.createElement("select");
+    selTipo.dataset.id = s.id; selTipo.dataset.campo = "sinalTipo";
+    [["percentual", "% do valor"], ["fixo", "R$ fechado"]].forEach(([valor, rotulo]) => {
+      const op = document.createElement("option");
+      op.value = valor; op.textContent = rotulo;
+      selTipo.appendChild(op);
+    });
+    selTipo.value = s.sinal && s.sinal.tipo === "fixo" ? "fixo" : "percentual";
+    const inValor = document.createElement("input");
+    inValor.type = "number"; inValor.min = "0"; inValor.step = "1";
+    inValor.dataset.id = s.id; inValor.dataset.campo = "sinalValor";
+    inValor.value = s.sinal ? (selTipo.value === "fixo" ? s.sinal.valorFixo : s.sinal.percentual) : 30;
+    extra.append(selTipo, inValor);
+    selModo.addEventListener("change", () => { extra.hidden = selModo.value !== "cobrar"; });
+    const resumo = document.createElement("div");
+    resumo.className = "sinal-resumo";
+    resumo.textContent = "Na prática: " + textoPoliticaSinal(politicaSinal(estado, s)) + ".";
+    tdSinal.append(selModo, extra, resumo);
     const tdAtivo = document.createElement("td");
     const inAtivo = document.createElement("input");
     inAtivo.type = "checkbox"; inAtivo.checked = !!s.ativo;
     inAtivo.dataset.id = s.id; inAtivo.dataset.campo = "ativo";
-    inAtivo.style.width = "1.2rem"; inAtivo.style.height = "1.2rem"; inAtivo.style.accentColor = "var(--cor)";
     tdAtivo.appendChild(inAtivo);
-    tr.append(tdNome, tdCat, tdPreco, tdDur, tdAtivo);
+    tr.append(tdNome, tdCat, tdPreco, tdDur, tdSinal, tdAtivo);
     corpo.appendChild(tr);
   });
 }
 
 $("btnSalvarServicos").addEventListener("click", () => {
   estado = carregarEstado();
+  // Ajustes da loja: como paga + regra geral do sinal.
+  estado.ajustes.pagamento.chavePix = $("ajChavePix").value.trim();
+  estado.ajustes.pagamento.nomeRecebe = $("ajNomeRecebe").value.trim();
+  estado.ajustes.pagamento.instrucoes = $("ajInstrucoes").value.trim();
+  estado.ajustes.sinalPadrao = {
+    cobrar: $("ajSinalCobrar").checked,
+    tipo: $("ajSinalTipo").value === "fixo" ? "fixo" : "percentual",
+    percentual: Math.max(0, Math.min(100, Number($("ajSinalPercentual").value) || 0)),
+    valorFixo: Math.max(0, Number($("ajSinalValorFixo").value) || 0)
+  };
+  // Serviços, campo a campo.
+  const tiposPorServico = {};
+  document.querySelectorAll("#tabelaServicos [data-campo='sinalTipo']").forEach(c => { tiposPorServico[c.dataset.id] = c.value; });
   document.querySelectorAll("#tabelaServicos [data-id]").forEach(campo => {
     const servico = estado.servicos.find(s => s.id === campo.dataset.id);
     if (!servico) return;
@@ -406,10 +761,27 @@ $("btnSalvarServicos").addEventListener("click", () => {
     if (campo.dataset.campo === "preco") servico.preco = Math.max(0, Number(campo.value) || 0);
     if (campo.dataset.campo === "duracaoMin") servico.duracaoMin = Math.max(10, Number(campo.value) || 10);
     if (campo.dataset.campo === "ativo") servico.ativo = campo.checked;
+    if (campo.dataset.campo === "sinalModo") {
+      const antigo = servico.sinal || { percentual: 30, valorFixo: 50 };
+      if (campo.value === "padrao") servico.sinal = null;
+      else if (campo.value === "nao") {
+        servico.sinal = { cobrar: false, tipo: antigo.tipo === "fixo" ? "fixo" : "percentual", percentual: Number(antigo.percentual) || 0, valorFixo: Number(antigo.valorFixo) || 0 };
+      } else {
+        const tipo = tiposPorServico[servico.id] === "fixo" ? "fixo" : "percentual";
+        const numero = Math.max(0, Number(document.querySelector("#tabelaServicos [data-campo='sinalValor'][data-id='" + servico.id + "']").value) || 0);
+        servico.sinal = {
+          cobrar: true,
+          tipo,
+          percentual: tipo === "percentual" ? Math.min(100, numero) : (Number(antigo.percentual) || 0),
+          valorFixo: tipo === "fixo" ? numero : (Number(antigo.valorFixo) || 0)
+        };
+      }
+    }
   });
   salvarEstado(estado);
+  renderServicos();
   const msg = $("msgServicos");
-  msg.textContent = "Mudanças salvas. A página das clientes já mostra os preços novos.";
+  msg.textContent = "Mudanças salvas. A página das clientes já mostra os preços e as regras novas.";
   msg.className = "mensagem ok";
 });
 
@@ -417,11 +789,12 @@ $("btnNovoServico").addEventListener("click", () => {
   estado = carregarEstado();
   estado.servicos.push({
     id: "servico-" + Date.now().toString(36),
-    categoria: "Cabelo",
+    categoria: estado.servicos.length ? estado.servicos[0].categoria : "Serviços",
     nome: "Novo serviço",
     preco: 50,
     duracaoMin: 60,
-    ativo: true
+    ativo: true,
+    sinal: null
   });
   salvarEstado(estado);
   renderServicos();
@@ -433,15 +806,15 @@ $("btnNovoServico").addEventListener("click", () => {
 $("btnRecomecar").addEventListener("click", () => {
   apagarEstado();
   estado = carregarEstado();
-  atualizarTudo();
+  diaVisto = isoData(new Date());
+  diaBloqueio = isoData(new Date());
+  mostrarVisao("hoje");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 function atualizarTudo() {
-  renderAgendaDia();
-  renderAgendaSemana();
-  renderBloqueios();
-  renderServicos();
+  if ($("conteudoPainel").hidden) return;
+  mostrarVisao(visaoAtual);
 }
 if (!$("conteudoPainel").hidden) atualizarTudo();
 </script>

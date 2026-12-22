@@ -1,59 +1,94 @@
 "use strict";
 /* =====================================================================
-   DEMONSTRAÇÃO — Agendamento de salão (página da cliente + painel da dona)
-   Todos os dados abaixo são FICTÍCIOS e trocáveis: para montar a demo de
-   outro salão, basta mudar os valores deste bloco CONFIG.
+   DEMONSTRAÇÃO — Agendamento por WhatsApp (página da cliente + painel)
+   Motor GENÉRICO para qualquer negócio que trabalha com horário
+   marcado: serviços, preços, sinal e nome do negócio são DADOS deste
+   bloco CONFIG — nenhum ofício está fixo no código das páginas.
+   Para montar a demo de outro negócio, basta mudar os valores aqui.
+   Todos os dados abaixo são FICTÍCIOS e trocáveis.
    ===================================================================== */
 const CONFIG = {
-  salao: {
+  negocio: {
     nome: "Salão Bela Flor",
-    aviso: "Página de demonstração: salão fictício, nenhum agendamento aqui é de verdade.",
+    aviso: "Página de demonstração: negócio fictício, nenhum agendamento aqui é de verdade.",
     endereco: "Rua das Flores, 123 — Centro (endereço fictício)",
-    telefone: "(11) 99999-0000",
-    chavePix: "pagamentos@belaflor.exemplo.com.br"
+    telefone: "(11) 99999-0000"
   },
-  codigoPainel: "1234",          // código de acesso do painel da dona
+  // Como a cliente paga o sinal — é a DONA quem define (ela pode mudar
+  // tudo isto no painel, em "Meus serviços"). Valores fictícios.
+  pagamentoPadrao: {
+    chavePix: "pagamentos@belaflor.exemplo.com.br",
+    nomeRecebe: "Maria da Silva (nome fictício)",
+    instrucoes: "Depois de pagar, guarde o comprovante: é só mostrar quando você chegar."
+  },
+  // Regra GERAL do sinal da loja — também é a dona quem define, e cada
+  // serviço pode ter a sua própria regra (ver "sinal" nos serviços).
+  // cobrar: pedir ou não pedir · tipo: "percentual" (parte do valor) ou
+  // "fixo" (valor fechado em R$) · os 30% são só o exemplo de partida.
+  sinalPadrao: { cobrar: true, tipo: "percentual", percentual: 30, valorFixo: 50 },
+  codigoPainel: "1234",          // código de acesso do painel
   diasFuncionamento: [1, 2, 3, 4, 5, 6], // 0 = domingo ... 6 = sábado (domingo fechado)
   abre: "09:00",
   fecha: "19:00",
   intervaloMin: 30,              // de quanto em quanto tempo pode começar um atendimento
   diasParaReservar: 14,          // quantos dias à frente a cliente pode reservar
-  percentualSinal: 30,           // parte do valor pedida como sinal (em %)
   cupons: [
     { codigo: "BEMVINDA10", percentual: 10 }
   ],
+  // "sinal" em cada serviço: sem nada = segue a regra geral da loja;
+  // com regra própria, é ela que vale para aquele serviço.
   servicosPadrao: [
-    { id: "corte",        categoria: "Cabelo", nome: "Corte",                 preco: 60,  duracaoMin: 45,  ativo: true },
-    { id: "escova",       categoria: "Cabelo", nome: "Escova",                preco: 50,  duracaoMin: 40,  ativo: true },
-    { id: "coloracao",    categoria: "Cabelo", nome: "Coloração completa",    preco: 180, duracaoMin: 120, ativo: true },
-    { id: "hidratacao",   categoria: "Cabelo", nome: "Hidratação",            preco: 80,  duracaoMin: 60,  ativo: true },
-    { id: "manicure",     categoria: "Unhas",  nome: "Manicure",              preco: 35,  duracaoMin: 40,  ativo: true },
-    { id: "pedicure",     categoria: "Unhas",  nome: "Pedicure",              preco: 45,  duracaoMin: 50,  ativo: true },
-    { id: "unha-gel",     categoria: "Unhas",  nome: "Unha em gel",           preco: 120, duracaoMin: 90,  ativo: true },
-    { id: "cilios",       categoria: "Cílios", nome: "Extensão de cílios",    preco: 150, duracaoMin: 120, ativo: true },
-    { id: "cilios-manut", categoria: "Cílios", nome: "Manutenção de cílios",  preco: 90,  duracaoMin: 60,  ativo: true }
+    { id: "corte",        categoria: "Cabelo", nome: "Corte",                 preco: 60,  duracaoMin: 45,  ativo: true, sinal: null },
+    { id: "escova",       categoria: "Cabelo", nome: "Escova",                preco: 50,  duracaoMin: 40,  ativo: true, sinal: null },
+    { id: "coloracao",    categoria: "Cabelo", nome: "Coloração completa",    preco: 180, duracaoMin: 120, ativo: true, sinal: { cobrar: true, tipo: "fixo", percentual: 30, valorFixo: 50 } },
+    { id: "hidratacao",   categoria: "Cabelo", nome: "Hidratação",            preco: 80,  duracaoMin: 60,  ativo: true, sinal: null },
+    { id: "manicure",     categoria: "Unhas",  nome: "Manicure",              preco: 35,  duracaoMin: 40,  ativo: true, sinal: { cobrar: false, tipo: "percentual", percentual: 30, valorFixo: 50 } },
+    { id: "pedicure",     categoria: "Unhas",  nome: "Pedicure",              preco: 45,  duracaoMin: 50,  ativo: true, sinal: null },
+    { id: "unha-gel",     categoria: "Unhas",  nome: "Unha em gel",           preco: 120, duracaoMin: 90,  ativo: true, sinal: null },
+    { id: "cilios",       categoria: "Cílios", nome: "Extensão de cílios",    preco: 150, duracaoMin: 120, ativo: true, sinal: null },
+    { id: "cilios-manut", categoria: "Cílios", nome: "Manutenção de cílios",  preco: 90,  duracaoMin: 60,  ativo: true, sinal: null }
   ]
 };
 
 /* ------------------------- estado compartilhado -------------------------
    As duas páginas leem e gravam o mesmo lugar no navegador: o que a
-   cliente reserva aparece no painel da dona, e o que a dona muda
-   (preço, horário bloqueado) aparece na página da cliente.            */
-const CHAVE_ESTADO = "demoAgendamentoSalaoV1";
+   cliente reserva aparece no painel, e o que a dona muda (preço,
+   horário bloqueado, regra do sinal) aparece na página da cliente.   */
+const CHAVE_ESTADO = "demoAgendamentoV2";
+const CHAVE_ESTADO_ANTIGA = "demoAgendamentoSalaoV1"; // chave das versões anteriores
 
+function estadoInicial() {
+  return {
+    servicos: JSON.parse(JSON.stringify(CONFIG.servicosPadrao)),
+    bloqueios: [],     // { data: "2026-12-23", hora: "14:00", motivo: "Almoço" (se houver) }
+    agendamentos: [],  // ver confirmarReserva() na página da cliente
+    // Ajustes da loja, editáveis no painel ("Meus serviços"):
+    ajustes: {
+      sinalPadrao: JSON.parse(JSON.stringify(CONFIG.sinalPadrao)),
+      pagamento: JSON.parse(JSON.stringify(CONFIG.pagamentoPadrao))
+    }
+  };
+}
+// Completa o que faltar num estado guardado por uma versão mais antiga,
+// sem apagar nada do que já existe (reservas, bloqueios, serviços).
+function completarEstado(estado) {
+  if (!estado || !Array.isArray(estado.servicos) || !Array.isArray(estado.agendamentos)) return null;
+  if (!Array.isArray(estado.bloqueios)) estado.bloqueios = [];
+  if (!estado.ajustes) estado.ajustes = estadoInicial().ajustes;
+  if (!estado.ajustes.sinalPadrao) estado.ajustes.sinalPadrao = JSON.parse(JSON.stringify(CONFIG.sinalPadrao));
+  if (!estado.ajustes.pagamento) estado.ajustes.pagamento = JSON.parse(JSON.stringify(CONFIG.pagamentoPadrao));
+  estado.servicos.forEach(s => { if (s.sinal === undefined) s.sinal = null; });
+  return estado;
+}
 function carregarEstado() {
   try {
-    const bruto = localStorage.getItem(CHAVE_ESTADO);
+    const bruto = localStorage.getItem(CHAVE_ESTADO) || localStorage.getItem(CHAVE_ESTADO_ANTIGA);
     if (bruto) {
-      const estado = JSON.parse(bruto);
-      if (estado && Array.isArray(estado.servicos) && Array.isArray(estado.agendamentos)) return estado;
+      const estado = completarEstado(JSON.parse(bruto));
+      if (estado) { salvarEstado(estado); return estado; }
     }
   } catch (e) { /* se algo estiver estranho, recomeça do padrão */ }
-  const inicial = {
-    servicos: JSON.parse(JSON.stringify(CONFIG.servicosPadrao)),
-    bloqueios: [],     // { data: "2026-12-23", hora: "14:00" }
-    agendamentos: []   // ver confirmarReserva() na página da cliente
-  };
+  const inicial = estadoInicial();
   salvarEstado(inicial);
   return inicial;
 }
@@ -62,6 +97,7 @@ function salvarEstado(estado) {
 }
 function apagarEstado() {
   localStorage.removeItem(CHAVE_ESTADO);
+  localStorage.removeItem(CHAVE_ESTADO_ANTIGA);
 }
 
 /* ------------------------------ utilidades ------------------------------ */
@@ -97,13 +133,41 @@ function fmtDuracao(min) {
   return m ? h + "h" + String(m).padStart(2, "0") : h + "h";
 }
 
+/* ------------------------------ política do sinal ------------------------------
+   Quem manda é a dona: a regra do serviço, se ele tiver uma; senão, a
+   regra geral da loja. Nada de percentual fixo no código.              */
+function politicaSinal(estado, servico) {
+  const p = (servico && servico.sinal) ? servico.sinal : estado.ajustes.sinalPadrao;
+  return {
+    cobrar: !!p.cobrar,
+    tipo: p.tipo === "fixo" ? "fixo" : "percentual",
+    percentual: Number(p.percentual) || 0,
+    valorFixo: Number(p.valorFixo) || 0
+  };
+}
+// Quanto é o sinal deste serviço para este total (0 quando não cobra).
+function calcularSinal(estado, servico, total) {
+  const pol = politicaSinal(estado, servico);
+  if (!pol.cobrar || !(total > 0)) return 0;
+  let v = pol.tipo === "fixo" ? pol.valorFixo : total * pol.percentual / 100;
+  if (v > total) v = total; // o sinal nunca passa do valor do serviço
+  return Math.round(v * 100) / 100;
+}
+// A regra escrita em palavras, para mostrar no painel e nos resumos.
+function textoPoliticaSinal(pol) {
+  if (!pol.cobrar) return "não pede sinal";
+  return pol.tipo === "fixo"
+    ? "sinal de " + fmtPreco(pol.valorFixo)
+    : "sinal de " + pol.percentual + "% do valor";
+}
+
 /* --------------------------- grade de horários --------------------------- */
-function salaoAberto(iso) {
+function negocioAberto(iso) {
   return CONFIG.diasFuncionamento.includes(dataDeISO(iso).getDay());
 }
 // Todos os horários em que um atendimento pode COMEÇAR naquele dia.
 function horariosGrade(iso, duracaoMin) {
-  if (!salaoAberto(iso)) return [];
+  if (!negocioAberto(iso)) return [];
   const ini = paraMinutos(CONFIG.abre), fim = paraMinutos(CONFIG.fecha);
   const lista = [];
   for (let t = ini; t + duracaoMin <= fim; t += CONFIG.intervaloMin) lista.push(paraHora(t));

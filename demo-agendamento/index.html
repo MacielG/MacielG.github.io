@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Salão Bela Flor — reserve seu horário (demonstração)</title>
+<title>Reserve seu horário (demonstração)</title>
 <meta name="description" content="Escolha o serviço, o dia e o horário e reserve pelo WhatsApp. Página de demonstração.">
 <meta name="theme-color" content="#9d2c5f">
 <style>
@@ -74,7 +74,7 @@ label.opcao-sinal input{width:1.2rem;height:1.2rem;margin-top:.15rem;accent-colo
 .celular .conversa{padding:.7rem .6rem .85rem;display:flex;flex-direction:column;gap:.45rem}
 .balao{max-width:85%;border-radius:10px;padding:.5rem .65rem;font-size:.9rem;line-height:1.45;white-space:pre-line;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .balao.dela{background:#dcf8c6;align-self:flex-end}
-.balao.salao{background:#fff;align-self:flex-start}
+.balao.negocio{background:#fff;align-self:flex-start}
 .balao .hora-msg{display:block;text-align:right;font-size:.68rem;color:#8a7f87;margin-top:.25rem}
 .etiqueta{align-self:center;background:#fdf3c6;color:#6b5b00;font-size:.72rem;font-weight:700;border-radius:999px;padding:.22rem .7rem;margin-top:.35rem}
 .selo{display:inline-block;border-radius:999px;padding:.28rem .8rem;font-weight:700;font-size:.88rem}
@@ -91,7 +91,7 @@ footer a{color:var(--cor-escura);font-weight:600}
 <body>
 <div class="aviso-demo" id="avisoDemo"></div>
 <header>
-  <h1 id="nomeSalao"></h1>
+  <h1 id="nomeNegocio"></h1>
   <p>Escolha o serviço, o dia e o horário — leva menos de um minuto.</p>
 </header>
 <main>
@@ -127,19 +127,9 @@ footer a{color:var(--cor-escura);font-weight:600}
       <p style="font-size:.86rem;color:var(--suave)">Dica da demonstração: o cupom <strong>BEMVINDA10</strong> dá 10% de desconto.</p>
     </section>
 
-    <section aria-label="Sinal pelo Pix">
-      <h2><span class="num">4</span> Quer adiantar o sinal pelo Pix?</h2>
-      <label class="opcao-sinal">
-        <input type="checkbox" id="opcaoSinal">
-        <span>Sim, quero adiantar o sinal para já deixar meu horário guardado.</span>
-      </label>
-      <div class="caixa-sinal" id="caixaSinal" hidden>
-        <p><strong>Simulação — nenhum valor é cobrado de verdade.</strong></p>
-        <p style="margin-top:.35rem">Num salão de verdade, você pagaria o sinal nesta chave Pix:</p>
-        <p class="chave" id="chavePix"></p>
-        <p style="margin-top:.4rem">Valor do sinal: <strong id="valorSinal"></strong></p>
-        <p style="margin-top:.35rem;font-size:.9rem">Enquanto o sinal não é confirmado, sua reserva fica como <strong>“aguardando sinal”</strong>. Sem sinal, ela já entra <strong>confirmada</strong>.</p>
-      </div>
+    <section aria-label="Sinal para guardar o horário">
+      <h2><span class="num">4</span> Sinal para guardar o horário</h2>
+      <div id="conteudoSinal"></div>
     </section>
 
     <section aria-label="Resumo da reserva">
@@ -148,7 +138,7 @@ footer a{color:var(--cor-escura);font-weight:600}
       <p class="mensagem erro" id="msgErro" role="alert"></p>
       <button type="button" class="botao" id="btnConfirmar">Confirmar reserva</button>
       <a class="botao suave" id="btnWhats" href="#" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
-      <p style="font-size:.86rem;color:var(--suave);margin-top:.45rem">A reserva fica guardada aqui na página dos dois jeitos. Pelo WhatsApp, abre a conversa com o salão já com a mensagem pronta.</p>
+      <p style="font-size:.86rem;color:var(--suave);margin-top:.45rem">A reserva fica guardada aqui na página dos dois jeitos. Pelo WhatsApp, abre a conversa já com a mensagem pronta.</p>
     </section>
   </div>
 
@@ -167,8 +157,8 @@ footer a{color:var(--cor-escura);font-weight:600}
   </section>
 </main>
 <footer>
-  <p id="enderecoSalao"></p>
-  <p style="margin-top:.4rem">É a dona do salão? <a href="painel.html">Abrir o painel da dona</a></p>
+  <p id="enderecoNegocio"></p>
+  <p style="margin-top:.4rem">É a dona deste negócio? <a href="painel.html">Abrir o painel da dona</a></p>
 </footer>
 
 <script src="config.js"></script>
@@ -178,10 +168,10 @@ let estado = carregarEstado();
 const escolha = { servicoId: null, data: null, hora: null, cupom: null };
 
 const $ = id => document.getElementById(id);
-$("avisoDemo").textContent = CONFIG.salao.aviso;
-$("nomeSalao").textContent = "💅 " + CONFIG.salao.nome;
-$("enderecoSalao").textContent = CONFIG.salao.endereco + " · WhatsApp " + CONFIG.salao.telefone;
-$("chavePix").textContent = CONFIG.salao.chavePix;
+$("avisoDemo").textContent = CONFIG.negocio.aviso;
+$("nomeNegocio").textContent = CONFIG.negocio.nome;
+document.title = CONFIG.negocio.nome + " — reserve seu horário (demonstração)";
+$("enderecoNegocio").textContent = CONFIG.negocio.endereco + " · WhatsApp " + CONFIG.negocio.telefone;
 
 function servicoEscolhido() {
   return estado.servicos.find(s => s.id === escolha.servicoId) || null;
@@ -193,7 +183,7 @@ function renderServicos() {
   if (!estado.servicos.some(s => s.ativo)) {
     const p = document.createElement("p");
     p.className = "lista-vazia";
-    p.textContent = "Nenhum serviço disponível para reserva no momento. Fale com o salão pelo WhatsApp " + CONFIG.salao.telefone + ".";
+    p.textContent = "Nenhum serviço disponível para reserva no momento. Chame no WhatsApp " + CONFIG.negocio.telefone + " para combinar.";
     caixa.appendChild(p);
     return;
   }
@@ -276,7 +266,7 @@ function renderHorarios() {
     global.hidden = algumLivre;
     if (!algumLivre) {
       global.textContent = "No momento, não há nenhum horário livre nos próximos " + CONFIG.diasParaReservar +
-        " dias para este serviço. Fale com o salão pelo WhatsApp " + CONFIG.salao.telefone + " para combinar.";
+        " dias para este serviço. Chame no WhatsApp " + CONFIG.negocio.telefone + " para combinar.";
     }
   } else {
     global.hidden = true;
@@ -293,7 +283,7 @@ function renderHorarios() {
   }
   const livres = horariosLivres(estado, escolha.data, servico);
   if (!livres.length) {
-    aviso.textContent = "Não há horário livre neste dia. Escolha outro dia ou fale com o salão.";
+    aviso.textContent = "Não há horário livre neste dia. Escolha outro dia ou chame no WhatsApp.";
     aviso.hidden = false;
     return;
   }
@@ -316,7 +306,9 @@ function calcular() {
   const base = servico.preco;
   const desconto = escolha.cupom ? Math.round(base * escolha.cupom.percentual) / 100 : 0;
   const total = Math.round((base - desconto) * 100) / 100;
-  const sinal = Math.round(total * CONFIG.percentualSinal) / 100;
+  // O sinal é regra da dona (do serviço ou a geral da loja), nunca um
+  // percentual fixo da página — ver politicaSinal() no config.js.
+  const sinal = calcularSinal(estado, servico, total);
   return { base, desconto, total, sinal };
 }
 
@@ -337,18 +329,79 @@ function linhasResumo(valores) {
   add("Valor", valores ? fmtPreco(valores.base) : "—");
   if (valores && valores.desconto > 0) add("Desconto do cupom " + escolha.cupom.codigo, "− " + fmtPreco(valores.desconto), "desconto");
   add("Total", valores ? fmtPreco(valores.total) : "—", "total");
-  if (valores && $("opcaoSinal").checked) add("Sinal agora (" + CONFIG.percentualSinal + "%)", fmtPreco(valores.sinal));
+  if (valores && valores.sinal > 0) {
+    add("Sinal para guardar o horário", fmtPreco(valores.sinal));
+    const pag = estado.ajustes.pagamento;
+    add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
+  }
   return linhas;
+}
+
+/* A seção 4 muda com o serviço escolhido: quem pede sinal mostra o
+   valor e o como pagar ANTES de confirmar; quem não pede, não tem
+   passo de sinal nenhum — a reserva já nasce confirmada. */
+function renderSinal() {
+  const caixa = $("conteudoSinal");
+  caixa.innerHTML = "";
+  const servico = servicoEscolhido();
+  if (!servico) {
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.style.marginTop = "0";
+    p.textContent = "Primeiro escolha um serviço, aqui em cima.";
+    caixa.appendChild(p);
+    return;
+  }
+  const valores = calcular();
+  if (!valores || valores.sinal <= 0) {
+    const p = document.createElement("p");
+    p.className = "sem-horario";
+    p.style.marginTop = "0";
+    p.textContent = "Este serviço não pede sinal. Quando você confirmar, sua reserva já entra confirmada.";
+    caixa.appendChild(p);
+    return;
+  }
+  const pag = estado.ajustes.pagamento;
+  const div = document.createElement("div");
+  div.className = "caixa-sinal";
+  div.style.marginTop = "0";
+  const p1 = document.createElement("p");
+  const forte = document.createElement("strong");
+  forte.textContent = "Simulação — nenhum valor é cobrado de verdade.";
+  p1.appendChild(forte);
+  const p2 = document.createElement("p");
+  p2.style.marginTop = ".35rem";
+  p2.textContent = "Para guardar seu horário, este serviço pede um sinal de ";
+  const v = document.createElement("strong");
+  v.id = "valorSinal";
+  v.textContent = fmtPreco(valores.sinal);
+  p2.appendChild(v);
+  p2.appendChild(document.createTextNode(". Você paga pelo Pix, nesta chave:"));
+  const chave = document.createElement("p");
+  chave.className = "chave";
+  chave.textContent = pag.chavePix;
+  const p3 = document.createElement("p");
+  p3.style.marginTop = ".4rem";
+  p3.textContent = "Quem recebe: " + pag.nomeRecebe;
+  const p4 = document.createElement("p");
+  p4.style.marginTop = ".35rem";
+  p4.style.fontSize = ".9rem";
+  p4.textContent = pag.instrucoes;
+  const p5 = document.createElement("p");
+  p5.style.marginTop = ".35rem";
+  p5.style.fontSize = ".9rem";
+  p5.innerHTML = "Enquanto o sinal não é confirmado, sua reserva fica como <strong>“aguardando sinal”</strong>.";
+  div.append(p1, p2, chave, p3, p4, p5);
+  caixa.appendChild(div);
 }
 
 function renderResumo() {
   const caixa = $("resumo");
   caixa.innerHTML = "";
   linhasResumo(calcular()).forEach(l => caixa.appendChild(l));
-  const valores = calcular();
-  if (valores) $("valorSinal").textContent = fmtPreco(valores.sinal);
+  renderSinal();
   const texto = textoProntoWhats();
-  const numero = "55" + CONFIG.salao.telefone.replace(/\D/g, "");
+  const numero = "55" + CONFIG.negocio.telefone.replace(/\D/g, "");
   $("btnWhats").href = texto
     ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto)
     : "#";
@@ -373,11 +426,6 @@ $("btnCupom").addEventListener("click", () => {
     msg.textContent = "Este cupom não vale nesta demonstração. Confira a escrita e tente de novo.";
     msg.className = "mensagem erro";
   }
-  renderResumo();
-});
-
-$("opcaoSinal").addEventListener("change", () => {
-  $("caixaSinal").hidden = !$("opcaoSinal").checked;
   renderResumo();
 });
 
@@ -406,7 +454,8 @@ function confirmarReserva() {
     return null;
   }
   const valores = calcular();
-  const comSinal = $("opcaoSinal").checked;
+  // "Aguardando sinal" só nasce quando ESTE serviço pede sinal (regra da dona).
+  const comSinal = valores.sinal > 0;
   const agendamento = {
     id: "ag" + Date.now().toString(36),
     servicoId: servico.id,
@@ -472,7 +521,11 @@ function mostrarConfirmacao(a) {
   add("Valor", fmtPreco(a.precoBase));
   if (a.desconto > 0) add("Desconto do cupom " + a.cupom, "− " + fmtPreco(a.desconto), "desconto");
   add("Total", fmtPreco(a.precoFinal), "total");
-  if (a.sinalValor > 0) add("Sinal (simulação)", fmtPreco(a.sinalValor));
+  if (a.sinalValor > 0) {
+    add("Sinal (simulação)", fmtPreco(a.sinalValor));
+    const pag = estado.ajustes.pagamento;
+    add("Como pagar o sinal", "Pix " + pag.chavePix + " — " + pag.nomeRecebe);
+  }
   montarConversa(a);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -508,43 +561,43 @@ function etiqueta(texto) {
 }
 
 function montarConversa(a) {
-  $("topoWhatsNome").textContent = CONFIG.salao.nome;
+  $("topoWhatsNome").textContent = CONFIG.negocio.nome;
   const caixa = $("conversaWhats");
   caixa.innerHTML = "";
   const primeiroNome = a.clienteNome.split(" ")[0];
   const diaExtenso = dataPorExtenso(a.data);
-  // 1) a mensagem dela para o salão (texto pronto)
+  // 1) a mensagem dela para o negócio (texto pronto)
   const d = dataDeISO(a.data);
   const diaCurto = DIAS_CURTO[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
   caixa.appendChild(balao(
     "Olá! Acabei de reservar *" + a.servicoNome + "* para *" + diaCurto + "* às *" + a.hora + "* pelo site.",
     "dela", a.hora));
-  // 2) a confirmação do salão
+  // 2) a confirmação do negócio
   const linhaSinal = a.sinalValor > 0
     ? "Sinal: *pendente — " + fmtPreco(a.sinalValor) + "* (simulação)"
     : "Sinal: *não foi pedido*";
   caixa.appendChild(balao(
-    "Oi, " + primeiroNome + "! Sua reserva no *" + CONFIG.salao.nome + "* está confirmada ✅\n" +
+    "Oi, " + primeiroNome + "! Sua reserva no *" + CONFIG.negocio.nome + "* está confirmada ✅\n" +
     "*" + a.servicoNome + "* — *" + diaExtenso + "* às *" + a.hora + "*\n" +
     "Valor total: *" + fmtPreco(a.precoFinal) + "*\n" +
     linhaSinal + "\n" +
-    "Endereço: " + CONFIG.salao.endereco + "\n" +
+    "Endereço: " + CONFIG.negocio.endereco + "\n" +
     "Para remarcar ou cancelar, responda por aqui.",
-    "salao", a.hora));
+    "negocio", a.hora));
   // 3) lembrete da véspera
   caixa.appendChild(etiqueta("Na véspera do atendimento"));
   caixa.appendChild(balao(
     "Oi, " + primeiroNome + "! Passando para lembrar: amanhã, *" + diaExtenso + "* às *" + a.hora +
-    "*, você tem *" + a.servicoNome + "* no *" + CONFIG.salao.nome + "* (" + CONFIG.salao.endereco + ").\n" +
+    "*, você tem *" + a.servicoNome + "* no *" + CONFIG.negocio.nome + "* (" + CONFIG.negocio.endereco + ").\n" +
     "Responda *SIM* para confirmar ou *REMARCAR* para mudar.",
-    "salao", "19:00"));
+    "negocio", "19:00"));
   // 4) lembrete do dia, 2 horas antes
   caixa.appendChild(etiqueta("No dia, 2 horas antes"));
   const duasAntes = paraHora(Math.max(0, paraMinutos(a.hora) - 120));
   caixa.appendChild(balao(
-    "Oi, " + primeiroNome + "! Hoje às *" + a.hora + "* você tem *" + a.servicoNome + "* no *" + CONFIG.salao.nome +
+    "Oi, " + primeiroNome + "! Hoje às *" + a.hora + "* você tem *" + a.servicoNome + "* no *" + CONFIG.negocio.nome +
     "*. Estamos te esperando! Responda *SIM* para confirmar ou *REMARCAR* para mudar.",
-    "salao", duasAntes));
+    "negocio", duasAntes));
 }
 
 $("btnOutra").addEventListener("click", () => window.location.reload());
