@@ -7,34 +7,56 @@
 <meta name="theme-color" content="#1C1D20">
 <style>
 /* Identidade Ordem 9 (tokens da casa): superfície clara #F4F4F2, tinta
-   #1C1D20, miolo escuro #1C1D20, acento azul #455CE9, verde #177245. */
+   #1C1D20, miolo escuro #1C1D20, verde #177245 — E o tema único da marca
+   (§6B): a MESMA variável de cor da página da cliente veste o painel
+   (cabeçalho em gradiente com selo fosco, cor ativa, raios e a escada
+   de sombras N1/N2/N3). Conteúdo segue opaco, contraste máximo. */
 :root{
   --fundo:#F4F4F2; --cartao:#FFFFFF; --tinta:#1C1D20; --apoio:#5A5E63; --linha:#D9D9D3;
-  --azul:#455CE9; --azul-escuro:#334BD3; --verde:#177245; --verde-suave:#E6F4EC;
+  --cor:#9d2c5f; --cor-escura:#7c1d49; --cor-suave:#fdf0f5;
+  --verde:#177245; --verde-suave:#E6F4EC;
   --amarelo:#8A5A00; --amarelo-suave:#FDF3D7; --vermelho:#B3261E; --vermelho-suave:#F9E8E7;
   --miolo:#1C1D20; --miolo-apoio:#C9CCCF;
   --raio:18px; --raio-sm:12px; --largura:880px;
+  --sombra-n1:0 3px 8px rgba(28,29,32,.08);
+  --sombra-n1-leve:0 1px 2px rgba(28,29,32,.08);
+  --sombra-n2:0 2px 6px rgba(28,29,32,.20),0 18px 44px rgba(28,29,32,.30);
+  --sombra-n3-clara:0 12px 26px rgba(28,29,32,.18);
+  --sombra-botao:0 8px 20px rgba(28,29,32,.22);
+  --sombra-botao-apertado:0 3px 8px rgba(28,29,32,.20);
+  --curva:cubic-bezier(.22,1,.36,1);
 }
+@keyframes gc-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gc-brilho{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+@keyframes gc-ponto{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 5px rgba(255,255,255,0)}}
+@keyframes gc-destaque-novo{from{background-color:color-mix(in srgb,var(--cor) 12%,#FFFFFF)}to{background-color:#FFFFFF}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--tinta);-webkit-font-smoothing:antialiased}
-header{background:var(--miolo);color:#fff;padding:1.25rem 1.1rem 1.1rem;text-align:center}
-header h1{font-size:1.35rem}
-header p{color:var(--miolo-apoio);font-size:.92rem;margin-top:.25rem}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--tinta);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--cor),var(--cor-escura));color:#fff;padding:1.4rem 1.1rem 1.25rem;text-align:center}
+header::before,header::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+header::before{width:230px;height:230px;right:-70px;top:-110px}
+header::after{width:150px;height:150px;left:-50px;bottom:-80px;background:rgba(255,255,255,.10)}
+header .brilho{position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-130%) skewX(-18deg);animation:gc-brilho 1.5s cubic-bezier(.4,0,.2,1) .25s 1 both;pointer-events:none}
+header h1{position:relative;font-size:1.25rem;font-weight:750}
+header p{position:relative;color:rgba(255,255,255,.88);font-size:.92rem;margin-top:.25rem}
+.selo-fosco{position:relative;display:inline-flex;align-items:center;gap:.45rem;margin-top:.6rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:999px;padding:.28rem .8rem;font-size:.78rem;font-weight:650;color:#fff}
+.selo-fosco .ponto{width:.5rem;height:.5rem;border-radius:50%;background:#8ff0b3;flex:none;animation:gc-ponto 2.2s ease-in-out infinite}
 .aviso-demo{background:#FFF7DB;color:#6B5200;font-size:.86rem;text-align:center;padding:.55rem 1rem;border-bottom:1px solid #F0DF9A}
 main{max-width:var(--largura);margin:0 auto;padding:1.1rem 1rem 2.5rem}
-section{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1.05rem;margin-bottom:1rem}
+section{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:1.05rem;margin-bottom:1rem;box-shadow:var(--sombra-n1);animation:gc-entra .7s var(--curva) 1 both}
 h2{font-size:1.08rem;margin-bottom:.75rem}
 h3{font-size:1rem;margin-bottom:.5rem}
-button.botao{border:0;border-radius:var(--raio-sm);padding:.7rem 1.15rem;min-height:48px;font:inherit;font-weight:700;cursor:pointer;background:var(--azul);color:#fff}
-button.botao:hover{background:var(--azul-escuro)}
+button.botao{border:0;border-radius:999px;padding:12px 20px;min-height:48px;font:inherit;font-weight:650;cursor:pointer;background:var(--cor);color:#fff;box-shadow:var(--sombra-n1);transition:transform .35s var(--curva),box-shadow .35s var(--curva),background .35s var(--curva)}
+button.botao:hover{background:var(--cor-escura)}
+button.botao:active{transform:translateY(1px);box-shadow:var(--sombra-botao-apertado)}
 button.botao.suave{background:#fff;color:var(--tinta);border:1.5px solid var(--linha)}
-button.botao.suave:hover{border-color:var(--azul)}
+button.botao.suave:hover{border-color:var(--cor)}
 button.botao.perigo{background:#fff;color:var(--vermelho);border:1.5px solid var(--vermelho)}
 button.botao.principal{width:100%;font-size:1rem;padding:.85rem 1rem}
 button.botao.pequeno{min-height:44px;padding:.5rem .85rem;font-size:.9rem}
-input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{border:1.5px solid var(--linha);border-radius:10px;padding:.65rem .7rem;font:inherit;background:#fff;color:inherit;min-height:48px}
-input:focus,select:focus{outline:2px solid var(--azul);outline-offset:1px;border-color:var(--azul)}
-input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--azul)}
+input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{border:1.5px solid var(--linha);border-radius:var(--raio-sm);padding:.65rem .7rem;font:inherit;background:#fff;color:inherit;min-height:48px}
+input:focus,select:focus{outline:2px solid var(--cor);outline-offset:1px;border-color:var(--cor)}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--cor)}
 .mensagem{font-size:.92rem;margin-top:.55rem;min-height:1.2em}
 .mensagem.ok{color:var(--verde);font-weight:600}
 .mensagem.erro{color:var(--vermelho);font-weight:600}
@@ -43,29 +65,30 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--azul)}
 .entrar button{width:100%;padding:.85rem;font-size:1.02rem}
 /* abas: as quatro coisas da dona, todas a um toque */
 .abas{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem}
-.aba{flex:1 1 9rem;min-height:52px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;padding:.6rem .5rem}
-.aba.ativa{background:var(--miolo);color:#fff;border-color:var(--miolo)}
+.aba{flex:1 1 9rem;min-height:52px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:650;font-size:.98rem;cursor:pointer;padding:.6rem .5rem;box-shadow:var(--sombra-n1);transition:transform .35s var(--curva),box-shadow .35s var(--curva),background .35s var(--curva)}
+.aba.ativa{background:var(--cor);color:#fff;border-color:var(--cor);box-shadow:var(--sombra-n2)}
 /* cartão-resumo: responde as três perguntas dela antes de ela perguntar */
-.resumo-hoje{background:var(--miolo);color:#fff;border-radius:var(--raio);padding:1.05rem 1.1rem;margin-bottom:1rem}
-.resumo-hoje .grande{font-size:1.18rem;font-weight:800;line-height:1.35}
+.resumo-hoje{background:var(--miolo);color:#fff;border-radius:var(--raio);padding:1.05rem 1.1rem;margin-bottom:1rem;box-shadow:var(--sombra-n2)}
+.resumo-hoje .grande{font-size:1.18rem;font-weight:750;line-height:1.35}
 .resumo-hoje .miudo{color:var(--miolo-apoio);font-size:.93rem;margin-top:.3rem}
 .navegacao-dia{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.85rem}
 .navegacao-dia .qual-dia{font-weight:700;font-size:1.02rem;text-transform:capitalize;margin-right:auto}
-.cartao-ag{border:1.5px solid var(--linha);border-radius:var(--raio-sm);padding:.85rem .9rem;margin-bottom:.6rem;background:#fff}
-.cartao-ag.proxima{border-color:var(--azul);box-shadow:0 0 0 1px var(--azul)}
+.cartao-ag{border:1.5px solid var(--linha);border-radius:var(--raio-sm);padding:.85rem .9rem;margin-bottom:.6rem;background:#fff;box-shadow:var(--sombra-n2)}
+.cartao-ag.proxima{border-color:var(--cor)}
+.cartao-ag.nova{animation:gc-destaque-novo 2s ease-out 1 both}
 .cartao-ag .ag-topo{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
-.cartao-ag .hora{font-size:1.25rem;font-weight:800;white-space:nowrap}
+.cartao-ag .hora{font-size:1.25rem;font-weight:650;white-space:nowrap}
 .cartao-ag .quem{font-weight:700;font-size:1.02rem;margin-top:.3rem}
 .cartao-ag .detalhe{font-size:.9rem;color:var(--apoio);margin-top:.2rem}
 .cartao-ag .acoes{margin-top:.7rem}
 .cartao-ag .mais-acoes{margin-top:.5rem}
-.tag-proxima{background:var(--azul);color:#fff;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.78rem}
+.tag-proxima{background:var(--cor);color:#fff;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.78rem}
 .selo{display:inline-block;border-radius:999px;padding:.24rem .7rem;font-weight:700;font-size:.82rem}
 .selo.confirmado{background:var(--verde-suave);color:var(--verde)}
 .selo.aguardando{background:var(--amarelo-suave);color:var(--amarelo)}
 .selo.cancelado{background:var(--vermelho-suave);color:var(--vermelho)}
-button.mais{background:none;border:0;color:var(--azul);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;padding:.45rem .2rem;min-height:44px}
-.linha-bloqueio{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border:1.5px dashed var(--linha);border-radius:var(--raio-sm);padding:.65rem .9rem;margin-bottom:.6rem;color:var(--apoio);font-size:.94rem}
+button.mais{background:none;border:0;color:var(--cor-escura);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;padding:.45rem .2rem;min-height:44px}
+.linha-bloqueio{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border:1.5px dashed var(--linha);border-radius:var(--raio-sm);padding:.65rem .9rem;margin-bottom:.6rem;color:var(--apoio);font-size:.94rem;background:#fff;box-shadow:var(--sombra-n1)}
 .linha-bloqueio button{margin-left:auto}
 .vazio{color:var(--apoio);font-size:.95rem;background:#fff;border:1.5px dashed var(--linha);border-radius:var(--raio-sm);padding:.75rem .9rem}
 .dia-semana{border-top:1px solid var(--linha);padding:.65rem 0}
@@ -74,12 +97,13 @@ button.mais{background:none;border:0;color:var(--azul);font:inherit;font-weight:
 .dia-semana .item{font-size:.93rem;margin-left:.4rem;margin-top:.15rem}
 .dia-semana .item .estado-semana{color:var(--amarelo);font-weight:700}
 .chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 .2rem}
-.chip{min-height:48px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:700;font-size:.93rem;cursor:pointer;padding:.55rem .95rem}
-.chip.ativo{background:var(--azul);border-color:var(--azul);color:#fff}
+.chip{min-height:48px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:inherit;font-weight:650;font-size:.93rem;cursor:pointer;padding:.55rem .95rem;box-shadow:var(--sombra-n1);transition:transform .35s var(--curva),box-shadow .35s var(--curva),background .35s var(--curva)}
+.chip.ativo{background:var(--cor);border-color:var(--cor);color:#fff;box-shadow:var(--sombra-n2)}
 .grade-bloqueio{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
-.hora-b{border:1.5px solid var(--linha);background:#fff;border-radius:var(--raio-sm);padding:.5rem .8rem;min-height:52px;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:center}
+.hora-b{border:1.5px solid var(--linha);background:#fff;border-radius:var(--raio-sm);padding:.5rem .8rem;min-height:52px;font:inherit;font-weight:650;cursor:pointer;color:inherit;text-align:center;box-shadow:var(--sombra-n1);transition:transform .35s var(--curva),box-shadow .35s var(--curva),border-color .35s var(--curva)}
 .hora-b small{display:block;font-weight:600;font-size:.74rem;color:var(--vermelho)}
-.hora-b:hover{border-color:var(--azul)}
+.hora-b:hover{border-color:var(--cor)}
+.hora-b:active{transform:translateY(1px)}
 .hora-b.bloqueado{background:var(--vermelho-suave);border-color:var(--vermelho);color:var(--vermelho)}
 .hora-b.ocupado{opacity:.4;cursor:not-allowed}
 table{width:100%;border-collapse:collapse}
@@ -99,16 +123,44 @@ td .sinal-resumo{font-size:.82rem;color:var(--apoio);margin-top:.35rem}
 label.check{display:flex;gap:.6rem;align-items:center;font-size:.97rem;font-weight:600;cursor:pointer;margin-bottom:.7rem}
 .ajuda{font-size:.88rem;color:var(--apoio);margin-bottom:.7rem}
 .linha-botoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem}
+/* folha de decisão [DESENHO]: vidro claro sobre a agenda desfocada */
+.folha-fundo{position:fixed;inset:0;z-index:50;background:rgba(28,29,32,.30);display:flex;align-items:flex-end;justify-content:center}
+.folha{width:min(680px,100%);background:rgba(255,255,255,.80);-webkit-backdrop-filter:blur(12px) saturate(1.35);backdrop-filter:blur(12px) saturate(1.35);border:1px solid rgba(28,29,32,.08);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:var(--sombra-n3-clara);padding:1.15rem 1.1rem calc(1.15rem + env(safe-area-inset-bottom));animation:gc-entra .35s var(--curva) 1 both}
+.folha h3{font-size:1.08rem;margin-bottom:.45rem}
+.folha p{font-size:.95rem;color:var(--apoio);margin-bottom:1rem}
+.folha .folha-botoes{display:flex;gap:.6rem;flex-wrap:wrap}
+.folha .folha-botoes .botao{flex:1 1 10rem}
+.folha #btnFolhaConfirmar{box-shadow:var(--sombra-botao)}
+.folha #btnFolhaConfirmar:active{box-shadow:var(--sombra-botao-apertado)}
+.folha .botao.voltar{background:#FFFFFF;color:var(--tinta);border:1.5px solid var(--linha);box-shadow:none}
 footer{max-width:var(--largura);margin:0 auto;padding:0 1rem 2rem;text-align:center;color:var(--apoio);font-size:.88rem}
-footer a{color:var(--azul);font-weight:600}
+footer a{color:var(--cor-escura);font-weight:600}
+.nivel-btn{margin-top:.8rem;background:none;border:1.5px solid var(--linha);border-radius:999px;padding:.5rem 1rem;font:inherit;font-size:.85rem;font-weight:650;color:var(--cor-escura);cursor:pointer;min-height:44px}
+/* nível LEVE: a referência inteira — vidro vira sólido, sombra de 1 camada, sem movimento */
+html[data-nivel="leve"] section,html[data-nivel="leve"] .resumo-hoje,html[data-nivel="leve"] .cartao-ag,html[data-nivel="leve"] .aba,html[data-nivel="leve"] .chip,html[data-nivel="leve"] .hora-b,html[data-nivel="leve"] .linha-bloqueio{box-shadow:var(--sombra-n1-leve)}
+html[data-nivel="leve"] .folha{background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--sombra-n1-leve);animation:none}
+html[data-nivel="leve"] .selo-fosco{background:#FFFFFF;color:var(--cor-escura);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-nivel="leve"] .selo-fosco .ponto{background:var(--verde);animation:none}
+html[data-nivel="leve"] header .brilho{display:none}
+html[data-nivel="leve"] *,html[data-nivel="leve"] *::before,html[data-nivel="leve"] *::after{animation:none!important;transition:none!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .folha{background:#FFFFFF}
+  .selo-fosco{background:#FFFFFF;color:var(--cor-escura)}
+  .selo-fosco .ponto{background:var(--verde)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="aviso-demo" id="avisoDemo"></div>
 <header>
+  <span class="brilho" aria-hidden="true"></span>
   <h1>Painel da dona — <span id="nomeNegocio"></span></h1>
   <p>Hoje, sua semana e seus serviços — tudo a um toque, sem complicação.</p>
+  <span class="selo-fosco"><span class="ponto" aria-hidden="true"></span>Agenda aberta</span>
 </header>
 <main>
   <section class="entrar" id="telaEntrar" aria-label="Entrar no painel">
@@ -235,12 +287,37 @@ footer a{color:var(--azul);font-weight:600}
       </section>
     </div>
   </div>
+  <div class="folha-fundo" id="folhaFundo" hidden>
+    <div class="folha" role="alertdialog" aria-modal="true" aria-labelledby="folhaTitulo" aria-describedby="folhaTexto">
+      <h3 id="folhaTitulo">Cancelar esta reserva?</h3>
+      <p id="folhaTexto"></p>
+      <div class="folha-botoes">
+        <button type="button" class="botao voltar" id="btnFolhaVoltar">Voltar, não cancelar</button>
+        <button type="button" class="botao" id="btnFolhaConfirmar">Sim, cancelar a reserva</button>
+      </div>
+    </div>
+  </div>
 </main>
 <footer>
   <p><a href="index.html">← Ver a página das clientes</a></p>
+  <button type="button" class="nivel-btn" id="btnNivel">Ver a versão leve (mais rápida)</button>
 </footer>
 
 <script src="config.js"></script>
+<script>
+"use strict";
+/* Tema único (§6B): a marca vem do CONFIG e veste o painel igual à
+   página da cliente. Nível da elevação guardado na sessão, como lá. */
+(function () {
+  var n = CONFIG.negocio;
+  if (n.cor) document.documentElement.style.setProperty("--cor", n.cor);
+  if (n.corEscura) document.documentElement.style.setProperty("--cor-escura", n.corEscura);
+  if (n.corSuave) document.documentElement.style.setProperty("--cor-suave", n.corSuave);
+  var nivel = "rico";
+  try { nivel = sessionStorage.getItem("demoNivel") || "rico"; } catch (e) { /* sem sessão, fica no rico */ }
+  document.documentElement.dataset.nivel = nivel === "leve" ? "leve" : "rico";
+})();
+</script>
 <script>
 "use strict";
 let estado = carregarEstado();
@@ -360,7 +437,10 @@ function proximaClienteId(iso) {
 
 function cartaoAgendamento(a, ehProxima) {
   const div = document.createElement("div");
-  div.className = "cartao-ag" + (ehProxima ? " proxima" : "");
+  // Reserva recém-chegada ganha um destaque que some em 2 segundos
+  // (chama a atenção uma vez só, sem ficar piscando) [DESENHO].
+  const recente = a.criadoEm && (Date.now() - new Date(a.criadoEm).getTime() < 60000);
+  div.className = "cartao-ag" + (ehProxima ? " proxima" : "") + (recente ? " nova" : "");
   const topo = document.createElement("div");
   topo.className = "ag-topo";
   const hora = document.createElement("span"); hora.className = "hora"; hora.textContent = a.hora;
@@ -430,12 +510,49 @@ function cartaoAgendamento(a, ehProxima) {
   }
   return div;
 }
+/* Cancelar passa pela folha de decisão (§3): a dona confirma vendo
+   qual é a reserva, sobre a agenda desfocada — nada cancela num toque
+   só por engano. "Voltar" fecha sem mudar nada. */
+let cancelamentoPendente = null;
 function cancelarReserva(id) {
   estado = carregarEstado();
   const alvo = estado.agendamentos.find(x => x.id === id);
-  if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
-  atualizarTudo();
+  if (!alvo) return;
+  cancelamentoPendente = id;
+  $("folhaTexto").textContent = alvo.servicoNome + " — " + alvo.clienteNome + ", " +
+    dataPorExtenso(alvo.data) + " às " + alvo.hora + ". O horário volta a ficar livre para outras clientes.";
+  $("folhaFundo").hidden = false;
+  $("btnFolhaVoltar").focus();
 }
+function fecharFolha() {
+  cancelamentoPendente = null;
+  $("folhaFundo").hidden = true;
+}
+$("btnFolhaVoltar").addEventListener("click", fecharFolha);
+$("folhaFundo").addEventListener("click", e => { if (e.target === $("folhaFundo")) fecharFolha(); });
+$("btnFolhaConfirmar").addEventListener("click", () => {
+  if (!cancelamentoPendente) { fecharFolha(); return; }
+  estado = carregarEstado();
+  const alvo = estado.agendamentos.find(x => x.id === cancelamentoPendente);
+  if (alvo) { alvo.estado = "cancelado"; salvarEstado(estado); }
+  fecharFolha();
+  atualizarTudo();
+});
+
+/* Versão leve × rica: a escolha da dona, guardada na sessão. */
+function sincronizarBotaoNivel() {
+  const leve = document.documentElement.dataset.nivel === "leve";
+  $("btnNivel").textContent = leve
+    ? "Ver a versão enfeitada (com vidro e movimento)"
+    : "Ver a versão leve (mais rápida)";
+}
+$("btnNivel").addEventListener("click", () => {
+  const novo = document.documentElement.dataset.nivel === "leve" ? "rico" : "leve";
+  document.documentElement.dataset.nivel = novo;
+  try { sessionStorage.setItem("demoNivel", novo); } catch (e) { /* sem sessão, vale só nesta página */ }
+  sincronizarBotaoNivel();
+});
+sincronizarBotaoNivel();
 
 /* Bloqueios do dia juntados em faixas (12:00 às 13:00 — Almoço). */
 function faixasBloqueio(iso) {
