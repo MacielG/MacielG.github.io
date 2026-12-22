@@ -10,8 +10,8 @@
       "WineRecommender — recomendación de vinos en Rails — GC Solutions"
     ],
     "__meta__": [
-      "WineRecommender: a web system that registers wines with the composition of each bottle, learns each user's taste and recommends the next wine — with PDF and CSV reports notified by email and winery visit routes. Function proven on Dec 22, 2026: 91 of 91 tests passing and the main flows responding.",
-      "WineRecommender: un sistema web que registra vinos con la composición de cada botella, aprende el gusto de cada usuario y recomienda el próximo vino — con informes en PDF y CSV avisados por correo y rutas de visita entre bodegas. Función probada el 22/12/2026: 91 de 91 pruebas pasando y los flujos principales respondiendo."
+      "WineRecommender: a web system that registers wines with the composition of each bottle, learns each user's taste and recommends the next wine — with PDF and CSV reports notified by email and winery visit routes. Function proven on Dec 22, 2026: 92 of 92 tests passing and the main flows responding.",
+      "WineRecommender: un sistema web que registra vinos con la composición de cada botella, aprende el gusto de cada usuario y recomienda el próximo vino — con informes en PDF y CSV avisados por correo y rutas de visita entre bodegas. Función probada el 22/12/2026: 92 de 92 pruebas pasando y los flujos principales respondiendo."
     ],
     "← Todos os projetos": [
       "← All projects",
@@ -113,9 +113,9 @@
       "Function: proven · proof run on Dec 22, 2026 (GitHub Actions)",
       "Función: probada · prueba ejecutada el 22/12/2026 (GitHub Actions)"
     ],
-    "91 de 91 testes automáticos passando: a suíte completa rodou duas vezes seguidas, nos dois formatos de relatório, com zero falhas.": [
-      "91 of 91 automated tests passing: the full suite ran twice in a row, in both report formats, with zero failures.",
-      "91 de 91 pruebas automáticas pasando: la suite completa corrió dos veces seguidas, en los dos formatos de informe, con cero fallos."
+    "92 de 92 testes automáticos passando: a suíte completa rodou duas vezes seguidas, nos dois formatos de relatório, com zero falhas.": [
+      "92 of 92 automated tests passing: the full suite ran twice in a row, in both report formats, with zero failures.",
+      "92 de 92 pruebas automáticas pasando: la suite completa corrió dos veces seguidas, en los dos formatos de informe, con cero fallos."
     ],
     "Os fluxos principais respondendo no servidor da prova: entrar no sistema, página inicial com e sem sessão, lista de vinhos, página de um vinho, rotas e recomendações — cada um com a resposta certa.": [
       "The main flows answering on the proof server: signing in, the home page with and without a session, the wine list, a wine's page, routes and recommendations — each with the right response.",
