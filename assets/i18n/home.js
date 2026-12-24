@@ -51,6 +51,18 @@
     "Go to the catalog →",
     "Ir al catálogo →"
   ],
+  "Agendamento pelo WhatsApp": [
+    "Scheduling on WhatsApp",
+    "Agenda por WhatsApp"
+  ],
+  "Sua agenda aberta para o cliente reservar: ele escolhe o serviço, o dia e o horário, e a reserva chega confirmada no seu WhatsApp.": [
+    "Your schedule open for customers to book: they pick the service, the day, and the time, and the booking arrives confirmed on your WhatsApp.",
+    "Tu agenda abierta para que el cliente reserve: elige el servicio, el día y la hora, y la reserva llega confirmada a tu WhatsApp."
+  ],
+  "Ir para o agendamento →": [
+    "Go to scheduling →",
+    "Ir a la agenda →"
+  ],
   "Para projetos": [
     "For projects",
     "Para proyectos"
@@ -70,6 +82,10 @@
   "Chamar no WhatsApp": [
     "Message on WhatsApp",
     "Escribir por WhatsApp"
+  ],
+  "Catálogo no WhatsApp · Agendamento no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·": [
+    "WhatsApp catalog · WhatsApp scheduling · Panels and dashboards · Automation · Content and social · Data collection · Modular systems ·",
+    "Catálogo en WhatsApp · Agenda en WhatsApp · Paneles y dashboards · Automatización · Contenido y social · Recolección de datos · Sistemas en módulos ·"
   ],
   "Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·": [
     "WhatsApp catalog · Panels and dashboards · Automation · Content and social · Data collection · Modular systems ·",

@@ -34,6 +34,7 @@ document.documentElement.dataset.nivel=l;})();
 .apoio{color:var(--gc-tinta-apoio);font-size:17px;margin:0;max-width:56ch}
 .rotas{display:grid;grid-template-columns:1fr;gap:14px;margin-top:30px}
 @media(min-width:760px){.rotas{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.rotas{grid-template-columns:1fr 1fr 1fr}}
 .rota{display:block;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:24px;color:inherit;text-decoration:none;box-shadow:var(--gc-sombra-chrome)}
 .rota:hover{border-color:var(--gc-azul)}
 .rota .tag{display:inline-block;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--gc-azul);margin-bottom:10px}
@@ -74,6 +75,13 @@ document.documentElement.dataset.nivel=l;})();
       <span class="desc">Seu cardápio vendendo pelo WhatsApp: o cliente monta o pedido e ele chega pronto no seu número.</span>
       <span class="ir">Ir para o catálogo →</span>
     </a>
+    <a class="rota" href="agendamento/" data-inclina="3.5">
+      <svg class="rota-ic verde" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5" pathLength="1"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15.5l2 2 4-4.5" pathLength="1"/></svg>
+      <span class="tag verde">Para comércios</span>
+      <b>Agendamento pelo WhatsApp</b>
+      <span class="desc">Sua agenda aberta para o cliente reservar: ele escolhe o serviço, o dia e o horário, e a reserva chega confirmada no seu WhatsApp.</span>
+      <span class="ir">Ir para o agendamento →</span>
+    </a>
     <a class="rota" href="projetos/" data-inclina="3.5">
       <svg class="rota-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M9.5 20V5M15 20v-6M20 20H3.5" pathLength="1"/></svg>
       <span class="tag">Para projetos</span>
@@ -91,8 +99,8 @@ document.documentElement.dataset.nivel=l;})();
 
   <div class="letreiro" data-loop="sim" aria-hidden="true">
     <div class="letreiro-trilho">
-      <span class="letreiro-grupo">Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
-      <span class="letreiro-grupo dup">Catálogo no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
+      <span class="letreiro-grupo">Catálogo no WhatsApp · Agendamento no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
+      <span class="letreiro-grupo dup">Catálogo no WhatsApp · Agendamento no WhatsApp · Painéis e dashboards · Automação · Conteúdo e social · Coleta de dados · Sistemas em módulos ·</span>
     </div>
   </div>
 

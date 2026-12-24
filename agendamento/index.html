@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendamento pelo WhatsApp — GC Solutions</title>
+<meta name="description" content="Agenda on-line com reserva pelo WhatsApp para quem trabalha com horário marcado: R$ 150 no piloto, pagamento único, sem mensalidade. Loja real e demonstrações abertas para testar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GC Solutions">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://macielg.github.io/agendamento/">
+<meta property="og:title" content="Agendamento pelo WhatsApp — R$ 150 no piloto, sem mensalidade">
+<meta property="og:description" content="Sua agenda recebendo reservas pelo WhatsApp: o cliente escolhe serviço, dia e horário, e a reserva chega confirmada no seu número. Pagamento único, sem mensalidade. Teste nas lojas ao vivo.">
+<meta property="og:image" content="https://macielg.github.io/assets/og/og-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agendamento pelo WhatsApp — R$ 150 no piloto, sem mensalidade">
+<meta name="twitter:description" content="Agenda on-line com reserva pelo WhatsApp para quem trabalha com horário marcado. Pagamento único, sem mensalidade.">
+<meta name="twitter:image" content="https://macielg.github.io/assets/og/og-home.png">
+<script>
+/* Modo de exibição (emenda do Guilherme, 20/12/2026): RICO é o padrão
+   para todos; o leve só entra por ESCOLHA do visitante (botão de oferta
+   após travamento sustentado, assets/ordem9.js), gravada na sessão.
+   Nenhum sinal do aparelho força o leve antes da pintura. */
+(function(){var l="rico";try{if(sessionStorage.getItem("gc-modo")==="leve")l="leve";}catch(e){}
+document.documentElement.dataset.nivel=l;})();
+</script>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+.hero{display:grid;grid-template-columns:1fr;gap:26px;margin-top:26px}
+@media(min-width:860px){.hero{grid-template-columns:1fr minmax(320px,380px);align-items:start}}
+.quem{display:flex;gap:14px;align-items:center}
+.quem img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gc-superficie-2);background:#ddd}
+.quem .nome{font-weight:700}
+.quem .onde{color:var(--gc-tinta-apoio);font-size:14px}
+.frase{font-size:clamp(28px,5.4vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:18px 0 10px}
+.apoio{color:var(--gc-tinta-apoio);font-size:17px;margin:0;max-width:52ch}
+.preco{margin-top:24px;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:20px;box-shadow:var(--gc-sombra-chrome)}
+.preco .valor{font-size:40px;font-weight:850;line-height:1}
+.preco .condicao{font-weight:700;margin-top:4px}
+.preco p{margin:10px 0 0;color:var(--gc-tinta-apoio);font-size:15px}
+.preco p strong{color:var(--gc-tinta)}
+.cta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.cta .gc-btn{font-size:16px;padding:14px 22px}
+/* --- o telefone (miolo do artefato) --- */
+.fone{width:min(360px,94vw);margin:0 auto;background:var(--gc-miolo);border-radius:40px;padding:12px;box-shadow:var(--gc-sombra-chrome)}
+.fone-wrap{position:relative;width:min(360px,94vw);margin:0 auto}
+.fone-wrap .fone{width:auto;margin:0}
+.fone-tela{background:#fff;border-radius:30px;overflow:hidden;color:var(--gc-tinta)}
+.fone-ilha{width:86px;height:22px;background:#000;border-radius:999px;margin:9px auto 2px;position:relative}
+.fone-ilha::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#22384f}
+.fone-loja{background:var(--gc-cor);color:#fff;padding:16px}
+.fone-loja b{font-size:18px;display:block}
+.fone-loja span{font-size:13px;opacity:.92}
+.fone-cats{display:flex;gap:8px;padding:12px;overflow:hidden}
+.fone-cats span{border:1px solid var(--gc-linha);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.fone-cats span.on{background:var(--gc-cor);border-color:var(--gc-cor);color:#fff}
+.fone-itens{padding:0 12px 6px;display:grid;gap:10px}
+.fone-item{display:flex;gap:10px;border:1px solid var(--gc-linha);border-radius:var(--gc-raio-sm);padding:10px}
+.fone-item .thumb{width:52px;height:52px;border-radius:10px;background:var(--gc-superficie);flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
+.fone-item b{font-size:14px;display:block}
+.fone-item span{font-size:12.5px;color:var(--gc-tinta-apoio);display:block}
+.fone-item .p{color:var(--gc-cor);font-weight:800;font-size:14px}
+.fone-carrinho{margin:10px 12px 14px;background:var(--gc-miolo);color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.fone-carrinho b{display:inline-flex;align-items:center;gap:7px;background:var(--gc-cor);border-radius:999px;padding:7px 14px;font-size:13.5px}
+.demo-nota{text-align:center;color:var(--gc-tinta-apoio);font-size:14px;margin-top:12px}
+.demo-nota a{color:var(--gc-azul);font-weight:650}
+/* --- seletor de acento --- */
+.acentos{margin-top:26px;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:18px 20px}
+.acentos b{display:block;margin-bottom:4px}
+.acentos p{margin:0 0 12px;color:var(--gc-tinta-apoio);font-size:15px}
+.acento-btns{display:flex;gap:8px;flex-wrap:wrap}
+.acento-btns button{appearance:none;border:2px solid var(--gc-linha);background:#fff;border-radius:999px;padding:9px 16px;font:600 14px var(--gc-fonte);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.acento-btns button .dot{width:14px;height:14px;border-radius:50%}
+.acento-btns button.on{border-color:var(--gc-tinta)}
+/* --- lojas ao vivo --- */
+.vivas{margin-top:26px;background:var(--gc-superficie-2);border:1px solid var(--gc-linha);border-radius:var(--gc-raio);padding:18px 20px}
+.vivas b{display:block;margin-bottom:4px}
+.vivas p{margin:0 0 12px;color:var(--gc-tinta-apoio);font-size:15px}
+.vivas a{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-top:1px solid var(--gc-linha);color:var(--gc-tinta);text-decoration:none;font-weight:600;font-size:15px}
+.vivas a:first-of-type{border-top:none}
+.vivas a small{color:var(--gc-tinta-apoio);font-weight:600;white-space:nowrap}
+.vivas a:hover{color:var(--gc-azul)}
+/* --- credibilidade (depois do preco) --- */
+.cred{margin-top:44px;display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:860px){.cred{grid-template-columns:280px 1fr}}
+.cred .foto-trabalho{border-radius:var(--gc-raio);overflow:hidden;border:1px solid var(--gc-linha)}
+.cred .foto-trabalho img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+.cred h2{margin:0 0 8px;font-size:24px}
+.cred p{color:var(--gc-tinta-apoio);margin:0 0 12px;max-width:62ch}
+.evidencia{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--gc-linha);border-radius:999px;padding:5px 12px;background:var(--gc-superficie-2)}
+</style>
+</head>
+<body class="gc-chassis">
+<main class="gc-wrap" data-acento="azul">
+
+  <header class="gc-topo">
+    <a class="gc-marca-link" href="../" aria-label="Voltar para a página inicial"><span class="gc-selo" aria-hidden="true">GC</span> <span class="gc-marca">GC Solutions<small>Guilherme Maciel · Francisco Morato/SP</small></span></a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="quem coreo" style="--cd:0s">
+        <span class="foto-flut"><img data-foto src="" alt="Foto de Guilherme Maciel"><span class="selo-fosco" aria-hidden="true">GC</span></span>
+        <div>
+          <div class="nome">Guilherme Maciel</div>
+          <div class="onde">Desenvolvedor — GC Solutions</div>
+        </div>
+      </div>
+
+      <h1 class="frase coreo" style="--cd:.08s">Sua agenda recebendo reservas pelo WhatsApp.</h1>
+      <p class="apoio coreo" style="--cd:.18s">O cliente abre o link da sua loja, escolhe o serviço, o dia e o horário — e a reserva chega confirmada no seu WhatsApp. Você vê e organiza tudo num painel só seu, sem baixar aplicativo.</p>
+
+      <div class="preco coreo" style="--cd:.28s">
+        <div class="valor">R$ 150</div>
+        <div class="condicao">Piloto · pagamento único · sem mensalidade</div>
+        <p><strong>Condição de lançamento para as 10 primeiras lojas.</strong> Depois delas, o valor regular é R$ 197 — também pagamento único, sem mensalidade.</p>
+        <p>Pagamento por Pix. O valor cobre a montagem da sua loja com os seus serviços e horários, o link próprio da loja e os ajustes iniciais.</p>
+        <p>Personalização da loja (cores, textos e ajustes sob medida) é um extra de R$ 149, combinado antes de começar.</p>
+      </div>
+
+      <div class="cta coreo" style="--cd:.42s">
+        <a class="gc-btn dono cta-pulso" style="--cd:1.6s" href="https://wa.me/5511927961899?text=Ol%C3%A1!%20Vim%20da%20p%C3%A1gina%20de%20agendamento%20e%20quero%20o%20meu." target="_blank" rel="noopener">Quero o meu agendamento</a>
+        <a class="gc-btn" href="https://agendamento-gc.macielgc.workers.dev/" target="_blank" rel="noopener">Testar nas lojas ao vivo</a>
+      </div>
+
+      <div class="acentos coreo" style="--cd:.54s">
+        <b>A cara da sua loja é sua</b>
+        <p>Esta vitrine está no <span data-acento-nome>azul</span> — a página da sua loja troca num bloco só, sem refazer nada. Na loja entregue, vale a cor que você escolher.</p>
+        <div class="acento-btns" role="group" aria-label="Cor da vitrine">
+          <button type="button" data-acento-btn="azul" class="on" aria-pressed="true"><span class="dot" style="background:#455CE9"></span>Azul</button>
+          <button type="button" data-acento-btn="verde" aria-pressed="false"><span class="dot" style="background:#177245"></span>Verde-comércio</button>
+          <button type="button" data-acento-btn="terracota" aria-pressed="false"><span class="dot" style="background:#A34A24"></span>Terracota</button>
+        </div>
+      </div>
+
+      <div class="vivas coreo" style="--cd:.66s">
+        <b>Lojas abertas para testar agora</b>
+        <p>O sistema está no ar: uma loja real já opera com ele, e as demonstrações rodam no mesmo sistema, com dados fictícios identificados.</p>
+        <a href="https://agendamento-gc.macielgc.workers.dev/loja/nails-nayara-nunes" target="_blank" rel="noopener">Nails Nayara Nunes <small>loja real · em operação →</small></a>
+        <a href="https://agendamento-gc.macielgc.workers.dev/loja/demo-1-salao" target="_blank" rel="noopener">Espaço Bela Flor <small>demonstração · salão →</small></a>
+        <a href="https://agendamento-gc.macielgc.workers.dev/loja/demo-3-barbearia" target="_blank" rel="noopener">Barbearia Fio de Navalha <small>demonstração · barbearia →</small></a>
+        <a href="https://agendamento-gc.macielgc.workers.dev/" target="_blank" rel="noopener">Todas as lojas e demonstrações <small>no sistema →</small></a>
+      </div>
+    </div>
+
+    <div>
+      <div class="fone-wrap" data-inclina="3">
+      <div class="fone" role="img" aria-label="Telefone com a agenda aberta: serviços com tempo e preço, dias e horários livres e botão de reserva">
+        <div class="fone-tela">
+          <div class="fone-ilha" aria-hidden="true"></div>
+          <div class="fone-loja"><b>Loja Demonstração</b><span><i class="ponto-aberto" aria-hidden="true"></i>Agenda aberta · escolha o horário</span></div>
+          <div class="fone-cats"><span class="on">Hoje</span><span>Amanhã</span><span>Sábado</span><span>Domingo</span></div>
+          <div class="fone-itens">
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6" pathLength="1"/><circle cx="6" cy="18" r="2.6" pathLength="1"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5" pathLength="1"/></svg></div><div><b>Corte de cabelo</b><span>45 min</span><span class="p">R$ 45,00</span></div></div>
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" pathLength="1"/><path d="M12 7.5V12l3 2" pathLength="1"/></svg></div><div><b>Barba</b><span>30 min</span><span class="p">R$ 35,00</span></div></div>
+            <div class="fone-item"><div class="thumb"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="var(--gc-cor)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5" pathLength="1"/><path d="M3.5 10h17M8 3v4M16 3v4" pathLength="1"/></svg></div><div><b>Corte + barba</b><span>1h15</span><span class="p">R$ 70,00</span></div></div>
+          </div>
+          <div class="fone-cats"><span>09:00</span><span class="on">10:30</span><span>14:00</span><span>15:30</span></div>
+          <div class="fone-carrinho"><span>Hoje · 10:30</span><b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4 19l1.2-3.4C3.8 14.3 3 12.7 3 11c0-3.9 4-7 9-7Z"/></svg>Reservar pelo WhatsApp</b></div>
+        </div>
+      </div>
+      <div class="preco-faixa" aria-hidden="true"><b>R$ 150</b><span>Piloto · pagamento único · sem mensalidade</span></div>
+      </div>
+      <p class="demo-nota">Telefone com uma agenda de demonstração, com dados fictícios.<br><a href="https://agendamento-gc.macielgc.workers.dev/" target="_blank" rel="noopener">Abrir o sistema real e testar numa loja ao vivo →</a></p>
+    </div>
+  </div>
+
+  <section class="cred revela">
+    <div class="foto-trabalho"><img data-foto src="" alt="Guilherme Maciel em foto de trabalho"><span class="foto-chip" aria-hidden="true">Guilherme Maciel</span></div>
+    <div>
+      <h2>Quem monta a sua agenda</h2>
+      <p>Sou Guilherme Maciel, desenvolvedor em Francisco Morato/SP. Eu monto, configuro e entrego a sua loja de agendamento funcionando, com o link pronto para divulgar — e você testa nas lojas ao vivo antes de decidir, sem compromisso.</p>
+      <p>Vale para qualquer prestador que trabalha com horário marcado: salões, barbearias, unhas e estética, pet shops e quem mais vive de agenda. Cada loja tem a sua página, os seus serviços e o seu painel.</p>
+      <span class="evidencia">Sistema no ar · loja real em operação · verificado em 24/12/2026</span>
+    </div>
+  </section>
+
+  <div class="letreiro revela" data-loop="nao" aria-hidden="true">
+    <div class="letreiro-trilho">
+      <span class="letreiro-grupo">Salões · Barbearias · Unhas e estética · Pet shops · Prestadores com horário marcado</span>
+    </div>
+  </div>
+
+  <div class="gc-cruzamento revela">
+    Não é agendamento o que você precisa? O catálogo com pedido está no <a href="../catalogo/">catálogo →</a> e painéis, automações e conteúdo estão nos <a href="../projetos/">projetos e demonstrações →</a>
+  </div>
+
+  <footer class="gc-rodape">
+    <span>Guilherme Maciel · GC Solutions</span>
+    <a href="https://wa.me/5511927961899" target="_blank" rel="noopener">WhatsApp (11) 92796-1899</a>
+    <a href="https://www.instagram.com/macielgcsolutions/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:contato.gcsolutions@gmail.com">contato.gcsolutions@gmail.com</a>
+    <span>Francisco Morato e região · atendimento online</span>
+  </footer>
+</main>
+<script src="../assets/foto-guilherme.js" defer></script>
+<script src="../assets/i18n/agendamento.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/ordem9.js" defer></script>
+</body>
+</html>
